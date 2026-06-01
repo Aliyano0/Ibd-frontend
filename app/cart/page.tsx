@@ -1,0 +1,546 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
+import { useCartStore, type CartItem } from "@/store/useCartStore";
+
+// ─── Shipping options ─────────────────────────────────────────
+const SHIPPING_OPTIONS = [
+  { id: "standard", label: "Standard Delivery", duration: "5–7 business days", price: 0 },
+  { id: "express",  label: "Express Delivery",  duration: "2–3 business days", price: 150 },
+  { id: "overnight",label: "Overnight Delivery", duration: "Next business day", price: 350 },
+] as const;
+
+type ShippingId = (typeof SHIPPING_OPTIONS)[number]["id"];
+
+const PROMO_CODES: Record<string, number> = {
+  IBD10: 10,
+  SAVE20: 20,
+  WELCOME15: 15,
+};
+
+// ─── Animation variants ───────────────────────────────────────
+const listItem = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { duration: 0.3, delay: i * 0.06, ease: "easeOut" as const },
+  }),
+  exit: { opacity: 0, x: -40, transition: { duration: 0.25, ease: "easeIn" as const } },
+};
+
+const fadeIn = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" as const } },
+};
+
+export default function CartPage() {
+  const { items, isHydrated } = useCartStore();
+
+  if (!isHydrated) return <CartSkeleton />;
+  if (items.length === 0) return <EmptyCart />;
+  return <CartContent />;
+}
+
+// ─── Main cart content ────────────────────────────────────────
+function CartContent() {
+  const { items, subtotal } = useCartStore();
+  const [shipping, setShipping] = useState<ShippingId>("standard");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const [promoLoading, setPromoLoading] = useState(false);
+
+  const shippingCost = SHIPPING_OPTIONS.find((o) => o.id === shipping)?.price ?? 0;
+  const discount = appliedPromo ? Math.round(subtotal() * (PROMO_CODES[appliedPromo] / 100)) : 0;
+  const total = subtotal() + shippingCost - discount;
+
+  const applyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoLoading(true);
+    setPromoError("");
+    setTimeout(() => {
+      if (PROMO_CODES[code]) {
+        setAppliedPromo(code);
+        setPromoError("");
+        setPromoInput("");
+      } else {
+        setPromoError("Invalid promo code. Try IBD10, SAVE20, or WELCOME15.");
+      }
+      setPromoLoading(false);
+    }, 600);
+  };
+
+  return (
+    <motion.div
+      variants={fadeIn}
+      initial="hidden"
+      animate="visible"
+      className="min-h-screen bg-ibd-cream"
+    >
+      {/* ── Page header ── */}
+      <div className="bg-ibd-navy py-10">
+        <div className="max-w-300 mx-auto px-6">
+          <nav className="flex items-center gap-2 text-white/60 font-jaldi text-xs mb-3">
+            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <span>/</span>
+            <span className="text-white">Cart</span>
+          </nav>
+          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
+            Your Cart
+          </h1>
+          <p className="font-jaldi text-white/70 mt-1 text-sm">
+            {items.reduce((s, i) => s + i.quantity, 0)} item{items.reduce((s, i) => s + i.quantity, 0) !== 1 ? "s" : ""}
+          </p>
+        </div>
+      </div>
+
+      {/* ── Body ── */}
+      <div className="max-w-300 mx-auto px-6 py-10">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+
+          {/* ── Left: Cart items ── */}
+          <div className="flex-1 min-w-0 space-y-4">
+
+            {/* Column headers */}
+            <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-4 pb-2 border-b border-gray-200">
+              {["Product", "Price", "Quantity", "Total", ""].map((h) => (
+                <span key={h} className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">{h}</span>
+              ))}
+            </div>
+
+            {/* Items */}
+            <AnimatePresence initial={false}>
+              {items.map((item, i) => (
+                <CartItemRow key={item.id} item={item} index={i} />
+              ))}
+            </AnimatePresence>
+
+            {/* Continue shopping */}
+            <div className="pt-4">
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors group"
+              >
+                <ArrowLeftIcon className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+                Continue Shopping
+              </Link>
+            </div>
+          </div>
+
+          {/* ── Right: Order summary ── */}
+          <div className="w-full lg:w-90 shrink-0 space-y-4">
+
+            {/* Promo code */}
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+                Promo Code
+              </h3>
+              {appliedPromo ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-4 h-4 text-green-500 shrink-0" />
+                    <span className="font-jaldi font-bold text-sm text-green-700">
+                      {appliedPromo} — {PROMO_CODES[appliedPromo]}% off
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setAppliedPromo(null)}
+                    className="text-green-600 hover:text-green-800 transition-colors"
+                  >
+                    <XIcon className="w-4 h-4" />
+                  </button>
+                </motion.div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
+                    onKeyDown={(e) => e.key === "Enter" && applyPromo()}
+                    placeholder="Enter code"
+                    className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
+                  />
+                  <button
+                    onClick={applyPromo}
+                    disabled={promoLoading || !promoInput.trim()}
+                    className="px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {promoLoading ? <SpinnerIcon className="w-4 h-4 animate-spin" /> : "Apply"}
+                  </button>
+                </div>
+              )}
+              {promoError && (
+                <motion.p
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="font-jaldi text-xs text-red-500 mt-2"
+                >
+                  {promoError}
+                </motion.p>
+              )}
+            </div>
+
+            {/* Shipping */}
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+                Shipping
+              </h3>
+              <div className="space-y-2.5">
+                {SHIPPING_OPTIONS.map((opt) => (
+                  <label
+                    key={opt.id}
+                    className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                      shipping === opt.id
+                        ? "border-ibd-navy bg-ibd-navy/5"
+                        : "border-gray-100 hover:border-gray-200"
+                    }`}
+                  >
+                    <div className="mt-0.5 shrink-0">
+                      <div
+                        onClick={() => setShipping(opt.id)}
+                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                          shipping === opt.id ? "border-ibd-navy" : "border-gray-300"
+                        }`}
+                      >
+                        {shipping === opt.id && (
+                          <div className="w-2 h-2 rounded-full bg-ibd-navy" />
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0" onClick={() => setShipping(opt.id)}>
+                      <div className="flex items-center justify-between">
+                        <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.label}</span>
+                        <span className="font-jaldi font-bold text-sm text-ibd-navy">
+                          {opt.price === 0 ? "Free" : `Rs. ${opt.price}`}
+                        </span>
+                      </div>
+                      <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Order summary */}
+            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
+                Order Summary
+              </h3>
+              <div className="space-y-3">
+                <SummaryRow label="Subtotal" value={`Rs. ${subtotal().toLocaleString()}`} />
+                <SummaryRow
+                  label={`Shipping (${SHIPPING_OPTIONS.find((o) => o.id === shipping)?.label})`}
+                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost}`}
+                />
+                {discount > 0 && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                    <SummaryRow
+                      label={`Discount (${appliedPromo})`}
+                      value={`−Rs. ${discount.toLocaleString()}`}
+                      highlight
+                    />
+                  </motion.div>
+                )}
+                <div className="border-t border-gray-100 pt-3 mt-1">
+                  <SummaryRow
+                    label="Total"
+                    value={`Rs. ${total.toLocaleString()}`}
+                    bold
+                  />
+                </div>
+              </div>
+
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                className="w-full mt-5 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
+              >
+                <LockIcon className="w-4 h-4" />
+                Proceed to Checkout
+              </motion.button>
+
+              {/* Trust badges */}
+              <div className="flex items-center justify-center gap-4 mt-4">
+                {[
+                  { icon: <ShieldIcon className="w-4 h-4" />, label: "Secure" },
+                  { icon: <TruckIcon className="w-4 h-4" />,  label: "Fast Delivery" },
+                  { icon: <RefreshIcon className="w-4 h-4" />, label: "Easy Returns" },
+                ].map(({ icon, label }) => (
+                  <div key={label} className="flex flex-col items-center gap-1 text-gray-400">
+                    {icon}
+                    <span className="font-jaldi text-[0.6rem] uppercase tracking-wide">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Cart item row ────────────────────────────────────────────
+function CartItemRow({ item, index }: { item: CartItem; index: number }) {
+  const { removeItem, updateQuantity } = useCartStore();
+
+  return (
+    <motion.div
+      layout
+      variants={listItem}
+      custom={index}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
+    >
+      {/* Mobile layout */}
+      <div className="flex gap-4 md:hidden">
+        <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-gray-50">
+          <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
+          <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
+          <p className="font-jaldi font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
+          <div className="flex items-center justify-between mt-3">
+            <QuantityStepper
+              quantity={item.quantity}
+              onDecrement={() => updateQuantity(item.id, item.quantity - 1)}
+              onIncrement={() => updateQuantity(item.id, item.quantity + 1)}
+            />
+            <button
+              onClick={() => removeItem(item.id)}
+              className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+              aria-label="Remove item"
+            >
+              <TrashIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop layout */}
+      <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center">
+        {/* Product */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-gray-50">
+            <Image src={item.image} alt={item.name} fill className="object-cover" sizes="64px" />
+          </div>
+          <div className="min-w-0">
+            <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
+            <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
+          </div>
+        </div>
+
+        {/* Price */}
+        <span className="font-jaldi text-sm text-gray-600">{item.price}</span>
+
+        {/* Quantity */}
+        <QuantityStepper
+          quantity={item.quantity}
+          onDecrement={() => updateQuantity(item.id, item.quantity - 1)}
+          onIncrement={() => updateQuantity(item.id, item.quantity + 1)}
+        />
+
+        {/* Total */}
+        <span className="font-jaldi font-bold text-sm text-ibd-navy">
+          Rs. {(item.priceValue * item.quantity).toLocaleString()}
+        </span>
+
+        {/* Remove */}
+        <button
+          onClick={() => removeItem(item.id)}
+          className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+          aria-label="Remove item"
+        >
+          <TrashIcon className="w-4 h-4" />
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Quantity stepper ─────────────────────────────────────────
+function QuantityStepper({
+  quantity,
+  onDecrement,
+  onIncrement,
+}: {
+  quantity: number;
+  onDecrement: () => void;
+  onIncrement: () => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-1 border border-gray-200 rounded-xl overflow-hidden">
+      <button
+        onClick={onDecrement}
+        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none"
+        aria-label="Decrease quantity"
+      >
+        −
+      </button>
+      <motion.span
+        key={quantity}
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.15 }}
+        className="w-8 text-center font-jaldi font-bold text-sm text-ibd-dark select-none"
+      >
+        {quantity}
+      </motion.span>
+      <button
+        onClick={onIncrement}
+        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none"
+        aria-label="Increase quantity"
+      >
+        +
+      </button>
+    </div>
+  );
+}
+
+// ─── Summary row ──────────────────────────────────────────────
+function SummaryRow({
+  label,
+  value,
+  bold,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  bold?: boolean;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : "text-gray-500"}`}>
+        {label}
+      </span>
+      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : ""} ${highlight ? "text-green-600 font-bold" : ""}`}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+// ─── Empty state ──────────────────────────────────────────────
+function EmptyCart() {
+  return (
+    <motion.div
+      variants={fadeIn}
+      initial="hidden"
+      animate="visible"
+      className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6 py-20"
+    >
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+        className="w-24 h-24 rounded-full bg-ibd-cream flex items-center justify-center mb-6"
+      >
+        <CartEmptyIcon className="w-12 h-12 text-ibd-navy/40" />
+      </motion.div>
+      <h2 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-widest mb-3">
+        Your cart is empty
+      </h2>
+      <p className="font-jaldi text-gray-500 text-sm max-w-xs mb-8">
+        Looks like you haven&apos;t added anything yet. Explore our stationery collection and find something you love.
+      </p>
+      <Link href="/products" className="btn-primary">
+        Start Shopping
+      </Link>
+    </motion.div>
+  );
+}
+
+// ─── Skeleton ─────────────────────────────────────────────────
+function CartSkeleton() {
+  return (
+    <div className="min-h-screen bg-ibd-cream animate-pulse">
+      {/* Banner */}
+      <div className="bg-ibd-navy py-10">
+        <div className="max-w-300 mx-auto px-6">
+          <div className="h-3 w-28 bg-white/20 rounded mb-3" />
+          <div className="h-9 w-36 bg-white/20 rounded mb-2" />
+          <div className="h-3 w-16 bg-white/20 rounded" />
+        </div>
+      </div>
+
+      <div className="max-w-300 mx-auto px-6 py-10">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Items skeleton */}
+          <div className="flex-1 space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-2xl p-4 border border-gray-100">
+                <div className="flex gap-4 items-center">
+                  <div className="w-16 h-16 bg-gray-100 rounded-xl shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-20 bg-gray-100 rounded" />
+                    <div className="h-4 w-40 bg-gray-100 rounded" />
+                    <div className="h-3 w-16 bg-gray-100 rounded" />
+                  </div>
+                  <div className="hidden md:flex items-center gap-6">
+                    <div className="h-8 w-24 bg-gray-100 rounded-xl" />
+                    <div className="h-4 w-16 bg-gray-100 rounded" />
+                    <div className="h-8 w-8 bg-gray-100 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Summary skeleton */}
+          <div className="w-full lg:w-90 space-y-4">
+            {[100, 180, 220].map((h, i) => (
+              <div key={i} className="bg-white rounded-2xl border border-gray-100" style={{ height: h }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SVG Icons ────────────────────────────────────────────────
+function Icon({ d, className }: { d: string; className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+      <path d={d} />
+    </svg>
+  );
+}
+
+const ArrowLeftIcon   = (p: { className?: string }) => <Icon {...p} d="M19 12H5M12 19l-7-7 7-7" />;
+const TrashIcon       = (p: { className?: string }) => <Icon {...p} d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />;
+const XIcon           = (p: { className?: string }) => <Icon {...p} d="M18 6L6 18M6 6l12 12" />;
+const LockIcon        = (p: { className?: string }) => <Icon {...p} d="M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2zM7 11V7a5 5 0 0110 0v4" />;
+const ShieldIcon      = (p: { className?: string }) => <Icon {...p} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />;
+const TruckIcon       = (p: { className?: string }) => <Icon {...p} d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />;
+const RefreshIcon     = (p: { className?: string }) => <Icon {...p} d="M23 4v6h-6M1 20v-6h6M3.5 9A9 9 0 0121 12M20.5 15A9 9 0 013 12" />;
+const SpinnerIcon     = (p: { className?: string }) => <Icon {...p} d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />;
+
+function CheckCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+function CartEmptyIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+      <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
+    </svg>
+  );
+}

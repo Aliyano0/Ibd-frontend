@@ -1,0 +1,70 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import ProductsPageClient from "./ProductsPageClient";
+
+export const metadata: Metadata = {
+  title: "All Products — IBD Stationery",
+  description:
+    "Browse our full collection of handmade notebooks, pens, stationery, art supplies, and more.",
+};
+
+export default function ProductsPage() {
+  return (
+    <>
+      {/*
+        useSearchParams() inside ProductsPageClient requires a Suspense boundary.
+        Without it Next.js throws during SSR / static generation.
+      */}
+      <Suspense fallback={<ProductsLoadingSkeleton />}>
+        <ProductsPageClient />
+      </Suspense>
+    </>
+  );
+}
+
+function ProductsLoadingSkeleton() {
+  return (
+    <div className="min-h-screen bg-ibd-cream">
+      {/* Header banner skeleton
+      <div className="bg-ibd-navy py-10">
+        <div className="max-w-300 mx-auto px-6">
+          <div className="h-3 w-32 bg-white/20 rounded mb-3 animate-pulse" />
+          <div className="h-9 w-48 bg-white/20 rounded mb-2 animate-pulse" />
+          <div className="h-3 w-20 bg-white/20 rounded animate-pulse" />
+        </div>
+      </div> */}
+
+      <div className="max-w-300 mx-auto px-6 py-8">
+        {/* Search bar skeleton */}
+        <div className="flex gap-3 mb-6">
+          <div className="flex-1 h-11 bg-white rounded-xl animate-pulse" />
+          <div className="w-44 h-11 bg-white rounded-xl animate-pulse" />
+        </div>
+
+        <div className="flex gap-7">
+          {/* Sidebar skeleton */}
+          <div className="hidden lg:block w-64 shrink-0 space-y-4">
+            {[120, 180, 100, 80].map((h, i) => (
+              <div key={i} className="bg-white rounded-xl animate-pulse" style={{ height: h }} />
+            ))}
+          </div>
+
+          {/* Grid skeleton */}
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
+                <div className="aspect-4/3 bg-gray-100" />
+                <div className="p-4 space-y-2">
+                  <div className="h-3 w-16 bg-gray-100 rounded" />
+                  <div className="h-4 w-3/4 bg-gray-100 rounded" />
+                  <div className="h-3 w-24 bg-gray-100 rounded" />
+                  <div className="h-8 w-full bg-gray-100 rounded mt-2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

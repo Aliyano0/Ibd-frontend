@@ -15,6 +15,7 @@ export default function HeroSection() {
           alt="Stationery background"
           fill
           priority
+          loading="eager"
           className="object-cover -scale-x-100 opacity-[0.72]"
           sizes="100vw"
         />

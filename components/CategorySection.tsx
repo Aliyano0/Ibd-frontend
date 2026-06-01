@@ -12,12 +12,12 @@ const IMG_P3 =
   "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
 
 const CATEGORIES: Category[] = [
-  { id: 1, label: "Pens & Writing Tools", image: IMG_CAT, href: "/category/pens" },
-  { id: 2, label: "Journals / Notebooks", image: IMG_P2, href: "/category/notebooks" },
-  { id: 3, label: "Office Supplies", image: IMG_P1, href: "/category/office-supplies" },
-  { id: 4, label: "Art & Craft", image: IMG_P3, href: "/category/art-craft" },
-  { id: 5, label: "Stationery", image: IMG_CAT, href: "/category/stationery" },
-  { id: 6, label: "Gift Wraps", image: IMG_P2, href: "/category/gift-wraps" },
+   { id: 1, label: "Pens & Writing Tools", image: IMG_CAT, href: "/products?category=Pens" },
+  { id: 2, label: "Journals / Notebooks", image: IMG_P2,  href: "/products?category=Notebooks" },
+  { id: 3, label: "Office Supplies",      image: IMG_P1,  href: "/products?category=Office+Supplies" },
+  { id: 4, label: "Art & Craft",          image: IMG_P3,  href: "/products?category=Art+%26+Craft" },
+  { id: 5, label: "Stationery",           image: IMG_CAT, href: "/products?category=Stationery" },
+  { id: 6, label: "Gift Wraps",           image: IMG_P2,  href: "/products?category=Gift+Wraps" },
 ];
 
 export default function CategorySection() {
