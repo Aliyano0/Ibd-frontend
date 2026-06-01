@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ibd-navy: #2d3473;
+  --color-ibd-dark: #1a1a2e;
+  --color-ibd-cream: #f9f8f5;
+  --color-ibd-light: #f7f2fa;
+  --color-ibd-border: #e5e7eb;
 }
+@layer utilities {
+  .font-jacques {
+    font-family: var(--font-jacques), serif;
+  }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  .font-jacquesShadow {
+    font-family: var(--font-jacques-shadow), serif;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  .font-jaldi {
+    font-family: var(--font-jaldi), sans-serif;
+  }
+
+  .font-italianno {
+    font-family: var(--font-italianno), cursive;
+  }
+
+  .text-shadow-sm {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #fff;
+    color: var(--ibd-dark);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    text-decoration: none;
+  }
 }
+
+@layer components {
+  .btn-primary {
+    @apply inline-block text-sm bg-ibd-navy text-white px-6 py-2.5 rounded-full tracking-wide transition-all duration-200;
+    font-family: var(--font-jacques), serif;
+  }
+
+  .btn-primary:hover {
+    @apply bg-[#1e2552] -translate-y-px;
+  }
+
+  .btn-secondary {
+    @apply inline-block text-sm text-ibd-dark border border-ibd-dark px-6 py-2.5 rounded-full tracking-wide transition-all duration-200;
+    font-family: var(--font-jacques), serif;
+  }
+
+  .btn-secondary:hover {
+    @apply bg-ibd-dark text-white;
+  }
+
+  .section-title {
+    @apply text-ibd-dark uppercase tracking-widest;
+    font-family: var(--font-jacques-shadow), serif;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+  }
+
+  .title-underline {
+    @apply w-14 h-0.5 bg-ibd-navy mx-auto rounded-full mt-2;
+  }
+
+  .view-all-btn {
+    @apply font-bold text-sm bg-ibd-light text-ibd-dark border-none rounded-full px-9 py-3 cursor-pointer tracking-wide transition-all duration-200;
+    font-family: var(--font-jaldi), sans-serif;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .view-all-btn:hover {
+    @apply bg-ibd-navy text-white -translate-y-px;
+  }
+}
+
+
+/* Category bar smooth scroll */
+.category-scroll::-webkit-scrollbar { display: none; }
+.category-scroll { scrollbar-width: none; }
