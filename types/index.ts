@@ -1,11 +1,17 @@
-// export interface Product {
-//   id: number;
-//   image: string;
-//   name: string;
-//   price: string;
-//   priceValue: number;
-//   badge?: string;
-// }
+export interface Product {
+  id: number;
+  image: string;
+  name: string;
+  price: string;
+  priceValue: number;
+  badge?: string;
+  category: string;
+  rating: number;
+  reviewCount: number;
+  inStock: boolean;
+  tags: string[];
+}
+
 
 export interface Category {
   id: number;
@@ -30,19 +36,6 @@ export interface NavLink {
 }
 
 
-export interface Product {
-  id: number;
-  image: string;
-  name: string;
-  price: string;
-  priceValue: number;
-  badge?: string;
-  category: string;
-  rating: number;
-  reviewCount: number;
-  inStock: boolean;
-  tags: string[];
-}
 
 
 export interface FilterState {
@@ -60,3 +53,13 @@ export type SortOption =
   | "price-desc"
   | "rating"
   | "newest";
+
+
+// ─── Filter Sidebar ───────────────────────────────────────────
+export interface FilterSidebarProps {
+  filters: FilterState;
+  onToggleCategory: (cat: string) => void;
+  onUpdateFilter: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
+  onReset: () => void;
+  activeCount: number;
+}

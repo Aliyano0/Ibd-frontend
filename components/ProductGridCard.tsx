@@ -1,0 +1,59 @@
+"use client";
+
+import { motion } from "motion/react";
+import Image from "next/image";
+import { fadeUp } from "@/lib/animationVariants";
+import {AddToCartButton, QuickAddButton, WishListButton }from "@/components/Buttons";
+import type { Product } from "@/types";
+import { StarRow } from "@/components/SVGs";
+
+// ─── Product Grid Card ────────────────────────────────────────
+export default function ProductGridCard({ product, index }: { product: Product; index: number }) {
+  return (
+    <motion.article
+      variants={fadeUp}
+      custom={index}
+      layout
+      className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
+    >
+      <div className="relative aspect-4/3 overflow-hidden bg-gray-50">
+        {product.badge && (
+          <span className="absolute top-3 left-3 z-10 bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+            {product.badge}
+          </span>
+        )}
+        {!product.inStock && (
+          <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
+            <span className="bg-gray-800 text-white font-jaldi text-xs px-3 py-1 rounded-full uppercase tracking-wide">
+              Out of Stock
+            </span>
+          </div>
+        )}
+        <Image
+          src={product.image}
+          alt={product.name}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+        />
+        <div className="absolute bottom-0 inset-x-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-ibd-navy/90 flex">
+          <QuickAddButton product={product} />
+          <WishListButton product={product} type="grid" />
+        </div>
+      </div>
+
+      <div className="p-4 flex flex-col gap-1.5 flex-1">
+        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">{product.category}</span>
+        <h3 className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug">{product.name}</h3>
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <StarRow rating={product.rating} size="sm" />
+          <span className="font-jaldi text-xs text-gray-400">({product.reviewCount})</span>
+        </div>
+        <div className="flex items-center justify-between mt-auto pt-2">
+          <span className="font-jaldi font-bold text-ibd-navy text-base">{product.price}</span>
+          <AddToCartButton product={product} type="grid" />
+        </div>
+      </div>
+    </motion.article>
+  );
+}

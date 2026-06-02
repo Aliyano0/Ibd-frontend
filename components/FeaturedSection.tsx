@@ -1,11 +1,9 @@
-import ProductCard from "@/components/ProductCard";
+import ProductGridCard from "@/components/ProductGridCard";
 import type { Product } from "@/types";
 
 const IMG_P1 =
   "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
 const IMG_P2 =
-  "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
-const IMG_P3 =
   "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
 
 const FEATURED_PRODUCTS: Product[] = [
@@ -76,14 +74,16 @@ export default function FeaturedSection() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {FEATURED_PRODUCTS.map((product) => (
-            <ProductCard key={product.id} {...product} />
+          {FEATURED_PRODUCTS.map((product, index) => (
+            <ProductGridCard key={product.id} product={product} index={index} />
           ))}
         </div>
 
         {/* CTA */}
         <div className="text-center mt-10 ">
+          <a href="/products">
           <button className="view-all-btn">View All</button>
+          </a>
         </div>
       </div>
     </section>

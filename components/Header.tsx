@@ -18,6 +18,7 @@ export const CATEGORY_LINKS: NavLink[] = [
   { label: "Envelopes",       href: "/products?category=Envelopes" },
   { label: "Gift Wraps",      href: "/products?category=Gift+Wraps" },
   { label: "Office Supplies", href: "/products?category=Office+Supplies" },
+  { label: "Art & Crafts", href: "/products?category=Art+%26+Craft" },
 ];
 
 export default function Header() {

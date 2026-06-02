@@ -1,28 +1,14 @@
 "use client";
-
+import ProductGridCard from "@/components/ProductGridCard";
+import ProductListCard from "@/components/ProductListCard";
 import { useState, useMemo, useCallback } from "react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
-import Image from "next/image";
+import { motion, AnimatePresence } from "motion/react";
+import { sidebarVariant } from "@/lib/animationVariants";
 import { useSearchParams } from "next/navigation";
-import type { FilterState, SortOption, Product } from "@/types";
+import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
 import { PRODUCTS, CATEGORIES, PRICE_MAX, PRODUCTS_PER_PAGE } from "@/lib/products";
+import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
 
-// ─── Animation variants ────────────────────────────────────────
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, delay: i * 0.05, ease: "easeOut" as const },
-  }),
-  exit: { opacity: 0, y: -12, transition: { duration: 0.2 } },
-};
-
-const sidebarVariant: Variants = {
-  hidden: { x: "-100%", opacity: 0 },
-  visible: { x: 0, opacity: 1, transition: { duration: 0.3, ease: "easeOut" as const } },
-  exit: { x: "-100%", opacity: 0, transition: { duration: 0.25 } },
-};
 
 // ─── Defaults ─────────────────────────────────────────────────
 const DEFAULT_FILTERS: FilterState = {
@@ -371,14 +357,8 @@ export default function ProductsPageClient() {
   );
 }
 
-// ─── Filter Sidebar ───────────────────────────────────────────
-interface FilterSidebarProps {
-  filters: FilterState;
-  onToggleCategory: (cat: string) => void;
-  onUpdateFilter: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
-  onReset: () => void;
-  activeCount: number;
-}
+
+
 
 function FilterSidebar({ filters, onToggleCategory, onUpdateFilter, onReset, activeCount }: FilterSidebarProps) {
   const nonAllCategories = CATEGORIES.filter((c) => c !== "All");
@@ -553,126 +533,9 @@ function FilterBlock({ title, children }: { title: string; children: React.React
   );
 }
 
-// ─── Product Grid Card ────────────────────────────────────────
-function ProductGridCard({ product, index }: { product: Product; index: number }) {
-  return (
-    <motion.article
-      variants={fadeUp}
-      custom={index}
-      layout
-      className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
-    >
-      <div className="relative aspect-4/3 overflow-hidden bg-gray-50">
-        {product.badge && (
-          <span className="absolute top-3 left-3 z-10 bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide">
-            {product.badge}
-          </span>
-        )}
-        {!product.inStock && (
-          <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
-            <span className="bg-gray-800 text-white font-jaldi text-xs px-3 py-1 rounded-full uppercase tracking-wide">
-              Out of Stock
-            </span>
-          </div>
-        )}
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-        />
-        <div className="absolute bottom-0 inset-x-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-ibd-navy/90 flex">
-          <button className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 hover:bg-white/10 transition-colors">
-            Quick Add
-          </button>
-          <button className="px-4 py-2.5 text-white hover:bg-white/10 transition-colors">
-            <HeartIcon className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
 
-      <div className="p-4 flex flex-col gap-1.5 flex-1">
-        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">{product.category}</span>
-        <h3 className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug">{product.name}</h3>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          <StarRow rating={product.rating} size="sm" />
-          <span className="font-jaldi text-xs text-gray-400">({product.reviewCount})</span>
-        </div>
-        <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-base">{product.price}</span>
-          <button
-            disabled={!product.inStock}
-            className="text-xs font-jaldi font-bold bg-ibd-light text-ibd-dark px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Add to Cart
-          </button>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
 
-// ─── Product List Card ────────────────────────────────────────
-function ProductListCard({ product, index }: { product: Product; index: number }) {
-  return (
-    <motion.article
-      variants={fadeUp}
-      custom={index}
-      layout
-      className="group bg-white rounded-2xl overflow-hidden flex shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
-    >
-      <div className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50">
-        {product.badge && (
-          <span className="absolute top-3 left-3 z-10 bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide">
-            {product.badge}
-          </span>
-        )}
-        {!product.inStock && (
-          <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
-            <span className="bg-gray-800 text-white font-jaldi text-xs px-3 py-1 rounded-full">Out of Stock</span>
-          </div>
-        )}
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="224px"
-        />
-      </div>
-      <div className="flex flex-col flex-1 p-5 gap-2">
-        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">{product.category}</span>
-        <h3 className="font-jaldi font-bold text-lg text-ibd-dark">{product.name}</h3>
-        <div className="flex items-center gap-1.5">
-          <StarRow rating={product.rating} />
-          <span className="font-jaldi text-xs text-gray-400">({product.reviewCount} reviews)</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5 mt-1">
-          {product.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="font-jaldi text-[0.65rem] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-              #{tag}
-            </span>
-          ))}
-        </div>
-        <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-xl">{product.price}</span>
-          <div className="flex gap-2">
-            <button className="p-2 rounded-full border border-gray-200 hover:border-ibd-navy hover:text-ibd-navy transition-all">
-              <HeartIcon className="w-4 h-4" />
-            </button>
-            <button
-              disabled={!product.inStock}
-              className="font-jaldi font-bold text-sm bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Add to Cart
-            </button>
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
+
 
 // ─── Pagination ───────────────────────────────────────────────
 function Pagination({ page, totalPages, onPageChange }: { page: number; totalPages: number; onPageChange: (p: number) => void }) {
@@ -757,54 +620,3 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
   );
 }
 
-// ─── Star Row ─────────────────────────────────────────────────
-function StarRow({ rating, size = "md" }: { rating: number; size?: "sm" | "md" }) {
-  const sz = size === "sm" ? "w-3 h-3" : "w-3.5 h-3.5";
-  return (
-    <div className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((s) => (
-        <svg key={s} className={`${sz} ${s <= Math.round(rating) ? "text-amber-400" : "text-gray-200"}`} fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
-// ─── Inline SVG Icons ─────────────────────────────────────────
-const ic = (d: string) =>
-  function Icon({ className }: { className?: string }) {
-    return (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-        <path d={d} />
-      </svg>
-    );
-  };
-
-const SearchIcon   = ic("M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z");
-const XIcon        = ic("M6 18L18 6M6 6l12 12");
-const FilterIcon   = ic("M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z");
-const ChevronIcon  = ic("M19 9l-7 7-7-7");
-const CheckIcon    = ic("M5 13l4 4L19 7");
-const HeartIcon    = ic("M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z");
-const ChevronLeftIcon  = ic("M15 18l-6-6 6-6");
-const ChevronRightIcon = ic("M9 18l6-6-6-6");
-
-function GridIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-      <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
-    </svg>
-  );
-}
-
-function ListIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-      <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
-      <line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" />
-      <line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
-    </svg>
-  );
-}

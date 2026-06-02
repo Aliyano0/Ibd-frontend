@@ -1,4 +1,4 @@
-import ProductCard from "@/components/ProductCard";
+import ProductGridCard from "@/components/ProductGridCard";
 import type { Product } from "@/types";
 
 const IMG_P1 =
@@ -75,14 +75,16 @@ export default function NewArrivals() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {NEW_ARRIVALS.map((product) => (
-            <ProductCard key={product.id} {...product} />
+          {NEW_ARRIVALS.map((product, index) => (
+            <ProductGridCard key={product.id} product={product} index={index} />
           ))}
         </div>
 
         {/* CTA */}
         <div className="text-center mt-10">
+          <a href="/products">
           <button className="view-all-btn">View All</button>
+          </a>
         </div>
       </div>
     </section>
