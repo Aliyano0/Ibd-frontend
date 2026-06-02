@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { Category } from "@/types";
+import { motion } from "motion/react";
 
 const IMG_CAT =
     "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
@@ -23,7 +26,12 @@ const CATEGORIES: Category[] = [
 export default function CategorySection() {
   return (
     <section className="bg-white py-16" id="categories">
-      <div className="max-w-300 mx-auto px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="max-w-300 mx-auto px-6"
+      >
         {/* Heading */}
         <div className="text-center mb-10">
           <h2 className="section-title">Browse by Category</h2>
@@ -54,7 +62,7 @@ export default function CategorySection() {
             </Link>
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

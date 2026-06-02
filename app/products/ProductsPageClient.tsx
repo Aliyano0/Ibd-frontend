@@ -1,7 +1,7 @@
 "use client";
 import ProductGridCard from "@/components/ProductGridCard";
 import ProductListCard from "@/components/ProductListCard";
-import { useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import { useSearchParams } from "next/navigation";
@@ -30,6 +30,14 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 export default function ProductsPageClient() {
   const searchParams = useSearchParams();
+  useEffect(() => {
+  const cat = searchParams.get("category");
+  setFilters((prev) => ({
+    ...prev,
+    categories: cat ? [cat] : [],
+  }));
+  setPage(1);
+}, [searchParams]);
 
   // Pre-select category from URL query param e.g. /products?category=Notebooks
   const initialCategory = searchParams.get("category");

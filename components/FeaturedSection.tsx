@@ -1,3 +1,5 @@
+"use client";
+import { motion } from "motion/react";
 import ProductGridCard from "@/components/ProductGridCard";
 import type { Product } from "@/types";
 
@@ -65,7 +67,12 @@ const FEATURED_PRODUCTS: Product[] = [
 export default function FeaturedSection() {
   return (
     <section className="bg-white py-16" id="featured">
-      <div className="max-w-300 mx-auto px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="max-w-300 mx-auto px-6"
+      >
         {/* Heading */}
         <div className="text-center mb-10">
           <h2 className="section-title">Featured Products</h2>
@@ -85,7 +92,7 @@ export default function FeaturedSection() {
           <button className="view-all-btn">View All</button>
           </a>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
