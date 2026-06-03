@@ -1,16 +1,35 @@
 export interface Product {
   id: number;
   image: string;
+  images: string[];
   name: string;
   price: string;
   priceValue: number;
+  originalPrice?: string;
   badge?: string;
   category: string;
   rating: number;
   reviewCount: number;
+  stockCount: number;
+  sku: string;
+  description: string;
+  details: { label: string; value: string }[];
+  reviews: Review[];
   inStock: boolean;
   tags: string[];
 }
+
+export interface Review {
+  id: number;
+  author: string;
+  avatar: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+  verified: boolean;
+}
+
 
 
 export interface Category {

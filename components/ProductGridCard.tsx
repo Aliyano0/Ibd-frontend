@@ -2,12 +2,12 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { fadeUp } from "@/lib/animationVariants";
-import {AddToCartButton, QuickAddButton, WishListButton }from "@/components/Buttons";
+import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types";
 import { StarRow } from "@/components/SVGs";
 
-// ─── Product Grid Card ────────────────────────────────────────
 export default function ProductGridCard({ product, index }: { product: Product; index: number }) {
   return (
     <motion.article
@@ -16,7 +16,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
       layout
       className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-gray-50">
+      <Link href={`/product/${product.id}`} className="relative aspect-4/3 overflow-hidden bg-gray-50 block">
         {product.badge && (
           <span className="absolute top-3 left-3 z-10 bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide">
             {product.badge}
@@ -40,11 +40,13 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           <QuickAddButton product={product} />
           <WishListButton product={product} type="grid" />
         </div>
-      </div>
+      </Link>
 
       <div className="p-4 flex flex-col gap-1.5 flex-1">
         <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">{product.category}</span>
-        <h3 className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug">{product.name}</h3>
+        <Link href={`/product/${product.id}`}>
+          <h3 className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>
+        </Link>
         <div className="flex items-center gap-1.5 mt-0.5">
           <StarRow rating={product.rating} size="sm" />
           <span className="font-jaldi text-xs text-gray-400">({product.reviewCount})</span>

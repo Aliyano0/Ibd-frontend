@@ -299,16 +299,20 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
+      className="bg-white w-[85vw] md:w-auto rounded-2xl p-4 shadow-sm border border-gray-100"
     >
       {/* Mobile layout */}
       <div className="flex gap-4 md:hidden">
         <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-gray-50">
-          <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
+          <Link href={`/product/${item.id}`} target="_blank">
+            <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
+          </Link>
         </div>
         <div className="flex-1 min-w-0">
           <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
-          <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
+          <Link href={`/product/${item.id}`} target="_blank">
+            <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
+          </Link>
           <p className="font-jaldi font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
@@ -331,12 +335,16 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center">
         {/* Product */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-gray-50">
-            <Image src={item.image} alt={item.name} fill className="object-cover" sizes="64px" />
+          <div className="relative w-18 h-18 rounded-xl overflow-hidden shrink-0 bg-gray-50">
+            <Link href={`/product/${item.id}`} target="_blank">
+              <Image src={item.image} alt={item.name} fill className="object-cover" sizes="72px" />
+            </Link>
           </div>
           <div className="min-w-0">
             <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
-            <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
+            <Link href={`/product/${item.id}`} target="_blank">
+              <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
+            </Link>
           </div>
         </div>
 

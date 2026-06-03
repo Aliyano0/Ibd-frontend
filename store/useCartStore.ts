@@ -11,25 +11,43 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface WishlistItem {
+  id: number;
+  name: string;
+  price: string;
+  priceValue: number;
+  image: string;
+  category: string;
+}
+
 interface CartStore {
+  // ── Cart ──────────────────────────────────────────
   items: CartItem[];
   isHydrated: boolean;
 
-  // Actions
   addItem: (item: Omit<CartItem, "quantity">) => void;
   removeItem: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
   setHydrated: () => void;
 
-  // Derived
   totalItems: () => number;
   subtotal: () => number;
+
+  // ── Wishlist ──────────────────────────────────────
+  wishlist: WishlistItem[];
+
+  addToWishlist: (item: WishlistItem) => void;
+  removeFromWishlist: (id: number) => void;
+  toggleWishlist: (item: WishlistItem) => void;
+  isWishlisted: (id: number) => boolean;
+  clearWishlist: () => void;
 }
 
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
+      // ── Cart state ────────────────────────────────
       items: [],
       isHydrated: false,
 
@@ -73,12 +91,43 @@ export const useCartStore = create<CartStore>()(
 
       subtotal: () =>
         get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0),
+
+      // ── Wishlist state ────────────────────────────
+      wishlist: [],
+
+      addToWishlist: (item) => {
+        set((state) => {
+          const exists = state.wishlist.some((w) => w.id === item.id);
+          if (exists) return state;
+          return { wishlist: [...state.wishlist, item] };
+        });
+      },
+
+      removeFromWishlist: (id) =>
+        set((state) => ({
+          wishlist: state.wishlist.filter((w) => w.id !== id),
+        })),
+
+      toggleWishlist: (item) => {
+        const wishlisted = get().wishlist.some((w) => w.id === item.id);
+        if (wishlisted) {
+          get().removeFromWishlist(item.id);
+        } else {
+          get().addToWishlist(item);
+        }
+      },
+
+      isWishlisted: (id) => get().wishlist.some((w) => w.id === id),
+
+      clearWishlist: () => set({ wishlist: [] }),
     }),
     {
       name: "ibd-cart",
       storage: createJSONStorage(() => localStorage),
-      // Only persist items, not derived/hydration state
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        wishlist: state.wishlist,
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();
       },
