@@ -9,7 +9,7 @@ import type { NavLink } from "@/types";
 const NAV_LINKS: NavLink[] = [
   { label: "Home",     href: "/" },
   { label: "Products", href: "/products" },
-  { label: "Orders",   href: "/orders" },
+  { label: "Orders",   href: "/user" },
   { label: "About us", href: "/about" },
 ];
 
@@ -75,11 +75,11 @@ export default function Header() {
 
             {/* Profile */}
             <Link
-              href="/profile"
+              href="/user"
               aria-label="Profile"
               className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60"
             >
-              <ProfileIcon fill={isNavActive("/profile") ? "#2d3473" : "#1a1a2e"} />
+              <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
             </Link>
           </nav>
 
@@ -138,13 +138,13 @@ export default function Header() {
 
                 {/* Profile */}
                 <Link
-                  href="/profile"
+                  href="/user"
                   className={`flex items-center gap-2.5 font-jacques text-base py-2.5 transition-colors duration-150 ${
-                    isNavActive("/profile") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                    isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
                   }`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <ProfileIcon fill={isNavActive("/profile") ? "#2d3473" : "#1a1a2e"} />
+                  <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
                   Profile
                 </Link>
               </div>

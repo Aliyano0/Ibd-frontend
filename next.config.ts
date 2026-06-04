@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "plus.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "oro-store.com",
+      },
     ],
   },  
   allowedDevOrigins: ['192.168.0.106'],

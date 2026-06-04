@@ -10,11 +10,11 @@ export interface Product {
   category: string;
   rating: number;
   reviewCount: number;
-  stockCount: number;
+  stockCount: number | null;
   sku: string;
   description: string;
   details: { label: string; value: string }[];
-  reviews: Review[];
+  reviews: Review[] | [];
   inStock: boolean;
   tags: string[];
 }
