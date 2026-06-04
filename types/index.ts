@@ -10,7 +10,7 @@ export interface Product {
   category: string;
   rating: number;
   reviewCount: number;
-  stockCount: number | null;
+  stockCount: number | undefined;
   sku: string;
   description: string;
   details: { label: string; value: string }[];

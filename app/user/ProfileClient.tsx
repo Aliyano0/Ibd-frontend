@@ -673,7 +673,7 @@ function AddProductForm({ onAdded }: { onAdded: () => void }) {
       images: [form.image || "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&fit=crop"],
       sku: form.sku,
       inStock: form.inStock,
-      stockCount: form.stockCount ? Number(form.stockCount) : null,
+      stockCount: form.stockCount ? Number(form.stockCount) : undefined,
       rating: 0,
       reviewCount: 0,
       tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
