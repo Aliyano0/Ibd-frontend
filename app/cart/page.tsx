@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -257,14 +257,15 @@ function CartContent() {
                   />
                 </div>
               </div>
-
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                className="w-full mt-5 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
-              >
-                <LockIcon className="w-4 h-4" />
-                Proceed to Checkout
-              </motion.button>
+              <Link href="/checkout" className="w-full mt-5">
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full mt-5 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
+                  >
+                  <LockIcon className="w-4 h-4" />
+                  Proceed to Checkout
+                </motion.button>
+              </Link>
 
               {/* Trust badges */}
               <div className="flex items-center justify-center gap-4 mt-4">

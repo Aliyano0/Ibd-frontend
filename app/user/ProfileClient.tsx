@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Order, useUserStore, type InventoryProduct } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { PRODUCTS, CATEGORIES } from "@/lib/products";
+import { AddToCartButton, WishListButton } from "@/components/Buttons";
 
 // ── Tab type ───────────────────────────────────────────────────
 type Tab = "profile" | "orders" | "wishlist" | "settings" | "admin";
@@ -204,6 +205,7 @@ function ProfileTab() {
 // ─── Orders Tab ───────────────────────────────────────────────
 function OrdersTab() {
   const { orders } = useUserStore();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   if (orders.length === 0) {
     return (
@@ -219,37 +221,224 @@ function OrdersTab() {
   return (
     <div className="space-y-4">
       {orders.map((order) => (
-        <div key={order.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-          <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
-            <div>
-              <p className="font-jaldi font-bold text-base text-ibd-dark">{order.id}</p>
-              <p className="font-jaldi text-xs text-gray-400">{order.date}</p>
-            </div>
-            <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${STATUS_STYLES[order.status]}`}>
-              {order.status}
-            </span>
-          </div>
-          <div className="space-y-2 border-t border-gray-50 pt-3">
-            {order.items.map((item, i) => (
-              <div key={i} className="flex items-center justify-between">
-                <span className="font-jaldi text-sm text-gray-600">{item.name} × {item.qty}</span>
-                <span className="font-jaldi text-sm font-bold text-ibd-dark">{item.price}</span>
+        <div key={order.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          {/* ── Order header ── */}
+          <div className="p-5">
+            <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
+              <div>
+                <p className="font-jaldi font-bold text-base text-ibd-dark">{order.id}</p>
+                <p className="font-jaldi text-xs text-gray-400">{order.date}</p>
               </div>
-            ))}
+              <div className="flex items-center gap-3">
+                <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${STATUS_STYLES[order.status]}`}>
+                  {order.status}
+                </span>
+                <button
+                  onClick={() => setExpandedId(expandedId === order.id ? null : order.id)}
+                  className="flex items-center gap-1.5 font-jaldi text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+                >
+                  {expandedId === order.id ? "Hide" : "Track Order"}
+                  <svg
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${expandedId === order.id ? "rotate-180" : ""}`}
+                    fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2 border-t border-gray-50 pt-3">
+              {order.items.map((item, i) => (
+                <div key={i} className="flex items-center justify-between">
+                  <span className="font-jaldi text-sm text-gray-600">{item.name} × {item.qty}</span>
+                  <span className="font-jaldi text-sm font-bold text-ibd-dark">{item.price}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+              <span className="font-jaldi font-bold text-sm text-gray-500">Total</span>
+              <span className="font-jaldi font-bold text-base text-ibd-navy">{order.total}</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-            <span className="font-jaldi font-bold text-sm text-gray-500">Total</span>
-            <span className="font-jaldi font-bold text-base text-ibd-navy">{order.total}</span>
-          </div>
+
+          {/* ── Tracking timeline ── */}
+          <AnimatePresence initial={false}>
+            {expandedId === order.id && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.28, ease: "easeInOut" as const }}
+                className="overflow-hidden"
+              >
+                <OrderTracking order={order} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       ))}
     </div>
   );
 }
 
+// ── Order Tracking Timeline ────────────────────────────────────
+function OrderTracking({ order }: { order: Order }) {
+  type TrackingStage = "Processing" | "Confirmed" | "Shipped" | "Out for Delivery" | "Delivered";
+
+  const STAGES: TrackingStage[] = [
+    "Processing",
+    "Confirmed",
+    "Shipped",
+    "Out for Delivery",
+    "Delivered",
+  ];
+
+  const STAGE_ICONS: Record<TrackingStage, string> = {
+    "Processing":       "M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z",
+    "Confirmed":        "M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z",
+    "Shipped":          "M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12",
+    "Out for Delivery": "M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z",
+    "Delivered":        "M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
+  };
+
+  // Mock timestamps based on order date
+  const STAGE_TIMES: Record<TrackingStage, string> = {
+    "Processing":       `${order.date}, 9:00 AM`,
+    "Confirmed":        `${order.date}, 9:45 AM`,
+    "Shipped":          order.status === "Processing" ? "" : `${order.date}, 2:30 PM`,
+    "Out for Delivery": order.status === "Delivered"  ? `${order.date}, 8:00 AM` : "",
+    "Delivered":        order.status === "Delivered"  ? `${order.date}, 11:22 AM` : "",
+  };
+
+  // Which stage index is currently active
+  const statusToStageIndex: Record<Order["status"], number> = {
+    Processing: 0,
+    Shipped:    2,
+    Delivered:  4,
+    Cancelled:  -1,
+  };
+
+  const activeIndex = statusToStageIndex[order.status];
+
+  // Cancelled state
+  if (order.status === "Cancelled") {
+    return (
+      <div className="px-6 pb-6 pt-2 border-t border-gray-100">
+        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-xl">
+          <svg className="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <div>
+            <p className="font-jaldi font-bold text-sm text-red-700">Order Cancelled</p>
+            <p className="font-jaldi text-xs text-red-500 mt-0.5">This order was cancelled. If you were charged, a refund will be processed within 5–7 business days.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-6 pb-6 pt-2 border-t border-gray-100 bg-ibd-cream/40">
+      <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-5">Order Tracking</p>
+
+      {/* Estimated delivery */}
+      {order.status !== "Delivered" && (
+        <div className="mb-5 p-3.5 bg-white border border-gray-100 rounded-xl flex items-center gap-3">
+          <svg className="w-5 h-5 text-ibd-navy shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
+          </svg>
+          <div>
+            <p className="font-jaldi text-xs text-gray-400">Estimated Delivery</p>
+            <p className="font-jaldi font-bold text-sm text-ibd-dark">
+              {order.status === "Processing" ? "Within 7 business days" : "Within 2–3 business days"}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Timeline */}
+      <div className="relative">
+        {STAGES.map((stage, i) => {
+          const isDone    = i <= activeIndex;
+          const isActive  = i === activeIndex;
+          const isFuture  = i > activeIndex;
+          const isLast    = i === STAGES.length - 1;
+
+          return (
+            <div key={stage} className="relative flex gap-4">
+              {/* Vertical line */}
+              {!isLast && (
+                <div className="absolute left-4.25 top-9 bottom-0 w-0.5 z-0">
+                  <div className="h-full bg-gray-100" />
+                  {isDone && !isActive && (
+                    <motion.div
+                      initial={{ height: 0 }}
+                      animate={{ height: "100%" }}
+                      transition={{ duration: 0.4, delay: i * 0.1, ease: "easeOut" as const }}
+                      className="absolute top-0 left-0 right-0 bg-ibd-navy rounded-full"
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Icon circle */}
+              <div className="relative z-10 shrink-0">
+                <motion.div
+                  initial={isActive ? { scale: 0.8 } : false}
+                  animate={isActive ? { scale: [1, 1.08, 1] } : {}}
+                  transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 2 }}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
+                    isActive  ? "bg-ibd-navy border-ibd-navy shadow-lg shadow-ibd-navy/20" :
+                    isDone    ? "bg-ibd-navy border-ibd-navy" :
+                                "bg-white border-gray-200"
+                  }`}
+                >
+                  {isDone && !isActive ? (
+                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  ) : (
+                    <svg className={`w-4 h-4 ${isActive ? "text-white" : "text-gray-300"}`} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d={STAGE_ICONS[stage]} />
+                    </svg>
+                  )}
+                </motion.div>
+              </div>
+
+              {/* Stage info */}
+              <div className={`pb-6 flex-1 min-w-0 ${isLast ? "pb-0" : ""}`}>
+                <p className={`font-jaldi font-bold text-sm leading-none mt-2 ${
+                  isActive ? "text-ibd-navy" : isDone ? "text-ibd-dark" : "text-gray-300"
+                }`}>
+                  {stage}
+                  {isActive && (
+                    <span className="ml-2 font-jaldi font-bold text-[0.6rem] uppercase tracking-widest text-white bg-ibd-navy px-2 py-0.5 rounded-full">
+                      Current
+                    </span>
+                  )}
+                </p>
+                {STAGE_TIMES[stage] && (
+                  <p className={`font-jaldi text-xs mt-1 ${isDone ? "text-gray-400" : "text-gray-200"}`}>
+                    {STAGE_TIMES[stage]}
+                  </p>
+                )}
+                {isFuture && (
+                  <p className="font-jaldi text-xs text-gray-300 mt-1">Pending</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ─── Wishlist Tab ─────────────────────────────────────────────
 function WishlistTab() {
-  const { wishlist, removeFromWishlist, addItem } = useCartStore();
+  const { wishlist, addItem } = useCartStore();
 
   if (wishlist.length === 0) {
     return (
@@ -285,22 +474,8 @@ function WishlistTab() {
                 <p className="font-jaldi font-bold text-ibd-navy text-sm mt-0.5">{item.price}</p>
               </div>
               <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    addItem({ id: item.id, name: item.name, price: item.price, priceValue: item.priceValue, image: item.image, category: item.category });
-                  }}
-                  className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors"
-                >
-                  Add to Cart
-                </button>
-                <button
-                  onClick={() => removeFromWishlist(item.id)}
-                  className="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-xl text-gray-400 hover:text-red-500 hover:border-red-200 transition-all"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                <AddToCartButton  product={item} type="profileWishlist" />
+                <WishListButton  product={item} type="profileWishlist" />
               </div>
             </div>
           </motion.div>
@@ -772,17 +947,43 @@ function AddProductForm({ onAdded }: { onAdded: () => void }) {
   );
 }
 
-// ── Admin Orders ───────────────────────────────────────────────
+// ── Admin Orders (replace your existing AdminOrders function) ──
 function AdminOrders({ orders }: { orders: Order[] }) {
+  const { updateOrderStatus } = useUserStore();
   const [filter, setFilter] = useState<string>("All");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const statuses = ["All", "Processing", "Shipped", "Delivered", "Cancelled"];
+  const orderStatuses: Order["status"][] = ["Processing", "Shipped", "Delivered", "Cancelled"];
 
   const filtered = filter === "All" ? orders : orders.filter((o: Order) => o.status === filter);
+
+  const handleStatusChange = (id: string, status: Order["status"]) => {
+    setUpdatingId(id);
+    // Simulate brief async update
+    setTimeout(() => {
+      updateOrderStatus(id, status);
+      setUpdatingId(null);
+    }, 400);
+  };
+
+  const STATUS_STYLES: Record<string, string> = {
+    Delivered:  "bg-green-50 text-green-700 border-green-200",
+    Shipped:    "bg-blue-50 text-blue-700 border-blue-200",
+    Processing: "bg-amber-50 text-amber-700 border-amber-200",
+    Cancelled:  "bg-red-50 text-red-700 border-red-200",
+  };
+
+  const STATUS_DOT: Record<string, string> = {
+    Delivered:  "bg-green-500",
+    Shipped:    "bg-blue-500",
+    Processing: "bg-amber-500",
+    Cancelled:  "bg-red-500",
+  };
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       {/* Status filter pills */}
-      <div className="p-4 border-b border-gray-100 flex gap-2 overflow-x-auto">
+      <div className="p-4 border-b border-gray-100 flex flex-wrap gap-2">
         {statuses.map((s) => (
           <button
             key={s}
@@ -801,29 +1002,64 @@ function AdminOrders({ orders }: { orders: Order[] }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Desktop table */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-100">
-              {["Order ID", "Date", "Items", "Total", "Status"].map((h) => (
+              {["Order ID", "Date", "Items", "Total", "Status", "Change Status"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {filtered.map((order: Order) => (
-              <tr key={order.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-dark">{order.id}</td>
-                <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{order.date}</td>
-                <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{order.items.length} item{order.items.length !== 1 ? "s" : ""}</td>
-                <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">{order.total}</td>
-                <td className="px-4 py-3">
-                  <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${STATUS_STYLES[order.status]}`}>
-                    {order.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            <AnimatePresence initial={false}>
+              {filtered.map((order: Order) => (
+                <motion.tr
+                  key={order.id}
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
+                >
+                  <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-dark">{order.id}</td>
+                  <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{order.date}</td>
+                  <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{order.items.length} item{order.items.length !== 1 ? "s" : ""}</td>
+                  <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">{order.total}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center gap-1.5 font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${STATUS_STYLES[order.status]}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[order.status]}`} />
+                      {order.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="relative flex items-center gap-2">
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value as Order["status"])}
+                        disabled={updatingId === order.id}
+                        className="pl-3 pr-8 py-1.5 border border-gray-200 rounded-xl font-jaldi text-xs text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed appearance-none bg-white"
+                      >
+                        {orderStatuses.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                      {/* Custom chevron */}
+                      <svg className="absolute right-2.5 w-3 h-3 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                      {/* Spinner while updating */}
+                      {updatingId === order.id && (
+                        <svg className="w-4 h-4 text-ibd-navy animate-spin shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                      )}
+                    </div>
+                  </td>
+                </motion.tr>
+              ))}
+            </AnimatePresence>
           </tbody>
         </table>
         {filtered.length === 0 && (
@@ -831,6 +1067,68 @@ function AdminOrders({ orders }: { orders: Order[] }) {
             <p className="font-jaldi text-sm text-gray-400">No orders with this status.</p>
           </div>
         )}
+      </div>
+
+      {/* Mobile cards */}
+      <div className="md:hidden divide-y divide-gray-50">
+        <AnimatePresence initial={false}>
+          {filtered.map((order: Order) => (
+            <motion.div
+              key={order.id}
+              layout
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-jaldi font-bold text-sm text-ibd-dark">{order.id}</p>
+                  <p className="font-jaldi text-xs text-gray-400">{order.date} · {order.total}</p>
+                  <p className="font-jaldi text-xs text-gray-400 mt-0.5">{order.items.length} item{order.items.length !== 1 ? "s" : ""}</p>
+                </div>
+                <span className={`inline-flex items-center gap-1.5 font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${STATUS_STYLES[order.status]}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[order.status]}`} />
+                  {order.status}
+                </span>
+              </div>
+
+              {/* Status changer */}
+              <div className="flex items-center gap-2">
+                <span className="font-jaldi text-xs text-gray-400 shrink-0">Change status:</span>
+                <div className="relative flex items-center gap-2 flex-1">
+                  <select
+                    value={order.status}
+                    onChange={(e) => handleStatusChange(order.id, e.target.value as Order["status"])}
+                    disabled={updatingId === order.id}
+                    className="flex-1 pl-3 pr-8 py-2 border border-gray-200 rounded-xl font-jaldi text-xs text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy cursor-pointer transition-all disabled:opacity-50 appearance-none bg-white"
+                  >
+                    {orderStatuses.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  <svg className="absolute right-2.5 w-3 h-3 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                  {updatingId === order.id && (
+                    <svg className="w-4 h-4 text-ibd-navy animate-spin shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {filtered.length === 0 && (
+          <div className="py-12 text-center">
+            <p className="font-jaldi text-sm text-gray-400">No orders with this status.</p>
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 py-3 border-t border-gray-100">
+        <p className="font-jaldi text-xs text-gray-400">{filtered.length} of {orders.length} orders</p>
       </div>
     </div>
   );

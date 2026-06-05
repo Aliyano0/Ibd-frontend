@@ -30,15 +30,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 export default function ProductsPageClient() {
   const searchParams = useSearchParams();
-  useEffect(() => {
-  const cat = searchParams.get("category");
-  setFilters((prev) => ({
-    ...prev,
-    categories: cat ? [cat] : [],
-  }));
-  setPage(1);
-}, [searchParams]);
-
+  
   // Pre-select category from URL query param e.g. /products?category=Notebooks
   const initialCategory = searchParams.get("category");
   const [filters, setFilters] = useState<FilterState>({
@@ -48,7 +40,20 @@ export default function ProductsPageClient() {
   const [page, setPage] = useState(1);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-
+  
+  // Sync category filter whenever the ?category= URL param changes
+  // (e.g. clicking a different category in the navbar while already on /products)
+  useEffect(() => {
+    const cat    = searchParams.get("category");
+    const search = searchParams.get("search");
+    setFilters((prev) => ({
+      ...prev,
+      categories: cat ? [cat] : [],
+      search: search ?? "",
+    }));
+    setPage(1);
+  }, [searchParams]);
+  
   // ── Filter + sort logic ──────────────────────────────────────
   const filtered = useMemo(() => {
     let result = [...PRODUCTS];

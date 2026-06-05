@@ -22,7 +22,7 @@ export interface Order {
 }
 
 export type InventoryProduct = Omit<Product, "reviews" | "details"> & {
-  reviews: Review[] | []; 
+  reviews: Review[] | [];
   details: { label: string; value: string }[];
 };
 
@@ -41,6 +41,7 @@ interface UserStore {
   updateProduct: (id: number, data: Partial<InventoryProduct>) => void;
   deleteProduct: (id: number) => void;
   toggleStock: (id: number) => void;
+  updateOrderStatus: (id: string, status: Order["status"]) => void;
 }
 
 // ── Mock orders ───────────────────────────────────────────────
@@ -118,6 +119,13 @@ export const useUserStore = create<UserStore>()(
             p.id === id ? { ...p, inStock: !p.inStock } : p
           ),
         })),
+
+      updateOrderStatus: (id, status) =>
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.id === id ? { ...o, status } : o
+          ),
+        })),
     }),
     {
       name: "ibd-user",
@@ -125,6 +133,7 @@ export const useUserStore = create<UserStore>()(
       partialize: (state) => ({
         profile: state.profile,
         inventory: state.inventory,
+        orders: state.orders,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();

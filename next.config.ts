@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "oro-store.com",
       },
+      {
+        protocol: "https",
+        hostname: "www.prisma.io",
+      },
     ],
   },  
   allowedDevOrigins: ['192.168.0.106'],

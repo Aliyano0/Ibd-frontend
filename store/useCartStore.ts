@@ -1,3 +1,4 @@
+import { Product } from "@/types";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
@@ -11,14 +12,14 @@ export interface CartItem {
   quantity: number;
 }
 
-export interface WishlistItem {
-  id: number;
-  name: string;
-  price: string;
-  priceValue: number;
-  image: string;
-  category: string;
-}
+// export interface WishlistItem {
+//   id: number;
+//   name: string;
+//   price: string;
+//   priceValue: number;
+//   image: string;
+//   category: string;
+// }
 
 interface CartStore {
   // ── Cart ──────────────────────────────────────────
@@ -35,11 +36,11 @@ interface CartStore {
   subtotal: () => number;
 
   // ── Wishlist ──────────────────────────────────────
-  wishlist: WishlistItem[];
+  wishlist: Product[];
 
-  addToWishlist: (item: WishlistItem) => void;
+  addToWishlist: (item: Product) => void;
   removeFromWishlist: (id: number) => void;
-  toggleWishlist: (item: WishlistItem) => void;
+  toggleWishlist: (item: Product) => void;
   isWishlisted: (id: number) => boolean;
   clearWishlist: () => void;
 }

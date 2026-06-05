@@ -1,0 +1,706 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
+import { useCartStore } from "@/store/useCartStore";
+import { useUserStore } from "@/store/userStore";
+
+// ── Types ──────────────────────────────────────────────────────
+type Step = "shipping" | "payment" | "review";
+
+interface ShippingForm {
+  fullName: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  saveAddress: boolean;
+}
+
+interface PaymentForm {
+  method: "card" | "cod" | "easypaisa" | "jazzcash";
+  cardNumber: string;
+  cardName: string;
+  expiry: string;
+  cvv: string;
+  mobileNumber: string;
+}
+
+// ── Constants ─────────────────────────────────────────────────
+const SHIPPING_OPTIONS = [
+  { id: "standard",  label: "Standard Delivery", duration: "5–7 business days", price: 0 },
+  { id: "express",   label: "Express Delivery",   duration: "2–3 business days", price: 150 },
+  { id: "overnight", label: "Overnight Delivery", duration: "Next business day",  price: 350 },
+] as const;
+
+type ShippingId = (typeof SHIPPING_OPTIONS)[number]["id"];
+
+const PROMO_CODES: Record<string, number> = {
+  IBD10: 10, SAVE20: 20, WELCOME15: 15,
+};
+
+const PROVINCES = [
+  "Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan",
+  "Islamabad Capital Territory", "Azad Kashmir", "Gilgit-Baltistan",
+];
+
+const STEPS: { id: Step; label: string; num: number }[] = [
+  { id: "shipping", label: "Shipping",  num: 1 },
+  { id: "payment",  label: "Payment",   num: 2 },
+  { id: "review",   label: "Review",    num: 3 },
+];
+
+// ── Shared styles ─────────────────────────────────────────────
+const inputCls = (err?: string) =>
+  `w-full px-4 py-2.5 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+    err
+      ? "border-red-300 focus:ring-red-200 focus:border-red-400"
+      : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+  }`;
+const labelCls = "block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.28, ease: "easeOut" as const } },
+  exit:   { opacity: 0, y: -10, transition: { duration: 0.18 } },
+};
+
+// ─────────────────────────────────────────────────────────────
+export default function CheckoutClient() {
+  const router = useRouter();
+  const { items, subtotal, clearCart, isHydrated } = useCartStore();
+  const { profile, orders } = useUserStore();
+
+  const [step, setStep]               = useState<Step>("shipping");
+  const [shippingId, setShippingId]   = useState<ShippingId>("standard");
+  const [promoInput, setPromoInput]   = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [promoError, setPromoError]   = useState("");
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [placing, setPlacing]         = useState(false);
+  const [placed, setPlaced]           = useState(false);
+  const [orderId, setOrderId]         = useState("");
+
+  // Pre-fill from profile
+  const [shipping, setShipping] = useState<ShippingForm>({
+    fullName: profile.name,
+    email:    profile.email,
+    phone:    profile.phone,
+    address:  profile.address,
+    city:     profile.city,
+    province: "Sindh",
+    postalCode: "",
+    saveAddress: true,
+  });
+
+  const [payment, setPayment] = useState<PaymentForm>({
+    method: "card",
+    cardNumber: "", cardName: "", expiry: "", cvv: "",
+    mobileNumber: "",
+  });
+
+  const [shippingErrors, setShippingErrors] = useState<Partial<ShippingForm>>({});
+  const [paymentErrors,  setPaymentErrors]  = useState<Partial<PaymentForm>>({});
+
+  // Redirect if cart is empty (after hydration)
+  useEffect(() => {
+    if (isHydrated && items.length === 0 && !placed) {
+      router.push("/cart");
+    }
+  }, [isHydrated, items, placed, router]);
+
+  // ── Derived totals ─────────────────────────────────────────
+  const shippingCost = SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.price ?? 0;
+  const discount     = appliedPromo ? Math.round(subtotal() * (PROMO_CODES[appliedPromo] / 100)) : 0;
+  const total        = subtotal() + shippingCost - discount;
+
+  // ── Validation ────────────────────────────────────────────
+  const validateShipping = () => {
+    const e: Partial<ShippingForm> = {};
+    if (!shipping.fullName.trim())  (e as any).fullName  = "Required";
+    if (!shipping.email.trim())     (e as any).email     = "Required";
+    if (!shipping.phone.trim())     (e as any).phone     = "Required";
+    if (!shipping.address.trim())   (e as any).address   = "Required";
+    if (!shipping.city.trim())      (e as any).city      = "Required";
+    if (!shipping.postalCode.trim())(e as any).postalCode = "Required";
+    setShippingErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const validatePayment = () => {
+    const e: Partial<PaymentForm> = {};
+    if (payment.method === "card") {
+      if (!payment.cardNumber.trim() || payment.cardNumber.replace(/\s/g, "").length < 16)
+        (e as any).cardNumber = "Enter a valid 16-digit card number";
+      if (!payment.cardName.trim())
+        (e as any).cardName = "Required";
+      if (!payment.expiry.trim() || !/^\d{2}\/\d{2}$/.test(payment.expiry))
+        (e as any).expiry = "Use MM/YY format";
+      if (!payment.cvv.trim() || payment.cvv.length < 3)
+        (e as any).cvv = "Enter valid CVV";
+    }
+    if (payment.method === "easypaisa" || payment.method === "jazzcash") {
+      if (!payment.mobileNumber.trim())
+        (e as any).mobileNumber = "Mobile number required";
+    }
+    setPaymentErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleShippingNext = () => {
+    if (validateShipping()) setStep("payment");
+  };
+
+  const handlePaymentNext = () => {
+    if (validatePayment()) setStep("review");
+  };
+
+  // ── Place order ───────────────────────────────────────────
+  const handlePlaceOrder = () => {
+    setPlacing(true);
+    // Mock API delay
+    setTimeout(() => {
+      const id = `IBD-${Date.now().toString().slice(-6)}`;
+      setOrderId(id);
+      clearCart();
+      setPlacing(false);
+      setPlaced(true);
+    }, 1800);
+  };
+
+  // ── Promo ─────────────────────────────────────────────────
+  const applyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoLoading(true);
+    setPromoError("");
+    setTimeout(() => {
+      if (PROMO_CODES[code]) {
+        setAppliedPromo(code);
+        setPromoInput("");
+      } else {
+        setPromoError("Invalid code. Try IBD10, SAVE20, or WELCOME15.");
+      }
+      setPromoLoading(false);
+    }, 600);
+  };
+
+  // ── Format card number ────────────────────────────────────
+  const formatCard = (val: string) =>
+    val.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+
+  const formatExpiry = (val: string) => {
+    const digits = val.replace(/\D/g, "").slice(0, 4);
+    return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+  };
+
+  // ── Order success screen ──────────────────────────────────
+  if (placed) {
+    return <OrderSuccess orderId={orderId} total={`Rs. ${total.toLocaleString()}`} email={shipping.email} />;
+  }
+
+  if (!isHydrated) return null;
+
+  return (
+    <div className="min-h-screen bg-ibd-cream">
+      {/* ── Banner ── */}
+      <div className="bg-ibd-navy py-10">
+        <div className="max-w-300 mx-auto px-6">
+          <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
+            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <span>/</span>
+            <Link href="/cart" className="hover:text-white transition-colors">Cart</Link>
+            <span>/</span>
+            <span className="text-white">Checkout</span>
+          </nav>
+          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase mb-5">
+            Checkout
+          </h1>
+
+          {/* Step indicator */}
+          <div className="flex items-center gap-0">
+            {STEPS.map((s, i) => {
+              const isActive   = s.id === step;
+              const isDone     = STEPS.findIndex((x) => x.id === step) > i;
+              return (
+                <div key={s.id} className="flex items-center">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center font-jaldi font-bold text-xs transition-all duration-300 ${
+                      isDone   ? "bg-green-400 text-white" :
+                      isActive ? "bg-white text-ibd-navy" :
+                                 "bg-white/20 text-white/60"
+                    }`}>
+                      {isDone
+                        ? <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                        : s.num}
+                    </div>
+                    <span className={`font-jaldi text-xs font-bold hidden sm:block ${isActive ? "text-white" : "text-white/50"}`}>
+                      {s.label}
+                    </span>
+                  </div>
+                  {i < STEPS.length - 1 && (
+                    <div className={`w-12 sm:w-20 h-0.5 mx-3 rounded-full transition-all duration-300 ${isDone ? "bg-green-400" : "bg-white/20"}`} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Body ── */}
+      <div className="max-w-300 mx-auto px-6 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
+
+          {/* ── Left: Steps ── */}
+          <div>
+            <AnimatePresence mode="wait">
+
+              {/* ── Step 1: Shipping ── */}
+              {step === "shipping" && (
+                <motion.div key="shipping" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-5">
+                  {/* Delivery address */}
+                  <div className={sectionCls}>
+                    <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
+                      <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      Delivery Address
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Field label="Full Name" error={(shippingErrors as any).fullName}>
+                        <input value={shipping.fullName} onChange={(e) => setShipping({ ...shipping, fullName: e.target.value })} placeholder="Ayesha Khan" className={inputCls((shippingErrors as any).fullName)} />
+                      </Field>
+                      <Field label="Email" error={(shippingErrors as any).email}>
+                        <input type="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })} placeholder="you@example.com" className={inputCls((shippingErrors as any).email)} />
+                      </Field>
+                      <Field label="Phone" error={(shippingErrors as any).phone}>
+                        <input type="tel" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })} placeholder="+92 300 000 0000" className={inputCls((shippingErrors as any).phone)} />
+                      </Field>
+                      <Field label="Postal Code" error={(shippingErrors as any).postalCode}>
+                        <input value={shipping.postalCode} onChange={(e) => setShipping({ ...shipping, postalCode: e.target.value })} placeholder="75600" className={inputCls((shippingErrors as any).postalCode)} />
+                      </Field>
+                      <Field label="Street Address" error={(shippingErrors as any).address} className="sm:col-span-2">
+                        <input value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} placeholder="House/Flat No., Street, Area" className={inputCls((shippingErrors as any).address)} />
+                      </Field>
+                      <Field label="City" error={(shippingErrors as any).city}>
+                        <input value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} placeholder="Karachi" className={inputCls((shippingErrors as any).city)} />
+                      </Field>
+                      <Field label="Province">
+                        <select value={shipping.province} onChange={(e) => setShipping({ ...shipping, province: e.target.value })} className={inputCls()}>
+                          {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+                        </select>
+                      </Field>
+                    </div>
+                    <label className="flex items-center gap-2.5 mt-4 cursor-pointer">
+                      <div onClick={() => setShipping({ ...shipping, saveAddress: !shipping.saveAddress })}
+                        className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${shipping.saveAddress ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"}`}>
+                        {shipping.saveAddress && <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>}
+                      </div>
+                      <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
+                    </label>
+                  </div>
+
+                  {/* Shipping method */}
+                  <div className={sectionCls}>
+                    <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
+                      <StepIcon d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                      Shipping Method
+                    </h2>
+                    <div className="space-y-2.5">
+                      {SHIPPING_OPTIONS.map((opt) => (
+                        <label key={opt.id} onClick={() => setShippingId(opt.id)}
+                          className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${shippingId === opt.id ? "border-ibd-navy bg-ibd-navy/5" : "border-gray-100 hover:border-gray-200"}`}>
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"}`}>
+                            {shippingId === opt.id && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                              <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.label}</span>
+                              <span className="font-jaldi font-bold text-sm text-ibd-navy">{opt.price === 0 ? "Free" : `Rs. ${opt.price}`}</span>
+                            </div>
+                            <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={handleShippingNext}
+                      className="btn-primary flex items-center gap-2">
+                      Continue to Payment
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* ── Step 2: Payment ── */}
+              {step === "payment" && (
+                <motion.div key="payment" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-5">
+                  <div className={sectionCls}>
+                    <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
+                      <StepIcon d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                      Payment Method
+                    </h2>
+
+                    {/* Method tabs */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+                      {(["card", "cod", "easypaisa", "jazzcash"] as const).map((m) => {
+                        const labels: Record<string, string> = { card: "Credit / Debit", cod: "Cash on Delivery", easypaisa: "Easypaisa", jazzcash: "JazzCash" };
+                        const icons: Record<string, string> = {
+                          card:      "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z",
+                          cod:       "M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z",
+                          easypaisa: "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3",
+                          jazzcash:  "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3",
+                        };
+                        return (
+                          <button key={m} onClick={() => setPayment({ ...payment, method: m })}
+                            className={`p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all duration-200 ${payment.method === m ? "border-ibd-navy bg-ibd-navy/5" : "border-gray-100 hover:border-gray-200"}`}>
+                            <svg className={`w-5 h-5 ${payment.method === m ? "text-ibd-navy" : "text-gray-400"}`} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d={icons[m]} />
+                            </svg>
+                            <span className={`font-jaldi font-bold text-[0.65rem] text-center leading-tight ${payment.method === m ? "text-ibd-navy" : "text-gray-500"}`}>{labels[m]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <AnimatePresence mode="wait">
+                      {/* Card fields */}
+                      {payment.method === "card" && (
+                        <motion.div key="card" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-4">
+                          <Field label="Card Number" error={(paymentErrors as any).cardNumber}>
+                            <input value={payment.cardNumber}
+                              onChange={(e) => setPayment({ ...payment, cardNumber: formatCard(e.target.value) })}
+                              placeholder="1234 5678 9012 3456" maxLength={19}
+                              className={inputCls((paymentErrors as any).cardNumber)} />
+                          </Field>
+                          <Field label="Cardholder Name" error={(paymentErrors as any).cardName}>
+                            <input value={payment.cardName}
+                              onChange={(e) => setPayment({ ...payment, cardName: e.target.value })}
+                              placeholder="Ayesha Khan"
+                              className={inputCls((paymentErrors as any).cardName)} />
+                          </Field>
+                          <div className="grid grid-cols-2 gap-4">
+                            <Field label="Expiry Date" error={(paymentErrors as any).expiry}>
+                              <input value={payment.expiry}
+                                onChange={(e) => setPayment({ ...payment, expiry: formatExpiry(e.target.value) })}
+                                placeholder="MM/YY" maxLength={5}
+                                className={inputCls((paymentErrors as any).expiry)} />
+                            </Field>
+                            <Field label="CVV" error={(paymentErrors as any).cvv}>
+                              <input value={payment.cvv}
+                                onChange={(e) => setPayment({ ...payment, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                                placeholder="123" maxLength={4} type="password"
+                                className={inputCls((paymentErrors as any).cvv)} />
+                            </Field>
+                          </div>
+                          <div className="flex items-center gap-2 mt-1 p-3 bg-green-50 border border-green-100 rounded-xl">
+                            <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                            </svg>
+                            <span className="font-jaldi text-xs text-green-700">Your payment is secured with 256-bit SSL encryption. Card details are never stored.</span>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {/* COD */}
+                      {payment.method === "cod" && (
+                        <motion.div key="cod" variants={fadeUp} initial="hidden" animate="visible" exit="exit"
+                          className="p-5 bg-amber-50 border border-amber-100 rounded-xl flex items-start gap-3">
+                          <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                          </svg>
+                          <div>
+                            <p className="font-jaldi font-bold text-sm text-amber-800">Cash on Delivery</p>
+                            <p className="font-jaldi text-sm text-amber-700 mt-1">Pay in cash when your order arrives. Please have the exact amount ready — <span className="font-bold">Rs. {total.toLocaleString()}</span>.</p>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {/* Easypaisa / JazzCash */}
+                      {(payment.method === "easypaisa" || payment.method === "jazzcash") && (
+                        <motion.div key="mobile" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-4">
+                          <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                            <p className="font-jaldi text-sm text-blue-700">
+                              Enter your {payment.method === "easypaisa" ? "Easypaisa" : "JazzCash"} registered mobile number. You'll receive a payment request on your app.
+                            </p>
+                          </div>
+                          <Field label="Mobile Number" error={(paymentErrors as any).mobileNumber}>
+                            <input value={payment.mobileNumber}
+                              onChange={(e) => setPayment({ ...payment, mobileNumber: e.target.value })}
+                              placeholder="+92 300 000 0000" type="tel"
+                              className={inputCls((paymentErrors as any).mobileNumber)} />
+                          </Field>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <button onClick={() => setStep("shipping")} className="flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                      Back to Shipping
+                    </button>
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={handlePaymentNext}
+                      className="btn-primary flex items-center gap-2">
+                      Review Order
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* ── Step 3: Review ── */}
+              {step === "review" && (
+                <motion.div key="review" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-5">
+                  {/* Shipping summary */}
+                  <div className={sectionCls}>
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+                        <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                        Shipping Details
+                      </h2>
+                      <button onClick={() => setStep("shipping")} className="font-jaldi text-xs text-ibd-navy hover:underline">Edit</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                      {[
+                        ["Name",     shipping.fullName],
+                        ["Email",    shipping.email],
+                        ["Phone",    shipping.phone],
+                        ["City",     `${shipping.city}, ${shipping.province}`],
+                        ["Address",  shipping.address],
+                        ["Method",   SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.label ?? ""],
+                      ].map(([k, v]) => (
+                        <div key={k} className={k === "Address" || k === "Method" ? "col-span-2" : ""}>
+                          <p className="font-jaldi font-bold text-xs text-gray-400 uppercase tracking-wider">{k}</p>
+                          <p className="font-jaldi text-sm text-ibd-dark">{v}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Payment summary */}
+                  <div className={sectionCls}>
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+                        <StepIcon d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                        Payment
+                      </h2>
+                      <button onClick={() => setStep("payment")} className="font-jaldi text-xs text-ibd-navy hover:underline">Edit</button>
+                    </div>
+                    <p className="font-jaldi text-sm text-ibd-dark">
+                      {payment.method === "card"      && `Card ending in ${payment.cardNumber.slice(-4)}`}
+                      {payment.method === "cod"        && "Cash on Delivery"}
+                      {payment.method === "easypaisa"  && `Easypaisa — ${payment.mobileNumber}`}
+                      {payment.method === "jazzcash"   && `JazzCash — ${payment.mobileNumber}`}
+                    </p>
+                  </div>
+
+                  {/* Items */}
+                  <div className={sectionCls}>
+                    <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
+                      <StepIcon d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                      Order Items ({items.length})
+                    </h2>
+                    <div className="space-y-3">
+                      {items.map((item) => (
+                        <div key={item.id} className="flex items-center gap-3">
+                          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-50 shrink-0">
+                            <Image src={item.image} alt={item.name} fill className="object-cover" sizes="48px" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">{item.name}</p>
+                            <p className="font-jaldi text-xs text-gray-400">Qty: {item.quantity}</p>
+                          </div>
+                          <span className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">
+                            Rs. {(item.priceValue * item.quantity).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <button onClick={() => setStep("payment")} className="flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+                      Back to Payment
+                    </button>
+                    <motion.button whileTap={{ scale: 0.97 }} onClick={handlePlaceOrder} disabled={placing}
+                      className="btn-primary flex items-center gap-2 disabled:opacity-70">
+                      {placing
+                        ? <><SpinnerIcon className="w-4 h-4 animate-spin" /> Placing Order…</>
+                        : <><svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Place Order</>}
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* ── Right: Order summary ── */}
+          <div className="space-y-4 lg:sticky lg:top-6">
+            {/* Items */}
+            <div className={sectionCls}>
+              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
+                Order Summary <span className="text-gray-400 font-normal normal-case">({items.length} items)</span>
+              </h3>
+              <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                {items.map((item) => (
+                  <div key={item.id} className="flex items-center gap-3">
+                    <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-gray-50 shrink-0 ring-1 ring-gray-100">
+                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="44px" />
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-ibd-navy text-white font-jaldi font-bold text-[0.55rem] rounded-full flex items-center justify-center">
+                        {item.quantity}
+                      </span>
+                    </div>
+                    <p className="flex-1 font-jaldi text-sm text-ibd-dark truncate">{item.name}</p>
+                    <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">
+                      Rs. {(item.priceValue * item.quantity).toLocaleString()}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Promo */}
+            <div className={sectionCls}>
+              <h3 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">Promo Code</h3>
+              {appliedPromo ? (
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                  className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span className="font-jaldi font-bold text-sm text-green-700">{appliedPromo} — {PROMO_CODES[appliedPromo]}% off</span>
+                  </div>
+                  <button onClick={() => setAppliedPromo(null)} className="text-green-600 hover:text-green-800">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                </motion.div>
+              ) : (
+                <div className="flex gap-2">
+                  <input type="text" value={promoInput}
+                    onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
+                    onKeyDown={(e) => e.key === "Enter" && applyPromo()}
+                    placeholder="Enter code" className={inputCls(promoError || undefined)} />
+                  <button onClick={applyPromo} disabled={promoLoading || !promoInput.trim()}
+                    className="px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50">
+                    {promoLoading ? <SpinnerIcon className="w-4 h-4 animate-spin" /> : "Apply"}
+                  </button>
+                </div>
+              )}
+              {promoError && <p className="font-jaldi text-xs text-red-500 mt-1.5">{promoError}</p>}
+            </div>
+
+            {/* Totals */}
+            <div className={sectionCls}>
+              <div className="space-y-2.5">
+                <Row label="Subtotal" value={`Rs. ${subtotal().toLocaleString()}`} />
+                <Row label={`Shipping (${SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.label})`}
+                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost}`} />
+                {discount > 0 && (
+                  <Row label={`Discount (${appliedPromo})`} value={`−Rs. ${discount.toLocaleString()}`} green />
+                )}
+                <div className="border-t border-gray-100 pt-2.5 mt-1">
+                  <Row label="Total" value={`Rs. ${total.toLocaleString()}`} bold />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Order Success ─────────────────────────────────────────────
+function OrderSuccess({ orderId, total, email }: { orderId: string; total: string; email: string }) {
+  return (
+    <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-6 py-16">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="bg-white rounded-3xl border border-gray-100 shadow-xl max-w-md w-full p-10 text-center"
+      >
+        {/* Checkmark */}
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+          className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </motion.div>
+
+        <h1 className="font-jacquesShadow text-ibd-dark text-2xl uppercase tracking-widest mb-2">
+          Order Placed!
+        </h1>
+        <p className="font-jaldi text-gray-500 text-sm mb-6">
+          Thank you for your order. A confirmation has been sent to <span className="font-bold text-ibd-dark">{email}</span>.
+        </p>
+
+        <div className="bg-ibd-cream rounded-2xl p-5 mb-6 space-y-2 text-left">
+          <Row label="Order ID" value={orderId} />
+          <Row label="Total Paid" value={total} />
+          <Row label="Status" value="Processing" />
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <Link href="/profile" className="btn-primary text-center">
+            Track Your Order
+          </Link>
+          <Link href="/products" className="font-jaldi text-sm text-ibd-navy hover:underline">
+            Continue Shopping
+          </Link>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Small helpers ─────────────────────────────────────────────
+function Field({ label, children, error, className = "" }: {
+  label: string; children: React.ReactNode; error?: string; className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label className={labelCls}>{label}</label>
+      {children}
+      {error && <p className="font-jaldi text-xs text-red-500 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+function Row({ label, value, bold, green }: { label: string; value: string; bold?: boolean; green?: boolean }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : "text-gray-500"}`}>{label}</span>
+      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : ""} ${green ? "text-green-600 font-bold" : ""}`}>{value}</span>
+    </div>
+  );
+}
+
+function StepIcon({ d }: { d: string }) {
+  return (
+    <svg className="w-4 h-4 text-ibd-navy shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
+}
+
+function SpinnerIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+    </svg>
+  );
+}
