@@ -2,28 +2,34 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { Category } from "@/types";
 import { motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { getCategories } from "@/app/actions/products";
+import type { Category } from "@/types/api";
 
-const IMG_CAT =
-    "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
-const IMG_P1 =
-  "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
-const IMG_P2 =
-  "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
-const IMG_P3 =
-  "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
-
-const CATEGORIES: Category[] = [
-   { id: 1, label: "Pens & Writing Tools", image: IMG_CAT, href: "/products?category=Pens" },
-  { id: 2, label: "Journals / Notebooks", image: IMG_P2,  href: "/products?category=Notebooks" },
-  { id: 3, label: "Office Supplies",      image: IMG_P1,  href: "/products?category=Office+Supplies" },
-  { id: 4, label: "Art & Craft",          image: IMG_P3,  href: "/products?category=Art+%26+Craft" },
-  { id: 5, label: "Stationery",           image: IMG_CAT, href: "/products?category=Stationery" },
-  { id: 6, label: "Gift Wraps",           image: IMG_P2,  href: "/products?category=Gift+Wraps" },
-];
+const IMG_CAT = "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
 
 export default function CategorySection() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const response = await getCategories();
+        if (response.success && response.data) {
+          // Limit to 6 categories for display
+          setCategories(response.data.categories.slice(0, 6));
+        }
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchCategories();
+  }, []);
+
   return (
     <section className="bg-white py-16" id="categories">
       <motion.div
@@ -39,29 +45,41 @@ export default function CategorySection() {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat.id}
-              href={cat.href ?? "#"}
-              className="group relative rounded-lg overflow-hidden aspect-4/3 block shadow-[0_4px_16px_rgba(0,0,0,0.14)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_10px_32px_rgba(0,0,0,0.2)]"
-            >
-              <Image
-                src={cat.image}
-                alt={cat.label}
-                fill
-                className="object-cover opacity-[0.82] transition-all duration-300 group-hover:opacity-70 group-hover:scale-105"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              />
-              {/* Dark overlay */}
-              <div className="absolute inset-0 bg-[rgba(30,30,60,0.54)]" />
-              {/* Label */}
-              <span className="absolute inset-0 flex items-center justify-center font-jaldi font-bold text-white uppercase text-center tracking-wide px-4 text-shadow-sm">
-                {cat.label}
-              </span>
-            </Link>
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="rounded-lg overflow-hidden aspect-4/3 bg-gray-200 animate-pulse" />
+            ))}
+          </div>
+        ) : categories.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/products?category=${encodeURIComponent(cat.name)}`}
+                className="group relative rounded-lg overflow-hidden aspect-4/3 block shadow-[0_4px_16px_rgba(0,0,0,0.14)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_10px_32px_rgba(0,0,0,0.2)]"
+              >
+                <Image
+                  src={IMG_CAT}
+                  alt={cat.name}
+                  fill
+                  className="object-cover opacity-[0.82] transition-all duration-300 group-hover:opacity-70 group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+                {/* Dark overlay */}
+                <div className="absolute inset-0 bg-[rgba(30,30,60,0.54)]" />
+                {/* Label */}
+                <span className="absolute inset-0 flex items-center justify-center font-jaldi font-bold text-white uppercase text-center tracking-wide px-4 text-shadow-sm">
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="font-jaldi text-gray-500">No categories available at the moment.</p>
+          </div>
+        )}
       </motion.div>
     </section>
   );

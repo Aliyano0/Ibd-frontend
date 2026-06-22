@@ -1,0 +1,157 @@
+'use server';
+
+import { apiClient } from '@/lib/api-client';
+import type {
+  ApiResponse,
+  Order,
+  CreateOrderData,
+  OrderFilters,
+  PaginationMeta,
+} from '@/types/api';
+
+/**
+ * Place a new order from the cart
+ */
+export async function placeOrder(data: CreateOrderData): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>('/orders', {
+      method: 'POST',
+      requireAuth: true,
+      body: JSON.stringify(data),
+    });
+
+    return response;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to place order',
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Get user's orders with optional filters
+ */
+export async function getOrders(
+  filters: Omit<OrderFilters, 'userId'> = {}
+): Promise<ApiResponse<{ orders: Order[]; pagination: PaginationMeta }>> {
+  try {
+    const queryParams = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        queryParams.append(key, String(value));
+      }
+    });
+
+    const endpoint = `/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient<{ orders: Order[]; pagination: PaginationMeta }>(endpoint, {
+      requireAuth: true,
+    });
+
+    return response;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to fetch orders',
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Get a single order by ID
+ */
+export async function getOrderById(orderId: string): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>(`/orders/${orderId}`, {
+      requireAuth: true,
+    });
+
+    return response;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to fetch order',
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Cancel an order
+ */
+export async function cancelOrder(
+  orderId: string,
+  reason?: string
+): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>(`/orders/${orderId}/cancel`, {
+      method: 'POST',
+      requireAuth: true,
+      body: JSON.stringify({ reason }),
+    });
+
+    return response;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to cancel order',
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Download order invoice (returns blob URL)
+ */
+export async function downloadInvoice(orderId: string): Promise<{ success: boolean; url?: string; error?: string }> {
+  try {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+    // Note: This would need to be called from client-side with fetch
+    // as we need to handle blob download in the browser
+    return {
+      success: true,
+      url: `${API_URL}/orders/${orderId}/invoice`,
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error.message || 'Failed to get invoice URL',
+    };
+  }
+}
+
+/**
+ * Upload payment proof for an order
+ */
+export async function uploadPaymentProof(
+  orderId: string,
+  file: FormData
+): Promise<ApiResponse<{ message: string }>> {
+  try {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+    // This would need special handling for file upload
+    // Typically done from client-side with fetch
+    const response = await fetch(`${API_URL}/orders/${orderId}/payment-proof`, {
+      method: 'POST',
+      body: file,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to upload payment proof');
+    }
+
+    return data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to upload payment proof',
+    };
+  }
+}

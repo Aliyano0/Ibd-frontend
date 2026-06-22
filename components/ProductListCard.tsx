@@ -28,15 +28,17 @@ export default function ProductListCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.image}
-          alt={product.name}
+          src={product.images?.[0]?.url || '/placeholder-product.jpg'}
+          alt={product.images?.[0]?.altText || product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="224px"
         />
       </Link>
       <div className="flex flex-col flex-1 p-5 gap-2">
-        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">{product.category}</span>
+        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
+          {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+        </span>
         <Link href={`/product/${product.id}`}>
           <h3 className="font-jaldi font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>
         </Link>

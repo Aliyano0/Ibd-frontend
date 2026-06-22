@@ -1,13 +1,17 @@
 "use client";
 import ProductGridCard from "@/components/ProductGridCard";
 import ProductListCard from "@/components/ProductListCard";
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import { useSearchParams } from "next/navigation";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
-import { PRODUCTS, CATEGORIES, PRICE_MAX, PRODUCTS_PER_PAGE } from "@/lib/products";
 import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
+import { getProducts, getCategories } from "@/app/actions/products";
+import type { Product, Category } from "@/types/api";
+
+const PRICE_MAX = 10000; // Default max price
+const PRODUCTS_PER_PAGE = 9;
 
 
 // ─── Defaults ─────────────────────────────────────────────────
@@ -30,7 +34,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 export default function ProductsPageClient() {
   const searchParams = useSearchParams();
-  
+
   // Pre-select category from URL query param e.g. /products?category=Notebooks
   const initialCategory = searchParams.get("category");
   const [filters, setFilters] = useState<FilterState>({
@@ -40,7 +44,30 @@ export default function ProductsPageClient() {
   const [page, setPage] = useState(1);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  
+  const [products, setProducts] = useState<Product[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+  // Fetch categories from API
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const response = await getCategories();
+        if (response.success && response.data) {
+          setCategories(response.data.categories);
+        }
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+      } finally {
+        setCategoriesLoading(false);
+      }
+    }
+    fetchCategories();
+  }, []);
+
   // Sync category filter whenever the ?category= URL param changes
   // (e.g. clicking a different category in the navbar while already on /products)
   useEffect(() => {
@@ -53,53 +80,38 @@ export default function ProductsPageClient() {
     }));
     setPage(1);
   }, [searchParams]);
-  
-  // ── Filter + sort logic ──────────────────────────────────────
-  const filtered = useMemo(() => {
-    let result = [...PRODUCTS];
 
-    if (filters.search.trim()) {
-      const q = filters.search.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.includes(q)) ||
-          p.category.toLowerCase().includes(q)
-      );
+  // Fetch products from API whenever filters or page changes
+  useEffect(() => {
+    async function fetchProducts() {
+      setLoading(true);
+      try {
+        const response = await getProducts({
+          search: filters.search || undefined,
+          categoryId: filters.categories.length > 0 ? filters.categories[0] : undefined,
+          minPrice: filters.priceRange[0] > 0 ? filters.priceRange[0] : undefined,
+          maxPrice: filters.priceRange[1] < PRICE_MAX ? filters.priceRange[1] : undefined,
+          inStock: filters.inStockOnly ? true : undefined,
+          minRating: filters.ratings.length > 0 ? Math.max(...filters.ratings) : undefined,
+          sortBy: filters.sortBy,
+          page,
+          limit: PRODUCTS_PER_PAGE,
+        });
+
+        if (response.success && response.data) {
+          setProducts(response.data.products);
+          setTotalPages(response.data.pagination.totalPages);
+          setTotalCount(response.data.pagination.total);
+        }
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+      } finally {
+        setLoading(false);
+      }
     }
 
-    if (filters.categories.length > 0) {
-      result = result.filter((p) => filters.categories.includes(p.category));
-    }
-
-    result = result.filter(
-      (p) =>
-        p.priceValue >= filters.priceRange[0] &&
-        p.priceValue <= filters.priceRange[1]
-    );
-
-    if (filters.inStockOnly) {
-      result = result.filter((p) => p.inStock);
-    }
-
-    if (filters.ratings.length > 0) {
-      result = result.filter((p) =>
-        filters.ratings.some((r) => p.rating >= r)
-      );
-    }
-
-    switch (filters.sortBy) {
-      case "price-asc":  result.sort((a, b) => a.priceValue - b.priceValue); break;
-      case "price-desc": result.sort((a, b) => b.priceValue - a.priceValue); break;
-      case "rating":     result.sort((a, b) => b.rating - a.rating);         break;
-      case "newest":     result.sort((a, b) => b.id - a.id);                 break;
-    }
-
-    return result;
-  }, [filters]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
-  const paginated = filtered.slice((page - 1) * PRODUCTS_PER_PAGE, page * PRODUCTS_PER_PAGE);
+    fetchProducts();
+  }, [filters, page]);
 
   const resetPage = useCallback(() => setPage(1), []);
 
@@ -149,7 +161,7 @@ export default function ProductsPageClient() {
             All Products
           </h1>
           <p className="font-jaldi text-white/70 mt-1 text-sm">
-            {filtered.length} item{filtered.length !== 1 ? "s" : ""} found
+            {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
         </div>
       </div>
@@ -262,13 +274,29 @@ export default function ProductsPageClient() {
               onUpdateFilter={updateFilter}
               onReset={resetFilters}
               activeCount={activeFilterCount}
+              categories={categories}
+              categoriesLoading={categoriesLoading}
             />
           </aside>
 
           {/* ── Product Grid ── */}
           <main className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
-              {paginated.length === 0 ? (
+              {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
+                      <div className="aspect-4/3 bg-gray-100" />
+                      <div className="p-4 space-y-2">
+                        <div className="h-3 w-16 bg-gray-100 rounded" />
+                        <div className="h-4 w-3/4 bg-gray-100 rounded" />
+                        <div className="h-3 w-24 bg-gray-100 rounded" />
+                        <div className="h-8 w-full bg-gray-100 rounded mt-2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : products.length === 0 ? (
                 <motion.div
                   key="empty"
                   initial={{ opacity: 0 }}
@@ -293,7 +321,7 @@ export default function ProductsPageClient() {
                       : "flex flex-col gap-4"
                   }
                 >
-                  {paginated.map((product, i) =>
+                  {products.map((product, i) =>
                     viewMode === "grid" ? (
                       <ProductGridCard key={product.id} product={product} index={i} />
                     ) : (
@@ -352,6 +380,8 @@ export default function ProductsPageClient() {
                   onUpdateFilter={updateFilter}
                   onReset={resetFilters}
                   activeCount={activeFilterCount}
+                  categories={categories}
+                  categoriesLoading={categoriesLoading}
                 />
               </div>
               <div className="sticky bottom-0 bg-white border-t border-gray-100 p-4">
@@ -359,7 +389,7 @@ export default function ProductsPageClient() {
                   onClick={() => setMobileSidebarOpen(false)}
                   className="w-full btn-primary text-center"
                 >
-                  Show {filtered.length} Results
+                  Show {loading ? "..." : totalCount} Results
                 </button>
               </div>
             </motion.div>
@@ -373,8 +403,15 @@ export default function ProductsPageClient() {
 
 
 
-function FilterSidebar({ filters, onToggleCategory, onUpdateFilter, onReset, activeCount }: FilterSidebarProps) {
-  const nonAllCategories = CATEGORIES.filter((c) => c !== "All");
+function FilterSidebar({
+  filters,
+  onToggleCategory,
+  onUpdateFilter,
+  onReset,
+  activeCount,
+  categories,
+  categoriesLoading
+}: FilterSidebarProps & { categories: Category[]; categoriesLoading: boolean }) {
 
   return (
     <div className="space-y-6">
@@ -390,33 +427,33 @@ function FilterSidebar({ filters, onToggleCategory, onUpdateFilter, onReset, act
 
       {/* Categories */}
       <FilterBlock title="Category">
-        <div className="space-y-2">
-          {nonAllCategories.map((cat) => (
-            <label key={cat} className="flex items-center gap-2.5 cursor-pointer group">
-              <div
-                onClick={() => onToggleCategory(cat)}
-                className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                  filters.categories.includes(cat)
-                    ? "bg-ibd-navy border-ibd-navy"
-                    : "border-gray-300 group-hover:border-ibd-navy"
-                }`}
-              >
-                {filters.categories.includes(cat) && (
-                  <CheckIcon className="w-2.5 h-2.5 text-white" />
-                )}
-              </div>
-              <span
-                onClick={() => onToggleCategory(cat)}
-                className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark transition-colors"
-              >
-                {cat}
-              </span>
-              <span className="ml-auto font-jaldi text-xs text-gray-400">
-                {PRODUCTS.filter((p) => p.category === cat).length}
-              </span>
-            </label>
-          ))}
-        </div>
+        {categoriesLoading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {categories.map((cat) => (
+              <label key={cat.id} className="flex items-center gap-2.5 cursor-pointer group">
+                <div
+                  onClick={() => onToggleCategory(cat.name)}
+                  className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                    filters.categories.includes(cat.name)
+                      ? "bg-ibd-navy border-ibd-navy"
+                      : "border-gray-300 group-hover:border-ibd-navy"
+                  }`}
+                >
+                  {filters.categories.includes(cat.name) && <CheckIcon className="w-3 h-3 text-white" />}
+                </div>
+                <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark select-none">
+                  {cat.name}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
       </FilterBlock>
 
       {/* Price Range */}

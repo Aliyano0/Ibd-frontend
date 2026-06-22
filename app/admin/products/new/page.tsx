@@ -1,0 +1,374 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { createProduct } from "@/app/actions/admin";
+import { getCategories } from "@/app/actions/products";
+import type { Category } from "@/types/api";
+
+export default function AddProductPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    sku: "",
+    price: "",
+    stockQuantity: "",
+    lowStockThreshold: "10",
+    categoryId: "",
+    isFeatured: false,
+    isNewArrival: false,
+    isLocallyManufactured: false,
+    isActive: true,
+  });
+
+  useEffect(() => {
+    async function fetchCategories() {
+      const response = await getCategories();
+      if (response.success && response.data) {
+        setCategories(response.data.categories);
+      }
+    }
+    fetchCategories();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      // Validate required fields
+      if (!formData.name.trim()) {
+        setError("Product name is required");
+        setLoading(false);
+        return;
+      }
+      if (!formData.sku.trim()) {
+        setError("SKU is required");
+        setLoading(false);
+        return;
+      }
+      if (!formData.price || parseFloat(formData.price) <= 0) {
+        setError("Valid price is required");
+        setLoading(false);
+        return;
+      }
+      if (!formData.categoryId) {
+        setError("Category is required");
+        setLoading(false);
+        return;
+      }
+
+      // Generate slug from product name
+      const slug = formData.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+      const productData = {
+        name: formData.name.trim(),
+        slug,
+        description: formData.description.trim(),
+        sku: formData.sku.trim(),
+        price: parseFloat(formData.price),
+        stockQuantity: parseInt(formData.stockQuantity) || 0,
+        lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
+        categoryId: formData.categoryId,
+        isFeatured: formData.isFeatured,
+        isNewArrival: formData.isNewArrival,
+        locallyManufactured: formData.isLocallyManufactured,
+        isActive: formData.isActive,
+      };
+
+      const response = await createProduct(productData);
+
+      if (response.success) {
+        // Redirect to edit page to add images
+        const productId = response.data?.id;
+        if (productId) {
+          router.push(`/admin/products/${productId}?created=true`);
+        } else {
+          router.push('/admin/products');
+        }
+      } else {
+        setError(response.message || "Failed to create product");
+      }
+    } catch (err: any) {
+      setError(err.message || "An error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+
+    if (type === "checkbox") {
+      const checked = (e.target as HTMLInputElement).checked;
+      setFormData(prev => ({ ...prev, [name]: checked }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="flex items-center gap-3 mb-2">
+          <button
+            onClick={() => router.back()}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+          </button>
+          <div>
+            <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide">
+              Add New Product
+            </h1>
+            <p className="font-jaldi text-sm text-gray-500">
+              Create a new product in your catalog
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Information */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+            Basic Information
+          </h2>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Product Name *
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="e.g., Classic Pencil Set"
+              />
+            </div>
+
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Description *
+              </label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                rows={4}
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
+                placeholder="Detailed product description..."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  SKU *
+                </label>
+                <input
+                  type="text"
+                  name="sku"
+                  value={formData.sku}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  placeholder="e.g., PEN-001"
+                />
+              </div>
+
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  Category *
+                </label>
+                <select
+                  name="categoryId"
+                  value={formData.categoryId}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                >
+                  <option value="">Select a category</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Pricing & Inventory */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+            Pricing & Inventory
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Price (Rs.) *
+              </label>
+              <input
+                type="number"
+                name="price"
+                value={formData.price}
+                onChange={handleChange}
+                required
+                min="0"
+                step="0.01"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="0.00"
+              />
+            </div>
+
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Stock Quantity
+              </label>
+              <input
+                type="number"
+                name="stockQuantity"
+                value={formData.stockQuantity}
+                onChange={handleChange}
+                min="0"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="0"
+              />
+            </div>
+
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Low Stock Threshold
+              </label>
+              <input
+                type="number"
+                name="lowStockThreshold"
+                value={formData.lowStockThreshold}
+                onChange={handleChange}
+                min="0"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="10"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Product Attributes */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+            Product Attributes
+          </h2>
+
+          <div className="space-y-3">
+            <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                name="isFeatured"
+                checked={formData.isFeatured}
+                onChange={handleChange}
+                className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <div>
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">Featured Product</p>
+                <p className="font-jaldi text-xs text-gray-500">Display this product prominently on the homepage</p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                name="isNewArrival"
+                checked={formData.isNewArrival}
+                onChange={handleChange}
+                className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <div>
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">New Arrival</p>
+                <p className="font-jaldi text-xs text-gray-500">Mark as a newly added product</p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                name="isLocallyManufactured"
+                checked={formData.isLocallyManufactured}
+                onChange={handleChange}
+                className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <div>
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">Locally Manufactured</p>
+                <p className="font-jaldi text-xs text-gray-500">Product is made locally</p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                name="isActive"
+                checked={formData.isActive}
+                onChange={handleChange}
+                className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <div>
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">Active</p>
+                <p className="font-jaldi text-xs text-gray-500">Product is visible to customers</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+            <p className="font-jaldi text-sm text-red-600">{error}</p>
+          </div>
+        )}
+
+        {/* Submit Button */}
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? "Creating Product..." : "Create Product"}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="px-6 py-3 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+
+        <p className="font-jaldi text-xs text-gray-500">
+          * Required fields. After creating the product, you'll be redirected to add images.
+        </p>
+      </form>
+    </div>
+  );
+}

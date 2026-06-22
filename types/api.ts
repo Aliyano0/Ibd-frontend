@@ -1,0 +1,563 @@
+// API Response Types for Iqbal Book Depot Backend
+
+import { StaticImageData } from "next/image";
+
+// ─── Base API Response Types ───────────────────────────────────────────
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  message: string;
+  data?: T;
+  meta?: PaginationMeta;
+}
+
+export interface ApiError {
+  success: false;
+  message: string;
+  error: {
+    code: string;
+    details?: any;
+  };
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+}
+
+// ─── User Types ────────────────────────────────────────────────────────
+
+export type UserRole = 'USER' | 'ADMIN';
+
+export interface User {
+  id: string;
+  email: string;
+  fullName: string;
+  phoneNumber: string | null;
+  role: UserRole;
+  isEmailVerified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+export interface LoginResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+export interface RegisterData {
+  email: string;
+  password: string;
+  fullName: string;
+  phoneNumber?: string;
+}
+
+export interface LoginData {
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+}
+
+// ─── Address Types ─────────────────────────────────────────────────────
+
+export interface Address {
+  id: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateAddressData {
+  fullName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault?: boolean;
+}
+
+// ─── Product Types ─────────────────────────────────────────────────────
+
+export interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  sku: string;
+  price: string | number;
+  stockQuantity: number;
+  lowStockThreshold: number;
+  weight?: number;
+  dimensions?: string;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  isLocallyManufactured: boolean;
+  isActive: boolean;
+  categoryId: string;
+  category: Category;
+  images: ProductImage[];
+  variants: ProductVariant[];
+  specifications: ProductSpecification[];
+  averageRating: string | number | null;
+  totalReviews: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductImage {
+  id: string;
+  productId: string;
+  url: string;
+  altText?: string;
+  order?: number;
+  displayOrder?: number;
+  createdAt?: string;
+  aiAnalysis?: {
+    caption?: string;
+    qualityScore?: number;
+    moderationPassed?: boolean;
+    moderationFlags?: string[];
+    tags?: string[];
+  };
+}
+
+export interface ImageUploadResponse {
+  success: boolean;
+  message: string;
+  data: ProductImage[];
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  name: string;
+  sku: string;
+  price: string | number;
+  stockQuantity: number;
+  attributes: Record<string, string> | string;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ProductSpecification {
+  id: string;
+  productId: string;
+  key: string;
+  value: string;
+  createdAt?: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  parentId?: string;
+  order?: number;
+  displayOrder?: number;
+  isActive: boolean;
+  parent?: Category | null;
+  children?: Category[];
+  _count?: {
+    children?: number;
+    products?: number;
+  };
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// ─── Product Filter Types ──────────────────────────────────────────────
+
+export interface ProductFilters extends PaginationParams {
+  search?: string;
+  categoryId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
+  isLocallyManufactured?: boolean;
+  isFeatured?: boolean;
+  isNewArrival?: boolean;
+  sortBy?: 'price_asc' | 'price_desc' | 'newest' | 'popular' | 'rating';
+}
+
+// ─── Review Types ──────────────────────────────────────────────────────
+
+export interface Review {
+  id: string;
+  productId: string;
+  userId: string;
+  rating: number;
+  title?: string;
+  comment?: string;
+  isVerifiedPurchase: boolean;
+  isApproved: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    fullName: string;
+  };
+  product?: {
+    id: string;
+    name: string;
+    slug: string;
+    images?: ProductImage[];
+  };
+}
+
+export interface CreateReviewData {
+  productId: string;
+  rating: number;
+  title?: string;
+  comment?: string;
+}
+
+export interface UpdateReviewData {
+  rating?: number;
+  title?: string;
+  comment?: string;
+}
+
+export interface ReviewFilters extends PaginationParams {
+  rating?: number;
+  isVerifiedPurchase?: boolean;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+// ─── Cart Types ────────────────────────────────────────────────────────
+
+export interface Cart {
+  id: string;
+  userId: string;
+  items: CartItem[];
+  totalItems: number;
+  subtotal: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CartItem {
+  id: string;
+  cartId: string;
+  productId: string;
+  variantId?: string | null;
+  product: Product;
+  variant?: ProductVariant | null;
+  quantity: number;
+  price?: number;
+  subtotal?: number;
+  itemTotal?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AddToCartData {
+  productId: string;
+  variantId?: string;
+  quantity: number;
+}
+
+export interface UpdateCartItemData {
+  quantity: number;
+}
+
+export interface CartResponse {
+  cart: {
+    id: string;
+    userId: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  items: CartItem[];
+  summary: {
+    subtotal: number;
+    totalItems: number;
+  };
+}
+
+// ─── Order Types ───────────────────────────────────────────────────────
+
+export type OrderStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'PROCESSING'
+  | 'SHIPPED'
+  | 'DELIVERED'
+  | 'CANCELLED'
+  | 'REFUNDED';
+
+export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'ONLINE';
+
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  items: OrderItem[];
+  shippingAddress: OrderAddress;
+  billingAddress: OrderAddress;
+  subtotal: string | number;
+  tax?: string | number;
+  shippingCost?: string | number;
+  total: string | number;
+  notes?: string;
+  adminNotes?: string;
+  trackingNumber?: string;
+  estimatedDelivery?: string;
+  deliveredAt?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
+  createdAt: string;
+  updatedAt: string;
+  user?: {
+    id: string;
+    email: string;
+    fullName: string;
+    phoneNumber: string | null;
+  };
+}
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  productId: string;
+  variantId?: string | null;
+  productName: string;
+  sku: string;
+  quantity: number;
+  unitPrice: string | number;
+  totalPrice: string | number;
+  price?: string | number;
+  product?: Product;
+  variant?: ProductVariant | null;
+  createdAt?: string;
+}
+
+export interface OrderAddress {
+  fullName: string;
+  phoneNumber?: string;
+  phone?: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface CreateOrderData {
+  shippingAddress: OrderAddress;
+  billingAddress: OrderAddress;
+  paymentMethod: PaymentMethod;
+  notes?: string;
+  sameAsShipping?: boolean;
+}
+
+export interface OrderFilters extends PaginationParams {
+  status?: OrderStatus;
+  paymentMethod?: PaymentMethod;
+  startDate?: string;
+  endDate?: string;
+  userId?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+// ─── Admin Dashboard Types ─────────────────────────────────────────────
+
+export type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface DashboardStats {
+  period: ReportPeriod;
+  dateRange: {
+    from: string;
+    to: string;
+  };
+  orders: {
+    total: number;
+    pending: number;
+    confirmed: number;
+    processing: number;
+    shipped: number;
+    delivered: number;
+    cancelled: number;
+  };
+  revenue: {
+    total: number;
+    currency: string;
+  };
+  customers: {
+    total: number;
+    new: number;
+  };
+  lowStockCount: number;
+  recentOrders: Order[];
+  topSellingProducts: TopSellingProduct[];
+}
+
+export interface TopSellingProduct {
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    price: number;
+    stockQuantity: number;
+  };
+  totalQuantitySold: number;
+  totalOrders: number;
+}
+
+export interface LowStockProduct extends Product {
+  stockStatus: 'LOW_STOCK' | 'OUT_OF_STOCK';
+}
+
+export interface SalesReport {
+  period: ReportPeriod;
+  dateRange: {
+    from: string;
+    to: string;
+  };
+  summary: {
+    totalOrders: number;
+    totalRevenue: number;
+    averageOrderValue: number;
+    ordersByStatus: Record<OrderStatus, number>;
+    ordersByPaymentMethod: Record<PaymentMethod, number>;
+  };
+  orders: Order[];
+}
+
+export interface InventoryReport {
+  summary: {
+    totalProducts: number;
+    totalStockValue: number;
+    lowStockProducts: number;
+    outOfStockProducts: number;
+  };
+  products: Array<{
+    id: string;
+    name: string;
+    sku: string;
+    category: string;
+    price: number;
+    stockQuantity: number;
+    lowStockThreshold: number;
+    stockValue: number;
+    status: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+  }>;
+}
+
+export interface CustomerReport {
+  period: ReportPeriod;
+  dateRange: {
+    from: string;
+    to: string;
+  };
+  summary: {
+    totalCustomers: number;
+    activeCustomers: number;
+    customersWithOrders: number;
+    totalRevenue: number;
+  };
+  customers: Array<{
+    id: string;
+    fullName: string;
+    email: string;
+    phoneNumber: string | null;
+    isActive: boolean;
+    totalOrders: number;
+    ordersInPeriod: number;
+    totalReviews: number;
+    totalSpent: number;
+    averageOrderValue: number;
+    joinedAt: string;
+  }>;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string;
+  phoneNumber: string | null;
+  role: UserRole;
+  isActive: boolean;
+  emailVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+  _count: {
+    orders: number;
+    reviews: number;
+  };
+}
+
+export interface UserListFilters extends PaginationParams {
+  search?: string;
+  role?: UserRole;
+  isActive?: boolean;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+// ─── Error Code Types ──────────────────────────────────────────────────
+
+export enum ErrorCode {
+  VALIDATION_ERROR = 'VALIDATION_ERROR',
+  UNAUTHORIZED = 'UNAUTHORIZED',
+  FORBIDDEN = 'FORBIDDEN',
+  NOT_FOUND = 'NOT_FOUND',
+  DUPLICATE_ENTRY = 'DUPLICATE_ENTRY',
+  RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
+  INTERNAL_ERROR = 'INTERNAL_ERROR',
+  INSUFFICIENT_STOCK = 'INSUFFICIENT_STOCK',
+  INVALID_TOKEN = 'INVALID_TOKEN',
+  TOKEN_EXPIRED = 'TOKEN_EXPIRED',
+  NETWORK_ERROR = 'NETWORK_ERROR',
+}
+
+// ─── API Client Error Class ────────────────────────────────────────────
+
+export class ApiClientError extends Error {
+  constructor(
+    public statusCode: number,
+    public code: string,
+    message: string,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'ApiClientError';
+  }
+}

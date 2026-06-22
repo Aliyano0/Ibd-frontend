@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Product, Review } from "@/types";
+import type { User } from "@/types/api";
+import { getCurrentUser } from "@/app/actions/auth";
 
 // ── Types ──────────────────────────────────────────────────────
 export interface UserProfile {
@@ -13,24 +15,40 @@ export interface UserProfile {
   isAdmin: boolean;
 }
 
+// Matches PRD FR-ORDER-007 exactly
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED";
+
 export interface Order {
   id: string;
   date: string;
-  status: "Processing" | "Shipped" | "Delivered" | "Cancelled";
+  status: OrderStatus;
   items: { name: string; qty: number; price: string }[];
   total: string;
 }
 
-export type InventoryProduct = Omit<Product, "reviews" | "details"> & {
-  reviews: Review[] | [];
+export type InventoryProduct = Omit<Product, "details"> & {
   details: { label: string; value: string }[];
 };
 
 interface UserStore {
-  profile: UserProfile;
+  profile: UserProfile | null;
   orders: Order[];
   inventory: InventoryProduct[];
   isHydrated: boolean;
+  isLoggedIn: boolean;
+
+  // Auth actions
+  login: () => void;
+  logout: () => void;
+  loadUser: () => Promise<void>;
+  updateFromApiUser: (apiUser: User) => void;
 
   // Profile actions
   updateProfile: (data: Partial<UserProfile>) => void;
@@ -41,15 +59,15 @@ interface UserStore {
   updateProduct: (id: number, data: Partial<InventoryProduct>) => void;
   deleteProduct: (id: number) => void;
   toggleStock: (id: number) => void;
-  updateOrderStatus: (id: string, status: Order["status"]) => void;
+  updateOrderStatus: (id: string, status: OrderStatus) => void;
 }
 
-// ── Mock orders ───────────────────────────────────────────────
+// ── Mock orders — one per status for complete coverage ────────
 const MOCK_ORDERS: Order[] = [
   {
     id: "IBD-2024-001",
     date: "12 May 2024",
-    status: "Delivered",
+    status: "DELIVERED",
     items: [
       { name: "Classic Pencil Set", qty: 2, price: "Rs. 500" },
       { name: "Spiral Notebook A5", qty: 1, price: "Rs. 320" },
@@ -59,42 +77,97 @@ const MOCK_ORDERS: Order[] = [
   {
     id: "IBD-2024-002",
     date: "28 May 2024",
-    status: "Shipped",
-    items: [
-      { name: "Watercolor Set 24pc", qty: 1, price: "Rs. 850" },
-    ],
+    status: "SHIPPED",
+    items: [{ name: "Watercolor Set 24pc", qty: 1, price: "Rs. 850" }],
     total: "Rs. 850",
   },
   {
     id: "IBD-2024-003",
     date: "04 Jun 2024",
-    status: "Processing",
+    status: "PROCESSING",
     items: [
-      { name: "Leather Journal A5", qty: 1, price: "Rs. 950" },
-      { name: "Calligraphy Pen Set", qty: 1, price: "Rs. 890" },
+      { name: "Leather Journal A5",    qty: 1, price: "Rs. 950" },
+      { name: "Calligraphy Pen Set",   qty: 1, price: "Rs. 890" },
     ],
     total: "Rs. 1840",
+  },
+  {
+    id: "IBD-2024-004",
+    date: "05 Jun 2024",
+    status: "CONFIRMED",
+    items: [{ name: "Dot Grid Notebook B5", qty: 2, price: "Rs. 980" }],
+    total: "Rs. 980",
+  },
+  {
+    id: "IBD-2024-005",
+    date: "06 Jun 2024",
+    status: "PENDING",
+    items: [{ name: "Marker Set — 20 Colors", qty: 1, price: "Rs. 560" }],
+    total: "Rs. 560",
+  },
+  {
+    id: "IBD-2024-006",
+    date: "01 May 2024",
+    status: "CANCELLED",
+    items: [{ name: "Acrylic Paint Set 12pc", qty: 1, price: "Rs. 720" }],
+    total: "Rs. 720",
+  },
+  {
+    id: "IBD-2024-007",
+    date: "20 Apr 2024",
+    status: "REFUNDED",
+    items: [{ name: "Premium Fountain Pen", qty: 1, price: "Rs. 1200" }],
+    total: "Rs. 1200",
   },
 ];
 
 export const useUserStore = create<UserStore>()(
   persist(
     (set, get) => ({
-      profile: {
-        name: "Ayesha Khan",
-        email: "ayesha@example.com",
-        phone: "+92 300 123 4567",
-        address: "Shop 12, Craft Lane, Clifton",
-        city: "Karachi",
-        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
-        isAdmin: true,
-      },
+      profile: null,
       orders: MOCK_ORDERS,
       inventory: [],
       isHydrated: false,
+      isLoggedIn: false,
+
+      login: () => set({ isLoggedIn: true }),
+      logout: () => set({ isLoggedIn: false, profile: null }),
+
+      // Load user from API
+      loadUser: async () => {
+        try {
+          const response = await getCurrentUser();
+          if (response.success && response.data) {
+            get().updateFromApiUser(response.data);
+            set({ isLoggedIn: true });
+          } else {
+            set({ isLoggedIn: false, profile: null });
+          }
+        } catch (error) {
+          console.error('Failed to load user:', error);
+          set({ isLoggedIn: false, profile: null });
+        }
+      },
+
+      // Convert API user to profile format
+      updateFromApiUser: (apiUser: User) => {
+        set({
+          profile: {
+            name: apiUser.fullName,
+            email: apiUser.email,
+            phone: apiUser.phoneNumber || "",
+            address: "", // Not in API response
+            city: "", // Not in API response
+            avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(apiUser.fullName)}&background=1e3a5f&color=fff`,
+            isAdmin: apiUser.role === "ADMIN",
+          },
+        });
+      },
 
       updateProfile: (data) =>
-        set((state) => ({ profile: { ...state.profile, ...data } })),
+        set((state) => ({
+          profile: state.profile ? { ...state.profile, ...data } : null
+        })),
 
       setHydrated: () => set({ isHydrated: true }),
 
@@ -134,9 +207,14 @@ export const useUserStore = create<UserStore>()(
         profile: state.profile,
         inventory: state.inventory,
         orders: state.orders,
+        isLoggedIn: state.isLoggedIn,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();
+        // Load user data from API after rehydration if logged in
+        if (state?.isLoggedIn) {
+          state.loadUser();
+        }
       },
     }
   )

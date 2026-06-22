@@ -3,6 +3,7 @@ import { Jacques_Francois, Jacques_Francois_Shadow, Italianno, Jaldi } from "nex
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { AuthSync } from "@/components/AuthSync";
 
 const jacquesFrancois = Jacques_Francois({
   weight: "400",
@@ -54,6 +55,7 @@ export default function RootLayout({
       <body
         className={`${jacquesFrancois.variable} ${jacquesFrancoisShadow.variable} ${italianno.variable} ${jaldi.variable}`}
       >
+        <AuthSync />
         <Header/>
         {children}
         <Footer/>

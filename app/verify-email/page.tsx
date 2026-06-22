@@ -1,0 +1,134 @@
+"use client";
+
+import { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { motion } from "motion/react";
+import { verifyEmail } from "@/app/actions/auth";
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-ibd-cream" />}>
+      <VerifyEmailClient />
+    </Suspense>
+  );
+}
+
+type Status = "verifying" | "success" | "error" | "already-verified";
+
+function VerifyEmailClient() {
+  const searchParams = useSearchParams();
+  const token        = searchParams.get("token");
+  const [status, setStatus] = useState<Status>("verifying");
+
+  useEffect(() => {
+    if (!token) { setStatus("error"); return; }
+
+    const verify = async () => {
+      try {
+        const result = await verifyEmail(token);
+
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+
+        setStatus("success");
+      } catch {
+        setStatus("error");
+      }
+    };
+
+    verify();
+  }, [token]);
+
+  return (
+    <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="w-full max-w-md"
+      >
+        <div className="text-center mb-8">
+          <a href="/" className="font-jacquesShadow text-ibd-dark text-4xl tracking-widest inline-block">IBD</a>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
+          {status === "verifying" && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+              <div className="w-16 h-16 bg-ibd-cream rounded-full flex items-center justify-center mx-auto">
+                <svg className="w-8 h-8 text-ibd-navy animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+              </div>
+              <h1 className="font-jaldi font-bold text-lg text-ibd-dark">Verifying your email…</h1>
+              <p className="font-jaldi text-sm text-gray-500">Please wait a moment.</p>
+            </motion.div>
+          )}
+
+          {status === "success" && (
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
+                className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto"
+              >
+                <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </motion.div>
+              <h1 className="font-jaldi font-bold text-xl text-ibd-dark">Email Verified!</h1>
+              <p className="font-jaldi text-sm text-gray-500">
+                Your account is now active. You can sign in and start shopping.
+              </p>
+              <Link
+                href="/login"
+                className="inline-block mt-2 bg-ibd-navy text-white font-jaldi font-bold text-sm px-8 py-3 rounded-xl hover:bg-ibd-dark transition-colors"
+              >
+                Sign In to Your Account
+              </Link>
+            </motion.div>
+          )}
+
+          {status === "error" && (
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
+              <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto">
+                <svg className="w-8 h-8 text-red-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+              </div>
+              <h1 className="font-jaldi font-bold text-xl text-ibd-dark">Verification Failed</h1>
+              <p className="font-jaldi text-sm text-gray-500">
+                This verification link is invalid or has expired. Please register again or request a new link.
+              </p>
+              <div className="flex flex-col gap-2 items-center">
+                <Link href="/register" className="inline-block bg-ibd-navy text-white font-jaldi font-bold text-sm px-8 py-3 rounded-xl hover:bg-ibd-dark transition-colors">
+                  Register Again
+                </Link>
+                <Link href="/login" className="font-jaldi text-sm text-ibd-navy hover:underline">
+                  Back to Sign In
+                </Link>
+              </div>
+            </motion.div>
+          )}
+
+          {status === "already-verified" && (
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
+              <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto">
+                <svg className="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                </svg>
+              </div>
+              <h1 className="font-jaldi font-bold text-xl text-ibd-dark">Already Verified</h1>
+              <p className="font-jaldi text-sm text-gray-500">Your email has already been verified. You can sign in.</p>
+              <Link href="/login" className="inline-block bg-ibd-navy text-white font-jaldi font-bold text-sm px-8 py-3 rounded-xl hover:bg-ibd-dark transition-colors">
+                Sign In
+              </Link>
+            </motion.div>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+}

@@ -4,11 +4,10 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { useCartStore } from "@/store/useCartStore";
 import type { Product, Review } from "@/types";
 import ProductGridCard from "@/components/ProductGridCard"
 import {StarRow as Stars} from "@/components/SVGs"
-import Toast from "@/components/Toast";
+import { AddToCartButton, WishListButton } from "@/components/Buttons";
 
 
 interface Props {
@@ -89,35 +88,17 @@ type Tab = "description" | "details" | "reviews";
 
 // ── Main component ────────────────────────────────────────────
 export default function ProductDetailClient({ product, related }: Props) {
-  const { addItem, addToWishlist } = useCartStore();
-
   const [activeImage, setActiveImage]   = useState(0);
   const [quantity, setQuantity]         = useState(1);
-  const [wishlisted, setWishlisted]     = useState(false);
   const [tab, setTab]                   = useState<Tab>("description");
-  const [showToast, setShowToast]       = useState(false);
-  const [toastMsg, setToastMsg]         = useState("");
   const [imageZoomed, setImageZoomed]   = useState(false);
 
-  const allImages = product.images?.length ? product.images : [product.image];
+  // Normalize images to always be strings (handle both API and local data)
+  const allImages = product.images?.length
+    ? product.images.map(img => typeof img === 'string' ? img : img.url)
+    : [typeof product.image === 'string' ? product.image : product.image?.url || '/placeholder-product.jpg'];
 
-  const triggerToast = (msg: string) => {
-    setToastMsg(msg);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2800);
-  };
 
-  const handleAddToCart = () => {
-    addItem({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      priceValue: product.priceValue,
-      image: product.image,
-      category: product.category,
-    });
-    triggerToast(`${product.name} added to cart`);
-  };
 
   const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
     star,
@@ -138,7 +119,14 @@ export default function ProductDetailClient({ product, related }: Props) {
             <span>/</span>
             <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
             <span>/</span>
-            <Link href={`/products?category=${encodeURIComponent(product.category)}`} className="hover:text-ibd-navy transition-colors">{product.category}</Link>
+            <Link
+              href={`/products?category=${encodeURIComponent(
+                typeof product.category === 'string' ? product.category : product.category?.name || ''
+              )}`}
+              className="hover:text-ibd-navy transition-colors"
+            >
+              {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+            </Link>
             <span>/</span>
             <span className="text-ibd-dark truncate">{product.name}</span>
           </nav>
@@ -223,10 +211,12 @@ export default function ProductDetailClient({ product, related }: Props) {
             {/* Category + SKU */}
             <div className="flex items-center justify-between">
               <Link
-                href={`/products?category=${encodeURIComponent(product.category)}`}
+                href={`/products?category=${encodeURIComponent(
+                  typeof product.category === 'string' ? product.category : product.category?.name || ''
+                )}`}
                 className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
               >
-                {product.category}
+                {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
               </Link>
               <span className="font-jaldi text-xs text-gray-400">SKU: {product.sku}</span>
             </div>
@@ -290,33 +280,8 @@ export default function ProductDetailClient({ product, related }: Props) {
                 onChange={setQuantity}
                 max={product.stockCount}
               />
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                disabled={!product.inStock}
-                onClick={handleAddToCart}
-                className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                  <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
-                </svg>
-                {product.inStock ? "Add to Cart" : "Out of Stock"}
-              </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.93 }}
-                onClick={() => {
-                  setWishlisted((p) => !p);
-                  addToWishlist(product)
-                  triggerToast(wishlisted ? "Removed from wishlist" : "Added to wishlist");
-                }}
-                className={`w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-200 ${
-                  wishlisted ? "border-red-400 bg-red-50 text-red-500" : "border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
-                }`}
-              >
-                <svg className="w-5 h-5" fill={wishlisted ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
-                </svg>
-              </motion.button>
+              <AddToCartButton type="productDetails" product={product}/>
+              <WishListButton type="productDetails" product={product} />
             </div>
 
             {/* Trust badges */}
@@ -455,8 +420,8 @@ export default function ProductDetailClient({ product, related }: Props) {
               </Link>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {related.map((p, index) => (
-                <ProductGridCard key={p.id} product={p} index={index} />
+              {related.map((product, index) => (
+                <ProductGridCard key={product.id} product={product} index={index} />
               ))}
             </div>
           </div>
@@ -516,8 +481,7 @@ export default function ProductDetailClient({ product, related }: Props) {
         )}
       </AnimatePresence>
 
-      {/* ── Toast ── */}
-      <Toast message={toastMsg} show={showToast} />
+      
     </div>
   );
 }

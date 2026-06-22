@@ -5,28 +5,38 @@ import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import type { NavLink } from "@/types";
-import { PRODUCTS } from "@/lib/products";
+import { useUserStore } from "@/store/userStore";
+import { getProducts, getCategories } from "@/app/actions/products";
+import type { Product, Category } from "@/types/api";
 
 const NAV_LINKS: NavLink[] = [
   { label: "Home",     href: "/" },
   { label: "Products", href: "/products" },
-  { label: "Orders",   href: "/user" },
   { label: "About us", href: "/about" },
-];
-
-export const CATEGORY_LINKS: NavLink[] = [
-  { label: "Stationery",      href: "/products?category=Stationery" },
-  { label: "Notebooks",       href: "/products?category=Notebooks" },
-  { label: "Envelopes",       href: "/products?category=Envelopes" },
-  { label: "Gift Wraps",      href: "/products?category=Gift+Wraps" },
-  { label: "Office Supplies", href: "/products?category=Office+Supplies" },
-  { label: "Art & Crafts",    href: "/products?category=Art+%26+Craft" },
 ];
 
 export default function Header() {
   const [menuOpen, setMenuOpen]     = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
   const pathname = usePathname();
+  const { isLoggedIn, isHydrated } = useUserStore();
+
+  // Fetch categories for the category bar
+  useEffect(() => {
+    async function fetchCategories() {
+      try {
+        const response = await getCategories();
+        if (response.success && response.data) {
+          // Limit to 6 categories for the top bar
+          setCategories(response.data.categories.filter(c => c.isActive).slice(0, 6));
+        }
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+      }
+    }
+    fetchCategories();
+  }, []);
 
   const isNavActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href) && href !== "/";
@@ -63,6 +73,25 @@ export default function Header() {
               </Link>
             ))}
 
+            {/* Orders link - only show for logged-in users */}
+            {isLoggedIn && (
+              <Link
+                href="/user"
+                className={`font-jacques text-sm transition-colors duration-200 relative ${
+                  isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                }`}
+              >
+                Orders
+                <motion.span
+                  layoutId="nav-underline-orders"
+                  className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
+                  initial={false}
+                  animate={{ opacity: isNavActive("/user") ? 1 : 0 }}
+                  transition={{ duration: 0.2 }}
+                />
+              </Link>
+            )}
+
             {/* Search trigger */}
             <button
               onClick={() => setSearchOpen(true)}
@@ -77,10 +106,30 @@ export default function Header() {
               <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
             </Link>
 
-            {/* Profile */}
-            <Link href="/user" aria-label="Profile" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
-              <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
-            </Link>
+            {/* Auth: profile icon when logged in, Login + Sign Up when logged out */}
+            {!isHydrated ? (
+              // Skeleton placeholder while hydrating to prevent layout shift
+              <div className="w-16 h-5 bg-gray-100 rounded-full animate-pulse" />
+            ) : isLoggedIn ? (
+              <Link href="/user" aria-label="Profile" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
+                <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
+              </Link>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="font-jacques text-sm text-ibd-dark hover:text-ibd-navy transition-colors duration-200"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="font-jacques text-sm bg-ibd-navy text-white px-4 py-1.5 rounded-full hover:bg-ibd-dark transition-colors duration-200"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </nav>
 
           {/* Mobile right: search + cart + hamburger */}
@@ -135,16 +184,50 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
-                <Link
-                  href="/user"
-                  className={`flex items-center gap-2.5 font-jacques text-base py-2.5 transition-colors duration-150 ${
-                    isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
-                  }`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
-                  Profile
-                </Link>
+
+                {/* Orders link - only show for logged-in users */}
+                {isLoggedIn && (
+                  <Link
+                    href="/user"
+                    className={`block font-jacques text-base py-2.5 border-b border-gray-50 transition-colors duration-150 ${
+                      isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Orders
+                  </Link>
+                )}
+
+                 {/* Profile or auth links */}
+                {isLoggedIn ? (
+                  <Link
+                    href="/profile"
+                    className={`flex items-center gap-2.5 font-jacques text-base py-2.5 transition-colors duration-150 ${
+                      isNavActive("/profile") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <ProfileIcon fill={isNavActive("/profile") ? "#2d3473" : "#1a1a2e"} />
+                    Profile
+                  </Link>
+                ) : (
+                  <div className="flex gap-2 pt-1">
+                    <Link
+                      href="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex-1 text-center font-jacques text-sm text-ibd-dark border border-gray-200 py-2.5 rounded-xl hover:border-ibd-navy hover:text-ibd-navy transition-colors"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex-1 text-center font-jacques text-sm bg-ibd-navy text-white py-2.5 rounded-xl hover:bg-ibd-dark transition-colors"
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
@@ -156,27 +239,29 @@ export default function Header() {
         <div className="max-w-300 mx-auto px-6 h-9 flex items-center gap-8 overflow-x-auto category-scroll">
           <Suspense fallback={
             <div className="flex items-center gap-8">
-              {CATEGORY_LINKS.map((cat) => (
-                <span key={cat.label} className="font-jacques text-xs text-white/75 whitespace-nowrap">{cat.label}</span>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span key={i} className="h-3 w-20 bg-white/20 rounded animate-pulse"></span>
               ))}
             </div>
           }>
-            <CategoryBar />
+            <CategoryBar categories={categories} />
           </Suspense>
         </div>
       </div>
 
       {/* ── Search modal ── */}
       <AnimatePresence>
-        {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
+        {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} categories={categories} />}
       </AnimatePresence>
     </header>
   );
 }
 
 // ── Search Modal ───────────────────────────────────────────────
-function SearchModal({ onClose }: { onClose: () => void }) {
+function SearchModal({ onClose, categories }: { onClose: () => void; categories: Category[] }) {
   const [query, setQuery]   = useState("");
+  const [results, setResults] = useState<Product[]>([]);
+  const [searching, setSearching] = useState(false);
   const inputRef            = useRef<HTMLInputElement>(null);
   const router              = useRouter();
 
@@ -193,13 +278,30 @@ function SearchModal({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
 
-  const results = query.trim().length > 1
-    ? PRODUCTS.filter((p) =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        p.category.toLowerCase().includes(query.toLowerCase()) ||
-        p.tags.some((t) => t.toLowerCase().includes(query.toLowerCase()))
-      ).slice(0, 6)
-    : [];
+  // Debounced search
+  useEffect(() => {
+    if (query.trim().length <= 1) {
+      setResults([]);
+      return;
+    }
+
+    setSearching(true);
+    const timeoutId = setTimeout(async () => {
+      try {
+        const response = await getProducts({ search: query.trim(), limit: 6 });
+        if (response.success && response.data) {
+          setResults(response.data.products);
+        }
+      } catch (error) {
+        console.error('Search failed:', error);
+        setResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 300); // 300ms debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [query]);
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -283,15 +385,21 @@ function SearchModal({ onClose }: { onClose: () => void }) {
                         >
                           <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                            <img
+                              src={product.images?.[0]?.url || '/placeholder-product.jpg'}
+                              alt={product.images?.[0]?.altText || product.name}
+                              className="w-full h-full object-cover"
+                            />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-jaldi font-bold text-sm text-ibd-dark group-hover:text-ibd-navy transition-colors truncate">
                               {product.name}
                             </p>
-                            <p className="font-jaldi text-xs text-gray-400">{product.category}</p>
+                            <p className="font-jaldi text-xs text-gray-400">
+                              {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+                            </p>
                           </div>
-                          <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">{product.price}</p>
+                          <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">Rs. {product.price}</p>
                         </Link>
                       ))}
                     </div>
@@ -325,14 +433,14 @@ function SearchModal({ onClose }: { onClose: () => void }) {
           <div className="border-t border-gray-100 max-w-300 mx-auto px-6 py-4">
             <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest mb-3">Browse Categories</p>
             <div className="flex flex-wrap gap-2">
-              {CATEGORY_LINKS.map((cat) => (
+              {categories.map((cat) => (
                 <Link
-                  key={cat.label}
-                  href={cat.href}
+                  key={cat.id}
+                  href={`/products?category=${encodeURIComponent(cat.name)}`}
                   onClick={handleResultClick}
                   className="font-jaldi font-bold text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-ibd-navy hover:text-white transition-all"
                 >
-                  {cat.label}
+                  {cat.name}
                 </Link>
               ))}
             </div>
@@ -344,32 +452,31 @@ function SearchModal({ onClose }: { onClose: () => void }) {
 }
 
 // ── Category Bar ───────────────────────────────────────────────
-function CategoryBar() {
+function CategoryBar({ categories }: { categories: Category[] }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const activeCategory = searchParams.get("category");
 
-  const isActive = (href: string) => {
-    const url = new URL(href, "http://x");
-    return pathname === "/products" && url.searchParams.get("category") === activeCategory;
+  const isActive = (categoryName: string) => {
+    return pathname === "/products" && activeCategory === categoryName;
   };
 
   return (
     <>
-      {CATEGORY_LINKS.map((cat) => (
+      {categories.map((cat) => (
         <Link
-          key={cat.label}
-          href={cat.href}
+          key={cat.id}
+          href={`/products?category=${encodeURIComponent(cat.name)}`}
           className={`font-jacques text-xs whitespace-nowrap transition-colors duration-200 relative py-2 ${
-            isActive(cat.href) ? "text-white" : "text-white/75 hover:text-white"
+            isActive(cat.name) ? "text-white" : "text-white/75 hover:text-white"
           }`}
         >
-          {cat.label}
+          {cat.name}
           <motion.span
             layoutId="cat-underline"
             className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-full"
             initial={false}
-            animate={{ opacity: isActive(cat.href) ? 1 : 0 }}
+            animate={{ opacity: isActive(cat.name) ? 1 : 0 }}
             transition={{ duration: 0.2 }}
           />
         </Link>
