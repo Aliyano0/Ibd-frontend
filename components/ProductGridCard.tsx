@@ -30,8 +30,8 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.images?.[0]?.url || '/placeholder-product.jpg'}
-          alt={product.images?.[0]?.altText || product.name}
+          src={product.images?.[0] || product.image || '/placeholder-product.jpg'}
+          alt={product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -44,7 +44,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
 
       <div className="p-4 flex flex-col gap-1.5 flex-1">
         <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
-          {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+          {product.category || 'Uncategorized'}
         </span>
         <Link href={`/product/${product.id}`}>
           <h3 className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>

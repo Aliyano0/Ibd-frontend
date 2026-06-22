@@ -89,11 +89,11 @@ export default function CheckoutClient() {
 
   // Pre-fill from profile
   const [shipping, setShipping] = useState<ShippingForm>({
-    fullName: profile.name,
-    email:    profile.email,
-    phone:    profile.phone,
-    address:  profile.address,
-    city:     profile.city,
+    fullName: profile?.name ?? "",
+    email:    profile?.email ?? "",
+    phone:    profile?.phone ?? "",
+    address:  profile?.address ?? "",
+    city:     profile?.city ?? "",
     province: "Sindh",
     postalCode: "",
     saveAddress: true,

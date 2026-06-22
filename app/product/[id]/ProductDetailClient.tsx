@@ -95,8 +95,8 @@ export default function ProductDetailClient({ product, related }: Props) {
 
   // Normalize images to always be strings (handle both API and local data)
   const allImages = product.images?.length
-    ? product.images.map(img => typeof img === 'string' ? img : img.url)
-    : [typeof product.image === 'string' ? product.image : product.image?.url || '/placeholder-product.jpg'];
+    ? product.images
+    : [product.image || '/placeholder-product.jpg'];
 
 
 
@@ -120,12 +120,10 @@ export default function ProductDetailClient({ product, related }: Props) {
             <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
             <span>/</span>
             <Link
-              href={`/products?category=${encodeURIComponent(
-                typeof product.category === 'string' ? product.category : product.category?.name || ''
-              )}`}
+              href={`/products?category=${encodeURIComponent(product.category)}`}
               className="hover:text-ibd-navy transition-colors"
             >
-              {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+              {product.category || 'Uncategorized'}
             </Link>
             <span>/</span>
             <span className="text-ibd-dark truncate">{product.name}</span>
@@ -211,12 +209,10 @@ export default function ProductDetailClient({ product, related }: Props) {
             {/* Category + SKU */}
             <div className="flex items-center justify-between">
               <Link
-                href={`/products?category=${encodeURIComponent(
-                  typeof product.category === 'string' ? product.category : product.category?.name || ''
-                )}`}
+                href={`/products?category=${encodeURIComponent(product.category)}`}
                 className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
               >
-                {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+                {product.category || 'Uncategorized'}
               </Link>
               <span className="font-jaldi text-xs text-gray-400">SKU: {product.sku}</span>
             </div>

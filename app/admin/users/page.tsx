@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { getUsers, updateUserRole, updateUserStatus } from "@/app/actions/admin";
-import type { User } from "@/types/api";
+import type { AdminUser } from "@/types/api";
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | "ADMIN" | "USER">("all");
   const [error, setError] = useState("");
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -19,7 +19,11 @@ export default function AdminUsersPage() {
       setLoading(true);
       setError("");
       try {
-        const response = await getUsers(1, 100, roleFilter === "all" ? undefined : roleFilter);
+        const response = await getUsers({
+          page: 1,
+          limit: 100,
+          role: roleFilter === "all" ? undefined : roleFilter
+        });
         if (response.success && response.data) {
           setUsers(response.data.users);
         } else {
@@ -159,7 +163,7 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {user.isEmailVerified ? (
+                      {user.emailVerified ? (
                         <span className="text-green-600">✓</span>
                       ) : (
                         <span className="text-gray-300">✗</span>
@@ -245,9 +249,9 @@ function EditUserModal({
   onUpdate,
   updating
 }: {
-  user: User;
+  user: AdminUser;
   onClose: () => void;
-  onUpdate: (userId: string, updates: { role?: string; isActive?: boolean }) => Promise<void>;
+  onUpdate: (userId: string, updates: { role?: "USER" | "ADMIN"; isActive?: boolean }) => Promise<void>;
   updating: boolean;
 }) {
   const [selectedRole, setSelectedRole] = useState(user.role);
@@ -257,7 +261,7 @@ function EditUserModal({
 
   const handleSave = async () => {
     if (hasChanges) {
-      const updates: { role?: string; isActive?: boolean } = {};
+      const updates: { role?: "USER" | "ADMIN"; isActive?: boolean } = {};
       if (selectedRole !== user.role) updates.role = selectedRole;
       if (selectedStatus !== user.isActive) updates.isActive = selectedStatus;
       await onUpdate(user.id, updates);
@@ -317,7 +321,7 @@ function EditUserModal({
                 <span className="font-jaldi text-xs text-gray-600">
                   {new Date(user.createdAt).toLocaleDateString()}
                 </span>
-                {user.isEmailVerified && (
+                {user.emailVerified && (
                   <span className="inline-flex items-center gap-1 font-jaldi text-xs text-green-600">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
