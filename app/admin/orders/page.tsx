@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { getAllOrders, updateOrderStatus } from "@/app/actions/admin";
-import type { Order } from "@/types/api";
+import type { Order, OrderStatus } from "@/types/api";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -18,7 +18,7 @@ export default function AdminOrdersPage() {
       setLoading(true);
       setError("");
       try {
-        const response = await getAllOrders(1, 100, statusFilter === "all" ? undefined : statusFilter as any);
+        const response = await getAllOrders(statusFilter === "all" ? undefined : statusFilter as any);
         if (response.success && response.data) {
           setOrders(response.data.orders);
         } else {
@@ -132,7 +132,7 @@ export default function AdminOrdersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{order.items.length} items</td>
-                    <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">Rs. {order.totalAmount}</td>
+                    <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">Rs. {order.total}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
                         order.status === "DELIVERED"
@@ -213,11 +213,11 @@ function OrderViewModal({
 }: {
   order: Order;
   onClose: () => void;
-  onStatusUpdate: (status: string) => Promise<void>;
+  onStatusUpdate: (status: OrderStatus) => Promise<void>;
   updating: boolean;
 }) {
   const [selectedStatus, setSelectedStatus] = useState(order.status);
-  const statuses = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+  const statuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
 
   const handleUpdateStatus = async () => {
     if (selectedStatus !== order.status) {
@@ -294,9 +294,9 @@ function OrderViewModal({
                 </h3>
                 <div className="bg-gray-50 rounded-xl p-4">
                   <p className="font-jaldi text-sm text-ibd-dark">
-                    {order.shippingAddress.address}, {order.shippingAddress.city}
+                    {order.shippingAddress.addressLine1}, {order.shippingAddress.city}
                     {order.shippingAddress.state && `, ${order.shippingAddress.state}`}
-                    {order.shippingAddress.zipCode && ` - ${order.shippingAddress.zipCode}`}
+                    {order.shippingAddress.postalCode && ` - ${order.shippingAddress.postalCode}`}
                   </p>
                   {order.shippingAddress.phone && (
                     <p className="font-jaldi text-sm text-gray-500 mt-2">
@@ -388,7 +388,7 @@ function OrderViewModal({
               <div className="flex justify-between items-center">
                 <span className="font-jaldi font-bold text-sm text-gray-500">Total Amount:</span>
                 <span className="font-jacquesShadow text-2xl text-ibd-navy">
-                  Rs. {order.totalAmount}
+                  Rs. {order.total}
                 </span>
               </div>
             </div>

@@ -361,7 +361,7 @@ export interface OrderItem {
   quantity: number;
   unitPrice: string | number;
   totalPrice: string | number;
-  price?: string | number;
+  price: number;
   product?: Product;
   variant?: ProductVariant | null;
   createdAt?: string;

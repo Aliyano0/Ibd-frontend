@@ -4,7 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
-import { verifyEmail } from "@/app/actions/auth";
+import { verifyEmail, resendVerificationEmail } from "@/app/actions/auth";
 
 export default function VerifyEmailPage() {
   return (
@@ -20,6 +20,9 @@ function VerifyEmailClient() {
   const searchParams = useSearchParams();
   const token        = searchParams.get("token");
   const [status, setStatus] = useState<Status>("verifying");
+  const [email, setEmail] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
   useEffect(() => {
     if (!token) { setStatus("error"); return; }
@@ -40,6 +43,33 @@ function VerifyEmailClient() {
 
     verify();
   }, [token]);
+
+  const handleResendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!email.trim()) {
+      setResendMessage({ type: 'error', text: 'Please enter your email address' });
+      return;
+    }
+
+    setResendLoading(true);
+    setResendMessage(null);
+
+    try {
+      const result = await resendVerificationEmail(email.trim());
+
+      if (result.success) {
+        setResendMessage({ type: 'success', text: 'Verification email sent! Please check your inbox.' });
+        setEmail("");
+      } else {
+        setResendMessage({ type: 'error', text: result.message || 'Failed to send email' });
+      }
+    } catch (error) {
+      setResendMessage({ type: 'error', text: 'An error occurred. Please try again.' });
+    } finally {
+      setResendLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4 py-12">
@@ -100,13 +130,49 @@ function VerifyEmailClient() {
               </div>
               <h1 className="font-jaldi font-bold text-xl text-ibd-dark">Verification Failed</h1>
               <p className="font-jaldi text-sm text-gray-500">
-                This verification link is invalid or has expired. Please register again or request a new link.
+                This verification link is invalid or has expired. Enter your email below to receive a new verification link.
               </p>
-              <div className="flex flex-col gap-2 items-center">
-                <Link href="/register" className="inline-block bg-ibd-navy text-white font-jaldi font-bold text-sm px-8 py-3 rounded-xl hover:bg-ibd-dark transition-colors">
-                  Register Again
+
+              {/* Resend Verification Form */}
+              <form onSubmit={handleResendEmail} className="space-y-3 mt-4">
+                <div className="text-left">
+                  <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="your@email.com"
+                    required
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  />
+                </div>
+
+                {resendMessage && (
+                  <div className={`text-sm font-jaldi p-3 rounded-lg ${
+                    resendMessage.type === 'success'
+                      ? 'bg-green-50 text-green-700 border border-green-200'
+                      : 'bg-red-50 text-red-700 border border-red-200'
+                  }`}>
+                    {resendMessage.text}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={resendLoading}
+                  className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm px-8 py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {resendLoading ? 'Sending...' : 'Resend Verification Email'}
+                </button>
+              </form>
+
+              <div className="flex flex-col gap-2 items-center mt-4">
+                <Link href="/register" className="font-jaldi text-sm text-ibd-navy hover:underline">
+                  Register a New Account
                 </Link>
-                <Link href="/login" className="font-jaldi text-sm text-ibd-navy hover:underline">
+                <Link href="/login" className="font-jaldi text-sm text-gray-500 hover:underline">
                   Back to Sign In
                 </Link>
               </div>

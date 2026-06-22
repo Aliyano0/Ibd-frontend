@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { registerUser } from "@/app/actions/auth";
+import { registerUser, resendVerificationEmail } from "@/app/actions/auth";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -31,6 +31,8 @@ export default function RegisterPage() {
   const [showPass, setShowPass]   = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -72,6 +74,25 @@ export default function RegisterPage() {
     }
   };
 
+  const handleResendEmail = async () => {
+    setResendLoading(true);
+    setResendMessage(null);
+
+    try {
+      const result = await resendVerificationEmail(form.email);
+
+      if (result.success) {
+        setResendMessage({ type: 'success', text: 'Verification email sent! Please check your inbox.' });
+      } else {
+        setResendMessage({ type: 'error', text: result.message || 'Failed to send email' });
+      }
+    } catch (error) {
+      setResendMessage({ type: 'error', text: 'An error occurred. Please try again.' });
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
   // FR-AUTH-004: Success — show "check your email" screen
   if (submitted) {
     return (
@@ -94,7 +115,35 @@ export default function RegisterPage() {
             Please check your inbox and click the link to activate your account.
           </p>
           <p className="font-jaldi text-xs text-gray-400">The link expires in 24 hours.</p>
-          <Link href="/login" className="inline-block mt-2 font-jaldi font-bold text-sm text-ibd-navy hover:underline">
+
+          {/* Resend Email Section */}
+          <div className="pt-4 space-y-3">
+            <p className="font-jaldi text-xs text-gray-500">Didn&apos;t receive the email?</p>
+
+            {resendMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`text-sm font-jaldi p-3 rounded-lg ${
+                  resendMessage.type === 'success'
+                    ? 'bg-green-50 text-green-700 border border-green-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                }`}
+              >
+                {resendMessage.text}
+              </motion.div>
+            )}
+
+            <button
+              onClick={handleResendEmail}
+              disabled={resendLoading}
+              className="inline-block px-6 py-2 border-2 border-ibd-navy text-ibd-navy font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {resendLoading ? 'Sending...' : 'Resend Verification Email'}
+            </button>
+          </div>
+
+          <Link href="/login" className="inline-block mt-2 font-jaldi font-bold text-sm text-gray-500 hover:text-ibd-navy hover:underline">
             Back to Sign In
           </Link>
         </div>

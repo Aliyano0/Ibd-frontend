@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { loginUser } from "@/app/actions/auth";
+import { loginUser, resendVerificationEmail } from "@/app/actions/auth";
 import { useUserStore } from "@/store/userStore";
 
 const inputCls = (err?: string) =>
@@ -20,6 +20,9 @@ export default function LoginPage() {
   const [apiError, setApiError] = useState("");
   const [loading, setLoading]   = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -35,6 +38,8 @@ export default function LoginPage() {
     if (!validate()) return;
     setLoading(true);
     setApiError("");
+    setNeedsVerification(false);
+    setResendMessage(null);
 
     try {
       const result = await loginUser({
@@ -44,6 +49,10 @@ export default function LoginPage() {
       });
 
       if (!result.success) {
+        // Check if error is about email verification
+        if (result.message?.toLowerCase().includes('verify your email')) {
+          setNeedsVerification(true);
+        }
         throw new Error(result.message);
       }
 
@@ -64,6 +73,30 @@ export default function LoginPage() {
     }
   };
 
+  const handleResendEmail = async () => {
+    if (!form.email.trim()) {
+      setResendMessage({ type: 'error', text: 'Please enter your email address' });
+      return;
+    }
+
+    setResendLoading(true);
+    setResendMessage(null);
+
+    try {
+      const result = await resendVerificationEmail(form.email.trim());
+
+      if (result.success) {
+        setResendMessage({ type: 'success', text: 'Verification email sent! Please check your inbox.' });
+      } else {
+        setResendMessage({ type: 'error', text: result.message || 'Failed to send email' });
+      }
+    } catch (error) {
+      setResendMessage({ type: 'error', text: 'An error occurred. Please try again.' });
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
   return (
     <AuthLayout
       title="Welcome Back"
@@ -81,6 +114,60 @@ export default function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
               <p className="font-jaldi text-sm text-red-700">{apiError}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Resend Verification Section */}
+        <AnimatePresence>
+          {needsVerification && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3"
+            >
+              <div className="flex items-start gap-2.5">
+                <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+                <div className="flex-1">
+                  <p className="font-jaldi font-bold text-sm text-amber-900">Email Verification Required</p>
+                  <p className="font-jaldi text-xs text-amber-700 mt-1">
+                    Please check your email and click the verification link to activate your account.
+                  </p>
+                </div>
+              </div>
+
+              {resendMessage && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`text-sm font-jaldi p-3 rounded-lg ${
+                    resendMessage.type === 'success'
+                      ? 'bg-green-50 text-green-700 border border-green-200'
+                      : 'bg-red-50 text-red-700 border border-red-200'
+                  }`}
+                >
+                  {resendMessage.text}
+                </motion.div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleResendEmail}
+                disabled={resendLoading}
+                className="w-full px-4 py-2 bg-amber-600 text-white font-jaldi font-bold text-sm rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {resendLoading ? (
+                  <>
+                    <SpinnerIcon className="w-4 h-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  'Resend Verification Email'
+                )}
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
