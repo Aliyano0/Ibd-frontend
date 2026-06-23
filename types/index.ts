@@ -1,5 +1,5 @@
 export interface Product {
-  id: number;
+  id: string; // Changed from number to string (backend uses CUID)
   image: string;
   images: string[];
   name: string;
@@ -20,7 +20,7 @@ export interface Product {
 }
 
 export interface Review {
-  id: number;
+  id: string; // Changed from number to string for consistency
   author: string;
   avatar: string;
   rating: number;
@@ -33,7 +33,7 @@ export interface Review {
 
 
 export interface Category {
-  id: number;
+  id: string; // Changed from number to string
   label: string;
   image: string;
   href?: string;

@@ -18,7 +18,7 @@ function mapApiProductToFrontend(apiProduct: ApiProduct): FrontendProduct {
   const allImages = apiProduct.images?.map(img => img.url) || [firstImage];
 
   return {
-    id: parseInt(apiProduct.id),
+    id: apiProduct.id, // Keep as string (backend uses CUID, not numeric ID)
     image: firstImage,
     images: allImages,
     name: apiProduct.name,
