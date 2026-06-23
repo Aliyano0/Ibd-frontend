@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 export interface CartItem {
-  id: number;
+  id: string;
   name: string;
   price: string;
   priceValue: number;
@@ -27,8 +27,8 @@ interface CartStore {
   isHydrated: boolean;
 
   addItem: (item: Omit<CartItem, "quantity">) => void;
-  removeItem: (id: number) => void;
-  updateQuantity: (id: number, quantity: number) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   setHydrated: () => void;
 
@@ -39,9 +39,9 @@ interface CartStore {
   wishlist: Product[];
 
   addToWishlist: (item: Product) => void;
-  removeFromWishlist: (id: number) => void;
+  removeFromWishlist: (id: string) => void;
   toggleWishlist: (item: Product) => void;
-  isWishlisted: (id: number) => boolean;
+  isWishlisted: (id: string) => boolean;
   clearWishlist: () => void;
 }
 

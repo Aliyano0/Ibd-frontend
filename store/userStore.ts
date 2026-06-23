@@ -56,9 +56,9 @@ interface UserStore {
 
   // Admin actions
   addProduct: (product: InventoryProduct) => void;
-  updateProduct: (id: number, data: Partial<InventoryProduct>) => void;
-  deleteProduct: (id: number) => void;
-  toggleStock: (id: number) => void;
+  updateProduct: (id: string, data: Partial<InventoryProduct>) => void;
+  deleteProduct: (id: string) => void;
+  toggleStock: (id: string) => void;
   updateOrderStatus: (id: string, status: OrderStatus) => void;
 }
 
