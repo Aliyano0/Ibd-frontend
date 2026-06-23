@@ -148,21 +148,21 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <div className="flex items-center justify-between">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide">
+            <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
               Categories
             </h1>
-            <p className="font-jaldi text-sm text-gray-500">
+            <p className="font-jaldi text-xs sm:text-sm text-gray-500">
               Manage product categories
             </p>
           </div>
           <button
             onClick={() => handleOpenModal()}
-            className="bg-ibd-navy text-white px-4 py-2 rounded-xl font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors"
+            className="w-full sm:w-auto bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors shrink-0"
           >
             + Add Category
           </button>
@@ -171,35 +171,35 @@ export default function AdminCategoriesPage() {
 
       {/* Success/Error Messages */}
       {success && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-green-600 font-jaldi">
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-green-600 font-jaldi text-xs sm:text-sm">
           {success}
         </div>
       )}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600 font-jaldi">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600 font-jaldi text-xs sm:text-sm">
           {error}
         </div>
       )}
 
-      {/* Categories List */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      {/* Categories - Desktop Table View */}
+      <div className="hidden md:block bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
-                <th className="px-6 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
                   Slug
                 </th>
-                <th className="px-6 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
                   Products
                 </th>
-                <th className="px-6 py-3 text-right font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                <th className="px-4 py-3 text-right font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
                   Actions
                 </th>
               </tr>
@@ -208,13 +208,13 @@ export default function AdminCategoriesPage() {
               {categories.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center">
-                    <p className="font-jaldi text-gray-500">No categories found</p>
+                    <p className="font-jaldi text-sm text-gray-400">No categories found</p>
                   </td>
                 </tr>
               ) : (
                 categories.map((category) => (
-                  <tr key={category.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4">
+                  <tr key={category.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-4 py-3">
                       <div>
                         <p className="font-jaldi font-bold text-sm text-ibd-dark">
                           {category.name}
@@ -226,28 +226,28 @@ export default function AdminCategoriesPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <code className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
                         {category.slug}
                       </code>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-jaldi font-bold ${
                           category.isActive
-                            ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-800"
+                            ? "bg-green-50 text-green-700 border border-green-200"
+                            : "bg-gray-100 text-gray-600 border border-gray-200"
                         }`}
                       >
                         {category.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <p className="font-jaldi text-sm text-gray-600">
                         {category._count?.products || 0} products
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleOpenModal(category)}
@@ -271,17 +271,77 @@ export default function AdminCategoriesPage() {
         </div>
       </div>
 
+      {/* Categories - Mobile Card View */}
+      <div className="md:hidden space-y-3">
+        {categories.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+            <p className="font-jaldi text-sm text-gray-400">No categories found</p>
+          </div>
+        ) : (
+          categories.map((category) => (
+            <div
+              key={category.id}
+              className="bg-white rounded-xl border border-gray-100 shadow-sm p-4"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1 min-w-0">
+                  <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                    {category.name}
+                  </p>
+                  {category.description && (
+                    <p className="font-jaldi text-xs text-gray-500 mt-0.5 line-clamp-2">
+                      {category.description}
+                    </p>
+                  )}
+                </div>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.65rem] font-jaldi font-bold shrink-0 ml-2 ${
+                    category.isActive
+                      ? "bg-green-50 text-green-700 border border-green-200"
+                      : "bg-gray-100 text-gray-600 border border-gray-200"
+                  }`}
+                >
+                  {category.isActive ? "Active" : "Inactive"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 mb-3">
+                <code className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
+                  {category.slug}
+                </code>
+                <span className="font-jaldi text-xs text-gray-500 ml-auto">
+                  {category._count?.products || 0} products
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleOpenModal(category)}
+                  className="flex-1 px-3 py-2 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(category.id, category.name)}
+                  className="flex-1 px-3 py-2 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-100">
-              <h2 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-lg w-full h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white p-4 sm:p-6 border-b border-gray-100 z-10">
+              <h2 className="font-jacquesShadow text-lg sm:text-xl text-ibd-dark uppercase tracking-wide">
                 {editingCategory ? "Edit Category" : "Add Category"}
               </h2>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
                 <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Category Name *
@@ -348,11 +408,11 @@ export default function AdminCategoriesPage() {
                 </div>
               )}
 
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={modalLoading}
-                  className="flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {modalLoading ? "Saving..." : editingCategory ? "Update Category" : "Create Category"}
                 </button>
@@ -360,7 +420,7 @@ export default function AdminCategoriesPage() {
                   type="button"
                   onClick={handleCloseModal}
                   disabled={modalLoading}
-                  className="px-6 py-3 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>

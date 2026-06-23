@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { getCurrentUser } from "@/app/actions/auth";
 import { logoutUser } from "@/app/actions/auth";
@@ -13,6 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     async function fetchUser() {
@@ -48,57 +49,169 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-ibd-cream">
       {/* Top Bar */}
-      <div className="bg-ibd-navy text-white py-4 px-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/" className="font-jacquesShadow text-2xl tracking-widest hover:text-ibd-cream transition-colors">
-            IBD
-          </Link>
-          <span className="font-jaldi text-sm bg-amber-400 text-amber-900 px-3 py-1 rounded-full font-bold">
-            ADMIN
-          </span>
-        </div>
+      <div className="bg-ibd-navy text-white py-3 sm:py-4 px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          {/* Left side - Logo & Badge */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link href="/" className="font-jacquesShadow text-xl sm:text-2xl tracking-widest hover:text-ibd-cream transition-colors">
+              IBD
+            </Link>
+            <span className="font-jaldi text-[0.65rem] sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
+              ADMIN
+            </span>
+          </div>
 
-        <div className="flex items-center gap-4">
-          {user && (
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="font-jaldi text-sm font-bold">{user.fullName}</p>
-                <p className="font-jaldi text-xs text-white/60">{user.email}</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex items-center gap-2 font-jaldi text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
-                title="Logout"
-              >
-                {loggingOut ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                    </svg>
-                    Logging out...
-                  </>
+          {/* Right side - User info & Actions */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden flex items-center p-2 hover:bg-white/10 rounded-lg transition-colors"
+              aria-label="Toggle menu"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 ) : (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                    </svg>
-                    Logout
-                  </>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 )}
-              </button>
-            </div>
-          )}
-          <Link href="/" className="font-jaldi text-sm hover:text-ibd-cream transition-colors">
-            ← Back to Store
-          </Link>
+              </svg>
+            </button>
+
+            {/* Desktop User Info & Logout */}
+            {user && (
+              <div className="hidden sm:flex items-center gap-3">
+                <div className="hidden md:block text-right">
+                  <p className="font-jaldi text-sm font-bold">{user.fullName}</p>
+                  <p className="font-jaldi text-xs text-white/60">{user.email}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="flex items-center gap-2 font-jaldi text-xs sm:text-sm px-2 sm:px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
+                  title="Logout"
+                >
+                  {loggingOut ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                      </svg>
+                      <span className="hidden sm:inline">Logging out...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                      </svg>
+                      <span className="hidden sm:inline">Logout</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+            <Link href="/" className="hidden sm:flex items-center gap-1 font-jaldi text-xs sm:text-sm hover:text-ibd-cream transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              <span className="hidden md:inline">Store</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      <div className="max-w-350 mx-auto px-6 py-8">
+      {/* Mobile Navigation Overlay */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+            />
+            <motion.nav
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              exit={{ x: -300 }}
+              transition={{ type: "tween", duration: 0.3 }}
+              className="fixed top-0 left-0 bottom-0 w-72 bg-white shadow-xl z-50 lg:hidden overflow-y-auto"
+            >
+              {/* Mobile Menu Header */}
+              <div className="bg-ibd-navy text-white p-4 flex items-center justify-between">
+                <div>
+                  <p className="font-jaldi text-sm font-bold">{user?.fullName || 'Admin'}</p>
+                  <p className="font-jaldi text-xs text-white/60">{user?.email || 'admin@ibd.com'}</p>
+                </div>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1 hover:bg-white/10 rounded"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Mobile Navigation Links */}
+              <div className="py-4">
+                {navItems.map((item) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center gap-3 px-6 py-4 font-jaldi font-bold text-sm transition-all border-b border-gray-50 ${
+                        isActive
+                          ? "bg-ibd-navy text-white"
+                          : "text-gray-600 hover:bg-ibd-cream hover:text-ibd-dark"
+                      }`}
+                    >
+                      <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
+                      </svg>
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Mobile Menu Footer */}
+              <div className="p-4 border-t border-gray-100">
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors mb-3"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  Back to Store
+                </Link>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  disabled={loggingOut}
+                  className="flex items-center gap-2 font-jaldi text-sm text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                  </svg>
+                  {loggingOut ? 'Logging out...' : 'Logout'}
+                </button>
+              </div>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="max-w-350 mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex gap-6">
-          {/* Sidebar Navigation */}
-          <aside className="w-64 shrink-0">
+          {/* Desktop Sidebar Navigation */}
+          <aside className="hidden lg:block w-64 shrink-0">
             <nav className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden sticky top-8">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;

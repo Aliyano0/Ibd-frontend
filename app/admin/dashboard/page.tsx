@@ -63,31 +63,31 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide mb-2">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+        <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
           Dashboard Overview
         </h1>
-        <p className="font-jaldi text-sm text-gray-500">
+        <p className="font-jaldi text-xs sm:text-sm text-gray-500">
           Welcome to your admin dashboard. Here's an overview of your store.
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {statCards.map((stat, index) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className={`${stat.bg} rounded-xl p-5 border border-gray-100`}
+            className={`${stat.bg} rounded-xl p-4 sm:p-5 border border-gray-100`}
           >
-            <p className={`font-jacquesShadow text-3xl ${stat.color} mb-1`}>
+            <p className={`font-jacquesShadow text-2xl sm:text-3xl ${stat.color} mb-1`}>
               {stat.value}
             </p>
-            <p className="font-jaldi text-xs uppercase tracking-widest text-gray-500">
+            <p className="font-jaldi text-[0.65rem] sm:text-xs uppercase tracking-widest text-gray-500">
               {stat.label}
             </p>
           </motion.div>
@@ -95,21 +95,45 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
+        <h2 className="font-jaldi font-bold text-xs sm:text-sm uppercase tracking-widest text-ibd-dark mb-3 sm:mb-4">
           Quick Actions
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <a href="/admin/products" className="btn-primary text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <a
+            href="/admin/products"
+            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
             Manage Products
           </a>
-          <a href="/admin/users" className="btn-primary text-center">
+          <a
+            href="/admin/users"
+            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
             Manage Users
           </a>
-          <a href="/admin/orders" className="btn-primary text-center">
+          <a
+            href="/admin/orders"
+            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
             View Orders
           </a>
-          <a href="/admin/products/new" className="font-jaldi font-bold text-sm text-ibd-navy border-2 border-ibd-navy px-5 py-2.5 rounded-xl hover:bg-ibd-navy hover:text-white transition-colors text-center">
+          <a
+            href="/admin/products/new"
+            className="flex items-center justify-center gap-2 font-jaldi font-bold text-xs sm:text-sm text-ibd-navy border-2 border-ibd-navy px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl hover:bg-ibd-navy hover:text-white transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
             Add New Product
           </a>
         </div>
