@@ -244,7 +244,7 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-jacquesShadow text-ibd-navy text-3xl">{product.price}</span>
+              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.price}</span>
               {product.originalPrice && (
                 <span className="font-jaldi text-gray-400 text-lg line-through">{product.originalPrice}</span>
               )}

@@ -54,7 +54,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           <span className="font-jaldi text-xs text-gray-400">({product.reviewCount})</span>
         </div>
         <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-base">{product.price}</span>
+          <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {product.price}</span>
           <AddToCartButton product={product} type="grid" />
         </div>
       </div>

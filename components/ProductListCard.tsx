@@ -54,7 +54,7 @@ export default function ProductListCard({ product, index }: { product: Product; 
           ))}
         </div>
         <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-xl">{product.price}</span>
+          <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
           <div className="flex gap-2">
             <WishListButton product={product} type="list" />
             <AddToCartButton product={product} type="list" />

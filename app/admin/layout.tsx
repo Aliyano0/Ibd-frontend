@@ -47,9 +47,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="min-h-screen bg-ibd-cream">
+    <div className="min-h-screen w-full bg-ibd-cream">
       {/* Top Bar */}
-      <div className="bg-ibd-navy text-white py-3 sm:py-4 px-4 sm:px-6">
+      <div className="bg-ibd-navy text-white py-3 sm:py-4">
+        <div className="max-w-300 mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left side - Logo & Badge */}
           <div className="flex items-center gap-2 sm:gap-4">
@@ -117,6 +118,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </div>
         </div>
+          </div>
       </div>
 
       {/* Mobile Navigation Overlay */}
