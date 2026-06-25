@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   User,
@@ -19,9 +20,11 @@ export async function getUserProfile(): Promise<ApiResponse<User>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch user profile',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -42,9 +45,11 @@ export async function updateUserProfile(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update profile',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -66,9 +71,11 @@ export async function updatePassword(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to change password',
+      message: errorResponse.message,
+      error: errorResponse.error,
     };
   }
 }
@@ -84,9 +91,11 @@ export async function getUserAddresses(): Promise<ApiResponse<Address[]>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch addresses',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -105,9 +114,11 @@ export async function addAddress(data: CreateAddressData): Promise<ApiResponse<A
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to add address',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -129,9 +140,11 @@ export async function updateAddress(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update address',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -149,9 +162,11 @@ export async function deleteAddress(addressId: string): Promise<ApiResponse<null
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to delete address',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: null,
     };
   }

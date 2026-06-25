@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   Review,
@@ -23,9 +24,11 @@ export async function createReview(data: CreateReviewData): Promise<ApiResponse<
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to create review',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -52,9 +55,11 @@ export async function getProductReviews(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch reviews',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -77,9 +82,11 @@ export async function addProductReview(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to add review',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -107,9 +114,11 @@ export async function getMyReviews(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch your reviews',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -126,9 +135,11 @@ export async function getReviewById(reviewId: string): Promise<ApiResponse<Revie
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch review',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -150,9 +161,11 @@ export async function updateReview(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update review',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -170,9 +183,11 @@ export async function deleteReview(reviewId: string): Promise<ApiResponse<null>>
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to delete review',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: null,
     };
   }

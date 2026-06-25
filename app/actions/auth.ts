@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient, setAuthCookies, clearAuthCookies, getRefreshToken } from '@/lib/api-client';
+import { handleApiError, type ErrorResponse } from '@/lib/errors';
 import type {
   ApiResponse,
   User,
@@ -21,9 +22,11 @@ export async function registerUser(data: RegisterData): Promise<ApiResponse<{ us
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Registration failed',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -46,9 +49,11 @@ export async function loginUser(data: LoginData): Promise<ApiResponse<LoginRespo
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Login failed',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }

@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   DashboardStats,
@@ -38,9 +39,11 @@ export async function getDashboardStats(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch dashboard stats',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -68,9 +71,11 @@ export async function generateSalesReport(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to generate sales report',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -88,9 +93,11 @@ export async function generateInventoryReport(): Promise<ApiResponse<InventoryRe
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to generate inventory report',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -116,9 +123,11 @@ export async function generateCustomerReport(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to generate customer report',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -148,9 +157,11 @@ export async function getUsers(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch users',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -172,9 +183,11 @@ export async function updateUserRole(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update user role',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -196,9 +209,11 @@ export async function updateUserStatus(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update user status',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -228,9 +243,11 @@ export async function getAllOrders(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch orders',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -253,9 +270,11 @@ export async function updateOrderStatus(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update order status',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -276,9 +295,11 @@ export async function createProduct(data: any): Promise<ApiResponse<any>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to create product',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -297,9 +318,11 @@ export async function updateProduct(productId: string, data: any): Promise<ApiRe
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update product',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -317,9 +340,11 @@ export async function deleteProduct(productId: string): Promise<ApiResponse<any>
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to delete product',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -360,9 +385,11 @@ export async function uploadProductImages(
 
     return data;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to upload product images',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -386,9 +413,11 @@ export async function deleteProductImage(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to delete image',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -411,9 +440,11 @@ export async function updateProductStock(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update product stock',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -441,9 +472,11 @@ export async function getLowStockProducts(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch low stock products',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -467,9 +500,11 @@ export async function updateReviewApproval(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update review approval',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -490,9 +525,11 @@ export async function createCategory(data: any): Promise<ApiResponse<any>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to create category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -511,9 +548,11 @@ export async function updateCategory(categoryId: string, data: any): Promise<Api
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -531,9 +570,11 @@ export async function deleteCategory(categoryId: string): Promise<ApiResponse<an
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to delete category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }

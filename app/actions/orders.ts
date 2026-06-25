@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   Order,
@@ -22,9 +23,11 @@ export async function placeOrder(data: CreateOrderData): Promise<ApiResponse<Ord
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to place order',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -52,9 +55,11 @@ export async function getOrders(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch orders',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -71,9 +76,11 @@ export async function getOrderById(orderId: string): Promise<ApiResponse<Order>>
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch order',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -95,9 +102,11 @@ export async function cancelOrder(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to cancel order',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -149,9 +158,11 @@ export async function uploadPaymentProof(
 
     return data;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to upload payment proof',
+      message: errorResponse.message,
+      error: errorResponse.error,
     };
   }
 }

@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   CartResponse,
@@ -19,9 +20,11 @@ export async function getCart(): Promise<ApiResponse<CartResponse>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch cart',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -40,9 +43,11 @@ export async function addToCart(data: AddToCartData): Promise<ApiResponse<CartRe
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to add item to cart',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -64,9 +69,11 @@ export async function updateCartItem(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to update cart item',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -84,9 +91,11 @@ export async function removeFromCart(cartItemId: string): Promise<ApiResponse<Ca
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to remove item from cart',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -104,9 +113,11 @@ export async function clearCart(): Promise<ApiResponse<{ message: string }>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to clear cart',
+      message: errorResponse.message,
+      error: errorResponse.error,
     };
   }
 }
@@ -122,9 +133,11 @@ export async function getCartCount(): Promise<ApiResponse<{ count: number }>> {
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to get cart count',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: { count: 0 },
     };
   }

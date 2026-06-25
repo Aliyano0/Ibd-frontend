@@ -1,6 +1,7 @@
 'use server';
 
 import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   Product,
@@ -29,9 +30,11 @@ export async function getProducts(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch products',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -45,9 +48,11 @@ export async function getProductById(id: string): Promise<ApiResponse<Product>> 
     const response = await apiClient<Product>(`/products/${id}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch product',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -61,9 +66,11 @@ export async function getProductBySlug(slug: string): Promise<ApiResponse<Produc
     const response = await apiClient<Product>(`/products/slug/${slug}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch product',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -90,9 +97,11 @@ export async function getFeaturedProducts(
     const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch featured products',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -108,9 +117,11 @@ export async function getNewArrivals(
     const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch new arrivals',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -135,9 +146,11 @@ export async function getCategories(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch categories',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -151,9 +164,11 @@ export async function getCategoryById(id: string): Promise<ApiResponse<Category>
     const response = await apiClient<Category>(`/categories/${id}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -167,9 +182,11 @@ export async function getCategoryBySlug(slug: string): Promise<ApiResponse<Categ
     const response = await apiClient<Category>(`/categories/slug/${slug}`);
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
@@ -205,9 +222,11 @@ export async function getProductsByCategorySlug(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || 'Failed to fetch products for category',
+      message: errorResponse.message,
+      error: errorResponse.error,
       data: undefined,
     };
   }
