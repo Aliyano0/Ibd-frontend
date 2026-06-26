@@ -24,6 +24,7 @@ function mapApiProductToFrontend(apiProduct: ApiProduct): FrontendProduct {
     name: apiProduct.name,
     price: typeof apiProduct.price === 'number' ? `Rs ${apiProduct.price.toLocaleString()}` : apiProduct.price.toString(),
     priceValue: typeof apiProduct.price === 'number' ? apiProduct.price : parseFloat(apiProduct.price.toString()),
+    originalPrice: apiProduct.originalPrice ? (typeof apiProduct.originalPrice === 'number' ? apiProduct.originalPrice.toString() : apiProduct.originalPrice.toString()) : undefined,
     category: apiProduct.category.name,
     rating: apiProduct.averageRating ? (typeof apiProduct.averageRating === 'number' ? apiProduct.averageRating : parseFloat(apiProduct.averageRating)) : 0,
     reviewCount: apiProduct.totalReviews,

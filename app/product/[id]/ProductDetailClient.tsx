@@ -244,14 +244,14 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.price}</span>
-              {product.originalPrice && (
-                <span className="font-jaldi text-gray-400 text-lg line-through">{product.originalPrice}</span>
-              )}
-              {product.originalPrice && (
-                <span className="font-jaldi font-bold text-sm text-green-600 bg-green-50 px-2.5 py-0.5 rounded-full">
-                  {Math.round((1 - product.priceValue / parseInt(product.originalPrice.replace(/[^0-9]/g, ""))) * 100)}% off
-                </span>
+              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.priceValue}</span>
+              {product.originalPrice && parseFloat(product.originalPrice) > product.priceValue && (
+                <>
+                  <span className="font-jaldi text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
+                  <span className="font-jaldi font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
+                    {Math.round(((parseFloat(product.originalPrice) - product.priceValue) / parseFloat(product.originalPrice)) * 100)}% OFF
+                  </span>
+                </>
               )}
             </div>
 

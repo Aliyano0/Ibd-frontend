@@ -54,7 +54,19 @@ export default function ProductListCard({ product, index }: { product: Product; 
           ))}
         </div>
         <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
+          <div className="flex flex-col gap-1">
+            {product.originalPrice && parseFloat(product.originalPrice) > product.priceValue && (
+              <div className="flex items-center gap-2">
+                <span className="font-jaldi text-sm text-gray-400 line-through">
+                  Rs. {product.originalPrice}
+                </span>
+                <span className="font-jaldi font-bold text-[0.7rem] text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                  {Math.round(((parseFloat(product.originalPrice) - product.priceValue) / parseFloat(product.originalPrice)) * 100)}% OFF
+                </span>
+              </div>
+            )}
+            <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.priceValue}</span>
+          </div>
           <div className="flex gap-2">
             <WishListButton product={product} type="list" />
             <AddToCartButton product={product} type="list" />

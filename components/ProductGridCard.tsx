@@ -54,7 +54,19 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           <span className="font-jaldi text-xs text-gray-400">({product.reviewCount})</span>
         </div>
         <div className="flex items-center justify-between mt-auto pt-2">
-          <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {product.price}</span>
+          <div className="flex flex-col gap-0.5">
+            {product.originalPrice && parseFloat(product.originalPrice) > product.priceValue && (
+              <div className="flex items-center gap-2">
+                <span className="font-jaldi text-xs text-gray-400 line-through">
+                  Rs. {product.originalPrice}
+                </span>
+                <span className="font-jaldi font-bold text-[0.65rem] text-red-600 bg-red-50 px-1.5 py-0.5 rounded">
+                  {Math.round(((parseFloat(product.originalPrice) - product.priceValue) / parseFloat(product.originalPrice)) * 100)}% OFF
+                </span>
+              </div>
+            )}
+            <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {product.priceValue}</span>
+          </div>
           <AddToCartButton product={product} type="grid" />
         </div>
       </div>
