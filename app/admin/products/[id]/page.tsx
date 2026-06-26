@@ -25,6 +25,7 @@ export default function AdminProductEditPage() {
     name: '',
     description: '',
     price: '',
+    originalPrice: '',
     stockQuantity: '',
     sku: '',
     isActive: true,
@@ -43,6 +44,7 @@ export default function AdminProductEditPage() {
             name: response.data.name,
             description: response.data.description,
             price: String(response.data.price),
+            originalPrice: response.data.originalPrice ? String(response.data.originalPrice) : '',
             stockQuantity: String(response.data.stockQuantity),
             sku: response.data.sku,
             isActive: response.data.isActive,
@@ -81,6 +83,7 @@ export default function AdminProductEditPage() {
         name: formData.name,
         description: formData.description,
         price: parseFloat(formData.price),
+        originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity),
         sku: formData.sku,
         isActive: formData.isActive,
@@ -202,6 +205,25 @@ export default function AdminProductEditPage() {
                 required
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
+              <p className="font-jaldi text-xs text-gray-400 mt-1">
+                Current selling price
+              </p>
+            </div>
+
+            <div>
+              <label className="block font-jaldi font-bold text-sm mb-2">
+                Original Price
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                value={formData.originalPrice}
+                onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <p className="font-jaldi text-xs text-gray-400 mt-1">
+                Optional: Price before discount
+              </p>
             </div>
 
             <div>

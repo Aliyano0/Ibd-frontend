@@ -17,6 +17,7 @@ export default function AddProductPage() {
     description: "",
     sku: "",
     price: "",
+    originalPrice: "",
     stockQuantity: "",
     lowStockThreshold: "10",
     categoryId: "",
@@ -77,6 +78,7 @@ export default function AddProductPage() {
         description: formData.description.trim(),
         sku: formData.sku.trim(),
         price: parseFloat(formData.price),
+        originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity) || 0,
         lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
         categoryId: formData.categoryId,
@@ -241,6 +243,28 @@ export default function AddProductPage() {
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="0.00"
               />
+              <p className="font-jaldi text-xs text-gray-400 mt-1">
+                Current selling price
+              </p>
+            </div>
+
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Original Price (Rs.)
+              </label>
+              <input
+                type="number"
+                name="originalPrice"
+                value={formData.originalPrice}
+                onChange={handleChange}
+                min="0"
+                step="0.01"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="0.00"
+              />
+              <p className="font-jaldi text-xs text-gray-400 mt-1">
+                Optional: Price before discount
+              </p>
             </div>
 
             <div>

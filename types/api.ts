@@ -117,6 +117,7 @@ export interface Product {
   description: string;
   sku: string;
   price: string | number;
+  originalPrice?: string | number | null;
   stockQuantity: number;
   lowStockThreshold: number;
   weight?: number;
