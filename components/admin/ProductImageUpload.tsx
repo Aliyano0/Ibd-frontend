@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { uploadProductImages, deleteProductImage } from '@/app/actions/admin';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -23,15 +23,21 @@ export function ProductImageUpload({
   const [success, setSuccess] = useState<string | null>(null);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [images, setImages] = useState<ProductImage[]>(existingImages);
   const router = useRouter();
+
+  // Update local images state when existingImages prop changes
+  useEffect(() => {
+    setImages(existingImages);
+  }, [existingImages]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
 
     // Validate total count (existing + new)
-    if (existingImages.length + files.length > 5) {
+    if (images.length + files.length > 5) {
       setError(
-        `Maximum 5 images allowed. You have ${existingImages.length} existing image(s).`
+        `Maximum 5 images allowed. You have ${images.length} existing image(s).`
       );
       return;
     }
@@ -137,11 +143,11 @@ export function ProductImageUpload({
   return (
     <div className="space-y-6">
       {/* Existing Images */}
-      {existingImages.length > 0 && (
+      {images.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold mb-3">Existing Images</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {existingImages.map((image, idx) => (
+            {images.map((image, idx) => (
               <div key={image.id} className="relative group border rounded-lg overflow-hidden">
                 <Image
                   src={image.url}
@@ -182,14 +188,14 @@ export function ProductImageUpload({
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-2">
-              Select Images (Max {5 - existingImages.length} more)
+              Select Images (Max {5 - images.length} more)
             </label>
             <input
               type="file"
               accept="image/jpeg,image/jpg,image/png,image/webp"
               multiple
               onChange={handleFileSelect}
-              disabled={uploading || existingImages.length >= 5}
+              disabled={uploading || images.length >= 5}
               className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <p className="text-xs text-gray-500 mt-1">
@@ -240,7 +246,7 @@ export function ProductImageUpload({
           <button
             onClick={handleUpload}
             disabled={
-              uploading || selectedFiles.length === 0 || existingImages.length >= 5
+              uploading || selectedFiles.length === 0 || images.length >= 5
             }
             className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
