@@ -115,13 +115,13 @@ export interface Product {
   name: string;
   slug: string;
   description: string;
+  badge: string;
+  inStock: boolean;
   sku: string;
   price: string | number;
   originalPrice?: string | number | null;
   stockQuantity: number;
   lowStockThreshold: number;
-  weight?: number;
-  dimensions?: string;
   isFeatured: boolean;
   isNewArrival: boolean;
   isLocallyManufactured: boolean;

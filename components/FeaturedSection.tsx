@@ -3,36 +3,10 @@ import { motion } from "motion/react";
 import ProductGridCard from "@/components/ProductGridCard";
 import { getFeaturedProducts } from "@/app/actions/products";
 import { useEffect, useState } from "react";
-import type { Product as ApiProduct } from "@/types/api";
-import type { Product as FrontendProduct } from "@/types";
-
-// Map API Product to Frontend Product
-function mapApiProductToFrontend(apiProduct: ApiProduct): FrontendProduct {
-  const firstImage = apiProduct.images?.[0]?.url || '/placeholder-product.jpg';
-  const allImages = apiProduct.images?.map(img => img.url) || [firstImage];
-
-  return {
-    id: apiProduct.id, // Keep as string (backend uses CUID, not numeric ID)
-    image: firstImage,
-    images: allImages,
-    name: apiProduct.name,
-    price: typeof apiProduct.price === 'number' ? `Rs ${apiProduct.price.toLocaleString()}` : apiProduct.price.toString(),
-    priceValue: typeof apiProduct.price === 'number' ? apiProduct.price : parseFloat(apiProduct.price.toString()),
-    category: apiProduct.category.name,
-    rating: apiProduct.averageRating ? (typeof apiProduct.averageRating === 'number' ? apiProduct.averageRating : parseFloat(apiProduct.averageRating)) : 0,
-    reviewCount: apiProduct.totalReviews,
-    stockCount: apiProduct.stockQuantity,
-    sku: apiProduct.sku,
-    description: apiProduct.description,
-    details: apiProduct.specifications?.map(spec => ({ label: spec.key, value: spec.value })) || [],
-    reviews: [],
-    inStock: apiProduct.stockQuantity > 0,
-    tags: [],
-  };
-}
+import type { Product } from "@/types/api";
 
 export default function FeaturedSection() {
-  const [products, setProducts] = useState<FrontendProduct[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,7 +14,7 @@ export default function FeaturedSection() {
       try {
         const response = await getFeaturedProducts(8);
         if (response.success && response.data) {
-          setProducts(response.data.map(mapApiProductToFrontend));
+          setProducts(response.data);
         }
       } catch (error) {
         console.error('Failed to fetch featured products:', error);

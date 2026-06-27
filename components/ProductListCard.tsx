@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
-import type { Product } from "@/types";
+import type { Product } from "@/types/api";
 import { fadeUp } from "@/lib/animationVariants";
 import { StarRow } from "@/components/SVGs";
 
@@ -28,7 +28,7 @@ export default function ProductListCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.images?.[0] || product.image || '/placeholder-product.jpg'}
+          src={product.images?.[0].url || '/placeholder-product.jpg'}
           alt={product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -37,35 +37,30 @@ export default function ProductListCard({ product, index }: { product: Product; 
       </Link>
       <div className="flex flex-col flex-1 p-5 gap-2">
         <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
-          {product.category || 'Uncategorized'}
+          {product.category?.name || 'Uncategorized'}
         </span>
         <Link href={`/product/${product.id}`}>
           <h3 className="font-jaldi font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>
         </Link>
         <div className="flex items-center gap-1.5">
-          <StarRow rating={product.rating} />
-          <span className="font-jaldi text-xs text-gray-400">({product.reviewCount} reviews)</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5 mt-1">
-          {product.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="font-jaldi text-[0.65rem] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-              #{tag}
-            </span>
-          ))}
+          <StarRow rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(product.averageRating || '0')} />
+          <span className="font-jaldi text-xs text-gray-400">({product.totalReviews} reviews)</span>
         </div>
         <div className="flex items-center justify-between mt-auto pt-2">
           <div className="flex flex-col gap-1">
-            {product.originalPrice && parseFloat(product.originalPrice) > product.priceValue && (
+            {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
               <div className="flex items-center gap-2">
                 <span className="font-jaldi text-sm text-gray-400 line-through">
                   Rs. {product.originalPrice}
                 </span>
                 <span className="font-jaldi font-bold text-[0.7rem] text-red-600 bg-red-50 px-2 py-0.5 rounded">
-                  {Math.round(((parseFloat(product.originalPrice) - product.priceValue) / parseFloat(product.originalPrice)) * 100)}% OFF
+                  {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                 </span>
               </div>
             )}
-            <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.priceValue}</span>
+            {!product.originalPrice &&
+            <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
+            }
           </div>
           <div className="flex gap-2">
             <WishListButton product={product} type="list" />

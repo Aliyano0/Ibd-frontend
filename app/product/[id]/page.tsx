@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductById, getProducts } from "@/app/actions/products";
 import ProductDetailClient from "./ProductDetailClient";
-import type { Product as FrontendProduct } from "@/types";
-import type { Product as ApiProduct } from "@/types/api";
+import type { Product } from "@/types/api";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -11,32 +10,6 @@ interface Props {
 
 // Remove static params generation since products are dynamic from database
 export const dynamic = 'force-dynamic';
-
-// Map API Product to Frontend Product
-function mapApiProductToFrontend(apiProduct: ApiProduct): FrontendProduct {
-  const firstImage = apiProduct.images?.[0]?.url || '/placeholder-product.jpg';
-  const allImages = apiProduct.images?.map(img => img.url) || [firstImage];
-
-  return {
-    id: apiProduct.id, // Keep as string (backend uses CUID, not numeric ID)
-    image: firstImage,
-    images: allImages,
-    name: apiProduct.name,
-    price: typeof apiProduct.price === 'number' ? `Rs ${apiProduct.price.toLocaleString()}` : apiProduct.price.toString(),
-    priceValue: typeof apiProduct.price === 'number' ? apiProduct.price : parseFloat(apiProduct.price.toString()),
-    originalPrice: apiProduct.originalPrice ? (typeof apiProduct.originalPrice === 'number' ? apiProduct.originalPrice.toString() : apiProduct.originalPrice.toString()) : undefined,
-    category: apiProduct.category.name,
-    rating: apiProduct.averageRating ? (typeof apiProduct.averageRating === 'number' ? apiProduct.averageRating : parseFloat(apiProduct.averageRating)) : 0,
-    reviewCount: apiProduct.totalReviews,
-    stockCount: apiProduct.stockQuantity,
-    sku: apiProduct.sku,
-    description: apiProduct.description,
-    details: apiProduct.specifications?.map(spec => ({ label: spec.key, value: spec.value })) || [],
-    reviews: [],
-    inStock: apiProduct.stockQuantity > 0,
-    tags: [],
-  };
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -71,20 +44,18 @@ export default async function ProductPage({ params }: Props) {
       notFound();
     }
 
-    const apiProduct = response.data;
-    const product = mapApiProductToFrontend(apiProduct);
+    const product = response.data;
 
     // Fetch related products from the same category
     const relatedResponse = await getProducts({
-      categoryId: apiProduct.category?.id,
+      categoryId: product.category?.id,
       limit: 5,
     });
 
     const related = relatedResponse.success && relatedResponse.data
       ? relatedResponse.data.products
-          .filter(p => p.id !== apiProduct.id)
+          .filter(p => p.id !== product.id)
           .slice(0, 4)
-          .map(mapApiProductToFrontend)
       : [];
 
     return <ProductDetailClient product={product} related={related} />;

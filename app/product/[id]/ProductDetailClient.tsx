@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import type { Product, Review } from "@/types";
+import type { Product, Review } from "@/types/api";
 import ProductGridCard from "@/components/ProductGridCard"
 import {StarRow as Stars} from "@/components/SVGs"
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
@@ -55,16 +55,30 @@ function QuantityStepper({
 
 // ── Review card ────────────────────────────────────────────────
 function ReviewCard({ review }: { review: Review }) {
+  // Generate avatar placeholder from user initials
+  const initials = review.user.fullName
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+
+  const formattedDate = new Date(review.createdAt).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+
   return (
     <div className="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
       <div className="flex items-start gap-3 mb-3">
-        <div className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-gray-100">
-          <Image src={review.avatar} alt={review.author} fill className="object-cover" sizes="36px" />
+        <div className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-gray-100 bg-ibd-navy flex items-center justify-center">
+          <span className="font-jaldi font-bold text-xs text-white">{initials}</span>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-jaldi font-bold text-sm text-ibd-dark">{review.author}</span>
-            {review.verified && (
+            <span className="font-jaldi font-bold text-sm text-ibd-dark">{review.user.fullName}</span>
+            {review.isVerifiedPurchase && (
               <span className="inline-flex items-center gap-1 font-jaldi text-[0.62rem] text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -72,13 +86,13 @@ function ReviewCard({ review }: { review: Review }) {
                 Verified
               </span>
             )}
-            <span className="font-jaldi text-xs text-gray-400 ml-auto">{review.date}</span>
+            <span className="font-jaldi text-xs text-gray-400 ml-auto">{formattedDate}</span>
           </div>
           <Stars rating={review.rating} size="sm" />
         </div>
       </div>
-      <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">{review.title}</p>
-      <p className="font-jaldi text-sm text-gray-600 leading-relaxed">{review.body}</p>
+      {review.title && <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">{review.title}</p>}
+      {review.comment && <p className="font-jaldi text-sm text-gray-600 leading-relaxed">{review.comment}</p>}
     </div>
   );
 }
@@ -93,19 +107,16 @@ export default function ProductDetailClient({ product, related }: Props) {
   const [tab, setTab]                   = useState<Tab>("description");
   const [imageZoomed, setImageZoomed]   = useState(false);
 
-  // Normalize images to always be strings (handle both API and local data)
+  // Normalize images to always be strings (handle API ProductImage[] type)
   const allImages = product.images?.length
-    ? product.images
-    : [product.image || '/placeholder-product.jpg'];
+    ? product.images.map(img => img.url)
+    : ['/placeholder-product.jpg'];
 
-
-
+  // Mock rating breakdown (reviews would come from separate API call)
   const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
     star,
-    count: product.reviews.filter((r) => r.rating === star).length,
-    pct: product.reviews.length
-      ? Math.round((product.reviews.filter((r) => r.rating === star).length / product.reviews.length) * 100)
-      : 0,
+    count: 0,
+    pct: 0,
   }));
 
   return (
@@ -120,10 +131,10 @@ export default function ProductDetailClient({ product, related }: Props) {
             <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
             <span>/</span>
             <Link
-              href={`/products?category=${encodeURIComponent(product.category)}`}
+              href={`/products?category=${encodeURIComponent(product.category.name)}`}
               className="hover:text-ibd-navy transition-colors"
             >
-              {product.category || 'Uncategorized'}
+              {product.category.name || 'Uncategorized'}
             </Link>
             <span>/</span>
             <span className="text-ibd-dark truncate">{product.name}</span>
@@ -209,10 +220,10 @@ export default function ProductDetailClient({ product, related }: Props) {
             {/* Category + SKU */}
             <div className="flex items-center justify-between">
               <Link
-                href={`/products?category=${encodeURIComponent(product.category)}`}
+                href={`/products?category=${encodeURIComponent(product.category.name)}`}
                 className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
               >
-                {product.category || 'Uncategorized'}
+                {product.category.name || 'Uncategorized'}
               </Link>
               <span className="font-jaldi text-xs text-gray-400">SKU: {product.sku}</span>
             </div>
@@ -224,19 +235,19 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Rating row */}
             <div className="flex items-center gap-3 flex-wrap">
-              <Stars rating={product.rating} size="md" />
-              <span className="font-jaldi font-bold text-sm text-ibd-dark">{product.rating}</span>
+              <Stars rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(String(product.averageRating || '0'))} size="md" />
+              <span className="font-jaldi font-bold text-sm text-ibd-dark">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</span>
               <button
                 onClick={() => setTab("reviews")}
                 className="font-jaldi text-sm text-ibd-navy hover:underline"
               >
-                {product.reviewCount} reviews
+                {product.totalReviews} reviews
               </button>
               <span className="w-px h-4 bg-gray-200" />
-              <span className={`font-jaldi text-sm font-bold ${product.inStock ? "text-green-600" : "text-red-500"}`}>
-                {product.inStock
-                  ? product.stockCount && product.stockCount <= 10
-                    ? `Only ${product.stockCount} left!`
+              <span className={`font-jaldi text-sm font-bold ${product.stockQuantity > 0 ? "text-green-600" : "text-red-500"}`}>
+                {product.stockQuantity > 0
+                  ? product.stockQuantity <= 10
+                    ? `Only ${product.stockQuantity} left!`
                     : "In Stock"
                   : "Out of Stock"}
               </span>
@@ -244,12 +255,12 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.priceValue}</span>
-              {product.originalPrice && parseFloat(product.originalPrice) > product.priceValue && (
+              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.price}</span>
+              {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
                 <>
                   <span className="font-jaldi text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
                   <span className="font-jaldi font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
-                    {Math.round(((parseFloat(product.originalPrice) - product.priceValue) / parseFloat(product.originalPrice)) * 100)}% OFF
+                    {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                   </span>
                 </>
               )}
@@ -260,21 +271,12 @@ export default function ProductDetailClient({ product, related }: Props) {
               {product.description.slice(0, 180)}{product.description.length > 180 ? "…" : ""}
             </p>
 
-            {/* Tags */}
-            <div className="flex flex-wrap gap-2">
-              {product.tags.map((tag) => (
-                <span key={tag} className="font-jaldi text-xs text-gray-500 bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full transition-colors cursor-default">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-
             {/* Quantity + CTA */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <QuantityStepper
                 value={quantity}
                 onChange={setQuantity}
-                max={product.stockCount}
+                max={product.stockQuantity}
               />
               <AddToCartButton type="productDetails" product={product}/>
               <WishListButton type="productDetails" product={product} />
@@ -309,7 +311,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   tab === t ? "text-ibd-navy" : "text-gray-400 hover:text-gray-600"
                 }`}
               >
-                {t === "reviews" ? `Reviews (${product.reviews.length})` : t}
+                {t === "reviews" ? `Reviews (0)` : t}
                 {tab === t && (
                   <motion.div
                     layoutId="tab-indicator"
@@ -342,10 +344,10 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <div className="max-w-lg">
                   <table className="w-full">
                     <tbody>
-                      {product.details.map((d, i) => (
-                        <tr key={d.label} className={i % 2 === 0 ? "bg-ibd-cream" : "bg-white"}>
-                          <td className="font-jaldi font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">{d.label}</td>
-                          <td className="font-jaldi text-sm text-gray-600 px-4 py-3 rounded-r-lg">{d.value}</td>
+                      {product.specifications?.map((spec, i) => (
+                        <tr key={spec.key} className={i % 2 === 0 ? "bg-ibd-cream" : "bg-white"}>
+                          <td className="font-jaldi font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">{spec.key}</td>
+                          <td className="font-jaldi text-sm text-gray-600 px-4 py-3 rounded-r-lg">{spec.value}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -359,9 +361,9 @@ export default function ProductDetailClient({ product, related }: Props) {
                   {/* Rating summary */}
                   <div className="bg-ibd-cream rounded-2xl p-6 h-fit">
                     <div className="text-center mb-5">
-                      <p className="font-jacquesShadow text-ibd-dark text-5xl">{product.rating}</p>
-                      <Stars rating={product.rating} size="lg" />
-                      <p className="font-jaldi text-sm text-gray-500 mt-1">{product.reviewCount} total reviews</p>
+                      <p className="font-jacquesShadow text-ibd-dark text-5xl">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</p>
+                      <Stars rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(String(product.averageRating || '0'))} size="lg" />
+                      <p className="font-jaldi text-sm text-gray-500 mt-1">{product.totalReviews} total reviews</p>
                     </div>
                     <div className="space-y-2">
                       {ratingBreakdown.map(({ star, count, pct }) => (
@@ -386,13 +388,7 @@ export default function ProductDetailClient({ product, related }: Props) {
 
                   {/* Review list */}
                   <div className="space-y-6">
-                    {product.reviews.length === 0 ? (
-                      <p className="font-jaldi text-gray-500 text-sm">No reviews yet. Be the first to review this product.</p>
-                    ) : (
-                      product.reviews.map((review) => (
-                        <ReviewCard key={review.id} review={review} />
-                      ))
-                    )}
+                    <p className="font-jaldi text-gray-500 text-sm">No reviews yet. Be the first to review this product.</p>
                   </div>
                 </div>
               )}
@@ -409,7 +405,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <h2 className="font-jacquesShadow text-ibd-dark text-xl uppercase tracking-wide">Related Products</h2>
               </div>
               <Link
-                href={`/products?category=${encodeURIComponent(product.category)}`}
+                href={`/products?category=${encodeURIComponent(product.category.name)}`}
                 className="font-jaldi text-sm text-ibd-navy hover:underline hidden sm:block"
               >
                 View all →
