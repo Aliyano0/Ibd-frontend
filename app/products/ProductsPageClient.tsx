@@ -48,10 +48,10 @@ export default function ProductsPageClient() {
   const searchParams = useSearchParams();
 
   // Pre-select category from URL query param e.g. /products?category=Notebooks
-  const initialCategory = searchParams.get("category");
+  // Note: We'll map the category name to ID once categories are loaded
   const [filters, setFilters] = useState<FilterState>({
     ...DEFAULT_FILTERS,
-    categories: initialCategory ? [initialCategory] : [],
+    categories: [],
   });
   const [page, setPage] = useState(1);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -83,15 +83,25 @@ export default function ProductsPageClient() {
   // Sync category filter whenever the ?category= URL param changes
   // (e.g. clicking a different category in the navbar while already on /products)
   useEffect(() => {
-    const cat    = searchParams.get("category");
+    const catName = searchParams.get("category");
     const search = searchParams.get("search");
+
+    // Map category name from URL to category ID
+    let categoryId: string[] = [];
+    if (catName && categories.length > 0) {
+      const foundCat = categories.find(c => c.name === catName);
+      if (foundCat) {
+        categoryId = [foundCat.id];
+      }
+    }
+
     setFilters((prev) => ({
       ...prev,
-      categories: cat ? [cat] : [],
+      categories: categoryId,
       search: search ?? "",
     }));
     setPage(1);
-  }, [searchParams]);
+  }, [searchParams, categories]);
 
   // Fetch products from API whenever filters or page changes
   useEffect(() => {
@@ -135,11 +145,11 @@ export default function ProductsPageClient() {
   );
 
   const toggleCategory = useCallback(
-    (cat: string) => {
+    (catId: string) => {
       setFilters((prev) => {
-        const cats = prev.categories.includes(cat)
-          ? prev.categories.filter((c) => c !== cat)
-          : [...prev.categories, cat];
+        const cats = prev.categories.includes(catId)
+          ? prev.categories.filter((c) => c !== catId)
+          : [...prev.categories, catId];
         return { ...prev, categories: cats };
       });
       resetPage();
@@ -249,9 +259,12 @@ export default function ProductsPageClient() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-wrap gap-2 mb-5"
           >
-            {filters.categories.map((cat) => (
-              <FilterChip key={cat} label={cat} onRemove={() => toggleCategory(cat)} />
-            ))}
+            {filters.categories.map((catId) => {
+              const cat = categories.find(c => c.id === catId);
+              return cat ? (
+                <FilterChip key={catId} label={cat.name} onRemove={() => toggleCategory(catId)} />
+              ) : null;
+            })}
             {filters.inStockOnly && (
               <FilterChip label="In Stock" onRemove={() => updateFilter("inStockOnly", false)} />
             )}
@@ -449,14 +462,14 @@ function FilterSidebar({
             {categories.map((cat) => (
               <label key={cat.id} className="flex items-center gap-2.5 cursor-pointer group">
                 <div
-                  onClick={() => onToggleCategory(cat.name)}
+                  onClick={() => onToggleCategory(cat.id)}
                   className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                    filters.categories.includes(cat.name)
+                    filters.categories.includes(cat.id)
                       ? "bg-ibd-navy border-ibd-navy"
                       : "border-gray-300 group-hover:border-ibd-navy"
                   }`}
                 >
-                  {filters.categories.includes(cat.name) && <CheckIcon className="w-3 h-3 text-white" />}
+                  {filters.categories.includes(cat.id) && <CheckIcon className="w-3 h-3 text-white" />}
                 </div>
                 <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark select-none">
                   {cat.name}
