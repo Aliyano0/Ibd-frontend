@@ -6,7 +6,7 @@ import Toast from "./Toast";
 import {motion} from "motion/react";
 
 
-export function AddToCartButton({ product, type }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist"
+export function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number
 }) {
     const { addItem } = useCartStore();
     const [showToast, setShowToast] = useState(false);
@@ -28,8 +28,8 @@ export function AddToCartButton({ product, type }: { product: Product, type: "gr
         image: product.images?.[0]?.url || '/placeholder-product.jpg',
         category: product.category.name,
       };
-      addItem(cartItem);
-      triggerToast(`${product.name} added to cart`);
+      addItem(cartItem, quantity);
+      triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
     };
     if(type === "productDetails"){
       return(

@@ -278,7 +278,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 onChange={setQuantity}
                 max={product.stockQuantity}
               />
-              <AddToCartButton type="productDetails" product={product}/>
+              <AddToCartButton type="productDetails" product={product} quantity={quantity}/>
               <WishListButton type="productDetails" product={product} />
             </div>
 
