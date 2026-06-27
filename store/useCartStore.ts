@@ -1,4 +1,4 @@
-import { Product } from "@/types";
+import { Product } from "@/types/api";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 

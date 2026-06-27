@@ -532,15 +532,15 @@ function WishlistTab() {
             className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden group"
           >
             <Link href={`/product/${item.id}`} className="relative aspect-4/3 block overflow-hidden bg-gray-50">
-              <Image src={item.image} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width: 640px) 100vw, 50vw" />
+              <Image src={item.images?.[0]?.url || '/placeholder-product.jpg'} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width: 640px) 100vw, 50vw" />
             </Link>
             <div className="p-4 space-y-3">
               <div>
-                <p className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</p>
+                <p className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category.name}</p>
                 <Link href={`/product/${item.id}`}>
                   <h3 className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
                 </Link>
-                <p className="font-jaldi font-bold text-ibd-navy text-sm mt-0.5">{item.price}</p>
+                <p className="font-jaldi font-bold text-ibd-navy text-sm mt-0.5">Rs. {item.price}</p>
               </div>
               <div className="flex gap-2">
                 <AddToCartButton  product={item} type="profileWishlist" />

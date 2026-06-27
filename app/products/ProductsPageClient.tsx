@@ -6,38 +6,12 @@ import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import { useSearchParams } from "next/navigation";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
-import type { Product as FrontendProduct } from "@/types";
 import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
 import { getProducts, getCategories } from "@/app/actions/products";
-import type { Product as ApiProduct, Category } from "@/types/api";
+import type { Product, Category } from "@/types/api";
 
 const PRICE_MAX = 10000; // Default max price
 const PRODUCTS_PER_PAGE = 9;
-
-// Map API Product to Frontend Product
-function mapApiProductToFrontend(apiProduct: ApiProduct): FrontendProduct {
-  const firstImage = apiProduct.images?.[0]?.url || '/placeholder-product.jpg';
-  const allImages = apiProduct.images?.map(img => img.url) || [firstImage];
-
-  return {
-    id: apiProduct.id, // Keep as string (backend uses CUID, not numeric ID)
-    image: firstImage,
-    images: allImages,
-    name: apiProduct.name,
-    price: typeof apiProduct.price === 'number' ? `Rs ${apiProduct.price.toLocaleString()}` : apiProduct.price.toString(),
-    priceValue: typeof apiProduct.price === 'number' ? apiProduct.price : parseFloat(apiProduct.price.toString()),
-    category: apiProduct.category.name,
-    rating: apiProduct.averageRating ? (typeof apiProduct.averageRating === 'number' ? apiProduct.averageRating : parseFloat(apiProduct.averageRating)) : 0,
-    reviewCount: apiProduct.totalReviews,
-    stockCount: apiProduct.stockQuantity,
-    sku: apiProduct.sku,
-    description: apiProduct.description,
-    details: apiProduct.specifications?.map(spec => ({ label: spec.key, value: spec.value })) || [],
-    reviews: [],
-    inStock: apiProduct.stockQuantity > 0,
-    tags: [],
-  };
-}
 
 // Map frontend SortOption to API sortBy format
 function mapSortOptionToApi(sortOption: SortOption): "price_asc" | "price_desc" | "newest" | "popular" | "rating" | undefined {
@@ -82,7 +56,7 @@ export default function ProductsPageClient() {
   const [page, setPage] = useState(1);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [products, setProducts] = useState<FrontendProduct[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -136,7 +110,7 @@ export default function ProductsPageClient() {
         });
 
         if (response.success && response.data) {
-          setProducts(response.data.products.map(mapApiProductToFrontend));
+          setProducts(response.data.products);
           setTotalPages(response.data.pagination.totalPages);
           setTotalCount(response.data.pagination.total);
         }

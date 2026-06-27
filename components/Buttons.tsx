@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Product } from "@/types";
+import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
@@ -19,7 +19,16 @@ export function AddToCartButton({ product, type }: { product: Product, type: "gr
     };
 
     const handleAddToCart = () => {
-      addItem(product);
+      // Transform Product to CartItem format
+      const cartItem = {
+        id: product.id,
+        name: product.name,
+        price: `Rs. ${product.price}`,
+        priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
+        image: product.images?.[0]?.url || '/placeholder-product.jpg',
+        category: product.category.name,
+      };
+      addItem(cartItem);
       triggerToast(`${product.name} added to cart`);
     };
     if(type === "productDetails"){
@@ -83,7 +92,16 @@ export function QuickAddButton({ product }: { product: Product }) {
     };
 
     const handleQuickAdd = () => {
-      addItem(product);
+      // Transform Product to CartItem format
+      const cartItem = {
+        id: product.id,
+        name: product.name,
+        price: `Rs. ${product.price}`,
+        priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
+        image: product.images?.[0]?.url || '/placeholder-product.jpg',
+        category: product.category.name,
+      };
+      addItem(cartItem);
       triggerToast(`${product.name} added to cart`);
     };
 
