@@ -21,6 +21,7 @@ export default function AddProductPage() {
     stockQuantity: "",
     lowStockThreshold: "10",
     categoryId: "",
+    inStock: true,
     isFeatured: false,
     isNewArrival: false,
     isLocallyManufactured: false,
@@ -82,6 +83,7 @@ export default function AddProductPage() {
         stockQuantity: parseInt(formData.stockQuantity) || 0,
         lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
         categoryId: formData.categoryId,
+        inStock: formData.inStock,
         isFeatured: formData.isFeatured,
         isNewArrival: formData.isNewArrival,
         locallyManufactured: formData.isLocallyManufactured,
@@ -306,6 +308,26 @@ export default function AddProductPage() {
           </h2>
 
           <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+              <div>
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">In Stock</p>
+                <p className="font-jaldi text-xs text-gray-500">Product is available for purchase</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, inStock: !prev.inStock }))}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  formData.inStock ? "bg-ibd-navy" : "bg-gray-200"
+                }`}
+              >
+                <div
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    formData.inStock ? "translate-x-6" : "translate-x-0.5"
+                  }`}
+                />
+              </button>
+            </div>
+
             <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
               <input
                 type="checkbox"

@@ -28,6 +28,7 @@ export default function AdminProductEditPage() {
     originalPrice: '',
     stockQuantity: '',
     sku: '',
+    inStock: true,
     isActive: true,
     isFeatured: false,
     isNewArrival: false,
@@ -47,6 +48,7 @@ export default function AdminProductEditPage() {
             originalPrice: response.data.originalPrice ? String(response.data.originalPrice) : '',
             stockQuantity: String(response.data.stockQuantity),
             sku: response.data.sku,
+            inStock: response.data.inStock,
             isActive: response.data.isActive,
             isFeatured: response.data.isFeatured,
             isNewArrival: response.data.isNewArrival,
@@ -86,6 +88,7 @@ export default function AdminProductEditPage() {
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity),
         sku: formData.sku,
+        inStock: formData.inStock,
         isActive: formData.isActive,
         isFeatured: formData.isFeatured,
         isNewArrival: formData.isNewArrival,
@@ -258,6 +261,18 @@ export default function AdminProductEditPage() {
           </div>
 
           <div className="flex gap-6">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={formData.inStock}
+                onChange={(e) =>
+                  setFormData({ ...formData, inStock: e.target.checked })
+                }
+                className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
+              />
+              <span className="font-jaldi text-sm">In Stock</span>
+            </label>
+
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
