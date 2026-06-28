@@ -42,6 +42,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { href: "/admin/dashboard", label: "Dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
     { href: "/admin/products", label: "Products", icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
+    { href: "/admin/categories", label: "Categories", icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
     { href: "/admin/users", label: "Users", icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" },
     { href: "/admin/orders", label: "Orders", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" },
   ];
@@ -53,14 +54,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-300 mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left side - Logo & Badge */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Link href="/" className="font-jacquesShadow text-xl sm:text-2xl tracking-widest hover:text-ibd-cream transition-colors">
-              IBD
-            </Link>
             <span className="font-jaldi text-[0.65rem] sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
               ADMIN
             </span>
-          </div>
 
           {/* Right side - User info & Actions */}
           <div className="flex items-center gap-2 sm:gap-4">

@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { loginUser, resendVerificationEmail } from "@/app/actions/auth";
-import { useUserStore } from "@/store/userStore";
+import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     err ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
-  const { login } = useUserStore();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
+
   const [form, setForm]         = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors]     = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
@@ -33,7 +34,7 @@ export default function LoginPage() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
@@ -42,29 +43,22 @@ export default function LoginPage() {
     setResendMessage(null);
 
     try {
-      const result = await loginUser({
-        email: form.email,
-        password: form.password,
-        rememberMe: form.rememberMe,
-      });
+      const result = await loginUserAction(
+        form.email,
+        form.password,
+        form.rememberMe
+      );
 
       if (!result.success) {
         // Check if error is about email verification
-        if (result.message?.toLowerCase().includes('verify your email')) {
+        if (result.error?.toLowerCase().includes('verify your email')) {
           setNeedsVerification(true);
         }
-        throw new Error(result.message);
+        throw new Error(result.error || 'Login failed');
       }
 
-      // Update Zustand store with user data
-      const { updateFromApiUser, login } = useUserStore.getState();
-      if (result.data?.user) {
-        updateFromApiUser(result.data.user);
-      }
-      login();
-
-      // Redirect to home page on success
-      router.push("/");
+      // Redirect to callback URL or home page on success
+      router.push(callbackUrl);
       router.refresh();
     } catch (err: any) {
       setApiError(err.message ?? "Login failed. Please try again.");
@@ -231,7 +225,7 @@ export default function LoginPage() {
               </svg>
             )}
           </div>
-          <span className="font-jaldi text-sm text-gray-600">Remember me for 7 days</span>
+          <span className="font-jaldi text-sm text-gray-600">Remember me</span>
         </label>
 
         {/* Submit */}
@@ -286,5 +280,19 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: st
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <AuthLayout title="Welcome Back" subtitle="Sign in to your IBD account">
+        <div className="flex items-center justify-center py-12">
+          <SpinnerIcon className="w-8 h-8 text-ibd-navy animate-spin" />
+        </div>
+      </AuthLayout>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

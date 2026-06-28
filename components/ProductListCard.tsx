@@ -28,7 +28,7 @@ export default function ProductListCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.images?.[0].url || '/placeholder-product.jpg'}
+          src={product.images?.[0].url! || '/placeholder-product.jpg'}
           alt={product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -58,9 +58,9 @@ export default function ProductListCard({ product, index }: { product: Product; 
                 </span>
               </div>
             )}
-            {!product.originalPrice &&
+           
             <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
-            }
+            
           </div>
           <div className="flex gap-2">
             <WishListButton product={product} type="list" />

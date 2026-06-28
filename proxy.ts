@@ -1,54 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { User } from "@/types/api";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-
+import { auth } from '@/auth';
 
 async function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const { nextUrl } = request;
+  const session = await auth();
+  const isLoggedIn = !!session?.user;
+  const isAdmin = session?.user?.role === 'ADMIN';
 
-  // Check if accessing admin routes
-  if (pathname.startsWith('/admin')) {
-    // Quick cookie check for optimistic redirect
-    const accessToken = request.cookies.get('accessToken')?.value;
+  const isAuthRoute = nextUrl.pathname === '/login' || nextUrl.pathname === '/register';
+  const isProtectedRoute = nextUrl.pathname.startsWith('/user') ||
+                           nextUrl.pathname.startsWith('/cart') ||
+                           nextUrl.pathname.startsWith('/checkout');
+  const isAdminRoute = nextUrl.pathname.startsWith('/admin');
 
-    if (!accessToken) {
-      // No token - redirect to login
-      return NextResponse.redirect(new URL('/login', request.url));
+  // Redirect logged-in users away from auth pages
+  if (isAuthRoute && isLoggedIn) {
+    return NextResponse.redirect(new URL('/', nextUrl));
+  }
+
+  // Protect user routes - require authentication
+  if (isProtectedRoute && !isLoggedIn) {
+    const callbackUrl = nextUrl.pathname + nextUrl.search;
+    const loginUrl = new URL('/login', nextUrl);
+    loginUrl.searchParams.set('callbackUrl', callbackUrl);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Protect admin routes - require authentication and admin role
+  if (isAdminRoute) {
+    if (!isLoggedIn) {
+      const callbackUrl = nextUrl.pathname + nextUrl.search;
+      const loginUrl = new URL('/login', nextUrl);
+      loginUrl.searchParams.set('callbackUrl', callbackUrl);
+      return NextResponse.redirect(loginUrl);
     }
 
-    // Verify user role with backend (secure check)
-    try {
-      const response = await fetch(`${API_URL}/auth/me`, {
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        cache: 'no-store',
-      });
-
-      if (!response.ok) {
-        // Invalid token - redirect to login
-        return NextResponse.redirect(new URL('/login', request.url));
-      }
-
-      const data = await response.json();
-      const user: User | null = data.success ? data.data : null;
-
-      // Check if user has admin role
-      if (!user || user.role !== 'ADMIN') {
-        // Not an admin - redirect to home with error message
-        const url = new URL('/', request.url);
-        url.searchParams.set('error', 'unauthorized');
-        return NextResponse.redirect(url);
-      }
-
-      // User is authenticated and is admin - allow access
-      return NextResponse.next();
-    } catch (error) {
-      console.error('Auth proxy error:', error);
-      // On error, redirect to login for safety
-      return NextResponse.redirect(new URL('/login', request.url));
+    if (!isAdmin) {
+      // Redirect non-admin users to home page
+      return NextResponse.redirect(new URL('/', nextUrl));
     }
   }
 
@@ -57,10 +46,17 @@ async function proxy(request: NextRequest) {
 
 export default proxy;
 
-
-
 export const config = {
   matcher: [
-    '/admin/:path*', // Protect all admin routes
+    /*
+     * Match all request paths except:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - public folder
+     * - api routes
+     */
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
   ],
 };
+

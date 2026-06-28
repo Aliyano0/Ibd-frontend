@@ -30,7 +30,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.images?.[0].url || '/placeholder-product.jpg'}
+          src={product.images?.[0].url! || '/placeholder-product.jpg'}
           alt={product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -65,9 +65,9 @@ export default function ProductGridCard({ product, index }: { product: Product; 
                 </span>
               </div>
             )}
-            {!product.originalPrice && 
+            
             <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {product.price}</span>
-            }
+
           </div>
           <AddToCartButton product={product} type="grid" />
         </div>

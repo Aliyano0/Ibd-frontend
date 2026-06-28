@@ -22,6 +22,7 @@ export default function AdminCategoriesPage() {
     slug: "",
     description: "",
     isActive: true,
+    displayOrder: -1,
   });
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function AdminCategoriesPage() {
         slug: category.slug,
         description: category.description || "",
         isActive: category.isActive,
+        displayOrder: category.displayOrder || -1
       });
     } else {
       setEditingCategory(null);
@@ -57,6 +59,7 @@ export default function AdminCategoriesPage() {
         slug: "",
         description: "",
         isActive: true,
+        displayOrder: -1,
       });
     }
     setIsModalOpen(true);
@@ -72,10 +75,11 @@ export default function AdminCategoriesPage() {
       slug: "",
       description: "",
       isActive: true,
+      displayOrder: -1,
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setModalLoading(true);
     setError("");
@@ -92,7 +96,7 @@ export default function AdminCategoriesPage() {
         slug,
         description: formData.description.trim(),
         isActive: formData.isActive,
-        displayOrder: 0,
+        displayOrder: formData.displayOrder,
       };
 
       let response;
@@ -382,6 +386,19 @@ export default function AdminCategoriesPage() {
                   rows={3}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
                   placeholder="Optional description"
+                />
+              </div>
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  Display Order (-1 will display at last.)
+                </label>
+                <input
+                  type="number"
+                  value={formData.displayOrder}
+                  onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) })}
+                  inputMode="numeric"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
+                  placeholder="Highest or -1 on last"
                 />
               </div>
 

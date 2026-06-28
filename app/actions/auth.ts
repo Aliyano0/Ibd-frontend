@@ -1,126 +1,52 @@
 'use server';
 
-import { apiClient, setAuthCookies, clearAuthCookies, getRefreshToken } from '@/lib/api-client';
-import { handleApiError, type ErrorResponse } from '@/lib/errors';
-import type {
-  ApiResponse,
-  User,
-  LoginData,
-  LoginResponse,
-  RegisterData,
-} from '@/types/api';
+import { auth } from '@/auth';
+import type { ApiResponse, User, LoginData } from '@/types/api';
+import {
+  loginUserAction,
+  logoutUserAction,
+  registerUser as registerUserNextAuth,
+  verifyEmail as verifyEmailNextAuth,
+  resendVerificationEmail as resendVerificationEmailNextAuth,
+  requestPasswordReset as requestPasswordResetNextAuth,
+  resetPassword as resetPasswordNextAuth,
+  changePassword as changePasswordNextAuth,
+  logoutAllDevices as logoutAllDevicesNextAuth,
+} from './auth-nextauth';
 
 /**
- * Register a new user
- */
-export async function registerUser(data: RegisterData): Promise<ApiResponse<{ user: User; message: string }>> {
-  try {
-    const response = await apiClient<{ user: User; message: string }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-
-    return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
- * Login user and set authentication cookies
- */
-export async function loginUser(data: LoginData): Promise<ApiResponse<LoginResponse>> {
-  try {
-    const response = await apiClient<LoginResponse>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-
-    if (response.success && response.data) {
-      // Store tokens in HTTP-only cookies
-      await setAuthCookies(response.data.accessToken, response.data.refreshToken);
-    }
-
-    return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
- * Logout user and clear authentication cookies
- */
-export async function logoutUser(): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const refreshToken = await getRefreshToken();
-
-    if (refreshToken) {
-      await apiClient('/auth/logout', {
-        method: 'POST',
-        body: JSON.stringify({ refreshToken }),
-      });
-    }
-
-    await clearAuthCookies();
-
-    return {
-      success: true,
-      message: 'Logged out successfully',
-    };
-  } catch (error: any) {
-    // Clear cookies even if API call fails
-    await clearAuthCookies();
-
-    return {
-      success: true,
-      message: 'Logged out successfully',
-    };
-  }
-}
-
-/**
- * Logout user from all devices
- */
-export async function logoutAllDevices(): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const response = await apiClient<{ message: string }>('/auth/logout-all', {
-      method: 'POST',
-      requireAuth: true,
-    });
-
-    await clearAuthCookies();
-
-    return response;
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Failed to logout from all devices',
-    };
-  }
-}
-
-/**
- * Get current authenticated user
+ * Get current authenticated user using NextAuth
  */
 export async function getCurrentUser(): Promise<ApiResponse<User>> {
   try {
-    const response = await apiClient<User>('/auth/me', {
-      requireAuth: true,
-    });
+    const session = await auth();
 
-    return response;
+    if (!session || !session.user) {
+      return {
+        success: false,
+        message: 'Not authenticated',
+        data: undefined,
+      };
+    }
+
+    // Map NextAuth session to User type
+    const user: User = {
+      id: session.user.id!,
+      email: session.user.email!,
+      fullName: session.user.name || '',
+      phoneNumber: null,
+      role: session.user.role as 'USER' | 'ADMIN',
+      isEmailVerified: !!session.user.emailVerified,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    return {
+      success: true,
+      message: 'User retrieved successfully',
+      data: user,
+    };
   } catch (error: any) {
     return {
       success: false,
@@ -131,100 +57,64 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
 }
 
 /**
- * Verify user email with token
+ * Login user with email and password
  */
-export async function verifyEmail(token: string): Promise<ApiResponse<{ message: string }>> {
+export async function loginUser(data: LoginData): Promise<ApiResponse<{ user: User; message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/verify-email', {
-      method: 'POST',
-      body: JSON.stringify({ token }),
-    });
+    const result = await loginUserAction(data.email, data.password, data.rememberMe || false);
 
-    return response;
+    if (!result.success) {
+      return {
+        success: false,
+        message: result.error || 'Login failed',
+        data: undefined,
+      };
+    }
+
+    // Get the current user after successful login
+    const userResponse = await getCurrentUser();
+
+    if (!userResponse.success || !userResponse.data) {
+      return {
+        success: false,
+        message: 'Login successful but failed to retrieve user data',
+        data: undefined,
+      };
+    }
+
+    return {
+      success: true,
+      message: 'Login successful',
+      data: {
+        user: userResponse.data,
+        message: 'Login successful',
+      },
+    };
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Email verification failed',
+      message: error.message || 'Login failed',
+      data: undefined,
     };
   }
 }
 
 /**
- * Resend verification email
+ * Logout user
  */
-export async function resendVerificationEmail(email: string): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const response = await apiClient<{ message: string }>('/auth/resend-verification', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
-
-    return response;
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Failed to resend verification email',
-    };
-  }
+export async function logoutUser(): Promise<ApiResponse<{ message: string }>> {
+  const result = await logoutUserAction();
+  return {
+    success: result.success,
+    message: result.success ? 'Logged out successfully' : 'Logout failed',
+  };
 }
 
-/**
- * Request password reset
- */
-export async function requestPasswordReset(email: string): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const response = await apiClient<{ message: string }>('/auth/forgot-password', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
-
-    return response;
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Failed to send password reset email',
-    };
-  }
-}
-
-/**
- * Reset password with token
- */
-export async function resetPassword(token: string, newPassword: string): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const response = await apiClient<{ message: string }>('/auth/reset-password', {
-      method: 'POST',
-      body: JSON.stringify({ token, newPassword }),
-    });
-
-    return response;
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Password reset failed',
-    };
-  }
-}
-
-/**
- * Change password for authenticated user
- */
-export async function changePassword(
-  currentPassword: string,
-  newPassword: string
-): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const response = await apiClient<{ message: string }>('/auth/change-password', {
-      method: 'POST',
-      requireAuth: true,
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
-
-    return response;
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || 'Failed to change password',
-    };
-  }
-}
+// Re-export other functions
+export const registerUser = registerUserNextAuth;
+export const verifyEmail = verifyEmailNextAuth;
+export const resendVerificationEmail = resendVerificationEmailNextAuth;
+export const requestPasswordReset = requestPasswordResetNextAuth;
+export const resetPassword = resetPasswordNextAuth;
+export const changePassword = changePasswordNextAuth;
+export const logoutAllDevices = logoutAllDevicesNextAuth;
