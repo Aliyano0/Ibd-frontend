@@ -4,66 +4,49 @@ import ProductListCard from "@/components/ProductListCard";
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
-import { useSearchParams } from "next/navigation";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
 import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
 import { getProducts, getCategories } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
-
-const PRICE_MAX = 10000; // Default max price
-const PRODUCTS_PER_PAGE = 9;
-
-// Map frontend SortOption to API sortBy format
-function mapSortOptionToApi(sortOption: SortOption): "price_asc" | "price_desc" | "newest" | "popular" | "rating" | undefined {
-  const mapping: Record<SortOption, "price_asc" | "price_desc" | "newest" | "popular" | "rating"> = {
-    "featured": "popular",
-    "price-asc": "price_asc",
-    "price-desc": "price_desc",
-    "rating": "rating",
-    "newest": "newest",
-  };
-  return mapping[sortOption];
-}
-
-
-// ─── Defaults ─────────────────────────────────────────────────
-const DEFAULT_FILTERS: FilterState = {
-  search: "",
-  categories: [],
-  priceRange: [0, PRICE_MAX],
-  sortBy: "featured",
-  inStockOnly: false,
-  ratings: [],
-};
+import { useProductFilters, PRICE_MAX } from "@/hooks/useProductFilters";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "featured",   label: "Featured" },
-  { value: "newest",     label: "Newest" },
-  { value: "rating",     label: "Top Rated" },
-  { value: "price-asc",  label: "Price: Low → High" },
+  { value: "featured", label: "Featured" },
+  { value: "newest", label: "Newest" },
+  { value: "rating", label: "Top Rated" },
+  { value: "price-asc", label: "Price: Low → High" },
   { value: "price-desc", label: "Price: High → Low" },
 ];
 
 export default function ProductsPageClient() {
-  const searchParams = useSearchParams();
+  // Categories state
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
 
-  // Pre-select category from URL query param e.g. /products?category=Notebooks
-  // Note: We'll map the category name to ID once categories are loaded
-  const [filters, setFilters] = useState<FilterState>({
-    ...DEFAULT_FILTERS,
-    categories: [],
-  });
-  const [page, setPage] = useState(1);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  // Product filters hook (centralized state management)
+  const {
+    filters,
+    page,
+    apiParams,
+    activeFilterCount,
+    isSearching,
+    updateFilter,
+    toggleCategory,
+    resetFilters,
+    setPage,
+  } = useProductFilters(categories);
+
+  // Products state
   const [products, setProducts] = useState<Product[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
 
-  // Fetch categories from API
+  // UI state
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Fetch categories once on mount
   useEffect(() => {
     async function fetchCategories() {
       try {
@@ -80,44 +63,16 @@ export default function ProductsPageClient() {
     fetchCategories();
   }, []);
 
-  // Sync category filter whenever the ?category= URL param changes
-  // (e.g. clicking a different category in the navbar while already on /products)
+  // Fetch products when apiParams change
   useEffect(() => {
-    const catName = searchParams.get("category");
-    const search = searchParams.get("search");
+    let cancelled = false;
 
-    // Map category name from URL to category ID
-    let categoryId: string[] = [];
-    if (catName && categories.length > 0) {
-      const foundCat = categories.find(c => c.name === catName);
-      if (foundCat) {
-        categoryId = [foundCat.id];
-      }
-    }
-
-    setFilters((prev) => ({
-      ...prev,
-      categories: categoryId,
-      search: search ?? "",
-    }));
-    setPage(1);
-  }, [searchParams, categories]);
-
-  // Fetch products from API whenever filters or page changes
-  useEffect(() => {
     async function fetchProducts() {
       setLoading(true);
       try {
-        const response = await getProducts({
-          search: filters.search || undefined,
-          categoryId: filters.categories.length > 0 ? filters.categories[0] : undefined,
-          minPrice: filters.priceRange[0] > 0 ? filters.priceRange[0] : undefined,
-          maxPrice: filters.priceRange[1] < PRICE_MAX ? filters.priceRange[1] : undefined,
-          inStock: filters.inStockOnly ? true : undefined,
-          sortBy: mapSortOptionToApi(filters.sortBy),
-          page,
-          limit: PRODUCTS_PER_PAGE,
-        });
+        const response = await getProducts(apiParams);
+
+        if (cancelled) return; // Prevent state update if unmounted
 
         if (response.success && response.data) {
           setProducts(response.data.products);
@@ -125,48 +80,28 @@ export default function ProductsPageClient() {
           setTotalCount(response.data.pagination.total);
         }
       } catch (error) {
-        console.error('Failed to fetch products:', error);
+        if (!cancelled) {
+          console.error('Failed to fetch products:', error);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     fetchProducts();
-  }, [filters, page]);
 
-  const resetPage = useCallback(() => setPage(1), []);
+    return () => {
+      cancelled = true; // Cleanup to prevent memory leaks
+    };
+  }, [apiParams]);
 
-  const updateFilter = useCallback(
-    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
-      setFilters((prev) => ({ ...prev, [key]: value }));
-      resetPage();
-    },
-    [resetPage]
-  );
-
-  const toggleCategory = useCallback(
-    (catId: string) => {
-      setFilters((prev) => {
-        const cats = prev.categories.includes(catId)
-          ? prev.categories.filter((c) => c !== catId)
-          : [...prev.categories, catId];
-        return { ...prev, categories: cats };
-      });
-      resetPage();
-    },
-    [resetPage]
-  );
-
-  const resetFilters = useCallback(() => {
-    setFilters(DEFAULT_FILTERS);
-    setPage(1);
-  }, []);
-
-  const activeFilterCount =
-    filters.categories.length +
-    (filters.inStockOnly ? 1 : 0) +
-    (filters.ratings.length > 0 ? 1 : 0) +
-    (filters.priceRange[0] > 0 || filters.priceRange[1] < PRICE_MAX ? 1 : 0);
+  // Page change handler with scroll
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [setPage]);
 
   return (
     <div className="min-h-screen bg-ibd-cream">
@@ -195,7 +130,7 @@ export default function ProductsPageClient() {
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search products, tags..."
+              placeholder="Search products..."
               value={filters.search}
               onChange={(e) => updateFilter("search", e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-jaldi text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
@@ -207,6 +142,11 @@ export default function ProductsPageClient() {
               >
                 <XIcon className="w-4 h-4" />
               </button>
+            )}
+            {isSearching && (
+              <div className="absolute right-10 top-1/2 -translate-y-1/2">
+                <div className="w-4 h-4 border-2 border-ibd-navy/30 border-t-ibd-navy rounded-full animate-spin" />
+              </div>
             )}
           </div>
 
@@ -335,7 +275,7 @@ export default function ProductsPageClient() {
                 </motion.div>
               ) : (
                 <motion.div
-                  key={`page-${page}-${filters.sortBy}-${filters.categories.join()}`}
+                  key={`products-${page}`}
                   initial="hidden"
                   animate="visible"
                   exit="hidden"
@@ -361,7 +301,7 @@ export default function ProductsPageClient() {
               <Pagination
                 page={page}
                 totalPages={totalPages}
-                onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                onPageChange={handlePageChange}
               />
             )}
           </main>
@@ -423,9 +363,6 @@ export default function ProductsPageClient() {
     </div>
   );
 }
-
-
-
 
 function FilterSidebar({
   filters,
@@ -496,17 +433,18 @@ function FilterSidebar({
               }}
             />
           </div>
-          <div className="space-y-2">
+          <div className="relative space-y-2">
             <input
               type="range"
               min={0}
               max={PRICE_MAX}
-              step={50}
+              step={100}
               value={filters.priceRange[0]}
               onChange={(e) => {
                 const val = Number(e.target.value);
-                if (val < filters.priceRange[1])
+                if (val <= filters.priceRange[1] - 100) {
                   onUpdateFilter("priceRange", [val, filters.priceRange[1]]);
+                }
               }}
               className="w-full accent-ibd-navy cursor-pointer"
             />
@@ -514,12 +452,13 @@ function FilterSidebar({
               type="range"
               min={0}
               max={PRICE_MAX}
-              step={50}
+              step={100}
               value={filters.priceRange[1]}
               onChange={(e) => {
                 const val = Number(e.target.value);
-                if (val > filters.priceRange[0])
+                if (val >= filters.priceRange[0] + 100) {
                   onUpdateFilter("priceRange", [filters.priceRange[0], val]);
+                }
               }}
               className="w-full accent-ibd-navy cursor-pointer"
             />
@@ -607,10 +546,6 @@ function FilterBlock({ title, children }: { title: string; children: React.React
   );
 }
 
-
-
-
-
 // ─── Pagination ───────────────────────────────────────────────
 function Pagination({ page, totalPages, onPageChange }: { page: number; totalPages: number; onPageChange: (p: number) => void }) {
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -693,4 +628,3 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
     </motion.span>
   );
 }
-
