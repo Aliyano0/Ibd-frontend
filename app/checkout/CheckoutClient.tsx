@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
 import { useUserStore } from "@/store/userStore";
+import { placeOrder } from "@/app/actions/orders";
+import type { CreateOrderData } from "@/types/api";
 
 // ── Types ──────────────────────────────────────────────────────
 type Step = "shipping" | "payment" | "review";
@@ -23,12 +25,8 @@ interface ShippingForm {
 }
 
 interface PaymentForm {
-  method: "card" | "cod" | "easypaisa" | "jazzcash";
-  cardNumber: string;
-  cardName: string;
-  expiry: string;
-  cvv: string;
-  mobileNumber: string;
+  method: "cod";
+  // Removed card and mobile wallet fields - only COD supported for now
 }
 
 // ── Constants ─────────────────────────────────────────────────
@@ -100,13 +98,11 @@ export default function CheckoutClient() {
   });
 
   const [payment, setPayment] = useState<PaymentForm>({
-    method: "card",
-    cardNumber: "", cardName: "", expiry: "", cvv: "",
-    mobileNumber: "",
+    method: "cod",
   });
 
-  const [shippingErrors, setShippingErrors] = useState<Partial<ShippingForm>>({});
-  const [paymentErrors,  setPaymentErrors]  = useState<Partial<PaymentForm>>({});
+  const [shippingErrors, setShippingErrors] = useState<Partial<Record<keyof ShippingForm, string>>>({});
+  const [apiError, setApiError] = useState("");
 
   // Redirect if cart is empty (after hydration)
   useEffect(() => {
@@ -122,56 +118,120 @@ export default function CheckoutClient() {
 
   // ── Validation ────────────────────────────────────────────
   const validateShipping = () => {
-    const e: Partial<ShippingForm> = {};
-    if (!shipping.fullName.trim())  (e as any).fullName  = "Required";
-    if (!shipping.email.trim())     (e as any).email     = "Required";
-    if (!shipping.phone.trim())     (e as any).phone     = "Required";
-    if (!shipping.address.trim())   (e as any).address   = "Required";
-    if (!shipping.city.trim())      (e as any).city      = "Required";
-    if (!shipping.postalCode.trim())(e as any).postalCode = "Required";
+    const e: Partial<Record<keyof ShippingForm, string>> = {};
+
+    // Full Name validation
+    if (!shipping.fullName.trim()) {
+      e.fullName = "Full name is required";
+    } else if (shipping.fullName.trim().length < 3) {
+      e.fullName = "Name must be at least 3 characters";
+    }
+
+    // Email validation
+    if (!shipping.email.trim()) {
+      e.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email)) {
+      e.email = "Please enter a valid email address";
+    }
+
+    // Phone validation
+    if (!shipping.phone.trim()) {
+      e.phone = "Phone number is required";
+    } else if (!/^(\+92|0)?[0-9]{10,11}$/.test(shipping.phone.replace(/[\s-]/g, ''))) {
+      e.phone = "Please enter a valid Pakistani phone number";
+    }
+
+    // Address validation
+    if (!shipping.address.trim()) {
+      e.address = "Street address is required";
+    } else if (shipping.address.trim().length < 10) {
+      e.address = "Please provide a complete address";
+    }
+
+    // City validation
+    if (!shipping.city.trim()) {
+      e.city = "City is required";
+    } else if (shipping.city.trim().length < 2) {
+      e.city = "Please enter a valid city name";
+    }
+
+    // Postal code validation
+    if (!shipping.postalCode.trim()) {
+      e.postalCode = "Postal code is required";
+    } else if (!/^[0-9]{5}$/.test(shipping.postalCode.trim())) {
+      e.postalCode = "Please enter a valid 5-digit postal code";
+    }
+
     setShippingErrors(e);
     return Object.keys(e).length === 0;
   };
 
-  const validatePayment = () => {
-    const e: Partial<PaymentForm> = {};
-    if (payment.method === "card") {
-      if (!payment.cardNumber.trim() || payment.cardNumber.replace(/\s/g, "").length < 16)
-        (e as any).cardNumber = "Enter a valid 16-digit card number";
-      if (!payment.cardName.trim())
-        (e as any).cardName = "Required";
-      if (!payment.expiry.trim() || !/^\d{2}\/\d{2}$/.test(payment.expiry))
-        (e as any).expiry = "Use MM/YY format";
-      if (!payment.cvv.trim() || payment.cvv.length < 3)
-        (e as any).cvv = "Enter valid CVV";
-    }
-    if (payment.method === "easypaisa" || payment.method === "jazzcash") {
-      if (!payment.mobileNumber.trim())
-        (e as any).mobileNumber = "Mobile number required";
-    }
-    setPaymentErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
   const handleShippingNext = () => {
-    if (validateShipping()) setStep("payment");
+    if (validateShipping()) {
+      setStep("payment");
+      setApiError(""); // Clear any previous errors
+    }
   };
 
   const handlePaymentNext = () => {
-    if (validatePayment()) setStep("review");
+    // COD doesn't need validation, just move to review
+    setStep("review");
+    setApiError("");
   };
 
   // ── Place order ───────────────────────────────────────────
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
+    console.log('[Checkout] Place order clicked');
     setPlacing(true);
-    // Mock API delay
-    setTimeout(() => {
-      const id = `IBD-${Date.now().toString().slice(-6)}`;
-      setOrderId(id);
-      clearCart();
+    setApiError("");
+
+    try {
+      // Prepare order data for backend
+      const orderData: CreateOrderData = {
+        shippingAddress: {
+          fullName: shipping.fullName,
+          phoneNumber: shipping.phone,
+          addressLine1: shipping.address,
+          addressLine2: "",
+          city: shipping.city,
+          state: shipping.province,
+          postalCode: shipping.postalCode,
+          country: "Pakistan",
+        },
+        billingAddress: {
+          fullName: shipping.fullName,
+          phoneNumber: shipping.phone,
+          addressLine1: shipping.address,
+          addressLine2: "",
+          city: shipping.city,
+          state: shipping.province,
+          postalCode: shipping.postalCode,
+          country: "Pakistan",
+        },
+        paymentMethod: "COD",
+        notes: `Shipping: ${SHIPPING_OPTIONS.find(o => o.id === shippingId)?.label}`,
+        sameAsShipping: true,
+      };
+
+      console.log('[Checkout] Calling placeOrder API with data:', orderData);
+      const response = await placeOrder(orderData);
+      console.log('[Checkout] API response:', response);
+
+      if (response.success && response.data) {
+        console.log('[Checkout] Order placed successfully:', response.data.id);
+        setOrderId(response.data.id);
+        clearCart();
+        setPlaced(true);
+      } else {
+        console.error('[Checkout] Order failed:', response.message);
+        setApiError(response.message || "Failed to place order. Please try again.");
+        setPlacing(false);
+      }
+    } catch (error: any) {
+      console.error("[Checkout] Order placement error:", error);
+      setApiError(error.message || "An error occurred while placing your order.");
       setPlacing(false);
-      setPlaced(true);
-    }, 1800);
+    }
   };
 
   // ── Promo ─────────────────────────────────────────────────
@@ -189,15 +249,6 @@ export default function CheckoutClient() {
       }
       setPromoLoading(false);
     }, 600);
-  };
-
-  // ── Format card number ────────────────────────────────────
-  const formatCard = (val: string) =>
-    val.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
-
-  const formatExpiry = (val: string) => {
-    const digits = val.replace(/\D/g, "").slice(0, 4);
-    return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
   };
 
   // ── Order success screen ──────────────────────────────────
@@ -349,98 +400,16 @@ export default function CheckoutClient() {
                       Payment Method
                     </h2>
 
-                    {/* Method tabs */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
-                      {(["card", "cod", "easypaisa", "jazzcash"] as const).map((m) => {
-                        const labels: Record<string, string> = { card: "Credit / Debit", cod: "Cash on Delivery", easypaisa: "Easypaisa", jazzcash: "JazzCash" };
-                        const icons: Record<string, string> = {
-                          card:      "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z",
-                          cod:       "M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z",
-                          easypaisa: "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3",
-                          jazzcash:  "M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3",
-                        };
-                        return (
-                          <button key={m} onClick={() => setPayment({ ...payment, method: m })}
-                            className={`p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all duration-200 ${payment.method === m ? "border-ibd-navy bg-ibd-navy/5" : "border-gray-100 hover:border-gray-200"}`}>
-                            <svg className={`w-5 h-5 ${payment.method === m ? "text-ibd-navy" : "text-gray-400"}`} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d={icons[m]} />
-                            </svg>
-                            <span className={`font-jaldi font-bold text-[0.65rem] text-center leading-tight ${payment.method === m ? "text-ibd-navy" : "text-gray-500"}`}>{labels[m]}</span>
-                          </button>
-                        );
-                      })}
+                    {/* Payment method - COD only */}
+                    <div className="p-5 bg-amber-50 border border-amber-100 rounded-xl flex items-start gap-3">
+                      <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                      </svg>
+                      <div>
+                        <p className="font-jaldi font-bold text-sm text-amber-800">Cash on Delivery</p>
+                        <p className="font-jaldi text-sm text-amber-700 mt-1">Pay in cash when your order arrives. Please have the exact amount ready — <span className="font-bold">Rs. {total.toLocaleString()}</span>.</p>
+                      </div>
                     </div>
-
-                    <AnimatePresence mode="wait">
-                      {/* Card fields */}
-                      {payment.method === "card" && (
-                        <motion.div key="card" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-4">
-                          <Field label="Card Number" error={(paymentErrors as any).cardNumber}>
-                            <input value={payment.cardNumber}
-                              onChange={(e) => setPayment({ ...payment, cardNumber: formatCard(e.target.value) })}
-                              placeholder="1234 5678 9012 3456" maxLength={19}
-                              className={inputCls((paymentErrors as any).cardNumber)} />
-                          </Field>
-                          <Field label="Cardholder Name" error={(paymentErrors as any).cardName}>
-                            <input value={payment.cardName}
-                              onChange={(e) => setPayment({ ...payment, cardName: e.target.value })}
-                              placeholder="Ayesha Khan"
-                              className={inputCls((paymentErrors as any).cardName)} />
-                          </Field>
-                          <div className="grid grid-cols-2 gap-4">
-                            <Field label="Expiry Date" error={(paymentErrors as any).expiry}>
-                              <input value={payment.expiry}
-                                onChange={(e) => setPayment({ ...payment, expiry: formatExpiry(e.target.value) })}
-                                placeholder="MM/YY" maxLength={5}
-                                className={inputCls((paymentErrors as any).expiry)} />
-                            </Field>
-                            <Field label="CVV" error={(paymentErrors as any).cvv}>
-                              <input value={payment.cvv}
-                                onChange={(e) => setPayment({ ...payment, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) })}
-                                placeholder="123" maxLength={4} type="password"
-                                className={inputCls((paymentErrors as any).cvv)} />
-                            </Field>
-                          </div>
-                          <div className="flex items-center gap-2 mt-1 p-3 bg-green-50 border border-green-100 rounded-xl">
-                            <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                            </svg>
-                            <span className="font-jaldi text-xs text-green-700">Your payment is secured with 256-bit SSL encryption. Card details are never stored.</span>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* COD */}
-                      {payment.method === "cod" && (
-                        <motion.div key="cod" variants={fadeUp} initial="hidden" animate="visible" exit="exit"
-                          className="p-5 bg-amber-50 border border-amber-100 rounded-xl flex items-start gap-3">
-                          <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-                          </svg>
-                          <div>
-                            <p className="font-jaldi font-bold text-sm text-amber-800">Cash on Delivery</p>
-                            <p className="font-jaldi text-sm text-amber-700 mt-1">Pay in cash when your order arrives. Please have the exact amount ready — <span className="font-bold">Rs. {total.toLocaleString()}</span>.</p>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* Easypaisa / JazzCash */}
-                      {(payment.method === "easypaisa" || payment.method === "jazzcash") && (
-                        <motion.div key="mobile" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-4">
-                          <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                            <p className="font-jaldi text-sm text-blue-700">
-                              Enter your {payment.method === "easypaisa" ? "Easypaisa" : "JazzCash"} registered mobile number. You'll receive a payment request on your app.
-                            </p>
-                          </div>
-                          <Field label="Mobile Number" error={(paymentErrors as any).mobileNumber}>
-                            <input value={payment.mobileNumber}
-                              onChange={(e) => setPayment({ ...payment, mobileNumber: e.target.value })}
-                              placeholder="+92 300 000 0000" type="tel"
-                              className={inputCls((paymentErrors as any).mobileNumber)} />
-                          </Field>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -460,6 +429,23 @@ export default function CheckoutClient() {
               {/* ── Step 3: Review ── */}
               {step === "review" && (
                 <motion.div key="review" variants={fadeUp} initial="hidden" animate="visible" exit="exit" className="space-y-5">
+                  {/* API Error */}
+                  <AnimatePresence>
+                    {apiError && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-100 rounded-xl"
+                      >
+                        <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                        <p className="font-jaldi text-sm text-red-700">{apiError}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   {/* Shipping summary */}
                   <div className={sectionCls}>
                     <div className="flex items-center justify-between mb-4">
@@ -496,10 +482,7 @@ export default function CheckoutClient() {
                       <button onClick={() => setStep("payment")} className="font-jaldi text-xs text-ibd-navy hover:underline">Edit</button>
                     </div>
                     <p className="font-jaldi text-sm text-ibd-dark">
-                      {payment.method === "card"      && `Card ending in ${payment.cardNumber.slice(-4)}`}
-                      {payment.method === "cod"        && "Cash on Delivery"}
-                      {payment.method === "easypaisa"  && `Easypaisa — ${payment.mobileNumber}`}
-                      {payment.method === "jazzcash"   && `JazzCash — ${payment.mobileNumber}`}
+                      Cash on Delivery
                     </p>
                   </div>
 
@@ -655,7 +638,7 @@ function OrderSuccess({ orderId, total, email }: { orderId: string; total: strin
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/profile" className="btn-primary text-center">
+          <Link href="/user" className="btn-primary text-center">
             Track Your Order
           </Link>
           <Link href="/products" className="font-jaldi text-sm text-ibd-navy hover:underline">

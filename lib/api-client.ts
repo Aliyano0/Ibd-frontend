@@ -39,9 +39,25 @@ export async function apiClient<T>(
   if (requireAuth) {
     const session = await auth();
 
+    // Check if session has error (token refresh failed)
+    if (session?.error === 'RefreshAccessTokenError') {
+      console.error('[API Client] Session has refresh error, redirecting to login');
+      // Force client-side redirect to login
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login?error=SessionExpired';
+      }
+      throw new ApiClientError(401, 'UNAUTHORIZED', 'Session expired, please login again');
+    }
+
     if (session?.accessToken) {
+      // Debug: Log token details before sending
+      console.log('[API Client] Sending request to:', endpoint);
+      console.log('[API Client] Token (first 20 chars):', session.accessToken.substring(0, 20) + '...');
+      console.log('[API Client] Full URL:', `${API_URL}${endpoint}`);
+
       requestHeaders['Authorization'] = `Bearer ${session.accessToken}`;
     } else {
+      console.error('[API Client] No access token in session');
       throw new ApiClientError(401, 'UNAUTHORIZED', 'Not authenticated');
     }
   }

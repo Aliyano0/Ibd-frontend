@@ -374,8 +374,7 @@ export interface OrderItem {
 
 export interface OrderAddress {
   fullName: string;
-  phoneNumber?: string;
-  phone?: string;
+  phoneNumber: string;
   addressLine1: string;
   addressLine2?: string;
   city: string;

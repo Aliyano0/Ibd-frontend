@@ -15,6 +15,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const errorParam = searchParams.get('error');
 
   const [form, setForm]         = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors]     = useState<Record<string, string>>({});
@@ -24,6 +25,7 @@ function LoginForm() {
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(errorParam === 'SessionExpired');
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -41,6 +43,7 @@ function LoginForm() {
     setApiError("");
     setNeedsVerification(false);
     setResendMessage(null);
+    setSessionExpired(false); // Clear session expired message on login attempt
 
     try {
       const result = await loginUserAction(
@@ -97,6 +100,26 @@ function LoginForm() {
       subtitle="Sign in to your IBD account"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Session expired message */}
+        <AnimatePresence>
+          {sessionExpired && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className="flex items-center gap-2.5 p-3.5 bg-blue-50 border border-blue-200 rounded-xl"
+            >
+              <svg className="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <div>
+                <p className="font-jaldi font-bold text-sm text-blue-900">Session Expired</p>
+                <p className="font-jaldi text-xs text-blue-700 mt-0.5">
+                  Your session has expired. Please sign in again to continue.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* API error */}
         <AnimatePresence>
           {apiError && (

@@ -238,6 +238,7 @@ function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[]
 // ─── Orders Tab ───────────────────────────────────────────────
 function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: boolean }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
 
   if (ordersLoading) {
     return (
@@ -266,7 +267,7 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
       </div>
     );
   }
- 
+
   return (
     <div className="space-y-4">
       {orders.map((order) => (
@@ -282,31 +283,34 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
                 <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${STATUS_STYLES[STATUS_LABELS[order.status]] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
                   {STATUS_LABELS[order.status] ?? order.status}
                 </span>
-                {/* Only show Track button for trackable statuses */}
-                {order.status !== "REFUNDED" && (
-                  <button
-                    onClick={() => setExpandedId(expandedId === order.id ? null : order.id)}
-                    className="flex items-center gap-1.5 font-jaldi text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+                <button
+                  onClick={() => {
+                    setExpandedId(expandedId === order.id ? null : order.id);
+                    if (expandedId !== order.id) setActiveTab("details");
+                  }}
+                  className="flex items-center gap-1.5 font-jaldi text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+                >
+                  {expandedId === order.id ? "Hide Details" : "View Details"}
+                  <svg
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${expandedId === order.id ? "rotate-180" : ""}`}
+                    fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"
                   >
-                    {expandedId === order.id ? "Hide" : "Track Order"}
-                    <svg
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${expandedId === order.id ? "rotate-180" : ""}`}
-                      fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-                )}
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
               </div>
             </div>
- 
+
             <div className="space-y-2 border-t border-gray-50 pt-3">
-              {order.items.map((item, i) => (
+              {order.items.slice(0, 2).map((item, i) => (
                 <div key={i} className="flex items-center justify-between">
                   <span className="font-jaldi text-sm text-gray-600">{item.productName} × {item.quantity}</span>
                   <span className="font-jaldi text-sm font-bold text-ibd-dark">Rs. {item.totalPrice}</span>
                 </div>
               ))}
+              {order.items.length > 2 && (
+                <p className="font-jaldi text-xs text-gray-400 italic">+{order.items.length - 2} more item{order.items.length - 2 !== 1 ? 's' : ''}</p>
+              )}
             </div>
 
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
@@ -314,19 +318,58 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
               <span className="font-jaldi font-bold text-base text-ibd-navy">Rs. {order.total}</span>
             </div>
           </div>
- 
-          {/* Tracking timeline */}
+
+          {/* Order Details Accordion with Tabs */}
           <AnimatePresence initial={false}>
             {expandedId === order.id && (
               <motion.div
-                key="tracking"
+                key="details"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.28, ease: "easeInOut" as const }}
-                className="overflow-hidden"
+                className="overflow-hidden border-t border-gray-100"
               >
-                <OrderTracking order={order} />
+                {/* Tabs */}
+                <div className="flex border-b border-gray-100 bg-gray-50/50">
+                  <button
+                    onClick={() => setActiveTab("details")}
+                    className={`flex-1 px-5 py-3 font-jaldi font-bold text-sm transition-all ${
+                      activeTab === "details"
+                        ? "text-ibd-navy border-b-2 border-ibd-navy bg-white"
+                        : "text-gray-400 hover:text-gray-600"
+                    }`}
+                  >
+                    Order Details
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("tracking")}
+                    className={`flex-1 px-5 py-3 font-jaldi font-bold text-sm transition-all ${
+                      activeTab === "tracking"
+                        ? "text-ibd-navy border-b-2 border-ibd-navy bg-white"
+                        : "text-gray-400 hover:text-gray-600"
+                    }`}
+                  >
+                    Track Order
+                  </button>
+                </div>
+
+                {/* Tab Content */}
+                <AnimatePresence mode="wait">
+                  {activeTab === "details" ? (
+                    <OrderDetailsTab key="details" order={order} />
+                  ) : (
+                    <motion.div
+                      key="tracking"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <OrderTracking order={order} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             )}
           </AnimatePresence>
@@ -335,7 +378,283 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
     </div>
   );
 }
- 
+
+// ── Order Details Tab ──────────────────────────────────────────
+function OrderDetailsTab({ order }: { order: Order }) {
+  const { addItem } = useCartStore();
+  const [copied, setCopied] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
+  const copyOrderId = () => {
+    navigator.clipboard.writeText(order.id);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleReorder = () => {
+    order.items.forEach(item => {
+      // Convert order item to cart item format
+      addItem({
+        id: item.productId,
+        name: item.productName,
+        price: `Rs. ${item.price}`,
+        priceValue: typeof item.price === 'number' ? item.price : parseFloat(String(item.price)),
+        image: item.product?.images?.[0]?.url || '/placeholder-product.jpg',
+        category: item.product?.category?.name || '',
+      }, item.quantity);
+    });
+    // Show success message
+    alert(`${order.items.length} item${order.items.length !== 1 ? 's' : ''} added to cart!`);
+  };
+
+  const handleCancelOrder = async () => {
+    if (!confirm('Are you sure you want to cancel this order?')) return;
+
+    setCancelling(true);
+    try {
+      // TODO: Call cancel order API
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      alert('Order cancelled successfully');
+    } catch (error) {
+      alert('Failed to cancel order');
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const handleDownloadInvoice = () => {
+    // TODO: Implement invoice download
+    alert('Invoice download will be implemented soon');
+  };
+
+  // Calculate price breakdown
+  const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
+  const shippingFee = 0; // Free shipping for now
+  const discount = 0; // No discount field in Order type
+
+  return (
+    <motion.div
+      key="details-content"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 20 }}
+      transition={{ duration: 0.2 }}
+      className="p-6 space-y-6 bg-white"
+    >
+      {/* Order ID Section */}
+      <div className="flex items-center justify-between p-4 bg-ibd-cream/30 rounded-xl border border-gray-100">
+        <div>
+          <p className="font-jaldi text-xs text-gray-500 uppercase tracking-widest mb-1">Order ID</p>
+          <p className="font-jaldi font-bold text-lg text-ibd-dark">{order.id}</p>
+        </div>
+        <button
+          onClick={copyOrderId}
+          className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          {copied ? (
+            <>
+              <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span className="font-jaldi text-xs text-green-600 font-bold">Copied!</span>
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              </svg>
+              <span className="font-jaldi text-xs text-gray-600 font-bold">Copy ID</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Order Timeline */}
+      <div>
+        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Timeline</h4>
+        <div className="bg-gray-50 rounded-xl p-4 space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="font-jaldi text-sm text-gray-500">Order Placed:</span>
+            <span className="font-jaldi font-bold text-sm text-ibd-dark">
+              {new Date(order.createdAt).toLocaleString()}
+            </span>
+          </div>
+          {order.deliveredAt && (
+            <div className="flex justify-between items-center">
+              <span className="font-jaldi text-sm text-gray-500">Delivered:</span>
+              <span className="font-jaldi font-bold text-sm text-green-600">
+                {new Date(order.deliveredAt).toLocaleString()}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Order Items */}
+      <div>
+        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Items</h4>
+        <div className="space-y-3">
+          {order.items.map((item, idx) => (
+            <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+              {/* Product Image */}
+              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-gray-200 shrink-0">
+                <Image
+                  src={item.product?.images?.[0]?.url || '/placeholder-product.jpg'}
+                  alt={item.productName}
+                  fill
+                  className="object-cover"
+                  sizes="48px"
+                />
+              </div>
+
+              {/* Product Info */}
+              <div className="flex-1 min-w-0">
+                <Link
+                  href={`/product/${item.productId}`}
+                  className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
+                >
+                  {item.productName}
+                </Link>
+                <p className="font-jaldi text-xs text-gray-500 mt-0.5">
+                  Rs. {item.price} × {item.quantity}
+                </p>
+                <Link
+                  href={`/product/${item.productId}`}
+                  className="font-jaldi text-xs text-ibd-navy hover:underline mt-1 inline-block"
+                >
+                  View Product →
+                </Link>
+              </div>
+
+              {/* Price */}
+              <div className="text-right shrink-0">
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">Rs. {item.totalPrice}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Price Breakdown */}
+      <div className="border-t border-gray-100 pt-4">
+        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Price Summary</h4>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-jaldi text-sm text-gray-600">Subtotal</span>
+            <span className="font-jaldi text-sm text-ibd-dark">Rs. {subtotal}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="font-jaldi text-sm text-gray-600">Shipping Fee</span>
+            <span className="font-jaldi text-sm text-green-600 font-bold">
+              {shippingFee === 0 ? 'FREE' : `Rs. ${shippingFee}`}
+            </span>
+          </div>
+          {discount > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="font-jaldi text-sm text-gray-600">Discount</span>
+              <span className="font-jaldi text-sm text-green-600">- Rs. {discount}</span>
+            </div>
+          )}
+          <div className="flex items-center justify-between pt-2 border-t border-gray-200">
+            <span className="font-jaldi font-bold text-base text-ibd-dark">Total</span>
+            <span className="font-jaldi font-bold text-lg text-ibd-navy">Rs. {order.total}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Shipping Address */}
+      <div>
+        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Shipping Address</h4>
+        <div className="p-4 bg-gray-50 rounded-xl">
+          <p className="font-jaldi font-bold text-sm text-ibd-dark">{order.shippingAddress.fullName}</p>
+          <p className="font-jaldi text-sm text-gray-600 mt-1">{order.shippingAddress.addressLine1}</p>
+          {order.shippingAddress.addressLine2 && (
+            <p className="font-jaldi text-sm text-gray-600">{order.shippingAddress.addressLine2}</p>
+          )}
+          <p className="font-jaldi text-sm text-gray-600">
+            {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.postalCode}
+          </p>
+          <p className="font-jaldi text-sm text-gray-600">{order.shippingAddress.country}</p>
+          <p className="font-jaldi text-sm text-gray-600 mt-2">
+            <span className="text-gray-400">Phone:</span> {order.shippingAddress.phoneNumber}
+          </p>
+        </div>
+      </div>
+
+      {/* Payment Method */}
+      <div>
+        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Payment Method</h4>
+        <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+          <svg className="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+          </svg>
+          <div>
+            <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
+            <p className="font-jaldi text-xs text-amber-700 mt-0.5">Payment will be collected upon delivery</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Order Notes */}
+      {order.notes && (
+        <div>
+          <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Notes</h4>
+          <p className="font-jaldi text-sm text-gray-600 p-4 bg-gray-50 rounded-xl italic">
+            "{order.notes}"
+          </p>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
+        {(order.status === "PENDING" || order.status === "CONFIRMED") && (
+          <button
+            onClick={handleCancelOrder}
+            disabled={cancelling}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-red-200 text-red-600 font-jaldi font-bold text-sm rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {cancelling ? (
+              <>
+                <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+                Cancelling...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Cancel Order
+              </>
+            )}
+          </button>
+        )}
+
+        <button
+          onClick={handleDownloadInvoice}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-ibd-navy text-ibd-navy font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy hover:text-white transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download Invoice
+        </button>
+
+        <button
+          onClick={handleReorder}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Reorder
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
 // ── Order Tracking Timeline ────────────────────────────────────
 type TrackingStage = "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED";
  

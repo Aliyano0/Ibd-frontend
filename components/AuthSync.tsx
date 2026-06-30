@@ -14,7 +14,7 @@ import { getCurrentUser } from '@/app/actions/auth';
  * Usage: Place this component in the root layout to run on every page load.
  */
 export function AuthSync() {
-  const { login, logout, isHydrated } = useUserStore();
+  const { login, logout, updateFromApiUser, isHydrated } = useUserStore();
 
   useEffect(() => {
     // Wait for Zustand to hydrate from localStorage before checking auth
@@ -25,7 +25,8 @@ export function AuthSync() {
         const result = await getCurrentUser();
 
         if (result.success && result.data) {
-          // User is authenticated, update Zustand
+          // User is authenticated, update Zustand with profile data
+          updateFromApiUser(result.data);
           login();
         } else {
           // User is not authenticated, update Zustand
@@ -38,7 +39,7 @@ export function AuthSync() {
     }
 
     syncAuthState();
-  }, [isHydrated, login, logout]);
+  }, [isHydrated, login, logout, updateFromApiUser]);
 
   // This component doesn't render anything
   return null;

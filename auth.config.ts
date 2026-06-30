@@ -4,6 +4,41 @@ import { z } from "zod";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
+/**
+ * Decode JWT token to extract expiry time
+ */
+function decodeJWT(token: string): { exp?: number } {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (error) {
+    console.error('[NextAuth] Failed to decode JWT:', error);
+    return {};
+  }
+}
+
+/**
+ * Get token expiry time in milliseconds
+ * Adds a 5-minute buffer for proactive refresh
+ */
+function getTokenExpiry(token: string): number {
+  const decoded = decodeJWT(token);
+  if (decoded.exp) {
+    // Convert exp (seconds) to milliseconds and subtract 5-minute buffer
+    const REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes
+    return (decoded.exp * 1000) - REFRESH_BUFFER;
+  }
+  // Fallback: assume 1 hour expiry with buffer
+  return Date.now() + (55 * 60 * 1000);
+}
+
 // Login schema validation
 const loginSchema = z.object({
   email: z.string().email(),
@@ -59,6 +94,15 @@ export default {
 
           const { user, accessToken, refreshToken } = data.data;
 
+          // Debug: Decode and log token details
+          const decoded = decodeJWT(accessToken);
+          console.log('[NextAuth] Token decoded:', {
+            exp: decoded.exp,
+            expDate: decoded.exp ? new Date(decoded.exp * 1000).toISOString() : 'N/A',
+            now: new Date().toISOString(),
+            isExpired: decoded.exp ? decoded.exp * 1000 < Date.now() : 'unknown',
+          });
+
           // Return user object with tokens
           // NextAuth will pass this to the jwt callback
           return {
@@ -82,12 +126,15 @@ export default {
     async jwt({ token, user, account }) {
       // Initial sign in
       if (account && user) {
+        console.log('[NextAuth] Initial sign in, setting up tokens');
+        const accessTokenExpires = getTokenExpiry(user.accessToken as string);
+        console.log('[NextAuth] Access token expires at:', new Date(accessTokenExpires).toISOString());
+
         return {
           ...token,
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
-          accessTokenExpires: Date.now() + (7 * 24 * 60 * 60 * 1000), // 7 days
-          refreshTokenExpires: Date.now() + (14 * 24 * 60 * 60 * 1000), // 14 days
+          accessTokenExpires,
           rememberMe: user.rememberMe,
           role: user.role,
           emailVerified: user.emailVerified,
@@ -95,11 +142,16 @@ export default {
       }
 
       // Return previous token if the access token has not expired yet
-      if (Date.now() < (token.accessTokenExpires as number)) {
+      const now = Date.now();
+      const expiresAt = token.accessTokenExpires as number;
+
+      if (now < expiresAt) {
+        console.log('[NextAuth] Token still valid, expires in:', Math.round((expiresAt - now) / 1000 / 60), 'minutes');
         return token;
       }
 
-      // Access token has expired, try to refresh it
+      // Access token has expired or will expire soon, try to refresh it
+      console.log('[NextAuth] Token expired or expiring soon, attempting refresh');
       return await refreshAccessToken(token);
     },
     async session({ session, token }) {
@@ -130,6 +182,8 @@ export default {
  */
 async function refreshAccessToken(token: any) {
   try {
+    console.log('[NextAuth] Attempting to refresh access token');
+
     const response = await fetch(`${API_URL}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -141,18 +195,27 @@ async function refreshAccessToken(token: any) {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error('Failed to refresh token');
+      console.error('[NextAuth] Token refresh failed:', data.message || response.statusText);
+      throw new Error(data.message || 'Failed to refresh token');
     }
+
+    const newAccessToken = data.data.accessToken;
+    const newAccessTokenExpires = getTokenExpiry(newAccessToken);
+
+    console.log('[NextAuth] Token refreshed successfully, new expiry:', new Date(newAccessTokenExpires).toISOString());
 
     return {
       ...token,
-      accessToken: data.data.accessToken,
-      accessTokenExpires: Date.now() + (7 * 24 * 60 * 60 * 1000), // 7 days
+      accessToken: newAccessToken,
+      accessTokenExpires: newAccessTokenExpires,
       // Keep the same refresh token unless backend provides a new one
       refreshToken: data.data.refreshToken || token.refreshToken,
+      error: undefined, // Clear any previous errors
     };
   } catch (error) {
-    console.error('Error refreshing access token:', error);
+    console.error('[NextAuth] Error refreshing access token:', error);
+
+    // Return token with error flag - this will force user to re-login
     return {
       ...token,
       error: 'RefreshAccessTokenError',

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
+import { addToCart } from "@/app/actions/cart";
 import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import {motion} from "motion/react";
@@ -11,6 +12,7 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
     const { addItem } = useCartStore();
     const [showToast, setShowToast] = useState(false);
     const [toastMsg, setToastMsg] = useState("");
+    const [adding, setAdding] = useState(false);
 
     const triggerToast = (msg: string) => {
       setToastMsg(msg);
@@ -18,8 +20,11 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
       setTimeout(() => setShowToast(false), 2800);
     };
 
-    const handleAddToCart = () => {
-      // Transform Product to CartItem format
+    const handleAddToCart = async () => {
+      if (adding) return;
+      setAdding(true);
+
+      // Optimistic update - update UI immediately
       const cartItem = {
         id: product.id,
         name: product.name,
@@ -28,15 +33,35 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
         image: product.images?.[0]?.url || '/placeholder-product.jpg',
         category: product.category.name,
       };
+
       addItem(cartItem, quantity);
       triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
+      setAdding(false);
+
+      // Sync with backend in background
+      try {
+        const response = await addToCart({
+          productId: product.id,
+          quantity: quantity,
+        });
+
+        if (!response.success) {
+          // Backend sync failed - revert the optimistic update
+          console.error('[Cart] Backend sync failed:', response.message);
+          // Note: We don't remove the item here to avoid confusing UX
+          // The order placement will fail and show proper error
+        }
+      } catch (error) {
+        console.error('[Cart] Backend sync error:', error);
+        // Same as above - we keep the item for better UX
+      }
     };
     if(type === "productDetails"){
       return(
         <>
               <motion.button
                 whileTap={{ scale: 0.97 }}
-                disabled={!product.inStock}
+                disabled={!product.inStock || adding}
                 onClick={handleAddToCart}
                 className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
@@ -44,7 +69,7 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
                   <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                   <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
                 </svg>
-                {product.inStock ? "Add to Cart" : "Out of Stock"}
+                {adding ? "Adding..." : product.inStock ? "Add to Cart" : "Out of Stock"}
               </motion.button>
               <Toast message={toastMsg} show={showToast} />
     </>
@@ -54,11 +79,11 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
         <>
         <motion.button
           whileTap={{ scale: 0.97 }}
-          disabled={!product.inStock}
+          disabled={!product.inStock || adding}
           onClick={handleAddToCart}
-          className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors"
+          className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
         >
-          Add to Cart
+          {adding ? "Adding..." : "Add to Cart"}
         </motion.button>
         <Toast message={toastMsg} show={showToast} />
       </>
@@ -69,10 +94,10 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
                 <motion.button
                       whileTap={{ scale: 0.97 }}
                       onClick={handleAddToCart}
-                      disabled={!product.inStock}
+                      disabled={!product.inStock || adding}
                       className={type === "list" ? ` font-jaldi font-bold text-sm bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ` : ` text-xs font-jaldi font-bold bg-ibd-light text-ibd-dark px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ` }
                     >
-                      Add to Cart
+                      {adding ? "Adding..." : "Add to Cart"}
                 </motion.button>
                 <Toast message={toastMsg} show={showToast} />
               </>
@@ -84,6 +109,7 @@ export function QuickAddButton({ product }: { product: Product }) {
     const { addItem } = useCartStore();
     const [showToast, setShowToast] = useState(false);
     const [toastMsg, setToastMsg] = useState("");
+    const [adding, setAdding] = useState(false);
 
     const triggerToast = (msg: string) => {
       setToastMsg(msg);
@@ -91,8 +117,11 @@ export function QuickAddButton({ product }: { product: Product }) {
       setTimeout(() => setShowToast(false), 2800);
     };
 
-    const handleQuickAdd = () => {
-      // Transform Product to CartItem format
+    const handleQuickAdd = async () => {
+      if (adding) return;
+      setAdding(true);
+
+      // Optimistic update - update UI immediately
       const cartItem = {
         id: product.id,
         name: product.name,
@@ -101,17 +130,33 @@ export function QuickAddButton({ product }: { product: Product }) {
         image: product.images?.[0]?.url || '/placeholder-product.jpg',
         category: product.category.name,
       };
+
       addItem(cartItem);
       triggerToast(`${product.name} added to cart`);
+      setAdding(false);
+
+      // Sync with backend in background
+      try {
+        const response = await addToCart({
+          productId: product.id,
+          quantity: 1,
+        });
+
+        if (!response.success) {
+          console.error('[Cart] Backend sync failed:', response.message);
+        }
+      } catch (error) {
+        console.error('[Cart] Backend sync error:', error);
+      }
     };
 
     return (
       <>
         <button
         onClick={handleQuickAdd}
-        disabled={!product.inStock}
-        className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 hover:bg-white/10 transition-colors">
-              Quick Add
+        disabled={!product.inStock || adding}
+        className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 hover:bg-white/10 transition-colors disabled:opacity-50">
+              {adding ? "Adding..." : "Quick Add"}
         </button>
         <Toast message={toastMsg} show={showToast} />
       </>
