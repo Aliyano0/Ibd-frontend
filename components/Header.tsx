@@ -396,7 +396,7 @@ function SearchModal({ onClose, categories }: { onClose: () => void; categories:
                               {product.name}
                             </p>
                             <p className="font-jaldi text-xs text-gray-400">
-                              {typeof product.category === 'string' ? product.category : product.category?.name || 'Uncategorized'}
+                              {typeof product.categories[0].category.name === 'string' ? product.categories[0].category.name : product.categories[0]?.category?.name || 'Uncategorized'}
                             </p>
                           </div>
                           <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">Rs. {product.price}</p>

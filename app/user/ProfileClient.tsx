@@ -400,7 +400,9 @@ function OrderDetailsTab({ order }: { order: Order }) {
         price: `Rs. ${item.price}`,
         priceValue: typeof item.price === 'number' ? item.price : parseFloat(String(item.price)),
         image: item.product?.images?.[0]?.url || '/placeholder-product.jpg',
-        category: item.product?.category?.name || '',
+        category: item.product?.categories && item.product.categories.length > 0
+          ? item.product.categories[0].category.name
+          : 'Uncategorized',
       }, item.quantity);
     });
     // Show success message
@@ -855,7 +857,11 @@ function WishlistTab() {
             </Link>
             <div className="p-4 space-y-3">
               <div>
-                <p className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category.name}</p>
+                <p className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">
+                  {item.categories && item.categories.length > 0
+                    ? item.categories[0].category.name
+                    : 'Uncategorized'}
+                </p>
                 <Link href={`/product/${item.id}`}>
                   <h3 className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
                 </Link>

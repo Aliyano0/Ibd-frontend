@@ -31,7 +31,9 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
         price: `Rs. ${product.price}`,
         priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
         image: product.images?.[0]?.url || '/placeholder-product.jpg',
-        category: product.category.name,
+        category: product.categories && product.categories.length > 0
+          ? product.categories[0].category.name
+          : 'Uncategorized',
       };
 
       addItem(cartItem, quantity);
@@ -128,7 +130,9 @@ export function QuickAddButton({ product }: { product: Product }) {
         price: `Rs. ${product.price}`,
         priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
         image: product.images?.[0]?.url || '/placeholder-product.jpg',
-        category: product.category.name,
+        category: product?.categories && product.categories.length > 0
+          ? product.categories[0].category.name
+          : 'Uncategorized',
       };
 
       addItem(cartItem);

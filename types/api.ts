@@ -110,6 +110,14 @@ export interface CreateAddressData {
 
 // ─── Product Types ─────────────────────────────────────────────────────
 
+export interface ProductCategory {
+  id: string;
+  productId: string;
+  categoryId: string;
+  createdAt: string;
+  category: Category;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -126,8 +134,7 @@ export interface Product {
   isNewArrival: boolean;
   isLocallyManufactured: boolean;
   isActive: boolean;
-  categoryId: string;
-  category: Category;
+  categories: ProductCategory[];
   images: ProductImage[];
   variants: ProductVariant[];
   specifications: ProductSpecification[];

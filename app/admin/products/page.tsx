@@ -167,7 +167,11 @@ export default function AdminProductsPage() {
                           </div>
                           <div>
                             <p className="font-jaldi font-bold text-sm text-ibd-dark leading-tight">{product.name}</p>
-                            <p className="font-jaldi text-xs text-gray-400">{product.category?.name}</p>
+                            <p className="font-jaldi text-xs text-gray-400">
+                              {product.categories && product.categories.length > 0
+                                ? product.categories.map(pc => pc.category.name).join(', ')
+                                : 'Uncategorized'}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -261,7 +265,11 @@ export default function AdminProductsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-tight mb-1">{product.name}</h3>
-                    <p className="font-jaldi text-xs text-gray-400 mb-2">{product.category?.name}</p>
+                    <p className="font-jaldi text-xs text-gray-400 mb-2">
+                      {product.categories && product.categories.length > 0
+                        ? product.categories.map(pc => pc.category.name).join(', ')
+                        : 'Uncategorized'}
+                    </p>
                     <div className="flex items-center gap-2">
                       <span className="font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</span>
                       <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${

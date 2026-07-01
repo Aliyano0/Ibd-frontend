@@ -46,9 +46,11 @@ export default async function ProductPage({ params }: Props) {
 
     const product = response.data;
 
-    // Fetch related products from the same category
+    // Fetch related products from the same category (using first category if multiple)
     const relatedResponse = await getProducts({
-      categoryId: product.category?.id,
+      categoryId: product.categories && product.categories.length > 0
+        ? product.categories[0].category.id
+        : undefined,
       limit: 5,
     });
 
