@@ -30,6 +30,7 @@ export default function AdminProductEditPage() {
     stockQuantity: '',
     sku: '',
     categoryIds: [] as string[],
+    badges: [] as string[],
     inStock: true,
     isActive: true,
     isFeatured: false,
@@ -59,6 +60,7 @@ export default function AdminProductEditPage() {
             stockQuantity: String(productResponse.data.stockQuantity),
             sku: productResponse.data.sku,
             categoryIds: categoryIds,
+            badges: productResponse.data.badges || [],
             inStock: productResponse.data.inStock,
             isActive: productResponse.data.isActive,
             isFeatured: productResponse.data.isFeatured,
@@ -104,6 +106,7 @@ export default function AdminProductEditPage() {
         stockQuantity: parseInt(formData.stockQuantity),
         sku: formData.sku,
         categoryIds: formData.categoryIds,
+        badges: formData.badges,
         inStock: formData.inStock,
         isActive: formData.isActive,
         isFeatured: formData.isFeatured,
@@ -131,6 +134,31 @@ export default function AdminProductEditPage() {
         ? prev.categoryIds.filter(id => id !== categoryId)
         : [...prev.categoryIds, categoryId]
     }));
+  };
+
+  const toggleBadge = (badge: string) => {
+    setFormData(prev => {
+      const currentBadges = prev.badges;
+
+      // If badge is already selected, remove it
+      if (currentBadges.includes(badge)) {
+        return {
+          ...prev,
+          badges: currentBadges.filter(b => b !== badge)
+        };
+      }
+
+      // If already have 2 badges, don't add more
+      if (currentBadges.length >= 2) {
+        return prev;
+      }
+
+      // Add the badge
+      return {
+        ...prev,
+        badges: [...currentBadges, badge]
+      };
+    });
   };
 
   if (loading) {
@@ -308,6 +336,47 @@ export default function AdminProductEditPage() {
             {formData.categoryIds.length > 0 && (
               <p className="font-jaldi text-xs text-gray-500 mt-2">
                 {formData.categoryIds.length} {formData.categoryIds.length === 1 ? 'category' : 'categories'} selected
+              </p>
+            )}
+          </div>
+
+          {/* Badges */}
+          <div>
+            <label className="block font-jaldi font-bold text-sm mb-1">
+              Product Badges
+            </label>
+            <p className="font-jaldi text-xs text-gray-500 mb-3">
+              Select up to 2 manual badges (automatic badges will be added based on product data)
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { value: 'SALE', label: 'Sale', color: 'bg-red-500' },
+                { value: 'HOT', label: 'Hot', color: 'bg-orange-500' },
+                { value: 'NEW', label: 'New', color: 'bg-green-500' },
+                { value: 'LIMITED', label: 'Limited', color: 'bg-purple-500' }
+              ].map((badge) => (
+                <button
+                  key={badge.value}
+                  type="button"
+                  onClick={() => toggleBadge(badge.value)}
+                  disabled={!formData.badges.includes(badge.value) && formData.badges.length >= 2}
+                  className={`p-3 rounded-xl border-2 transition-all font-jaldi text-sm font-bold flex items-center justify-center gap-2 ${
+                    formData.badges.includes(badge.value)
+                      ? `${badge.color} text-white border-transparent`
+                      : 'border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed'
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? 'bg-white' : badge.color}`} />
+                  {badge.label}
+                </button>
+              ))}
+            </div>
+
+            {formData.badges.length > 0 && (
+              <p className="font-jaldi text-xs text-gray-500 mt-3">
+                {formData.badges.length} {formData.badges.length === 1 ? 'badge' : 'badges'} selected
+                {formData.badges.length >= 2 && ' (maximum reached)'}
               </p>
             )}
           </div>

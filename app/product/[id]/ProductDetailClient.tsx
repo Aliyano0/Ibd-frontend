@@ -179,10 +179,27 @@ export default function ProductDetailClient({ product, related }: Props) {
 
               {/* Badges */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                {product.badge && (
-                  <span className="bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-3 py-1 rounded-full uppercase tracking-wide">
-                    {product.badge}
-                  </span>
+                {product.badges && product.badges.length > 0 && (
+                  <>
+                    {product.badges.slice(0, 2).map((badge, idx) => {
+                      const badgeColors = {
+                        SALE: 'bg-red-500',
+                        HOT: 'bg-orange-500',
+                        NEW: 'bg-green-500',
+                        LIMITED: 'bg-purple-500'
+                      };
+                      const colorClass = badgeColors[badge as keyof typeof badgeColors] || 'bg-ibd-navy';
+
+                      return (
+                        <span
+                          key={badge}
+                          className={`${colorClass} text-white font-jaldi font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-[0.7rem]' : 'text-[0.65rem]'}`}
+                        >
+                          {badge}
+                        </span>
+                      );
+                    })}
+                  </>
                 )}
                 {!product.inStock && (
                   <span className="bg-gray-800 text-white font-jaldi font-bold text-[0.65rem] px-3 py-1 rounded-full uppercase tracking-wide">

@@ -123,7 +123,7 @@ export interface Product {
   name: string;
   slug: string;
   description: string;
-  badge: string;
+  badges: string[];
   inStock: boolean;
   sku: string;
   price: string | number;

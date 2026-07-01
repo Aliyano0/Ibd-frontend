@@ -17,10 +17,27 @@ export default function ProductListCard({ product, index }: { product: Product; 
       className="group bg-white rounded-2xl overflow-hidden flex shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
     >
       <Link href={`/product/${product.id}`} className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50 block">
-        {product.badge && (
-          <span className="absolute top-3 left-3 z-10 bg-ibd-navy text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide">
-            {product.badge}
-          </span>
+        {product.badges && product.badges.length > 0 && (
+          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+            {product.badges.slice(0, 2).map((badge, idx) => {
+              const badgeColors = {
+                SALE: 'bg-red-500',
+                HOT: 'bg-orange-500',
+                NEW: 'bg-green-500',
+                LIMITED: 'bg-purple-500'
+              };
+              const colorClass = badgeColors[badge as keyof typeof badgeColors] || 'bg-ibd-navy';
+
+              return (
+                <span
+                  key={badge}
+                  className={`${colorClass} text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-[0.7rem]' : 'text-[0.65rem]'}`}
+                >
+                  {badge}
+                </span>
+              );
+            })}
+          </div>
         )}
         {!product.inStock && (
           <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center">
