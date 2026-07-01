@@ -36,9 +36,26 @@ export default function ProductListCard({ product, index }: { product: Product; 
         />
       </Link>
       <div className="flex flex-col flex-1 p-5 gap-2">
-        <span className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
-          {product.category?.name || 'Uncategorized'}
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {product.categories && product.categories.length > 0 ? (
+            <>
+              {product.categories.slice(0, 2).map((pc: any, idx: number) => (
+                <span key={pc.category.id} className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
+                  {pc.category.name}{idx < Math.min(product.categories.length - 1, 1) && ','}
+                </span>
+              ))}
+              {product.categories.length > 2 && (
+                <span className="font-jaldi text-[0.7rem] text-gray-500 uppercase tracking-widest">
+                  +{product.categories.length - 2}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="font-jaldi text-[0.7rem] text-gray-400 uppercase tracking-widest">
+              Uncategorized
+            </span>
+          )}
+        </div>
         <Link href={`/product/${product.id}`}>
           <h3 className="font-jaldi font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>
         </Link>

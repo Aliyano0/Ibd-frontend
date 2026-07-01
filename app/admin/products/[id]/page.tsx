@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { getProductById } from '@/app/actions/products';
+import { getProductById, getCategories } from '@/app/actions/products';
 import { updateProduct } from '@/app/actions/admin';
 import { ProductImageUpload } from '@/components/admin/ProductImageUpload';
-import type { Product } from '@/types/api';
+import type { Product, Category } from '@/types/api';
 
 export default function AdminProductEditPage() {
   const router = useRouter();
@@ -15,6 +15,7 @@ export default function AdminProductEditPage() {
   const isNewlyCreated = searchParams.get('created') === 'true';
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export default function AdminProductEditPage() {
     originalPrice: '',
     stockQuantity: '',
     sku: '',
+    categoryIds: [] as string[],
     inStock: true,
     isActive: true,
     isFeatured: false,
@@ -36,23 +38,32 @@ export default function AdminProductEditPage() {
   });
 
   useEffect(() => {
-    async function fetchProduct() {
+    async function fetchData() {
       try {
-        const response = await getProductById(productId);
-        if (response.success && response.data) {
-          setProduct(response.data);
+        const [productResponse, categoriesResponse] = await Promise.all([
+          getProductById(productId),
+          getCategories()
+        ]);
+
+        if (productResponse.success && productResponse.data) {
+          setProduct(productResponse.data);
+
+          // Extract category IDs from the product's categories
+          const categoryIds = productResponse.data.categories?.map((pc: any) => pc.category.id) || [];
+
           setFormData({
-            name: response.data.name,
-            description: response.data.description,
-            price: String(response.data.price),
-            originalPrice: response.data.originalPrice ? String(response.data.originalPrice) : '',
-            stockQuantity: String(response.data.stockQuantity),
-            sku: response.data.sku,
-            inStock: response.data.inStock,
-            isActive: response.data.isActive,
-            isFeatured: response.data.isFeatured,
-            isNewArrival: response.data.isNewArrival,
-            isLocallyManufactured: response.data.isLocallyManufactured,
+            name: productResponse.data.name,
+            description: productResponse.data.description,
+            price: String(productResponse.data.price),
+            originalPrice: productResponse.data.originalPrice ? String(productResponse.data.originalPrice) : '',
+            stockQuantity: String(productResponse.data.stockQuantity),
+            sku: productResponse.data.sku,
+            categoryIds: categoryIds,
+            inStock: productResponse.data.inStock,
+            isActive: productResponse.data.isActive,
+            isFeatured: productResponse.data.isFeatured,
+            isNewArrival: productResponse.data.isNewArrival,
+            isLocallyManufactured: productResponse.data.isLocallyManufactured,
           });
 
           // Set success message if newly created
@@ -62,6 +73,10 @@ export default function AdminProductEditPage() {
         } else {
           setError('Product not found');
         }
+
+        if (categoriesResponse.success && categoriesResponse.data) {
+          setCategories(categoriesResponse.data.categories);
+        }
       } catch (err) {
         setError('Failed to load product');
       } finally {
@@ -70,11 +85,11 @@ export default function AdminProductEditPage() {
     }
 
     if (productId) {
-      fetchProduct();
+      fetchData();
     }
   }, [productId, isNewlyCreated]);
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
@@ -88,6 +103,7 @@ export default function AdminProductEditPage() {
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity),
         sku: formData.sku,
+        categoryIds: formData.categoryIds,
         inStock: formData.inStock,
         isActive: formData.isActive,
         isFeatured: formData.isFeatured,
@@ -106,6 +122,15 @@ export default function AdminProductEditPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const toggleCategory = (categoryId: string) => {
+    setFormData(prev => ({
+      ...prev,
+      categoryIds: prev.categoryIds.includes(categoryId)
+        ? prev.categoryIds.filter(id => id !== categoryId)
+        : [...prev.categoryIds, categoryId]
+    }));
   };
 
   if (loading) {
@@ -258,6 +283,33 @@ export default function AdminProductEditPage() {
               rows={4}
               className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
             />
+          </div>
+
+          <div>
+            <label className="block font-jaldi font-bold text-sm mb-3">
+              Categories * (Select at least one)
+            </label>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {categories.map((cat) => (
+                <label
+                  key={cat.id}
+                  className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={formData.categoryIds.includes(cat.id)}
+                    onChange={() => toggleCategory(cat.id)}
+                    className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
+                  />
+                  <span className="font-jaldi text-sm">{cat.name}</span>
+                </label>
+              ))}
+            </div>
+            {formData.categoryIds.length > 0 && (
+              <p className="font-jaldi text-xs text-gray-500 mt-2">
+                {formData.categoryIds.length} {formData.categoryIds.length === 1 ? 'category' : 'categories'} selected
+              </p>
+            )}
           </div>
 
           <div className="flex gap-6">

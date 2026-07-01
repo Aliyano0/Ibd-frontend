@@ -130,12 +130,16 @@ export default function ProductDetailClient({ product, related }: Props) {
             <span>/</span>
             <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
             <span>/</span>
-            <Link
-              href={`/products?category=${encodeURIComponent(product.category.name)}`}
-              className="hover:text-ibd-navy transition-colors"
-            >
-              {product.category.name || 'Uncategorized'}
-            </Link>
+            {product.categories && product.categories.length > 0 ? (
+              <Link
+                href={`/products?category=${encodeURIComponent(product.categories[0].category.name)}`}
+                className="hover:text-ibd-navy transition-colors"
+              >
+                {product.categories[0].category.name}
+              </Link>
+            ) : (
+              <span className="text-gray-400">Uncategorized</span>
+            )}
             <span>/</span>
             <span className="text-ibd-dark truncate">{product.name}</span>
           </nav>
@@ -217,15 +221,26 @@ export default function ProductDetailClient({ product, related }: Props) {
           {/* ── Product info ── */}
           <div className="space-y-5">
 
-            {/* Category + SKU */}
-            <div className="flex items-center justify-between">
-              <Link
-                href={`/products?category=${encodeURIComponent(product.category.name)}`}
-                className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
-              >
-                {product.category.name || 'Uncategorized'}
-              </Link>
-              <span className="font-jaldi text-xs text-gray-400">SKU: {product.sku}</span>
+            {/* Categories + SKU */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                {product.categories && product.categories.length > 0 ? (
+                  product.categories.map((pc: any, idx: number) => (
+                    <Link
+                      key={pc.category.id}
+                      href={`/products?category=${encodeURIComponent(pc.category.name)}`}
+                      className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
+                    >
+                      {pc.category.name}{idx < product.categories.length - 1 && ','}
+                    </Link>
+                  ))
+                ) : (
+                  <span className="font-jaldi text-xs uppercase tracking-widest text-gray-400 font-bold">
+                    Uncategorized
+                  </span>
+                )}
+              </div>
+              <span className="font-jaldi text-xs text-gray-400 whitespace-nowrap">SKU: {product.sku}</span>
             </div>
 
             {/* Name */}
@@ -405,7 +420,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <h2 className="font-jacquesShadow text-ibd-dark text-xl uppercase tracking-wide">Related Products</h2>
               </div>
               <Link
-                href={`/products?category=${encodeURIComponent(product.category.name)}`}
+                href={`/products?category=${product.categories && product.categories.length > 0 ? encodeURIComponent(product.categories[0].category.name) : ''}`}
                 className="font-jaldi text-sm text-ibd-navy hover:underline hidden sm:block"
               >
                 View all →

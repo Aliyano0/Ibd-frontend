@@ -20,7 +20,7 @@ export default function AddProductPage() {
     originalPrice: "",
     stockQuantity: "",
     lowStockThreshold: "10",
-    categoryId: "",
+    categoryIds: [] as string[],
     inStock: true,
     isFeatured: false,
     isNewArrival: false,
@@ -60,8 +60,8 @@ export default function AddProductPage() {
         setLoading(false);
         return;
       }
-      if (!formData.categoryId) {
-        setError("Category is required");
+      if (formData.categoryIds.length === 0) {
+        setError("At least one category is required");
         setLoading(false);
         return;
       }
@@ -82,7 +82,7 @@ export default function AddProductPage() {
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity) || 0,
         lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
-        categoryId: formData.categoryId,
+        categoryIds: formData.categoryIds,
         inStock: formData.inStock,
         isFeatured: formData.isFeatured,
         isNewArrival: formData.isNewArrival,
@@ -119,6 +119,15 @@ export default function AddProductPage() {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
+  };
+
+  const toggleCategory = (categoryId: string) => {
+    setFormData(prev => ({
+      ...prev,
+      categoryIds: prev.categoryIds.includes(categoryId)
+        ? prev.categoryIds.filter(id => id !== categoryId)
+        : [...prev.categoryIds, categoryId]
+    }));
   };
 
   return (
@@ -199,26 +208,33 @@ export default function AddProductPage() {
                   placeholder="e.g., PEN-001"
                 />
               </div>
+            </div>
 
-              <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
-                  Category *
-                </label>
-                <select
-                  name="categoryId"
-                  value={formData.categoryId}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
-                >
-                  <option value="">Select a category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+            <div>
+              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
+                Categories * (Select at least one)
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {categories.map((cat) => (
+                  <label
+                    key={cat.id}
+                    className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.categoryIds.includes(cat.id)}
+                      onChange={() => toggleCategory(cat.id)}
+                      className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+                    />
+                    <span className="font-jaldi text-sm text-ibd-dark">{cat.name}</span>
+                  </label>
+                ))}
               </div>
+              {formData.categoryIds.length > 0 && (
+                <p className="font-jaldi text-xs text-gray-500 mt-2">
+                  {formData.categoryIds.length} {formData.categoryIds.length === 1 ? 'category' : 'categories'} selected
+                </p>
+              )}
             </div>
           </div>
         </div>
