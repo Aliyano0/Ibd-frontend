@@ -8,12 +8,17 @@ import type { NavLink } from "@/types";
 import { useUserStore } from "@/store/userStore";
 import { getProducts, getCategories } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
+import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
+import { ImWhatsapp } from "react-icons/im";
+import Image from "next/image";
 
 const NAV_LINKS: NavLink[] = [
   { label: "Home",     href: "/" },
   { label: "Products", href: "/products" },
   { label: "About us", href: "/about" },
 ];
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923332359864"; // Replace with your WhatsApp number
 
 export default function Header() {
   const [menuOpen, setMenuOpen]     = useState(false);
@@ -253,7 +258,15 @@ export default function Header() {
       <AnimatePresence>
         {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} categories={categories} />}
       </AnimatePresence>
+
+
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+          <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block  fixed sm:w-45 sm:h-12 bottom-4 right-4 z-50"/>
+          <ImWhatsapp fill="white" className="block bg-[#25D366] h-10 w-10 sm:hidden rounded-full fixed bottom-4 right-4 z-50"/>
+      </a>
     </header>
+
+
   );
 }
 
