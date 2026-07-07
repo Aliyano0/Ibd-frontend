@@ -5,8 +5,8 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Product",
     links: [
-      { label: "Landing Page", href: "#" },
-      { label: "Popup Builder", href: "#" },
+      { label: "Home", href: "#" },
+      { label: "A4 Papers", href: "#" },
       { label: "Web-design", href: "#" },
       { label: "Content", href: "#" },
       { label: "Integrations", href: "#" },
@@ -93,9 +93,9 @@ export default function Footer() {
             <div className="flex items-start gap-2.5 mb-3.5">
               <LocationIcon />
               <p className="text-sm text-gray-500 leading-normal m-0">
-                Wisconsin Ave, Suite 700
-                <br />
-                Chevy Chase, Maryland 20815
+                Landhi No.6, AlamghirMarket, Karachi. 
+                <br/>
+                Landhi Rd, Sector 36 C Landhi Town, Karachi, Pakistan.
               </p>
             </div>
 

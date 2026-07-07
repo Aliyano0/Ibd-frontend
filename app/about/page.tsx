@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 const TEAM = [
   {
-    name: "Ayesha Malik",
-    role: "Founder & Creative Director",
-    bio: "With a lifelong passion for paper and penmanship, Ayesha started IBD from her home studio in 2018. She personally oversees every product design.",
+    name: "Iqbal",
+    role: "Founder & Owner",
+    bio: "With a lifelong passion for paper and penmanship, Iqbal started IBD from his home studio in 19. He personally oversees every product design.",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
   },
   {
@@ -102,7 +102,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Call Us",
-    value: "+92 300 123 4567",
+    value: `+92 333 2359864`,
   },
   {
     icon: (
