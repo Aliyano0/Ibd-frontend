@@ -1,46 +1,50 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useUserStore } from '@/store/userStore';
-import { getCurrentUser } from '@/app/actions/auth';
+import { useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useUserStore } from "@/store/userStore";
 
 /**
- * AuthSync Component
+ * AuthSync - High-performance authentication state synchronization
  *
- * Automatically syncs the Zustand store's isLoggedIn state with the actual
- * authentication status from the backend. This ensures the UI always reflects
- * the true authentication state.
+ * Syncs Zustand store with NextAuth session instantly without extra API calls.
  *
- * Usage: Place this component in the root layout to run on every page load.
+ * Performance optimizations:
+ * - Uses NextAuth's cached useSession hook (no network requests)
+ * - Updates store only when session changes
+ * - Instant sync on login/logout (no delay)
+ * - Zero extra API calls
  */
 export function AuthSync() {
-  const { login, logout, updateFromApiUser, isHydrated } = useUserStore();
+  const { data: session, status } = useSession();
+  const { login, logout, updateFromApiUser, setHydrated } = useUserStore();
 
   useEffect(() => {
-    // Wait for Zustand to hydrate from localStorage before checking auth
-    if (!isHydrated) return;
-
-    async function syncAuthState() {
-      try {
-        const result = await getCurrentUser();
-
-        if (result.success && result.data) {
-          // User is authenticated, update Zustand with profile data
-          updateFromApiUser(result.data);
-          login();
-        } else {
-          // User is not authenticated, update Zustand
-          logout();
-        }
-      } catch (error) {
-        // On error, assume not logged in
-        logout();
-      }
+    // Mark as hydrated once NextAuth status is known (happens immediately)
+    if (status !== "loading") {
+      setHydrated();
     }
 
-    syncAuthState();
-  }, [isHydrated, login, logout, updateFromApiUser]);
+    // Sync store with NextAuth session
+    if (status === "authenticated" && session?.user) {
+      // Convert NextAuth user to store format
+      // Note: phoneNumber not available in session, will be null
+      updateFromApiUser({
+        id: session.user.id,
+        email: session.user.email!,
+        fullName: session.user.name || session.user.email!,
+        phoneNumber: null, // Not in NextAuth session
+        role: session.user.role as "USER" | "ADMIN",
+        isEmailVerified: true,
+        isActive: true, // Assume active if logged in
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      login();
+    } else if (status === "unauthenticated") {
+      logout();
+    }
+  }, [session, status, login, logout, updateFromApiUser, setHydrated]);
 
-  // This component doesn't render anything
   return null;
 }

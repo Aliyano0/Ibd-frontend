@@ -210,11 +210,8 @@ export const useUserStore = create<UserStore>()(
         isLoggedIn: state.isLoggedIn,
       }),
       onRehydrateStorage: () => (state) => {
+        // Just mark as hydrated - AuthSync component handles session sync
         state?.setHydrated();
-        // Load user data from API after rehydration if logged in
-        if (state?.isLoggedIn) {
-          state.loadUser();
-        }
       },
     }
   )
