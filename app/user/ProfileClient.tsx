@@ -384,6 +384,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
   const { addItem } = useCartStore();
   const [copied, setCopied] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [reordering, setReordering] = useState(false);
 
   const copyOrderId = () => {
     navigator.clipboard.writeText(order.id);
@@ -391,22 +392,64 @@ function OrderDetailsTab({ order }: { order: Order }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleReorder = () => {
-    order.items.forEach(item => {
-      // Convert order item to cart item format
-      addItem({
-        id: item.productId,
-        name: item.productName,
-        price: `Rs. ${item.price}`,
-        priceValue: typeof item.price === 'number' ? item.price : parseFloat(String(item.price)),
-        image: item.product?.images?.[0]?.url || '/placeholder-product.jpg',
-        category: item.product?.categories && item.product.categories.length > 0
-          ? item.product.categories[0].category.name
-          : 'Uncategorized',
-      }, item.quantity);
-    });
-    // Show success message
-    alert(`${order.items.length} item${order.items.length !== 1 ? 's' : ''} added to cart!`);
+  const handleReorder = async () => {
+    setReordering(true);
+    try {
+      let addedCount = 0;
+      let unavailableItems: string[] = [];
+
+      // Fetch current product data for each order item
+      for (const item of order.items) {
+        try {
+          // Import is at top of file, use the action here
+          const { getProductById } = await import('@/app/actions/products');
+          const productResponse = await getProductById(item.productId);
+
+          if (productResponse.success && productResponse.data) {
+            const product = productResponse.data;
+
+            // Check if product is available
+            if (!product.isActive || !product.inStock) {
+              unavailableItems.push(item.productName);
+              continue;
+            }
+
+            // Add to cart with current product data
+            addItem({
+              id: product.id,
+              name: product.name,
+              price: `Rs. ${product.price}`,
+              priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
+              image: product.images?.[0]?.url || '/placeholder-product.jpg',
+              category: product.categories && product.categories.length > 0
+                ? product.categories[0].category.name
+                : 'Uncategorized',
+            }, item.quantity);
+
+            addedCount++;
+          } else {
+            unavailableItems.push(item.productName);
+          }
+        } catch (error) {
+          console.error(`Failed to fetch product ${item.productId}:`, error);
+          unavailableItems.push(item.productName);
+        }
+      }
+
+      // Show appropriate message
+      if (addedCount > 0 && unavailableItems.length === 0) {
+        alert(`✓ ${addedCount} item${addedCount !== 1 ? 's' : ''} added to cart!`);
+      } else if (addedCount > 0 && unavailableItems.length > 0) {
+        alert(`✓ ${addedCount} item${addedCount !== 1 ? 's' : ''} added to cart.\n\n⚠ ${unavailableItems.length} item${unavailableItems.length !== 1 ? 's' : ''} unavailable:\n${unavailableItems.join(', ')}`);
+      } else {
+        alert('⚠ All items from this order are currently unavailable.');
+      }
+    } catch (error) {
+      console.error('Reorder failed:', error);
+      alert('Failed to reorder. Please try again.');
+    } finally {
+      setReordering(false);
+    }
   };
 
   const handleCancelOrder = async () => {
@@ -645,12 +688,24 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
         <button
           onClick={handleReorder}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors"
+          disabled={reordering}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          Reorder
+          {reordering ? (
+            <>
+              <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+              Adding to Cart...
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              Reorder
+            </>
+          )}
         </button>
       </div>
     </motion.div>
