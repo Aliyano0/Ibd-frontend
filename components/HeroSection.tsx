@@ -98,34 +98,34 @@ export default function HeroSection() {
       {/* Navigation Arrows */}
       <button
         onClick={goToPrevious}
-        className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
+        className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
         aria-label="Previous slide"
       >
-        <svg className="w-6 h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+        <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
         </svg>
       </button>
 
       <button
         onClick={goToNext}
-        className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
+        className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
         aria-label="Next slide"
       >
-        <svg className="w-6 h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+        <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
         </svg>
       </button>
 
       {/* Dot Indicators */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
         {SLIDES.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
             className={`transition-all duration-300 rounded-full ${
               index === currentSlide
-                ? "w-8 h-2 bg-ibd-navy"
-                : "w-2 h-2 bg-white/60 hover:bg-white/90"
+                ? "w-6 sm:w-8 h-1.5 sm:h-2 bg-ibd-navy"
+                : "w-1.5 sm:w-2 h-1.5 sm:h-2 bg-white/60 hover:bg-white/90"
             }`}
             aria-label={`Go to slide ${index + 1}`}
           />
@@ -206,13 +206,14 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-300 mx-auto px-6 h-full flex items-center">
-        <div className="max-w-150">
+      <div className="relative z-10 max-w-300 mx-auto px-4 sm:px-6 md:px-8 h-full flex items-center">
+        <div className="max-w-full sm:max-w-120 md:max-w-150 pr-8 sm:pr-12 md:pr-0">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="font-jacquesShadow text-white text-5xl md:text-6xl mb-4 uppercase tracking-wider"
+            className="font-jacquesShadow text-white uppercase tracking-wider mb-3 sm:mb-4"
+            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)" }}
           >
             {slide.title}
           </motion.h2>
@@ -220,7 +221,8 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="font-jaldi text-white/90 text-xl md:text-2xl mb-8"
+            className="font-jaldi text-white/90 mb-6 sm:mb-8"
+            style={{ fontSize: "clamp(1rem, 2.5vw, 1.5rem)" }}
           >
             {slide.subtitle}
           </motion.p>
@@ -231,7 +233,7 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
           >
             <Link
               href={slide.ctaLink}
-              className="inline-block bg-white text-ibd-navy font-jaldi font-bold text-lg px-8 py-4 rounded-xl hover:bg-ibd-cream transition-colors shadow-lg"
+              className="inline-block bg-white text-ibd-navy font-jaldi font-bold rounded-xl hover:bg-ibd-cream transition-colors shadow-lg text-sm sm:text-base md:text-lg px-5 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-4"
             >
               {slide.ctaText}
             </Link>
