@@ -47,7 +47,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           </div>
         )}
         <Image
-          src={product.images?.[0].url! || '/placeholder-product.jpg'}
+          src={product.images?.[0]?.url || '/placeholder-product.jpg'}
           alt={product.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
