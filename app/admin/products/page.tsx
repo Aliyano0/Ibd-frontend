@@ -28,7 +28,10 @@ export default function AdminProductsPage() {
             setProducts([]);
           }
         } else {
-          const response = await getProducts({ limit: 100 });
+          const response = await getProducts({
+            limit: 100,
+            includeInactive: true // Admins should see all products including soft-deleted ones
+          });
           if (response.success && response.data) {
             setProducts(response.data.products);
           } else {

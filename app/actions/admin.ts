@@ -1,5 +1,6 @@
 'use server';
 
+import { auth } from '@/auth';
 import { apiClient } from '@/lib/api-client';
 import { handleApiError } from '@/lib/errors';
 import type {
@@ -358,11 +359,9 @@ export async function uploadProductImages(
   formData: FormData
 ): Promise<ApiResponse<any>> {
   try {
-    const { cookies } = await import('next/headers');
-    const cookieStore = await cookies();
-    const accessToken = cookieStore.get('accessToken')?.value;
+    const session = await auth();
 
-    if (!accessToken) {
+    if (!session?.accessToken) {
       throw new Error('Authentication required');
     }
 
@@ -371,7 +370,7 @@ export async function uploadProductImages(
     const response = await fetch(`${API_URL}/admin/products/${productId}/images`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${accessToken}`,
+        'Authorization': `Bearer ${session.accessToken}`,
       },
       body: formData,
       // Note: Don't set Content-Type header for FormData, browser will set it with boundary

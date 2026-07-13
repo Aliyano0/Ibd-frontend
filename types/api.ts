@@ -218,6 +218,7 @@ export interface ProductFilters extends PaginationParams {
   isLocallyManufactured?: boolean;
   isFeatured?: boolean;
   isNewArrival?: boolean;
+  includeInactive?: boolean; // Allow admins to see soft-deleted products
   sortBy?: 'price_asc' | 'price_desc' | 'newest' | 'popular' | 'rating';
 }
 
