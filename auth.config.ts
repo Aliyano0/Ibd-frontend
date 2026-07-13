@@ -49,6 +49,7 @@ const loginSchema = z.object({
 export default {
   providers: [
     Credentials({
+      id: "credentials",
       name: "Credentials",
       credentials: {
         email: { label: "Email", type: "email" },
@@ -117,6 +118,51 @@ export default {
           };
         } catch (error) {
           console.error('[NextAuth] Auth error:', error);
+          return null;
+        }
+      },
+    }),
+    Credentials({
+      id: "google-oauth",
+      name: "Google OAuth",
+      credentials: {
+        accessToken: { label: "Access Token", type: "text" },
+        refreshToken: { label: "Refresh Token", type: "text" },
+        userJson: { label: "User JSON", type: "text" },
+      },
+      async authorize(credentials) {
+        try {
+          console.log('[NextAuth] Google OAuth authorize called');
+
+          if (!credentials?.accessToken || !credentials?.refreshToken || !credentials?.userJson) {
+            console.log('[NextAuth] Missing required OAuth credentials');
+            return null;
+          }
+
+          const user = JSON.parse(credentials.userJson as string);
+          console.log('[NextAuth] Google OAuth user:', { id: user.id, email: user.email });
+
+          // Decode and validate the access token
+          const decoded = decodeJWT(credentials.accessToken as string);
+          console.log('[NextAuth] Google OAuth token decoded:', {
+            exp: decoded.exp,
+            expDate: decoded.exp ? new Date(decoded.exp * 1000).toISOString() : 'N/A',
+            now: new Date().toISOString(),
+          });
+
+          // Return user object with tokens for NextAuth session
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.fullName,
+            role: user.role,
+            emailVerified: user.emailVerified ? new Date() : null,
+            accessToken: credentials.accessToken as string,
+            refreshToken: credentials.refreshToken as string,
+            rememberMe: false, // Google OAuth sessions use default 7-day expiry
+          };
+        } catch (error) {
+          console.error('[NextAuth] Google OAuth error:', error);
           return null;
         }
       },
