@@ -2,12 +2,14 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { completeGoogleOAuth, clearOAuthCookies } from "@/app/actions/google-auth";
 import { signIn } from "next-auth/react";
 
 function GoogleCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { update } = useSession();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,6 +37,9 @@ function GoogleCallbackContent() {
           return;
         }
 
+        // Force NextAuth to update session immediately
+        await update();
+
         // Clear temporary OAuth cookies
         await clearOAuthCookies();
 
@@ -49,7 +54,7 @@ function GoogleCallbackContent() {
     };
 
     handleGoogleCallback();
-  }, [router, searchParams]);
+  }, [router, searchParams, update]);
 
   if (error) {
     return (

@@ -4,8 +4,8 @@ import { useState, Suspense, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
+import { useSession } from "next-auth/react";
 import type { NavLink } from "@/types";
-import { useUserStore } from "@/store/userStore";
 import { getProducts, getCategories } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
 import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
@@ -25,7 +25,11 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const pathname = usePathname();
-  const { isLoggedIn, isHydrated } = useUserStore();
+  const { data: session, status } = useSession();
+
+  // Derived auth state from NextAuth
+  const isLoggedIn = status === "authenticated";
+  const isLoading = status === "loading";
 
   // Fetch categories for the category bar
   useEffect(() => {
@@ -112,8 +116,8 @@ export default function Header() {
             </Link>
 
             {/* Auth: profile icon when logged in, Login + Sign Up when logged out */}
-            {!isHydrated ? (
-              // Skeleton placeholder while hydrating to prevent layout shift
+            {isLoading ? (
+              // Skeleton placeholder while loading NextAuth session to prevent layout shift
               <div className="w-16 h-5 bg-gray-100 rounded-full animate-pulse" />
             ) : isLoggedIn ? (
               <Link href="/user" aria-label="Profile" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">

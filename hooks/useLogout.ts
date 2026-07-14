@@ -1,32 +1,31 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { logoutUser } from '@/app/actions/auth';
-import { useUserStore } from '@/store/userStore';
+import { signOut } from 'next-auth/react';
+import { logoutUserAction } from '@/app/actions/auth-nextauth';
 
 /**
- * Custom hook for handling logout
- * Clears both backend cookies and Zustand store
+ * Custom hook for handling logout with NextAuth
+ * Clears NextAuth session and backend cookies
  */
 export function useLogout() {
   const router = useRouter();
-  const { logout: logoutStore } = useUserStore();
 
   async function handleLogout() {
     try {
-      // Clear backend authentication
-      await logoutUser();
+      // Call backend logout to invalidate refresh token
+      await logoutUserAction();
 
-      // Clear Zustand store
-      logoutStore();
+      // Sign out from NextAuth (clears session)
+      await signOut({ redirect: false });
 
       // Redirect to home
       router.push('/');
       router.refresh();
     } catch (error) {
       console.error('Logout error:', error);
-      // Even on error, clear local state
-      logoutStore();
+      // Even on error, clear NextAuth session
+      await signOut({ redirect: false });
       router.push('/');
       router.refresh();
     }

@@ -54,7 +54,7 @@ export default function HeroSection() {
 
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
-    }, 5000); // Change slide every 5 seconds
+    }, 4000); // Change slide every 4 seconds
 
     return () => clearInterval(interval);
   }, [isPaused]);
@@ -202,7 +202,7 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
           className="object-cover opacity-60"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-ibd-dark/60 to-ibd-navy/40" />
+        <div className="absolute inset-0 bg-linear-to-r from-ibd-dark/60 to-ibd-navy/40" />
       </div>
 
       {/* Content */}

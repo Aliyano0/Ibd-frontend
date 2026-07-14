@@ -135,7 +135,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
   try {
     const response = await apiClient<{ message: string }>('/auth/reset-password', {
       method: 'POST',
-      body: JSON.stringify({ token, newPassword }),
+      body: JSON.stringify({ token, password: newPassword }),
     });
 
     return response;

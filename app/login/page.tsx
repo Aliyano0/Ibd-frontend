@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
+import { useSession } from "next-auth/react";
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
 
 const inputCls = (err?: string) =>
@@ -16,6 +17,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const errorParam = searchParams.get('error');
+  const { update } = useSession();
 
   const [form, setForm]         = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors]     = useState<Record<string, string>>({});
@@ -59,6 +61,9 @@ function LoginForm() {
         }
         throw new Error(result.error || 'Login failed');
       }
+
+      // Force NextAuth to update session immediately
+      await update();
 
       // Redirect to callback URL or home page on success
       router.push(callbackUrl);
