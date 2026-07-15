@@ -381,7 +381,7 @@ export default function AdminProductEditPage() {
             )}
           </div>
 
-          <div className="flex gap-6">
+          <div className="flex gap-6 flex-wrap">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
