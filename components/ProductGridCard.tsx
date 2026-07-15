@@ -50,7 +50,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           src={product.images?.[0]?.url || '/placeholder-product.jpg'}
           alt={product.name}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-contain transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
         />
         <div className="absolute bottom-0 inset-x-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 bg-ibd-navy/90 flex">
@@ -64,7 +64,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           {product.categories && product.categories.length > 0 ? (
             <>
               {product.categories.slice(0, 2).map((pc: any, idx: number) => (
-                <span key={pc.category.id} className="font-jaldi text-[0.7rem] text-ibd-navy uppercase tracking-widest">
+                <span key={pc.category.id} className="font-jaldi text-[0.5rem] sm:text-[0.7rem] text-ibd-navy uppercase tracking-widest">
                   {pc.category.name}{idx < Math.min(product.categories.length - 1, 1) && ','}
                 </span>
               ))}
