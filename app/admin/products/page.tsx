@@ -182,13 +182,19 @@ export default function AdminProductsPage() {
                       <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</td>
                       <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{product.stockQuantity}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
-                          product.stockQuantity > 0
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-red-50 text-red-600 border border-red-200"
-                        }`}>
-                          {product.stockQuantity > 0 ? "In Stock" : "Out of Stock"}
-                        </span>
+                        {!product.isActive ? (
+                          <span className="inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                            Deleted
+                          </span>
+                        ) : (
+                          <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
+                            product.stockQuantity > 0
+                              ? "bg-green-50 text-green-700 border border-green-200"
+                              : "bg-red-50 text-red-600 border border-red-200"
+                          }`}>
+                            {product.stockQuantity > 0 ? "In Stock" : "Out of Stock"}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -275,13 +281,19 @@ export default function AdminProductsPage() {
                     </p>
                     <div className="flex items-center gap-2">
                       <span className="font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</span>
-                      <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${
-                        product.stockQuantity > 0
-                          ? "bg-green-50 text-green-700 border border-green-200"
-                          : "bg-red-50 text-red-600 border border-red-200"
-                      }`}>
-                        {product.stockQuantity > 0 ? "In Stock" : "Out"}
-                      </span>
+                      {!product.isActive ? (
+                        <span className="inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                          Deleted
+                        </span>
+                      ) : (
+                        <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${
+                          product.stockQuantity > 0
+                            ? "bg-green-50 text-green-700 border border-green-200"
+                            : "bg-red-50 text-red-600 border border-red-200"
+                        }`}>
+                          {product.stockQuantity > 0 ? "In Stock" : "Out"}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

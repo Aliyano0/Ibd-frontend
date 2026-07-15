@@ -131,6 +131,8 @@ export function ProductImageUpload({
         throw new Error(result.message || 'Delete failed');
       }
 
+      // Update local state immediately for instant UI feedback
+      setImages(prevImages => prevImages.filter(img => img.id !== imageId));
       setSuccess('Image deleted successfully');
       router.refresh();
     } catch (err) {
@@ -162,7 +164,7 @@ export function ProductImageUpload({
                 <button
                   onClick={() => handleDeleteImage(image.id)}
                   disabled={deletingId === image.id}
-                  className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition disabled:opacity-50"
+                  className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded hover:bg-red-700 transition disabled:opacity-50 shadow-md"
                 >
                   {deletingId === image.id ? 'Deleting...' : 'Delete'}
                 </button>
