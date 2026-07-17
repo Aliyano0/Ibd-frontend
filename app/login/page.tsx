@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
 
 const inputCls = (err?: string) =>
@@ -18,6 +19,7 @@ function LoginForm() {
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const errorParam = searchParams.get('error');
   const { update } = useSession();
+  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const [form, setForm]         = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors]     = useState<Record<string, string>>({});
@@ -48,10 +50,22 @@ function LoginForm() {
     setSessionExpired(false); // Clear session expired message on login attempt
 
     try {
+      // Generate reCAPTCHA token if available
+      let recaptchaToken: string | undefined;
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha('login');
+        } catch (error) {
+          console.error('reCAPTCHA error:', error);
+          // Continue without token if reCAPTCHA fails
+        }
+      }
+
       const result = await loginUserAction(
         form.email,
         form.password,
-        form.rememberMe
+        form.rememberMe,
+        recaptchaToken
       );
 
       if (!result.success) {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { registerUser, resendVerificationEmail } from "@/app/actions/auth";
 
 const inputCls = (err?: string) =>
@@ -24,6 +25,7 @@ const PASSWORD_RULES = [
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { executeRecaptcha } = useGoogleReCaptcha();
   const [form, setForm]           = useState({ fullName: "", email: "", phone: "", password: "", confirm: "" });
   const [errors, setErrors]       = useState<Record<string, string>>({});
   const [apiError, setApiError]   = useState("");
@@ -55,11 +57,23 @@ export default function RegisterPage() {
     setApiError("");
 
     try {
+      // Generate reCAPTCHA token if available
+      let recaptchaToken: string | undefined;
+      if (executeRecaptcha) {
+        try {
+          recaptchaToken = await executeRecaptcha('register');
+        } catch (error) {
+          console.error('reCAPTCHA error:', error);
+          // Continue without token if reCAPTCHA fails
+        }
+      }
+
       const result = await registerUser({
         fullName: form.fullName,
         email: form.email,
         phoneNumber: form.phone,
         password: form.password,
+        recaptchaToken,
       });
 
       if (!result.success) {

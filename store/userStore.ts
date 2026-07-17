@@ -13,6 +13,7 @@ export interface UserProfile {
   city: string;
   avatar: string;
   isAdmin: boolean;
+  googleId?: string | null;
 }
 
 // Matches PRD FR-ORDER-007 exactly
@@ -160,6 +161,7 @@ export const useUserStore = create<UserStore>()(
             city: "", // Not in API response
             avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(apiUser.fullName)}&background=1e3a5f&color=fff`,
             isAdmin: apiUser.role === "ADMIN",
+            googleId: (apiUser as any).googleId || null,
           },
         });
       },

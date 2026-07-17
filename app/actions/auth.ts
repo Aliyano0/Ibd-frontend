@@ -12,6 +12,7 @@ import {
   resetPassword as resetPasswordNextAuth,
   changePassword as changePasswordNextAuth,
   logoutAllDevices as logoutAllDevicesNextAuth,
+  deleteAccount as deleteAccountNextAuth,
 } from './auth-nextauth';
 
 /**
@@ -118,3 +119,4 @@ export const requestPasswordReset = requestPasswordResetNextAuth;
 export const resetPassword = resetPasswordNextAuth;
 export const changePassword = changePasswordNextAuth;
 export const logoutAllDevices = logoutAllDevicesNextAuth;
+export const deleteAccount = deleteAccountNextAuth;

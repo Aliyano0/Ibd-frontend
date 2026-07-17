@@ -943,6 +943,22 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [form, setForm] = useState(profile);
 
+  // Password change state
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordChanging, setPasswordChanging] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+
+  // Delete account state
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
   // Update form when profile changes
   useEffect(() => {
     setForm(profile);
@@ -958,6 +974,85 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
   const handleLogout = async () => {
     setLoggingOut(true);
     await logout();
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess(false);
+
+    // Validation
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      setPasswordError('All fields are required');
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters');
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError('New passwords do not match');
+      return;
+    }
+
+    if (passwordForm.currentPassword === passwordForm.newPassword) {
+      setPasswordError('New password must be different from current password');
+      return;
+    }
+
+    setPasswordChanging(true);
+
+    try {
+      const { changePassword } = await import('@/app/actions/auth');
+      const result = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+
+      if (!result.success) {
+        setPasswordError(result.message || 'Failed to change password');
+        return;
+      }
+
+      // Success
+      setPasswordSuccess(true);
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setTimeout(() => setPasswordSuccess(false), 3000);
+    } catch (error) {
+      setPasswordError('An error occurred. Please try again.');
+    } finally {
+      setPasswordChanging(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setDeleteError('');
+
+    // For non-OAuth users, password is required
+    const isOAuthUser = profile.googleId;
+    if (!isOAuthUser && !deletePassword) {
+      setDeleteError('Password is required to delete your account');
+      return;
+    }
+
+    setDeleting(true);
+
+    try {
+      const { deleteAccount } = await import('@/app/actions/auth');
+      const result = await deleteAccount(isOAuthUser ? undefined : deletePassword);
+
+      if (!result.success) {
+        setDeleteError(result.message || 'Failed to delete account');
+        return;
+      }
+
+      // Success - logout and redirect
+      await logout();
+    } catch (error) {
+      setDeleteError('An error occurred. Please try again.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -1031,21 +1126,78 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
       {/* Change password */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Change Password</h3>
-        <div className="space-y-4 max-w-sm">
+        <form onSubmit={handlePasswordChange} className="space-y-4 max-w-sm">
           <div>
             <label className={labelCls}>Current Password</label>
-            <input type="password" className={inputCls} placeholder="••••••••" />
+            <input
+              type="password"
+              value={passwordForm.currentPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+              className={inputCls}
+              placeholder="••••••••"
+              disabled={passwordChanging}
+            />
           </div>
           <div>
             <label className={labelCls}>New Password</label>
-            <input type="password" className={inputCls} placeholder="••••••••" />
+            <input
+              type="password"
+              value={passwordForm.newPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+              className={inputCls}
+              placeholder="••••••••"
+              disabled={passwordChanging}
+            />
+            <p className="font-jaldi text-xs text-gray-400 mt-1">Must be at least 8 characters</p>
           </div>
           <div>
             <label className={labelCls}>Confirm New Password</label>
-            <input type="password" className={inputCls} placeholder="••••••••" />
+            <input
+              type="password"
+              value={passwordForm.confirmPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+              className={inputCls}
+              placeholder="••••••••"
+              disabled={passwordChanging}
+            />
           </div>
-          <button className="btn-primary">Update Password</button>
-        </div>
+
+          {/* Error Message */}
+          {passwordError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
+              <p className="font-jaldi text-sm text-red-600">{passwordError}</p>
+            </div>
+          )}
+
+          {/* Success Message */}
+          {passwordSuccess && (
+            <div className="p-3 bg-green-50 border border-green-200 rounded-xl">
+              <p className="font-jaldi text-sm text-green-600 flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                Password changed successfully!
+              </p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={passwordChanging}
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {passwordChanging ? (
+              <>
+                <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+                Updating...
+              </>
+            ) : (
+              'Update Password'
+            )}
+          </button>
+        </form>
       </div>
 
       {/* Logout */}
@@ -1079,10 +1231,83 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
       <div className="bg-white rounded-2xl border border-red-100 shadow-sm p-6">
         <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-red-600 mb-2">Danger Zone</h3>
         <p className="font-jaldi text-sm text-gray-500 mb-4">Permanently delete your account and all associated data. This action cannot be undone.</p>
-        <button className="font-jaldi font-bold text-sm text-red-600 border-2 border-red-200 px-5 py-2.5 rounded-xl hover:bg-red-50 transition-colors">
+        <button
+          onClick={() => setShowDeleteDialog(true)}
+          className="font-jaldi font-bold text-sm text-red-600 border-2 border-red-200 px-5 py-2.5 rounded-xl hover:bg-red-50 transition-colors"
+        >
           Delete Account
         </button>
       </div>
+
+      {/* Delete Account Confirmation Dialog */}
+      {showDeleteDialog && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <h3 className="font-jaldi font-bold text-lg text-gray-900 mb-2">Delete Account</h3>
+            <p className="font-jaldi text-sm text-gray-600 mb-6">
+              This will permanently delete your account and all associated data. This action cannot be undone.
+              {profile.googleId ? '' : ' Please enter your password to confirm.'}
+            </p>
+
+            <form onSubmit={handleDeleteAccount} className="space-y-4">
+              {/* Password input for non-OAuth users */}
+              {!profile.googleId && (
+                <div>
+                  <label className={labelCls}>Password</label>
+                  <input
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    className={inputCls}
+                    placeholder="Enter your password"
+                    disabled={deleting}
+                    autoFocus
+                  />
+                </div>
+              )}
+
+              {/* Error Message */}
+              {deleteError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
+                  <p className="font-jaldi text-sm text-red-600">{deleteError}</p>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDeleteDialog(false);
+                    setDeletePassword('');
+                    setDeleteError('');
+                  }}
+                  disabled={deleting}
+                  className="flex-1 font-jaldi font-bold text-sm text-gray-700 border-2 border-gray-200 px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleting}
+                  className="flex-1 font-jaldi font-bold text-sm text-white bg-red-600 px-5 py-2.5 rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {deleting ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                      </svg>
+                      Deleting...
+                    </>
+                  ) : (
+                    'Delete Account'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

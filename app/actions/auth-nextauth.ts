@@ -16,13 +16,15 @@ import type {
 export async function loginUserAction(
   email: string,
   password: string,
-  rememberMe: boolean = false
+  rememberMe: boolean = false,
+  recaptchaToken?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
     await signIn('credentials', {
       email,
       password,
       rememberMe,
+      recaptchaToken,
       redirect: false,
     });
 
@@ -188,6 +190,28 @@ export async function logoutAllDevices(): Promise<ApiResponse<{ message: string 
     return {
       success: false,
       message: error.message || 'Failed to logout from all devices',
+    };
+  }
+}
+
+/**
+ * Delete user account (soft delete)
+ */
+export async function deleteAccount(
+  password?: string
+): Promise<ApiResponse<{ message: string }>> {
+  try {
+    const response = await apiClient<{ message: string }>('/auth/account', {
+      method: 'DELETE',
+      requireAuth: true,
+      body: password ? JSON.stringify({ password }) : undefined,
+    });
+
+    return response;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.message || 'Failed to delete account',
     };
   }
 }

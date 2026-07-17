@@ -70,12 +70,14 @@ export interface RegisterData {
   password: string;
   fullName: string;
   phoneNumber?: string;
+  recaptchaToken?: string;
 }
 
 export interface LoginData {
   email: string;
   password: string;
   rememberMe?: boolean;
+  recaptchaToken?: string;
 }
 
 // ─── Address Types ─────────────────────────────────────────────────────

@@ -44,6 +44,7 @@ const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
   rememberMe: z.coerce.boolean().optional().default(false),
+  recaptchaToken: z.string().optional(),
 });
 
 export default {
@@ -67,14 +68,14 @@ export default {
             return null;
           }
 
-          const { email, password, rememberMe } = validatedFields.data;
+          const { email, password, rememberMe, recaptchaToken } = validatedFields.data;
           console.log('[NextAuth] Attempting login for:', email);
 
-          // Call backend login API
+          // Call backend login API with reCAPTCHA token
           const response = await fetch(`${API_URL}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
+            body: JSON.stringify({ email, password, recaptchaToken }),
           });
 
           console.log('[NextAuth] Response status:', response.status);

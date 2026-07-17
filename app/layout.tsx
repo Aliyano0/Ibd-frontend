@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { AuthSync } from "@/components/AuthSync";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
+import { RecaptchaProvider } from "@/components/RecaptchaProvider";
 
 const jacquesFrancois = Jacques_Francois({
   weight: "400",
@@ -57,13 +58,15 @@ export default function RootLayout({
       <body
         className={`${jacquesFrancois.variable} ${jacquesFrancoisShadow.variable} ${italianno.variable} ${jaldi.variable}`}
       >
-        <SessionProvider>
-          <SessionErrorHandler />
-          <AuthSync />
-          <Header/>
-          {children}
-          <Footer/>
-        </SessionProvider>
+        <RecaptchaProvider>
+          <SessionProvider>
+            <SessionErrorHandler />
+            <AuthSync />
+            <Header/>
+            {children}
+            <Footer/>
+          </SessionProvider>
+        </RecaptchaProvider>
       </body>
     </html>
   );
