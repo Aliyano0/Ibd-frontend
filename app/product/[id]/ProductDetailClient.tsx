@@ -171,7 +171,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                     alt={product.name}
                     fill
                     priority
-                    className="object-cover"
+                    className="object-contain"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                 </motion.div>
@@ -228,7 +228,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                       activeImage === i ? "border-ibd-navy shadow-md" : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <Image src={img} alt={`${product.name} ${i + 1}`} fill className="object-cover" sizes="64px" />
+                    <Image src={img} alt={`${product.name} ${i + 1}`} fill className="object-contain" sizes="64px" />
                   </button>
                 ))}
               </div>
