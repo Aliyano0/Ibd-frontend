@@ -217,7 +217,7 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
           src={slide.image}
           alt={slide.title}
           fill
-          className="object-contain opacity-60"
+          className="object-cover opacity-60"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-linear-to-r from-ibd-dark/60 to-ibd-navy/40" />
