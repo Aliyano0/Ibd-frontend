@@ -4,13 +4,14 @@ import { useState, Suspense, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import type { NavLink } from "@/types";
 import { getProducts, getCategories } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
 import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
 import { ImWhatsapp } from "react-icons/im";
 import Image from "next/image";
+import { useCartStore } from "@/store/useCartStore";
 
 const NAV_LINKS: NavLink[] = [
   { label: "Home",     href: "/" },
@@ -26,6 +27,9 @@ export default function Header() {
   const [categories, setCategories] = useState<Category[]>([]);
   const pathname = usePathname();
   const { data: session, status } = useSession();
+  const cartItems = useCartStore((state) => state.items);
+  const totalCartItems = useCartStore((state) => state.totalItems());
+  const cartSubtotal = useCartStore((state) => state.subtotal());
 
   // Derived auth state from NextAuth
   const isLoggedIn = status === "authenticated";
@@ -56,8 +60,8 @@ export default function Header() {
       <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
         <div className="max-w-300 mx-auto px-6 h-16 flex items-center justify-between">
 
-          {/* Logo */}
-          <Link href="/" className="font-jacquesShadow text-[2rem] text-ibd-dark tracking-wide leading-none shrink-0">
+          {/* Logo - Desktop only */}
+          <Link href="/" className="hidden md:block font-jacquesShadow text-[2rem] text-ibd-dark tracking-wide leading-none shrink-0">
             IBD
           </Link>
 
@@ -111,8 +115,20 @@ export default function Header() {
             </button>
 
             {/* Cart */}
-            <Link href="/cart" aria-label="Shopping Cart" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
-              <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
+            <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center gap-2 p-1 transition-opacity duration-200 hover:opacity-60">
+              <div className="relative">
+                <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
+                {totalCartItems > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                    {totalCartItems > 99 ? '99+' : totalCartItems}
+                  </span>
+                )}
+              </div>
+              {cartSubtotal > 0 && (
+                <span className="font-jaldi text-sm text-ibd-dark font-bold">
+                  Rs. {cartSubtotal.toFixed(0)}
+                </span>
+              )}
             </Link>
 
             {/* Auth: profile icon when logged in, Login + Sign Up when logged out */}
@@ -141,104 +157,182 @@ export default function Header() {
             )}
           </nav>
 
-          {/* Mobile right: search + cart + hamburger */}
-          <div className="md:hidden flex items-center gap-3">
-            <button
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="flex items-center p-1 text-ibd-dark hover:text-ibd-navy transition-colors"
-            >
-              <SearchIcon className="w-5 h-5" />
-            </button>
-            <Link href="/cart" aria-label="Shopping Cart" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
-              <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
+          {/* Mobile: hamburger + search + logo + cart */}
+          <div className="md:hidden flex items-center justify-between w-full">
+            {/* Left: Hamburger + Search */}
+            <div className="flex items-center gap-3">
+              <button
+                className="flex flex-col gap-1.25 bg-transparent border-none cursor-pointer p-1"
+                onClick={() => setMenuOpen((p) => !p)}
+                aria-label="Toggle navigation menu"
+                aria-expanded={menuOpen}
+              >
+                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }} />
+                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ opacity: menuOpen ? 0 : 1 }} />
+                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }} />
+              </button>
+              <button
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search"
+                className="flex items-center p-1 text-ibd-dark hover:text-ibd-navy transition-colors"
+              >
+                <SearchIcon className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Center: Logo */}
+            <Link href="/" className="absolute left-1/2 transform -translate-x-1/2 font-jacquesShadow text-[1.75rem] text-ibd-dark tracking-wide leading-none">
+              IBD
             </Link>
-            <button
-              className="flex flex-col gap-1.25 bg-transparent border-none cursor-pointer p-1"
-              onClick={() => setMenuOpen((p) => !p)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={menuOpen}
-            >
-              <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                style={{ transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }} />
-              <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                style={{ opacity: menuOpen ? 0 : 1 }} />
-              <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                style={{ transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }} />
-            </button>
+
+            {/* Right: Cart with badge */}
+            <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
+              <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
+              {totalCartItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                  {totalCartItems > 99 ? '99+' : totalCartItems}
+                </span>
+              )}
+            </Link>
           </div>
         </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence initial={false}>
+        {/* Mobile Side Drawer Menu */}
+        <AnimatePresence>
           {menuOpen && (
-            <motion.div
-              key="mobile-menu"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.26, ease: "easeInOut" as const }}
-              className="md:hidden overflow-hidden bg-white border-t border-gray-100"
-            >
-              <div className="px-6 py-4 flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className={`block font-jacques text-base py-2.5 border-b border-gray-50 transition-colors duration-150 ${
-                      isNavActive(link.href) ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
-                    }`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+            <>
+              {/* Backdrop */}
+              <motion.div
+                key="drawer-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                onClick={() => setMenuOpen(false)}
+                className="fixed inset-0 bg-black/50 z-40 md:hidden"
+              />
 
-                {/* Orders link - only show for logged-in users */}
-                {isLoggedIn && (
+              {/* Drawer */}
+              <motion.div
+                key="drawer-menu"
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ duration: 0.3, ease: "easeInOut" as const }}
+                className="fixed top-0 left-0 bottom-0 w-[85vw] max-w-[320px] bg-white z-50 md:hidden shadow-2xl flex flex-col"
+              >
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between px-6 h-16 border-b border-gray-100 shrink-0">
                   <Link
-                    href="/user"
-                    className={`block font-jacques text-base py-2.5 border-b border-gray-50 transition-colors duration-150 ${
-                      isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
-                    }`}
+                    href="/"
+                    className="font-jacquesShadow text-[1.75rem] text-ibd-dark tracking-wide leading-none"
                     onClick={() => setMenuOpen(false)}
                   >
-                    Orders
+                    IBD
                   </Link>
-                )}
+                  <button
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="p-2 text-ibd-dark hover:text-ibd-navy transition-colors"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
 
-                 {/* Profile or auth links */}
-                {isLoggedIn ? (
-                  <Link
-                    href="/user"
-                    className={`flex items-center gap-2.5 font-jacques text-base py-2.5 transition-colors duration-150 ${
-                      isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
-                    }`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
-                    Profile
-                  </Link>
-                ) : (
-                  <div className="flex gap-2 pt-1">
-                    <Link
-                      href="/login"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex-1 text-center font-jacques text-sm text-ibd-dark border border-gray-200 py-2.5 rounded-xl hover:border-ibd-navy hover:text-ibd-navy transition-colors"
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex-1 text-center font-jacques text-sm bg-ibd-navy text-white py-2.5 rounded-xl hover:bg-ibd-dark transition-colors"
-                    >
-                      Sign Up
-                    </Link>
+                {/* Navigation Links - Top Section */}
+                <div className="flex-1 overflow-y-auto px-6 py-6">
+                  <nav className="flex flex-col gap-1">
+                    {NAV_LINKS.map((link) => (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
+                          isNavActive(link.href)
+                            ? "text-ibd-navy font-bold bg-ibd-cream"
+                            : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
+                        }`}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+
+                    {/* Orders link - only show for logged-in users */}
+                    {isLoggedIn && (
+                      <Link
+                        href="/user"
+                        className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
+                          isNavActive("/user")
+                            ? "text-ibd-navy font-bold bg-ibd-cream"
+                            : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
+                        }`}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Orders
+                      </Link>
+                    )}
+                  </nav>
+                </div>
+
+                {/* Account Section - Bottom */}
+                <div className="px-6 py-6 border-t border-gray-100 shrink-0">
+                  <div className="flex flex-col gap-3">
+                    <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">My Account</p>
+
+                    {isLoading ? (
+                      <div className="w-full h-12 bg-gray-100 rounded-xl animate-pulse" />
+                    ) : isLoggedIn ? (
+                      <>
+                        <Link
+                          href="/user"
+                          className="flex items-center gap-3 py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          <ProfileIcon fill="#1a1a2e" />
+                          <div className="flex-1 min-w-0">
+                            <p className="font-jacques font-bold text-sm text-ibd-dark truncate">
+                              {session?.user?.name || session?.user?.email || 'My Profile'}
+                            </p>
+                            <p className="font-jaldi text-xs text-gray-500">View profile</p>
+                          </div>
+                        </Link>
+                        <button
+                          onClick={() => {
+                            setMenuOpen(false);
+                            signOut({ callbackUrl: '/' });
+                          }}
+                          className="w-full font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
+                        >
+                          Logout
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        <Link
+                          href="/login"
+                          onClick={() => setMenuOpen(false)}
+                          className="w-full text-center font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy transition-all"
+                        >
+                          Login
+                        </Link>
+                        <Link
+                          href="/register"
+                          onClick={() => setMenuOpen(false)}
+                          className="w-full text-center font-jacques text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
+                        >
+                          Sign Up
+                        </Link>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </motion.div>
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
       </div>
