@@ -30,6 +30,7 @@ export default function Header() {
   const cartItems = useCartStore((state) => state.items);
   const totalCartItems = useCartStore((state) => state.totalItems());
   const cartSubtotal = useCartStore((state) => state.subtotal());
+  const isCartHydrated = useCartStore((state) => state.isHydrated);
 
   // Derived auth state from NextAuth
   const isLoggedIn = status === "authenticated";
@@ -118,13 +119,13 @@ export default function Header() {
             <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center gap-2 p-1 transition-opacity duration-200 hover:opacity-60">
               <div className="relative">
                 <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
-                {totalCartItems > 0 && (
+                {isCartHydrated && totalCartItems > 0 && (
                   <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
                     {totalCartItems > 99 ? '99+' : totalCartItems}
                   </span>
                 )}
               </div>
-              {cartSubtotal > 0 && (
+              {isCartHydrated && cartSubtotal > 0 && (
                 <span className="font-jaldi text-sm text-ibd-dark font-bold">
                   Rs. {cartSubtotal.toFixed(0)}
                 </span>
@@ -191,7 +192,7 @@ export default function Header() {
             {/* Right: Cart with badge */}
             <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
               <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
-              {totalCartItems > 0 && (
+              {isCartHydrated && totalCartItems > 0 && (
                 <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
                   {totalCartItems > 99 ? '99+' : totalCartItems}
                 </span>
