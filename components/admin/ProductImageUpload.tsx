@@ -63,7 +63,7 @@ export function ProductImageUpload({
         'image/png',
         'image/webp',
       ].includes(file.type);
-      const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB
+      const isValidSize = file.size <= 10 * 1024 * 1024; // 10MB
 
       if (!isValidType) {
         const errorMsg = `${file.name} is not a valid image type (JPEG, PNG, WebP only). Type: ${file.type}`;
@@ -72,7 +72,7 @@ export function ProductImageUpload({
         continue;
       }
       if (!isValidSize) {
-        const errorMsg = `${file.name} exceeds 5MB limit (${(file.size / (1024 * 1024)).toFixed(2)}MB)`;
+        const errorMsg = `${file.name} exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(2)}MB)`;
         console.error('[ProductImageUpload]', errorMsg);
         setError(errorMsg);
         continue;
@@ -238,7 +238,7 @@ export function ProductImageUpload({
               className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <p className="text-xs text-gray-500 mt-1">
-              Accepted formats: JPEG, PNG, WebP. Max size: 5MB per image
+              Accepted formats: JPEG, PNG, WebP. Max size: 10MB per image
             </p>
           </div>
 

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
- 
+
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '10mb',
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -37,8 +42,8 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
       },
     ],
-  },  
+  },
   allowedDevOrigins: ['192.168.0.106'],
 };
- 
+
 export default nextConfig;
