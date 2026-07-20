@@ -18,11 +18,11 @@ const SLIDES = [
   {
     id: 2,
     type: "banner" as const,
-    image: "/homepage/hero-section-image.jpg", // Placeholder - replace with offer banner
-    title: "Summer Sale 2026",
-    subtitle: "Up to 50% off on selected items",
-    ctaText: "Shop Sale",
-    ctaLink: "/products",
+    image: "/homepage/heroImageTwo.jpg", // Placeholder - replace with offer banner
+    title: "",
+    subtitle: "",
+    ctaText: "Shop Now",
+    ctaLink: "/products/cmrskj33l000501un0jmeg2pr",
   },
   {
     id: 3,
