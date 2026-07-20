@@ -47,6 +47,7 @@ const SLIDES = [
 export default function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [dragDirection, setDragDirection] = useState(0);
 
   // Auto-play carousel
   useEffect(() => {
@@ -71,6 +72,19 @@ export default function HeroSection() {
     setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
   };
 
+  // Handle swipe/drag gestures
+  const handleDragEnd = (event: any, info: any) => {
+    const swipeThreshold = 50; // Minimum drag distance to trigger slide change
+
+    if (info.offset.x > swipeThreshold) {
+      // Swiped right - go to previous
+      goToPrevious();
+    } else if (info.offset.x < -swipeThreshold) {
+      // Swiped left - go to next
+      goToNext();
+    }
+  };
+
   return (
     <section
       className="relative w-full min-h-105 flex items-center overflow-hidden"
@@ -85,7 +99,11 @@ export default function HeroSection() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className="absolute inset-0"
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={handleDragEnd}
+          className="absolute inset-0 cursor-grab active:cursor-grabbing"
         >
           {SLIDES[currentSlide].type === "hero" ? (
             <HeroSlideOne />
@@ -95,10 +113,10 @@ export default function HeroSection() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation Arrows */}
+      {/* Navigation Arrows - Hidden on small screens */}
       <button
         onClick={goToPrevious}
-        className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
+        className="hidden md:flex absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg items-center justify-center transition-all hover:scale-110 group"
         aria-label="Previous slide"
       >
         <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
@@ -108,7 +126,7 @@ export default function HeroSection() {
 
       <button
         onClick={goToNext}
-        className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg flex items-center justify-center transition-all hover:scale-110 group"
+        className="hidden md:flex absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg items-center justify-center transition-all hover:scale-110 group"
         aria-label="Next slide"
       >
         <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
