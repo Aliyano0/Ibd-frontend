@@ -55,7 +55,7 @@ export default function HeroSection() {
 
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
-    }, 4000); // Change slide every 4 seconds
+    }, 5000); // Change slide every 5 seconds
 
     return () => clearInterval(interval);
   }, [isPaused]);
@@ -217,7 +217,7 @@ function BannerSlide({ slide }: { slide: typeof SLIDES[number] }) {
           src={slide.image}
           alt={slide.title}
           fill
-          className="object-cover opacity-60"
+          className="object-contain opacity-60"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-linear-to-r from-ibd-dark/60 to-ibd-navy/40" />
