@@ -34,11 +34,14 @@ export function ProductImageUpload({
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
 
+    console.log('[ProductImageUpload] Files selected:', files.length);
+    console.log('[ProductImageUpload] Existing images:', images.length);
+
     // Validate total count (existing + new)
     if (images.length + files.length > 5) {
-      setError(
-        `Maximum 5 images allowed. You have ${images.length} existing image(s).`
-      );
+      const errorMsg = `Maximum 5 images allowed. You have ${images.length} existing image(s).`;
+      console.error('[ProductImageUpload]', errorMsg);
+      setError(errorMsg);
       return;
     }
 
@@ -47,6 +50,13 @@ export function ProductImageUpload({
     const previews: string[] = [];
 
     for (const file of files) {
+      console.log('[ProductImageUpload] Validating file:', {
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        sizeInMB: (file.size / (1024 * 1024)).toFixed(2) + 'MB'
+      });
+
       const isValidType = [
         'image/jpeg',
         'image/jpg',
@@ -56,11 +66,15 @@ export function ProductImageUpload({
       const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB
 
       if (!isValidType) {
-        setError(`${file.name} is not a valid image type (JPEG, PNG, WebP only)`);
+        const errorMsg = `${file.name} is not a valid image type (JPEG, PNG, WebP only). Type: ${file.type}`;
+        console.error('[ProductImageUpload]', errorMsg);
+        setError(errorMsg);
         continue;
       }
       if (!isValidSize) {
-        setError(`${file.name} exceeds 5MB limit`);
+        const errorMsg = `${file.name} exceeds 5MB limit (${(file.size / (1024 * 1024)).toFixed(2)}MB)`;
+        console.error('[ProductImageUpload]', errorMsg);
+        setError(errorMsg);
         continue;
       }
 
@@ -68,6 +82,7 @@ export function ProductImageUpload({
       previews.push(URL.createObjectURL(file));
     }
 
+    console.log('[ProductImageUpload] Valid files:', validFiles.length);
     setSelectedFiles(validFiles);
     setPreviewUrls(previews);
     if (validFiles.length > 0) {
@@ -81,6 +96,17 @@ export function ProductImageUpload({
       return;
     }
 
+    console.log('[ProductImageUpload] Starting upload...', {
+      productId,
+      fileCount: selectedFiles.length,
+      files: selectedFiles.map(f => ({
+        name: f.name,
+        type: f.type,
+        size: f.size,
+        sizeInMB: (f.size / (1024 * 1024)).toFixed(2) + 'MB'
+      }))
+    });
+
     setUploading(true);
     setError(null);
     setSuccess(null);
@@ -89,9 +115,13 @@ export function ProductImageUpload({
       const formData = new FormData();
       selectedFiles.forEach((file) => {
         formData.append('images', file);
+        console.log('[ProductImageUpload] Appended file to FormData:', file.name);
       });
 
+      console.log('[ProductImageUpload] Calling uploadProductImages action...');
       const result = await uploadProductImages(productId, formData);
+
+      console.log('[ProductImageUpload] Upload result:', result);
 
       if (!result.success) {
         throw new Error(result.message || 'Upload failed');
@@ -105,12 +135,19 @@ export function ProductImageUpload({
       setPreviewUrls([]);
       setSuccess(`Successfully uploaded ${result.data?.length || 0} image(s)`);
 
+      console.log('[ProductImageUpload] Upload completed successfully');
+
       // Refresh the page to show new images
       router.refresh();
 
       // Call callback if provided
       onUploadComplete?.();
     } catch (err) {
+      console.error('[ProductImageUpload] Upload error:', {
+        error: err,
+        message: err instanceof Error ? err.message : String(err),
+        stack: err instanceof Error ? err.stack : undefined
+      });
       setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploading(false);

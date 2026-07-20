@@ -362,12 +362,22 @@ export async function uploadProductImages(
     const session = await auth();
 
     if (!session?.accessToken) {
+      console.error('[uploadProductImages] No access token found in session');
       throw new Error('Authentication required');
     }
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+    const endpoint = `${API_URL}/admin/products/${productId}/images`;
 
-    const response = await fetch(`${API_URL}/admin/products/${productId}/images`, {
+    console.log('[uploadProductImages] Uploading to:', endpoint);
+    console.log('[uploadProductImages] FormData entries:', Array.from(formData.entries()).map(([key, value]) => ({
+      key,
+      type: value instanceof File ? 'File' : typeof value,
+      name: value instanceof File ? value.name : undefined,
+      size: value instanceof File ? value.size : undefined,
+    })));
+
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${session.accessToken}`,
@@ -376,14 +386,28 @@ export async function uploadProductImages(
       // Note: Don't set Content-Type header for FormData, browser will set it with boundary
     });
 
-    const data = await response.json();
+    console.log('[uploadProductImages] Response status:', response.status);
+    console.log('[uploadProductImages] Response headers:', Object.fromEntries(response.headers.entries()));
 
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to upload images');
+    let data;
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      console.error('[uploadProductImages] Non-JSON response:', text);
+      throw new Error(`Server returned non-JSON response: ${text.substring(0, 200)}`);
     }
 
+    if (!response.ok) {
+      console.error('[uploadProductImages] Upload failed:', data);
+      throw new Error(data.message || `Failed to upload images (${response.status})`);
+    }
+
+    console.log('[uploadProductImages] Upload successful:', data);
     return data;
   } catch (error: any) {
+    console.error('[uploadProductImages] Error caught:', error);
     const errorResponse = handleApiError(error);
     return {
       success: false,
