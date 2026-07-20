@@ -91,6 +91,18 @@ export default function AdminProductEditPage() {
     }
   }, [productId, isNewlyCreated]);
 
+  // Function to refetch product data
+  const refetchProduct = async () => {
+    try {
+      const productResponse = await getProductById(productId);
+      if (productResponse.success && productResponse.data) {
+        setProduct(productResponse.data);
+      }
+    } catch (err) {
+      console.error('Failed to refetch product:', err);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -461,10 +473,10 @@ export default function AdminProductEditPage() {
         <ProductImageUpload
           productId={productId}
           existingImages={product?.images || []}
-          onUploadComplete={() => {
-            // Refresh product data to show new images
+          onUploadComplete={async () => {
+            // Refetch product data to show new images immediately
+            await refetchProduct();
             setSuccess('Images updated successfully');
-            router.refresh();
           }}
         />
       </div>
