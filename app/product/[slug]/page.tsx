@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductById, getProducts } from "@/app/actions/products";
+import { getProductBySlug, getProducts } from "@/app/actions/products";
 import ProductDetailClient from "./ProductDetailClient";
 import type { Product } from "@/types/api";
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 // Remove static params generation since products are dynamic from database
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { slug } = await params;
 
   try {
-    const response = await getProductById(id);
+    const response = await getProductBySlug(slug);
     if (!response.success || !response.data) {
       return { title: "Product Not Found — IBD" };
     }
@@ -29,6 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: product.description,
         images: product.images?.[0]?.url ? [{ url: product.images[0].url }] : [],
       },
+      alternates: {
+        canonical: `/product/${product.slug}`,
+      },
     };
   } catch (error) {
     return { title: "Product Not Found — IBD" };
@@ -36,10 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const { id } = await params;
+  const { slug } = await params;
 
   try {
-    const response = await getProductById(id);
+    const response = await getProductBySlug(slug);
     if (!response.success || !response.data) {
       notFound();
     }

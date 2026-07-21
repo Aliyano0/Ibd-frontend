@@ -491,7 +491,7 @@ function SearchModal({ onClose, categories }: { onClose: () => void; categories:
                       {results.map((product) => (
                         <Link
                           key={product.id}
-                          href={`/product/${product.id}`}
+                          href={`/product/${product.slug}`}
                           onClick={handleResultClick}
                           className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-ibd-cream transition-colors group"
                         >

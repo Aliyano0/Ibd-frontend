@@ -417,6 +417,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
             // Add to cart with current product data
             addItem({
               id: product.id,
+              slug: product.slug,
               name: product.name,
               price: `Rs. ${product.price}`,
               priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
@@ -907,7 +908,7 @@ function WishlistTab() {
             transition={{ duration: 0.2 }}
             className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden group"
           >
-            <Link href={`/product/${item.id}`} className="relative aspect-4/3 block overflow-hidden bg-gray-50">
+            <Link href={`/product/${item.slug}`} className="relative aspect-4/3 block overflow-hidden bg-gray-50">
               <Image src={item.images?.[0]?.url || '/placeholder-product.jpg'} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width: 640px) 100vw, 50vw" />
             </Link>
             <div className="p-4 space-y-3">

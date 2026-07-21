@@ -34,6 +34,7 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
         category: product.categories && product.categories.length > 0
           ? product.categories[0].category.name
           : 'Uncategorized',
+        slug: product.slug,
       };
 
       addItem(cartItem, quantity);
@@ -126,6 +127,7 @@ export function QuickAddButton({ product }: { product: Product }) {
       // Optimistic update - update UI immediately
       const cartItem = {
         id: product.id,
+        slug: product.slug,
         name: product.name,
         price: `Rs. ${product.price}`,
         priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),

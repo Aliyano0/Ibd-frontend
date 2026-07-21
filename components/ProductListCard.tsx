@@ -16,7 +16,7 @@ export default function ProductListCard({ product, index }: { product: Product; 
       layout
       className="group bg-white rounded-2xl overflow-hidden flex shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-shadow duration-300"
     >
-      <Link href={`/product/${product.id}`} className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50 block">
+      <Link href={`/product/${product.slug}`} className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50 block">
         {product.badges && product.badges.length > 0 && (
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
             {product.badges.slice(0, 2).map((badge, idx) => {
@@ -73,7 +73,7 @@ export default function ProductListCard({ product, index }: { product: Product; 
             </span>
           )}
         </div>
-        <Link href={`/product/${product.id}`}>
+        <Link href={`/product/${product.slug}`}>
           <h3 className="font-jaldi font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-200">{product.name}</h3>
         </Link>
         <div className="flex items-center gap-1.5">
