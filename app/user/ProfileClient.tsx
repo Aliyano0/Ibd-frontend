@@ -918,7 +918,7 @@ function WishlistTab() {
                     ? item.categories[0].category.name
                     : 'Uncategorized'}
                 </p>
-                <Link href={`/product/${item.id}`}>
+                <Link href={`/product/${item.slug}`}>
                   <h3 className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
                 </Link>
                 <p className="font-jaldi font-bold text-ibd-navy text-sm mt-0.5">Rs. {item.price}</p>
