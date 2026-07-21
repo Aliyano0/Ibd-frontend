@@ -101,7 +101,7 @@ export default function Footer() {
 
             <div className="flex items-start gap-2.5 mb-5">
               <MailIcon />
-              <p className="text-sm text-gray-500 m-0">support@iqbalbookdepot.com</p>
+              <p className="text-sm text-gray-500 m-0">info@iqbalbookdepot.com</p>
             </div>
 
             <h4 className="font-bold text-base text-ibd-dark mb-3">

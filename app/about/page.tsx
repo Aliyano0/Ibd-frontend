@@ -1,30 +1,40 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import LocalBusinessSchema from "@/components/structured-data/LocalBusinessSchema";
+import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 
 export const metadata: Metadata = {
-  title: "About Us — IBD Stationery",
+  title: "About Us — Our Story & Values",
   description:
-    "Learn about IBD — our story, our values, and the team behind every handmade notebook and stationery piece.",
+    "Learn about Iqbal Book Depot (IBD) — trusted since 1975, serving Karachi for 51 years. Now online with premium stationery, notebooks, and office supplies. Quality products, decades of trust.",
+  alternates: {
+    canonical: "/about"
+  },
+  openGraph: {
+    title: "About Iqbal Book Depot — Our Story & Values",
+    description: "Learn about IBD — our story, values, and the passionate team behind every handmade stationery piece.",
+    url: "https://iqbalbookdepot.com/about"
+  }
 };
 
 const TEAM = [
   {
     name: "Iqbal",
     role: "Founder & Owner",
-    bio: "With a lifelong passion for paper and penmanship, Iqbal started IBD from his home studio in 19. He personally oversees every product design.",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
-  },
-  {
-    name: "Bilal Raza",
-    role: "Head of Production",
-    bio: "Bilal brings 10 years of bookbinding craft to the team, ensuring every notebook that leaves the workshop meets IBD's quality standards.",
+    bio: "Founded Iqbal Book Depot in 1975, Iqbal has dedicated over five decades to serving the Landhi community with quality stationery and office supplies.",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
   },
   {
-    name: "Sara Ahmed",
-    role: "Customer Experience Lead",
-    bio: "Sara makes sure every IBD customer feels heard. From order queries to custom requests, she's your go-to person.",
+    name: "Muhammad Ali",
+    role: "Store Manager",
+    bio: "With 15 years at IBD, Ali ensures every customer receives personalized service and expert product recommendations.",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
+  },
+  {
+    name: "Fatima Khan",
+    role: "Customer Service Lead",
+    bio: "Fatima handles all customer inquiries and orders, ensuring a smooth shopping experience both in-store and online.",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face",
   },
 ];
@@ -33,20 +43,20 @@ const VALUES = [
   {
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15M14.25 3.104c.251.023.501.05.75.082M19.8 15l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.607L5 14.5m14.8.5l-1.57.393M5 14.5l-1.57.393"/>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
       </svg>
     ),
-    title: "Handcrafted Quality",
-    desc: "Every product is made by hand with carefully sourced materials — no mass production shortcuts.",
+    title: "51 Years of Trust",
+    desc: "Since 1975, we've been the reliable source for quality stationery in Landhi 6, serving generations of students and professionals.",
   },
   {
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1M4.22 4.22l.707.707m12.02 12.02l.707.707M1 12h2m18 0h2M4.22 19.78l.707-.707M18.95 5.05l.707-.707M12 6a6 6 0 100 12A6 6 0 0012 6z"/>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
       </svg>
     ),
-    title: "Sustainable Materials",
-    desc: "We use eco-friendly, responsibly sourced paper and inks to keep our environmental footprint light.",
+    title: "Quality Products",
+    desc: "We carefully select every item in our store, from premium notebooks to professional office supplies, ensuring only the best for our customers.",
   },
   {
     icon: (
@@ -54,22 +64,22 @@ const VALUES = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
       </svg>
     ),
-    title: "Made with Love",
-    desc: "Each item carries the care and attention of the person who made it — that human touch is what sets IBD apart.",
+    title: "Customer First",
+    desc: "Every customer is family to us. Our personalized service and expert advice have built lasting relationships across generations.",
   },
   {
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 01-1.161.886l-.143.048a1.107 1.107 0 00-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 01-1.652.928l-.679-.906a1.125 1.125 0 00-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 00-8.862 12.872M12.75 3.031a9 9 0 016.69 14.036m0 0l-.177-.529A2.25 2.25 0 0017.128 15H16.5l-.324-.324a1.453 1.453 0 00-2.328.377l-.036.073a1.586 1.586 0 01-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 01-5.276 3.67m0 0a9 9 0 01-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25"/>
       </svg>
     ),
-    title: "Community First",
-    desc: "IBD supports local artisans and runs workshops to keep traditional bookbinding arts alive.",
+    title: "Community Rooted",
+    desc: "Proud to be part of the Landhi 6 community, we support local schools, businesses, and families with their stationery needs.",
   },
 ];
 
 const STATS = [
-  { value: "6+",   label: "Years of crafting" },
+  { value: "51+",   label: "Years of trust" },
   { value: "12K+", label: "Happy customers" },
   { value: "200+", label: "Products" },
   { value: "4.9★", label: "Average rating" },
@@ -84,7 +94,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Visit Us",
-    value: "Shop 12, Craft Lane, Clifton\nKarachi, Sindh 75600",
+    value: "Landhi 6\nKarachi, Sindh 75160",
   },
   {
     icon: (
@@ -93,7 +103,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Email Us",
-    value: "hello@ibdstationery.pk",
+    value: "info@iqbalbookdepot.com",
   },
   {
     icon: (
@@ -116,8 +126,16 @@ const CONTACT = [
 ];
 
 export default function AboutPage() {
+  const breadcrumbs = [
+    { name: "Home", url: "https://iqbalbookdepot.com" },
+    { name: "About Us", url: "https://iqbalbookdepot.com/about" }
+  ];
+
   return (
-    <div className="min-h-screen bg-white">
+    <>
+      <LocalBusinessSchema />
+      <BreadcrumbSchema items={breadcrumbs} />
+      <div className="min-h-screen bg-white">
 
       {/* ── Hero Banner ── */}
       <div className="bg-ibd-navy py-14">
@@ -131,7 +149,7 @@ export default function AboutPage() {
             About IBD
           </h1>
           <p className="font-jaldi text-white/70 text-base max-w-xl leading-relaxed">
-            Handcrafted stationery made with intention. Every notebook, pen, and paper product carries the soul of its maker.
+            Trusted since 1975. Over 51 years of quality stationery, now available online. Serving generations with premium notebooks, pens, and office supplies.
           </p>
         </div>
       </div>
@@ -142,17 +160,17 @@ export default function AboutPage() {
           <div>
             <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-3 font-bold">Our Story</p>
             <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide mb-5">
-              Born from a love of paper
+              51 Years Serving Karachi
             </h2>
             <div className="space-y-4 font-jaldi text-gray-600 text-base leading-relaxed">
               <p>
-                IBD started in 2018 as a small home project — Ayesha Malik hand-stitching notebooks at her kitchen table for friends and family. What began as a hobby quickly turned into something bigger when word spread about the quality and care that went into each piece.
+                Iqbal Book Depot began its journey in 1975 in Landhi 6, Karachi, as a trusted neighborhood stationery shop. For over five decades, we've been the go-to destination for quality notebooks, pens, and office supplies for students, professionals, and businesses across the community.
               </p>
               <p>
-                Today IBD is a small but passionate team based in Karachi, crafting notebooks, journals, pens, and stationery for people who believe that the tools you write with matter. We still make everything by hand, still source our materials carefully, and still care deeply about every order.
+                What started as a single shop has grown through word-of-mouth and a commitment to quality that spans 51 years. Now, we're stepping into the digital age, bringing our carefully curated collection of stationery and office supplies online — making it easier for customers across Pakistan to access the same trusted products that generations have relied on.
               </p>
               <p>
-                We believe in the quiet power of putting pen to paper — and we're here to make that experience as beautiful as possible.
+                From handmade notebooks to premium writing instruments, every product we offer reflects our decades of experience in understanding what makes quality stationery. We believe in the power of putting pen to paper, and we're here to provide the tools that make that experience special.
               </p>
             </div>
             <Link
@@ -296,7 +314,7 @@ export default function AboutPage() {
               </p>
             </div>
             <Link
-              href="mailto:hello@ibdstationery.pk"
+              href="mailto:info@iqbalbookdepot.com"
               className="shrink-0 font-jacques text-sm bg-white text-ibd-navy px-7 py-3 rounded-full tracking-wide hover:bg-ibd-cream transition-colors duration-200 whitespace-nowrap"
             >
               Send us a message
@@ -305,6 +323,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-    </div>
+      </div>
+    </>
   );
 }

@@ -3,9 +3,27 @@ import type { Metadata } from "next";
 import ProductsPageClient from "./ProductsPageClient";
 
 export const metadata: Metadata = {
-  title: "All Products — IBD Stationery",
+  title: "Shop All Products — Premium Stationery & Office Supplies",
   description:
-    "Browse our full collection of handmade notebooks, pens, stationery, art supplies, and more.",
+    "Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Fast delivery nationwide.",
+  keywords: [
+    "stationery products",
+    "office supplies Pakistan",
+    "notebooks",
+    "pens",
+    "art supplies",
+    "school supplies",
+    "student essentials",
+    "business stationery"
+  ],
+  alternates: {
+    canonical: "/products"
+  },
+  openGraph: {
+    title: "Shop All Products — Iqbal Book Depot",
+    description: "Browse our full collection of handmade notebooks, premium pens, and stationery supplies.",
+    url: "https://iqbalbookdepot.com/products"
+  }
 };
 
 export default function ProductsPage() {

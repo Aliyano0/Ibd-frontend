@@ -62,8 +62,15 @@ export default function Header() {
         <div className="max-w-300 mx-auto px-6 h-16 flex items-center justify-between">
 
           {/* Logo - Desktop only */}
-          <Link href="/" className="hidden md:block font-jacquesShadow text-[2rem] text-ibd-dark tracking-wide leading-none shrink-0">
-            IBD
+          <Link href="/" className="hidden md:block shrink-0">
+            <Image
+              src="/ibd-logo-main.png"
+              alt="Iqbal Book Depot"
+              width={180}
+              height={90}
+              className="object-contain"
+              priority
+            />
           </Link>
 
           {/* Desktop Nav */}
@@ -185,8 +192,15 @@ export default function Header() {
             </div>
 
             {/* Center: Logo */}
-            <Link href="/" className="absolute left-1/2 transform -translate-x-1/2 font-jacquesShadow text-[1.75rem] text-ibd-dark tracking-wide leading-none">
-              IBD
+            <Link href="/" className="absolute left-1/2 transform -translate-x-1/2">
+              <Image
+                src="/ibd-logo-main.png"
+                alt="Iqbal Book Depot"
+                width={140}
+                height={60}
+                className="object-contain"
+                priority
+              />
             </Link>
 
             {/* Right: Cart with badge */}
@@ -229,10 +243,16 @@ export default function Header() {
                 <div className="flex items-center justify-between px-6 h-16 border-b border-gray-100 shrink-0">
                   <Link
                     href="/"
-                    className="font-jacquesShadow text-[1.75rem] text-ibd-dark tracking-wide leading-none"
+                    className="flex items-center"
                     onClick={() => setMenuOpen(false)}
                   >
-                    IBD
+                    <Image
+                      src="/ibd-logo-main.png"
+                      alt="Iqbal Book Depot"
+                      width={140}
+                      height={60}
+                      className="object-contain"
+                    />
                   </Link>
                   <button
                     onClick={() => setMenuOpen(false)}
