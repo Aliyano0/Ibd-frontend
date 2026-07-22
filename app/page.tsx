@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
-import FeaturedSection from "@/components/FeaturedSection";
-import NewArrivals from "@/components/NewArrivals";
+import ProductSection from "@/components/ProductSection";
 import CategorySection from "@/components/CategorySection";
 import AuthErrorHandler from "@/components/AuthErrorHandler";
+import { getFeaturedProducts, getNewArrivals } from "@/app/actions/products";
 
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
@@ -41,8 +41,20 @@ export default function HomePage() {
       </Suspense>
       <main>
         <HeroSection />
-        <FeaturedSection />
-        <NewArrivals />
+        <ProductSection
+          title="Featured Products"
+          sectionId="featured"
+          fetchProducts={getFeaturedProducts}
+          backgroundColor="white"
+          emptyMessage="No featured products available at the moment."
+        />
+        <ProductSection
+          title="New Arrivals"
+          sectionId="new-arrivals"
+          fetchProducts={getNewArrivals}
+          backgroundColor="cream"
+          emptyMessage="No new arrivals available at the moment."
+        />
         <CategorySection />
       </main>
     </>
