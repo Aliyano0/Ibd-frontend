@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
+import Toast from "@/components/Toast";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -30,6 +31,14 @@ function LoginForm() {
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [sessionExpired, setSessionExpired] = useState(errorParam === 'SessionExpired');
+  const [showToast, setShowToast] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+
+  const triggerToast = (msg: string) => {
+    setToastMsg(msg);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 2800);
+  };
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -79,6 +88,9 @@ function LoginForm() {
       // Force NextAuth to update session immediately
       await update();
 
+      // Show success toast
+      triggerToast('Login successful! Redirecting...');
+
       // Redirect to callback URL or home page on success
       router.push(callbackUrl);
       router.refresh();
@@ -103,6 +115,7 @@ function LoginForm() {
 
       if (result.success) {
         setResendMessage({ type: 'success', text: 'Verification email sent! Please check your inbox.' });
+        triggerToast('Verification email sent successfully!');
       } else {
         setResendMessage({ type: 'error', text: result.message || 'Failed to send email' });
       }
@@ -314,6 +327,7 @@ function LoginForm() {
           </Link>
         </p>
       </form>
+      <Toast message={toastMsg} show={showToast} />
     </AuthLayout>
   );
 }

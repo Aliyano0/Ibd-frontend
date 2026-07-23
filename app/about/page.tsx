@@ -94,7 +94,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Visit Us",
-    value: "Landhi 6\nKarachi, Sindh 75160",
+    value: "Landhi No.6, AlamghirMarket, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Pakistan  (On Google Maps)",
   },
   {
     icon: (
@@ -248,7 +248,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Team ── */}
-      <section className="max-w-300 mx-auto px-6 py-16">
+      {/* <section className="max-w-300 mx-auto px-6 py-16">
         <div className="text-center mb-10">
           <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">The People Behind IBD</p>
           <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
@@ -275,7 +275,7 @@ export default function AboutPage() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* ── Contact ── */}
       <section className="bg-ibd-cream py-16">

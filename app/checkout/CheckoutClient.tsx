@@ -9,6 +9,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useUserStore } from "@/store/userStore";
 import { placeOrder } from "@/app/actions/orders";
 import type { CreateOrderData } from "@/types/api";
+import Toast from "@/components/Toast";
 
 // ── Types ──────────────────────────────────────────────────────
 type Step = "shipping" | "payment" | "review";
@@ -84,6 +85,8 @@ export default function CheckoutClient() {
   const [placing, setPlacing]         = useState(false);
   const [placed, setPlaced]           = useState(false);
   const [orderId, setOrderId]         = useState("");
+  const [showToast, setShowToast]     = useState(false);
+  const [toastMsg, setToastMsg]       = useState("");
 
   // Pre-fill from profile
   const [shipping, setShipping] = useState<ShippingForm>({
@@ -115,6 +118,13 @@ export default function CheckoutClient() {
   const shippingCost = SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.price ?? 0;
   const discount     = appliedPromo ? Math.round(subtotal() * (PROMO_CODES[appliedPromo] / 100)) : 0;
   const total        = subtotal() + shippingCost - discount;
+
+  // ── Toast helper ──────────────────────────────────────────
+  const triggerToast = (msg: string) => {
+    setToastMsg(msg);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 2800);
+  };
 
   // ── Validation ────────────────────────────────────────────
   const validateShipping = () => {
@@ -244,6 +254,7 @@ export default function CheckoutClient() {
       if (PROMO_CODES[code]) {
         setAppliedPromo(code);
         setPromoInput("");
+        triggerToast(`Promo code ${code} applied! ${PROMO_CODES[code]}% off`);
       } else {
         setPromoError("Invalid code. Try IBD10, SAVE20, or WELCOME15.");
       }
@@ -562,7 +573,7 @@ export default function CheckoutClient() {
                     <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                     <span className="font-jaldi font-bold text-sm text-green-700">{appliedPromo} — {PROMO_CODES[appliedPromo]}% off</span>
                   </div>
-                  <button onClick={() => setAppliedPromo(null)} className="text-green-600 hover:text-green-800">
+                  <button onClick={() => { setAppliedPromo(null); triggerToast("Promo code removed"); }} className="text-green-600 hover:text-green-800">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </motion.div>
@@ -598,6 +609,7 @@ export default function CheckoutClient() {
           </div>
         </div>
       </div>
+      <Toast message={toastMsg} show={showToast} />
     </div>
   );
 }

@@ -18,7 +18,6 @@ export default function CategorySection() {
       try {
         const response = await getCategories();
         if (response.success && response.data) {
-          // Limit to 6 categories for display
           setCategories(response.data.categories.slice(0, 6));
         }
       } catch (error) {
@@ -33,52 +32,152 @@ export default function CategorySection() {
   return (
     <section className="bg-white py-16" id="categories">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{
+          duration: 0.8,
+          delay: 0.2,
+          ease: [0.25, 0.46, 0.45, 0.94]
+        }}
         className="max-w-300 mx-auto px-6"
       >
         {/* Heading */}
-        <div className="text-center mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{
+            duration: 0.6,
+            ease: [0.25, 0.46, 0.45, 0.94]
+          }}
+          className="text-center mb-10"
+        >
           <h2 className="section-title">Browse by Category</h2>
-          <div className="title-underline" />
-        </div>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{
+              duration: 0.8,
+              delay: 0.3,
+              ease: [0.25, 0.46, 0.45, 0.94]
+            }}
+            className="title-underline"
+          />
+        </motion.div>
 
         {/* Grid */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-lg overflow-hidden aspect-4/3 bg-gray-200 animate-pulse" />
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.4,
+                  delay: i * 0.1,
+                  ease: [0.25, 0.46, 0.45, 0.94]
+                }}
+                className="rounded-lg overflow-hidden aspect-4/3 bg-gray-200"
+              >
+                <div className="w-full h-full animate-pulse" />
+              </motion.div>
             ))}
           </div>
         ) : categories.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {categories.map((cat) => (
-              <Link
+            {categories.map((cat, index) => (
+              <motion.div
                 key={cat.id}
-                href={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="group relative rounded-lg overflow-hidden aspect-4/3 block shadow-[0_4px_16px_rgba(0,0,0,0.14)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_10px_32px_rgba(0,0,0,0.2)]"
+                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{
+                  duration: 0.5,
+                  delay: index * 0.1,
+                  ease: [0.25, 0.46, 0.45, 0.94]
+                }}
               >
-                <Image
-                  src={IMG_CAT}
-                  alt={cat.name}
-                  fill
-                  className="object-cover opacity-[0.82] transition-all duration-300 group-hover:opacity-70 group-hover:scale-105"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                {/* Dark overlay */}
-                <div className="absolute inset-0 bg-[rgba(30,30,60,0.54)]" />
-                {/* Label */}
-                <span className="absolute inset-0 flex items-center justify-center font-jaldi font-bold text-white uppercase text-center tracking-wide px-4 text-shadow-sm">
-                  {cat.name}
-                </span>
-              </Link>
+                <Link
+                  href={`/products?category=${encodeURIComponent(cat.name)}`}
+                  className="group relative rounded-lg overflow-hidden aspect-4/3 block shadow-[0_4px_16px_rgba(0,0,0,0.14)] will-change-transform"
+                >
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{
+                      duration: 0.4,
+                      ease: [0.34, 1.56, 0.64, 1]
+                    }}
+                    className="w-full h-full relative"
+                  >
+                    <div className="absolute inset-0 overflow-hidden">
+                      <motion.div
+                        whileHover={{ scale: 1.1 }}
+                        transition={{
+                          duration: 0.7,
+                          ease: [0.25, 0.46, 0.45, 0.94]
+                        }}
+                        className="w-full h-full"
+                      >
+                        <Image
+                          src={IMG_CAT}
+                          alt={cat.name}
+                          fill
+                          className="object-cover opacity-[0.82]"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        />
+                      </motion.div>
+                    </div>
+
+                    {/* Dark overlay */}
+                    <motion.div
+                      initial={{ opacity: 0.54 }}
+                      whileHover={{ opacity: 0.4 }}
+                      transition={{ duration: 0.3 }}
+                      className="absolute inset-0 bg-[rgba(30,30,60,0.54)]"
+                    />
+
+                    {/* Label */}
+                    <motion.span
+                      initial={{ y: 0 }}
+                      whileHover={{ y: -4 }}
+                      transition={{
+                        duration: 0.3,
+                        ease: [0.34, 1.56, 0.64, 1]
+                      }}
+                      className="absolute inset-0 flex items-center justify-center font-jaldi font-bold text-white uppercase text-center tracking-wide px-4 text-shadow-sm will-change-transform"
+                    >
+                      {cat.name}
+                    </motion.span>
+
+                    {/* Shine effect on hover */}
+                    <motion.div
+                      initial={{ x: '-100%', opacity: 0 }}
+                      whileHover={{ x: '100%', opacity: 0.3 }}
+                      transition={{
+                        duration: 0.6,
+                        ease: "easeInOut"
+                      }}
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none"
+                      style={{ transform: 'skewX(-20deg)' }}
+                    />
+                  </motion.div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-12">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="text-center py-12"
+          >
             <p className="font-jaldi text-gray-500">No categories available at the moment.</p>
-          </div>
+          </motion.div>
         )}
       </motion.div>
     </section>
