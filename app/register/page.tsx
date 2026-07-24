@@ -38,6 +38,7 @@ export default function RegisterPage() {
   const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const triggerToast = (msg: string) => {
     setToastMsg(msg);
@@ -55,6 +56,7 @@ export default function RegisterPage() {
     else if (!PASSWORD_RULES.every((r) => r.test(form.password)))
       e.password = "Password does not meet all requirements";
     if (form.password !== form.confirm) e.confirm = "Passwords do not match";
+    if (!acceptedTerms) e.terms = "You must accept the terms and conditions";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -285,6 +287,32 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.confirm && <p className="font-jaldi text-xs text-red-500 mt-1">{errors.confirm}</p>}
+        </div>
+
+        {/* Terms and Conditions Checkbox */}
+        <div className="space-y-2">
+          <label className="flex items-start gap-3 cursor-pointer group">
+            <div className="relative flex items-center justify-center mt-0.5">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="w-4 h-4 border-2 border-gray-300 rounded text-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 cursor-pointer"
+              />
+            </div>
+            <span className="font-jaldi text-sm text-gray-700 leading-snug">
+              I agree to the{" "}
+              <Link
+                href="/terms-and-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ibd-navy font-bold hover:underline"
+              >
+                Terms and Conditions
+              </Link>
+            </span>
+          </label>
+          {errors.terms && <p className="font-jaldi text-xs text-red-500 ml-7">{errors.terms}</p>}
         </div>
 
         <motion.button

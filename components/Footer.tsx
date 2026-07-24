@@ -50,7 +50,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
 
 const BOTTOM_LINKS = [
   { label: "Privacy Policy", href: "#" },
-  { label: "Terms of Use", href: "#" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
   { label: "Sales and Refunds", href: "#" },
   { label: "Legal", href: "#" },
   { label: "Site Map", href: "#" },
