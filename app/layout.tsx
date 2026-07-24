@@ -100,18 +100,18 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
     googleBot: {
-      index: true,
+      index: true, 
       follow: true,
       'max-video-preview': -1,
       'max-image-preview': 'large',
       'max-snippet': -1,
     },
   },
-  verification: {
-    // Add your verification codes here after setting up:
-    // google: 'your-google-verification-code',
-    // yandex: 'your-yandex-verification-code',
-  },
+  // verification: {
+  //   // Add your verification codes here after setting up:
+  //   google: 'your-google-verification-code',
+  //   yandex: 'your-yandex-verification-code',
+  // },
 };
 
 export default function RootLayout({
