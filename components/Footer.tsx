@@ -29,6 +29,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
 ];
 
 const BOTTOM_LINKS = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms-and-conditions" },
 ];
 
