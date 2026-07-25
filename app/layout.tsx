@@ -9,6 +9,7 @@ import { SessionErrorHandler } from "@/components/SessionErrorHandler";
 import { RecaptchaProvider } from "@/components/RecaptchaProvider";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const jacquesFrancois = Jacques_Francois({
   weight: "400",
@@ -124,6 +125,7 @@ export default function RootLayout({
       <head>
         <OrganizationSchema />
         <WebSiteSchema />
+        <SpeedInsights />
       </head>
       <body
         className={`${jacquesFrancois.variable} ${jacquesFrancoisShadow.variable} ${italianno.variable} ${jaldi.variable}`}
