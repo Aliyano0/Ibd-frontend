@@ -103,6 +103,31 @@ export default function ProductsPageClient() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [setPage]);
 
+  // Generate dynamic page title based on active filters
+  const pageTitle = (() => {
+    const activeCategory = categories.find(c => filters.categories.includes(c.id));
+
+    if (filters.search) {
+      if (activeCategory) {
+        return `${activeCategory.name}: "${filters.search}"`;
+      }
+      return `Search Results: "${filters.search}"`;
+    }
+
+    if (activeCategory) {
+      return activeCategory.name;
+    }
+
+    return "All Products";
+  })();
+
+  const breadcrumbText = (() => {
+    const activeCategory = categories.find(c => filters.categories.includes(c.id));
+    if (activeCategory) return activeCategory.name;
+    if (filters.search) return "Search";
+    return "Products";
+  })();
+
   return (
     <div className="min-h-screen bg-ibd-cream">
       {/* ── Page Header ── */}
@@ -111,10 +136,10 @@ export default function ProductsPageClient() {
           <nav className="flex items-center gap-2 text-white/60 text-xs font-jaldi mb-3">
             <a href="/" className="hover:text-white transition-colors">Home</a>
             <span>/</span>
-            <span className="text-white">Products</span>
+            <span className="text-white">{breadcrumbText}</span>
           </nav>
           <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
-            All Products
+            {pageTitle}
           </h1>
           <p className="font-jaldi text-white/70 mt-1 text-sm">
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
@@ -169,7 +194,7 @@ export default function ProductsPageClient() {
             <FilterIcon className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-ibd-navy text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-ibd-navy text-white text-xs font-bold rounded-full flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}

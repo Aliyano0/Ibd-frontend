@@ -54,7 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-300 mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left side - Logo & Badge */}
-            <span className="font-jaldi text-[0.65rem] sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
+            <span className="font-jaldi text-xs sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
               ADMIN
             </span>
 

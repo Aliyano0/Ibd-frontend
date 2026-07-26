@@ -299,7 +299,7 @@ export default function AdminCategoriesPage() {
                   )}
                 </div>
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.65rem] font-jaldi font-bold shrink-0 ml-2 ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold shrink-0 ml-2 ${
                     category.isActive
                       ? "bg-green-50 text-green-700 border border-green-200"
                       : "bg-gray-100 text-gray-600 border border-gray-200"

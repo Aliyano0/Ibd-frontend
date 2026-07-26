@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import HeroPen from "./HeroPen";
 
-const HERO_BG = "/homepage/hero-section-image.jpg";
+const HERO_BG = "https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/hero-section-optimized.jpg";
 
 // Carousel slides data
 const SLIDES = [
@@ -103,7 +103,7 @@ export default function HeroSection() {
 
   return (
     <section
-      className="relative w-full min-h-105 flex items-center overflow-hidden"
+      className="relative w-full min-h-120 flex items-center overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -134,16 +134,16 @@ export default function HeroSection() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation Arrows - Hidden on small screens */}
+      {/* Navigation Arrows - Hidden on mobile, visible on md and up */}
       <motion.button
         onClick={goToPrevious}
         whileHover={{ scale: 1.1, x: -2 }}
         whileTap={{ scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="hidden md:flex absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg items-center justify-center group will-change-transform"
+        className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-white/90 hover:bg-white shadow-lg hidden md:flex items-center justify-center group will-change-transform"
         aria-label="Previous slide"
       >
-        <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+        <svg className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
         </svg>
       </motion.button>
@@ -153,30 +153,32 @@ export default function HeroSection() {
         whileHover={{ scale: 1.1, x: 2 }}
         whileTap={{ scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="hidden md:flex absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white/90 hover:bg-white shadow-lg items-center justify-center group will-change-transform"
+        className="absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-white/90 hover:bg-white shadow-lg hidden md:flex items-center justify-center group will-change-transform"
         aria-label="Next slide"
       >
-        <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+        <svg className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-ibd-navy group-hover:text-ibd-dark transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
         </svg>
       </motion.button>
 
       {/* Dot Indicators */}
-      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2">
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0">
         {SLIDES.map((_, index) => (
           <motion.button
             key={index}
             onClick={() => goToSlide(index)}
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className={`transition-all duration-500 ease-out rounded-full will-change-transform ${
+            className="p-1.5 min-w-9 min-h-9 flex items-center justify-center will-change-transform"
+            aria-label={`Go to slide ${index + 1}`}
+          >
+            <span className={`transition-all duration-500 ease-out rounded-full block ${
               index === currentSlide
                 ? "w-6 sm:w-8 h-1.5 sm:h-2 bg-ibd-navy"
                 : "w-1.5 sm:w-2 h-1.5 sm:h-2 bg-white/60 hover:bg-white/90"
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
+            }`} />
+          </motion.button>
         ))}
       </div>
     </section>
@@ -190,12 +192,14 @@ function HeroSlideOne() {
       <div className="absolute inset-0 z-0">
         <Image
           src={HERO_BG}
-          alt="Stationery background"
+          alt="Premium stationery and office supplies - Iqbal Book Depot"
           fill
           priority
+          fetchPriority="high"
           loading="eager"
+          quality={85}
           className="object-cover -scale-x-100 opacity-[0.72]"
-          sizes="100vw"
+          sizes="(max-width: 640px) 828px, (max-width: 1024px) 1200px, 1920px"
         />
         <div className="absolute inset-0 bg-linear-to-r from-white/20 to-ibd-dark/40" />
       </div>
@@ -220,7 +224,7 @@ function HeroSlideOne() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="font-jacques text-[0.7rem] tracking-[3px] text-ibd-navy mb-3 uppercase"
+            className="font-jacques text-xs tracking-[3px] text-ibd-navy mb-3 uppercase"
           >
             New Arrivals 2026
           </motion.p>

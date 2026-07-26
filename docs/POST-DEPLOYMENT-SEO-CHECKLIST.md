@@ -54,9 +54,9 @@ export const metadata: Metadata = {
 Visit: https://search.google.com/test/rich-results
 
 Test these URLs:
-- [ ] `https://iqbalbookdepot.com` → Should detect Organization + WebSite schemas
-- [ ] `https://iqbalbookdepot.com/about` → Should detect LocalBusiness schema
-- [ ] Any product page → Should detect Product schema
+- [ X ] `https://iqbalbookdepot.com` → Should detect Organization + WebSite schemas
+- [ X ] `https://iqbalbookdepot.com/about` → Should detect LocalBusiness schema
+- [ X ] Any product page → Should detect Product schema
 
 **Expected:** "Page is eligible for rich results"
 
@@ -87,9 +87,9 @@ Share any page URL and verify the preview image shows:
 Visit: https://pagespeed.web.dev/
 
 Test:
-- [ ] Homepage: `https://iqbalbookdepot.com`
-- [ ] Products page
-- [ ] Product detail page
+- [ X ] Homepage: `https://iqbalbookdepot.com`
+- [ X ] Products page
+- [ X ] Product detail page
 
 **Targets:**
 - Performance score: 90+ (mobile and desktop)
@@ -204,7 +204,7 @@ Test:
 
 **Target Keywords Month 1:**
 - [x] "Iqbal Book Depot" → Should rank #1
-- [ ] "stationery Landhi" → Top 10
+- [X] "stationery Landhi" → Top 10
 - [ ] "stationery shop Karachi" → Top 20
 
 **Target Keywords Month 6:**

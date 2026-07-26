@@ -166,6 +166,7 @@ export function QuickAddButton({ product }: { product: Product }) {
         transition={{ duration: 0.2 }}
         onClick={handleQuickAdd}
         disabled={!product.inStock || adding}
+        aria-label={`Quick add ${product.name} to cart`}
         className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 transition-colors duration-300 disabled:opacity-50 will-change-transform"
       >
         {adding ? "Adding..." : "Quick Add"}
@@ -208,6 +209,7 @@ export function WishListButton({ product, type }: { product: Product, type: "gri
           whileTap={{ scale: 0.93 }}
           transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
           onClick={handleWishlistToggle}
+          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           className={`w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300 will-change-transform ${wishlisted ? "border-red-400 bg-red-50 text-red-500" : "border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
             }`}
         >
@@ -231,6 +233,7 @@ export function WishListButton({ product, type }: { product: Product, type: "gri
           whileTap={{ scale: 0.93 }}
           transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
           onClick={handleWishlistToggle}
+          aria-label={`Remove ${product.name} from wishlist`}
           className="w-9 h-9 flex items-center justify-center border border-gray-200 rounded-xl text-gray-400 hover:text-red-500 hover:border-red-200 transition-all duration-300 will-change-transform"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -252,6 +255,7 @@ export function WishListButton({ product, type }: { product: Product, type: "gri
           whileTap={{ scale: 0.93 }}
           transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
           onClick={handleWishlistToggle}
+          aria-label={`Add ${product.name} to wishlist`}
           className={type === "grid" ? "px-4 py-2.5 text-white transition-colors duration-300 will-change-transform" : "p-2 rounded-full border border-gray-200 hover:border-ibd-navy hover:text-ibd-navy transition-all duration-300 will-change-transform"}
         >
           <HeartIcon className="w-4 h-4" />

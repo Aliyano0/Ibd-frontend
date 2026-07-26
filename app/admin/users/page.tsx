@@ -230,14 +230,14 @@ export default function AdminUsersPage() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${
+                  <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
                     user.role === "ADMIN"
                       ? "bg-amber-50 text-amber-700 border border-amber-200"
                       : "bg-blue-50 text-blue-700 border border-blue-200"
                   }`}>
                     {user.role}
                   </span>
-                  <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${
+                  <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
                     user.isActive
                       ? "bg-green-50 text-green-700 border border-green-200"
                       : "bg-red-50 text-red-600 border border-red-200"

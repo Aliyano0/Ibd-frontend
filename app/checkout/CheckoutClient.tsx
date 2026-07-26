@@ -550,7 +550,7 @@ export default function CheckoutClient() {
                   <div key={item.id} className="flex items-center gap-3">
                     <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-gray-50 shrink-0 ring-1 ring-gray-100">
                       <Image src={item.image} alt={item.name} fill className="object-cover" sizes="44px" />
-                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-ibd-navy text-white font-jaldi font-bold text-[0.55rem] rounded-full flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-full flex items-center justify-center">
                         {item.quantity}
                       </span>
                     </div>

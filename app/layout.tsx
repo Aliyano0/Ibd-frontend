@@ -16,6 +16,9 @@ const jacquesFrancois = Jacques_Francois({
   subsets: ["latin"],
   variable: "--font-jacques",
   display: "swap",
+  preload: true,
+  fallback: ['serif'],
+  adjustFontFallback: true,
 });
 
 const jacquesFrancoisShadow = Jacques_Francois_Shadow({
@@ -23,6 +26,8 @@ const jacquesFrancoisShadow = Jacques_Francois_Shadow({
   subsets: ["latin"],
   variable: "--font-jacques-shadow",
   display: "swap",
+  preload: false,
+  fallback: ['serif'],
 });
 
 const italianno = Italianno({
@@ -30,6 +35,9 @@ const italianno = Italianno({
   subsets: ["latin"],
   variable: "--font-italianno",
   display: "swap",
+  preload: true,
+  fallback: ['cursive'],
+  adjustFontFallback: true,
 });
 
 const jaldi = Jaldi({
@@ -37,6 +45,9 @@ const jaldi = Jaldi({
   subsets: ["latin"],
   variable: "--font-jaldi",
   display: "swap",
+  preload: true,
+  fallback: ['sans-serif'],
+  adjustFontFallback: true,
 });
 
 export const viewport: Viewport = {

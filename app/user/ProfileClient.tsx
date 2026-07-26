@@ -104,7 +104,7 @@ export default function ProfileClient() {
               <p className="font-jaldi text-white/60 text-sm">{profile.email}</p>
             </div>
             {profile.isAdmin && (
-              <span className="ml-auto font-jaldi font-bold text-[0.65rem] uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
+              <span className="ml-auto font-jaldi font-bold text-xs uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
                 Admin
               </span>
             )}
@@ -133,12 +133,12 @@ export default function ProfileClient() {
                   </svg>
                   {tab.label}
                   {tab.id === "wishlist" && wishlist.length > 0 && (
-                    <span className={`ml-auto text-[0.65rem] font-bold px-2 py-0.5 rounded-full ${activeTab === "wishlist" ? "bg-white/20 text-white" : "bg-ibd-navy/10 text-ibd-navy"}`}>
+                    <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${activeTab === "wishlist" ? "bg-white/20 text-white" : "bg-ibd-navy/10 text-ibd-navy"}`}>
                       {wishlist.length}
                     </span>
                   )}
                   {tab.id === "orders" && orders.length > 0 && (
-                    <span className={`ml-auto text-[0.65rem] font-bold px-2 py-0.5 rounded-full ${activeTab === "orders" ? "bg-white/20 text-white" : "bg-ibd-navy/10 text-ibd-navy"}`}>
+                    <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${activeTab === "orders" ? "bg-white/20 text-white" : "bg-ibd-navy/10 text-ibd-navy"}`}>
                       {orders.length}
                     </span>
                   )}
@@ -863,7 +863,7 @@ function OrderTracking({ order }: { order: Order }) {
                     {STAGE_LABELS[stage]}
                   </p>
                   {isActive && (
-                    <span className="font-jaldi font-bold text-[0.6rem] uppercase tracking-widest text-white bg-ibd-navy px-2 py-0.5 rounded-full leading-none">
+                    <span className="font-jaldi font-bold text-xs uppercase tracking-widest text-white bg-ibd-navy px-2 py-0.5 rounded-full leading-none">
                       Current
                     </span>
                   )}
@@ -913,7 +913,7 @@ function WishlistTab() {
             </Link>
             <div className="p-4 space-y-3">
               <div>
-                <p className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">
+                <p className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">
                   {item.categories && item.categories.length > 0
                     ? item.categories[0].category.name
                     : 'Uncategorized'}

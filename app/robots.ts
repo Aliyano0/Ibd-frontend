@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
           '/verify-email',
           '/forgot-password',
           '/reset-password',
+          '/cdn-cgi/',
+          '/_next/',
         ],
       },
       // Allow AI search bots for citation and search (but block training)

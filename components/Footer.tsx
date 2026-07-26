@@ -217,7 +217,7 @@ export default function Footer() {
               >
                 <Link
                   href={link.href}
-                  className="text-[0.8rem] text-gray-500 hover:text-ibd-navy transition-colors duration-300 relative group inline-block"
+                  className="text-sm text-gray-500 hover:text-ibd-navy transition-colors duration-300 relative group inline-block"
                 >
                   {link.label}
                   <motion.span
@@ -235,7 +235,7 @@ export default function Footer() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.6 }}
-            className="text-[0.8rem] text-gray-400 m-0"
+            className="text-sm text-gray-400 m-0"
           >
             © {new Date().getFullYear()} Iqbal Book Depot. All Rights Reserved.
           </motion.p>

@@ -51,53 +51,56 @@ export default function ProductSection({
   const checkScrollPosition = useCallback(() => {
     if (scrollContainerRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-      setCanScrollLeft(scrollLeft > 10);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+      const maxScroll = scrollWidth - clientWidth;
+      setCanScrollLeft(scrollLeft > 5);
+      setCanScrollRight(scrollLeft < maxScroll - 5);
     }
   }, []);
 
   useEffect(() => {
-    checkScrollPosition();
+    // Initial check after a short delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      checkScrollPosition();
+    }, 100);
+
     const handleResize = () => checkScrollPosition();
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [products, checkScrollPosition]);
 
   // Smooth scroll with custom easing
   const scroll = useCallback((direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
-      const scrollAmount = container.clientWidth * 0.75;
+
+      // Get actual card width from first rendered card
+      const firstCard = container.querySelector('div[class*="shrink-0"]') as HTMLElement;
+      const cardWidth = firstCard ? firstCard.offsetWidth : 280;
+      const gap = 16; // gap-4 = 16px
+
+      // Scroll by approximately 1.5 cards for smooth navigation
+      const scrollAmount = (cardWidth + gap) * 1.5;
+
       const targetScroll = direction === 'left'
-        ? container.scrollLeft - scrollAmount
-        : container.scrollLeft + scrollAmount;
+        ? Math.max(0, container.scrollLeft - scrollAmount)
+        : Math.min(container.scrollWidth - container.clientWidth, container.scrollLeft + scrollAmount);
 
-      // Smooth scroll with better easing
-      const startScroll = container.scrollLeft;
-      const distance = targetScroll - startScroll;
-      const duration = 600; // milliseconds
-      let startTime: number | null = null;
+      // Use native smooth scroll for better performance
+      container.scrollTo({
+        left: targetScroll,
+        behavior: 'smooth'
+      });
 
-      const easeOutCubic = (t: number): number => {
-        return 1 - Math.pow(1 - t, 3);
-      };
-
-      const animateScroll = (currentTime: number) => {
-        if (startTime === null) startTime = currentTime;
-        const timeElapsed = currentTime - startTime;
-        const progress = Math.min(timeElapsed / duration, 1);
-        const easedProgress = easeOutCubic(progress);
-
-        container.scrollLeft = startScroll + distance * easedProgress;
-
-        if (progress < 1) {
-          requestAnimationFrame(animateScroll);
-        }
-      };
-
-      requestAnimationFrame(animateScroll);
+      // Update button states after a short delay
+      setTimeout(() => {
+        checkScrollPosition();
+      }, 300);
     }
-  }, []);
+  }, [checkScrollPosition]);
 
   // Debounced scroll event handler
   const handleScroll = useCallback(() => {
@@ -260,7 +263,7 @@ export default function ProductSection({
               <div
                 ref={scrollContainerRef}
                 onScroll={handleScroll}
-                className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory will-change-scroll"
+                className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory will-change-scroll pb-2"
                 style={{
                   scrollbarWidth: 'none',
                   msOverflowStyle: 'none',
@@ -271,7 +274,7 @@ export default function ProductSection({
                 {products.map((product, index) => (
                   <div
                     key={product.id}
-                    className="shrink-0 w-[45%] sm:w-[30%] md:w-[31%] lg:w-[23%] xl:w-[18%] snap-start will-change-transform"
+                    className="shrink-0 snap-start will-change-transform"
                   >
                     <ProductCarouselCard product={product} index={index} />
                   </div>

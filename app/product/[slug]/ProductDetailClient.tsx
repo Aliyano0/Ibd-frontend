@@ -79,7 +79,7 @@ function ReviewCard({ review }: { review: Review }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-jaldi font-bold text-sm text-ibd-dark">{review.user.fullName}</span>
             {review.isVerifiedPurchase && (
-              <span className="inline-flex items-center gap-1 font-jaldi text-[0.62rem] text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 font-jaldi text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
@@ -193,7 +193,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                       return (
                         <span
                           key={badge}
-                          className={`${colorClass} text-white font-jaldi font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-[0.7rem]' : 'text-[0.65rem]'}`}
+                          className={`${colorClass} text-white font-jaldi font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-sm' : 'text-xs'}`}
                         >
                           {badge}
                         </span>
@@ -202,7 +202,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   </>
                 )}
                 {!product.inStock && (
-                  <span className="bg-gray-800 text-white font-jaldi font-bold text-[0.65rem] px-3 py-1 rounded-full uppercase tracking-wide">
+                  <span className="bg-gray-800 text-white font-jaldi font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wide">
                     Out of Stock
                   </span>
                 )}
@@ -213,7 +213,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
                 </svg>
-                <span className="font-jaldi text-[0.65rem] text-gray-500">Click to zoom</span>
+                <span className="font-jaldi text-xs text-gray-500">Click to zoom</span>
               </div>
             </div>
 
@@ -325,7 +325,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   <svg className="w-5 h-5 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                   </svg>
-                  <span className="font-jaldi text-[0.65rem] text-gray-500 uppercase tracking-wide leading-tight">{label}</span>
+                  <span className="font-jaldi text-xs text-gray-500 uppercase tracking-wide leading-tight">{label}</span>
                 </div>
               ))}
             </div>
@@ -493,11 +493,12 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <button
                   key={i}
                   onClick={(e) => { e.stopPropagation(); setActiveImage(i); }}
+                  aria-label={`View image ${i + 1} of ${allImages.length}`}
                   className={`relative w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${
                     activeImage === i ? "border-white" : "border-white/30 hover:border-white/60"
                   }`}
                 >
-                  <Image src={img} alt="" fill className="object-cover" sizes="48px" />
+                  <Image src={img} alt={`Product thumbnail ${i + 1}`} fill className="object-cover" sizes="48px" />
                 </button>
               ))}
             </div>

@@ -87,7 +87,7 @@ export default function AdminDashboardPage() {
             <p className={`font-jacquesShadow text-2xl sm:text-3xl ${stat.color} mb-1`}>
               {stat.value}
             </p>
-            <p className="font-jaldi text-[0.65rem] sm:text-xs uppercase tracking-widest text-gray-500">
+            <p className="font-jaldi text-xs sm:text-xs uppercase tracking-widest text-gray-500">
               {stat.label}
             </p>
           </motion.div>

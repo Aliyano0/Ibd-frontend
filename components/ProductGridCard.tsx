@@ -51,7 +51,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
                     delay: 0.1 + idx * 0.1,
                     ease: [0.34, 1.56, 0.64, 1]
                   }}
-                  className={`${colorClass} text-white font-jaldi font-bold text-[0.65rem] px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-[0.7rem]' : 'text-[0.65rem]'}`}
+                  className={`${colorClass} text-white font-jaldi font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm`}
                 >
                   {badge}
                 </motion.span>
@@ -114,18 +114,18 @@ export default function ProductGridCard({ product, index }: { product: Product; 
           {product.categories && product.categories.length > 0 ? (
             <>
               {product.categories.slice(0, 2).map((pc: any, idx: number) => (
-                <span key={pc.category.id} className="font-jaldi text-[0.5rem] sm:text-[0.7rem] text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
+                <span key={pc.category.id} className="font-jaldi text-xs sm:text-sm text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
                   {pc.category.name}{idx < Math.min(product.categories.length - 1, 1) && ','}
                 </span>
               ))}
               {product.categories.length > 2 && (
-                <span className="font-jaldi text-[0.7rem] text-gray-500 uppercase tracking-widest">
+                <span className="font-jaldi text-xs sm:text-sm text-gray-500 uppercase tracking-widest">
                   +{product.categories.length - 2}
                 </span>
               )}
             </>
           ) : (
-            <span className="font-jaldi text-[0.7rem] text-gray-400 uppercase tracking-widest">
+            <span className="font-jaldi text-xs sm:text-sm text-gray-400 uppercase tracking-widest">
               Uncategorized
             </span>
           )}
@@ -137,7 +137,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.1 }}
-            className="font-jaldi font-bold text-[0.95rem] text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300"
+            className="font-jaldi font-bold text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300"
           >
             {product.name}
           </motion.h3>
@@ -175,7 +175,7 @@ export default function ProductGridCard({ product, index }: { product: Product; 
                     delay: 0.25,
                     ease: [0.34, 1.56, 0.64, 1]
                   }}
-                  className="font-jaldi font-bold text-[0.65rem] text-red-600 bg-red-50 px-1.5 py-0.5 rounded"
+                  className="font-jaldi font-bold text-xs text-red-600 bg-red-50 px-1.5 py-0.5 rounded"
                 >
                   {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                 </motion.span>

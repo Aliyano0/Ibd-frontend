@@ -127,7 +127,7 @@ export default function Header() {
               <div className="relative">
                 <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
                 {isCartHydrated && totalCartItems > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-xs font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
                     {totalCartItems > 99 ? '99+' : totalCartItems}
                   </span>
                 )}
@@ -475,10 +475,12 @@ function SearchModal({ onClose, categories }: { onClose: () => void; categories:
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products, categories, tags…"
+            aria-label="Search products"
             className="flex-1 font-jaldi text-base text-ibd-dark placeholder:text-gray-400 bg-transparent border-none outline-none"
           />
           {query && (
             <button type="button" onClick={() => setQuery("")}
+              aria-label="Clear search"
               className="text-gray-400 hover:text-gray-600 transition-colors shrink-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -486,6 +488,7 @@ function SearchModal({ onClose, categories }: { onClose: () => void; categories:
             </button>
           )}
           <button type="button" onClick={onClose}
+            aria-label="Close search"
             className="font-jaldi text-sm text-gray-500 hover:text-ibd-dark transition-colors shrink-0">
             Cancel
           </button>

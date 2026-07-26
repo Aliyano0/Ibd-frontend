@@ -282,11 +282,11 @@ export default function AdminProductsPage() {
                     <div className="flex items-center gap-2">
                       <span className="font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</span>
                       {!product.isActive ? (
-                        <span className="inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                        <span className="inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
                           Deleted
                         </span>
                       ) : (
-                        <span className={`inline-block font-jaldi font-bold text-[0.65rem] px-2 py-0.5 rounded-full ${
+                        <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
                           product.stockQuantity > 0
                             ? "bg-green-50 text-green-700 border border-green-200"
                             : "bg-red-50 text-red-600 border border-red-200"

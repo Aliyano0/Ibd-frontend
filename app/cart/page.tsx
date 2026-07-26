@@ -276,7 +276,7 @@ function CartContent() {
                 ].map(({ icon, label }) => (
                   <div key={label} className="flex flex-col items-center gap-1 text-gray-400">
                     {icon}
-                    <span className="font-jaldi text-[0.6rem] uppercase tracking-wide">{label}</span>
+                    <span className="font-jaldi text-xs uppercase tracking-wide">{label}</span>
                   </div>
                 ))}
               </div>
@@ -310,7 +310,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           </Link>
         </div>
         <div className="flex-1 min-w-0">
-          <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
+          <span className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
           <Link href={`/product/${item.slug}`} target="_blank">
             <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
           </Link>
@@ -342,7 +342,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
             </Link>
           </div>
           <div className="min-w-0">
-            <span className="font-jaldi text-[0.65rem] text-ibd-navy uppercase tracking-widest">{item.category}</span>
+            <span className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
             <Link href={`/product/${item.slug}`} target="_blank">
               <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
             </Link>
