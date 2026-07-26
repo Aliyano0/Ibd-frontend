@@ -26,7 +26,7 @@ const SLIDES = [
   {
     id: 3,
     type: "banner" as const,
-    image: "/homepage/hero-section-image.jpg",
+    image: HERO_BG, // Use optimized Cloudinary image
     title: "New Collection",
     subtitle: "Discover our latest arrivals",
     ctaText: "Explore Now",
@@ -35,7 +35,7 @@ const SLIDES = [
   {
     id: 4,
     type: "banner" as const,
-    image: "/homepage/hero-section-image.jpg",
+    image: HERO_BG, // Use optimized Cloudinary image
     title: "Bulk Orders",
     subtitle: "Special discounts for wholesale purchases",
     ctaText: "Contact Us",
