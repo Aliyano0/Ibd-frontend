@@ -1,57 +1,16 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import type { FooterColumn } from "@/types";
-import { LocationIcon, MailIcon } from "@/components/SVGs";
-import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
 
-const FOOTER_COLUMNS: FooterColumn[] = [
-  {
-    title: "Shop",
-    links: [
-      { label: "All Products", href: "/products" },
-      { label: "Notebooks & Registers", href: "/products?category=Notebooks" },
-      { label: "Writing Instruments", href: "/products?category=Writing" },
-      { label: "Office Supplies", href: "/products?category=Office" },
-      { label: "Art Supplies", href: "/products?category=Art" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Us", href: "/about" },
-      { label: "Terms & Conditions", href: "/terms-and-conditions" },
-      { label: "Contact Us", href: "/about#contact" },
-    ],
-  },
-];
+// Dynamic imports for footer sections
+const FooterLinks = dynamic(() => import('./footer/FooterLinks'));
+const FooterContact = dynamic(() => import('./footer/FooterContact'));
 
 const BOTTOM_LINKS = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms-and-conditions" },
-];
-
-const SOCIAL_LINKS = [
-  {
-    label: "Facebook",
-    icon: FaFacebook,
-    hoverColor: "#1877F2",
-    link: "#",
-  },
-  {
-    label: "Instagram",
-    icon: FaInstagram,
-    hoverColor: "#E1306C",
-    link: "#",
-  },
-  {
-    label: "WhatsApp",
-    icon: FaWhatsapp,
-    hoverColor: "#25D366",
-    link: "#",
-  },
 ];
 
 export default function Footer() {
@@ -61,124 +20,10 @@ export default function Footer() {
         {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-[repeat(2,1fr)_1.5fr] gap-8 pb-10">
           {/* Link columns */}
-          {FOOTER_COLUMNS.map((col, colIndex) => (
-            <motion.div
-              key={col.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{
-                duration: 0.5,
-                delay: colIndex * 0.1,
-                ease: [0.25, 0.46, 0.45, 0.94]
-              }}
-            >
-              <h4 className="font-bold text-base text-ibd-dark mb-4">
-                {col.title}
-              </h4>
-              <ul className="list-none m-0 p-0 flex flex-col gap-2.5">
-                {col.links.map((link, linkIndex) => (
-                  <motion.li
-                    key={link.label}
-                    initial={{ opacity: 0, x: -10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.3,
-                      delay: colIndex * 0.1 + linkIndex * 0.05,
-                      ease: [0.25, 0.46, 0.45, 0.94]
-                    }}
-                  >
-                    <Link
-                      href={link.href}
-                      className="text-sm text-gray-500 hover:text-ibd-navy transition-colors duration-300 inline-block relative group"
-                    >
-                      {link.label}
-                      <motion.span
-                        className="absolute bottom-0 left-0 h-px bg-ibd-navy"
-                        initial={{ width: 0 }}
-                        whileHover={{ width: "100%" }}
-                        transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-                      />
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
+          <FooterLinks />
 
           {/* Contact + Social */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{
-              duration: 0.5,
-              delay: 0.4,
-              ease: [0.25, 0.46, 0.45, 0.94]
-            }}
-            className="col-span-1 md:col-span-1"
-          >
-            <h4 className="font-bold text-base text-ibd-dark mb-4">Contact Us</h4>
-
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: 0.5 }}
-              className="flex items-start gap-2.5 mb-3.5"
-            >
-              <LocationIcon />
-              <div className="text-sm text-gray-500 leading-normal">
-                <p className="m-0">Landhi 6, Karachi</p>
-                <p className="m-0">Sindh 75160, Pakistan</p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: 0.6 }}
-              className="flex items-start gap-2.5 mb-3.5"
-            >
-              <svg className="w-4.5 h-4.5 shrink-0 text-ibd-navy mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <a href="tel:+923332359864" className="text-sm text-gray-500 hover:text-ibd-navy transition-colors">
-                +92 333 2359864
-              </a>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: 0.7 }}
-              className="flex items-start gap-2.5 mb-5"
-            >
-              <MailIcon />
-              <a href="mailto:info@iqbalbookdepot.com" className="text-sm text-gray-500 hover:text-ibd-navy transition-colors">
-                info@iqbalbookdepot.com
-              </a>
-            </motion.div>
-
-            <h4 className="font-bold text-base text-ibd-dark mb-3">
-              Follow Us
-            </h4>
-            <div className="flex gap-3 flex-wrap">
-              {SOCIAL_LINKS.map(({ label, icon, link, hoverColor }, index) => (
-                <SocialIcon
-                  key={label}
-                  label={label}
-                  icon={icon}
-                  link={link}
-                  hoverColor={hoverColor}
-                  index={index}
-                />
-              ))}
-            </div>
-          </motion.div>
+          <FooterContact />
         </div>
 
         {/* Divider */}
@@ -242,46 +87,5 @@ export default function Footer() {
         </motion.div>
       </div>
     </footer>
-  );
-}
-
-function SocialIcon({ label, icon: Icon, link, hoverColor, index }: {
-  label: string;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-  link: string;
-  hoverColor: string;
-  index: number;
-}) {
-  const [isHovered, setIsHovered] = React.useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.3,
-        delay: 0.8 + index * 0.1,
-        ease: [0.34, 1.56, 0.64, 1]
-      }}
-    >
-      <Link
-        href={link}
-        aria-label={label}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="block w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300"
-        style={{
-          borderColor: isHovered ? hoverColor : undefined,
-        }}
-      >
-        <Icon
-          className="w-4 h-4 transition-colors duration-300"
-          style={{
-            color: isHovered ? hoverColor : "#6B7280"
-          }}
-        />
-      </Link>
-    </motion.div>
   );
 }
