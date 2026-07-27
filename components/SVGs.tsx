@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 // ─── Inline SVG Icons ─────────────────────────────────────────
 const ic = (d: string) =>
   function Icon({ className }: { className?: string }) {
@@ -23,7 +25,7 @@ const ChevronRightIcon = ic("M9 18l6-6-6-6");
 
 
 // ── Star display ───────────────────────────────────────────────
-function StarRow({ rating, size = "md" }: { rating: number; size?: "sm" | "md" | "lg" }) {
+const StarRow = memo(function StarRow({ rating, size = "md" }: { rating: number; size?: "sm" | "md" | "lg" }) {
   const sz = size === "sm" ? "w-3 h-3" : size === "lg" ? "w-5 h-5" : "w-3.5 h-3.5";
   return (
     <div className="flex items-center gap-0.5">
@@ -39,7 +41,7 @@ function StarRow({ rating, size = "md" }: { rating: number; size?: "sm" | "md" |
       ))}
     </div>
   );
-}
+}, (prev, next) => prev.rating === next.rating && prev.size === next.size);
 
 
 function GridIcon({ className }: { className?: string }) {
