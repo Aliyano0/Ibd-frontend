@@ -2,11 +2,12 @@
 import Image from "next/image";
 import { usePathname } from 'next/navigation'
 import {motion, AnimatePresence} from "motion/react";
+import { memo } from "react";
 
 const HERO_PEN =
   "/homepage/hero-pen.png";
 
-const HeroPen =()=>{
+const HeroPen = memo(function HeroPen(){
   const pathname = usePathname();
 return(
       <AnimatePresence key={pathname} mode="wait" initial={true} >
@@ -27,6 +28,6 @@ return(
                 />  
           </motion.div>
         </AnimatePresence>
-)};
+)});
 
 export default HeroPen;

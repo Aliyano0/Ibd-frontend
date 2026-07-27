@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
+import { memo } from "react";
 
-export default function Toast({ message, show }: { message: string; show: boolean }) {
+export default memo(function Toast({ message, show }: { message: string; show: boolean }) {
   return (
     <AnimatePresence>
       {show && (
@@ -66,4 +67,4 @@ export default function Toast({ message, show }: { message: string; show: boolea
       )}
     </AnimatePresence>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { addToCart } from "@/app/actions/cart";
@@ -6,7 +6,7 @@ import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import { motion } from "motion/react";
 
-export function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
+export const AddToCartButton = memo(function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
   const { addItem } = useCartStore();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -110,9 +110,14 @@ export function AddToCartButton({ product, type, quantity = 1 }: { product: Prod
       </>
     );
   }
-}
+}, (prev, next) => {
+  return prev.product.id === next.product.id &&
+         prev.product.inStock === next.product.inStock &&
+         prev.type === next.type &&
+         prev.quantity === next.quantity;
+});
 
-export function QuickAddButton({ product }: { product: Product }) {
+export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
   const { addItem } = useCartStore();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -174,9 +179,9 @@ export function QuickAddButton({ product }: { product: Product }) {
       <Toast message={toastMsg} show={showToast} />
     </>
   )
-}
+}, (prev, next) => prev.product.id === next.product.id && prev.product.inStock === next.product.inStock);
 
-export function WishListButton({ product, type }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist" }) {
+export const WishListButton = memo(function WishListButton({ product, type }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist" }) {
   const { addToWishlist, removeFromWishlist, wishlist } = useCartStore();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -264,4 +269,4 @@ export function WishListButton({ product, type }: { product: Product, type: "gri
       </>
     )
   }
-}
+}, (prev, next) => prev.product.id === next.product.id && prev.type === next.type);
