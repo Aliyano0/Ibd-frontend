@@ -8,63 +8,18 @@ import { fadeUp } from "@/lib/animationVariants";
 import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types/api";
 import { StarRow } from "@/components/SVGs";
-
-// Animation variants hoisted to module level to prevent recreation on every render
-const cardHoverVariant = {
-  y: -8,
-  transition: {
-    duration: 0.3,
-    ease: [0.34, 1.56, 0.64, 1]
-  }
-};
-
-const badgeInitial = { opacity: 0, x: -10 };
-const badgeAnimate = { opacity: 1, x: 0 };
-
-const outOfStockVariant = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.3 }
-};
-
-const hoverActionsTransition = {
-  duration: 0.4,
-  ease: [0.25, 0.46, 0.45, 0.94]
-};
-
-const categoryVariant = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.3, delay: 0.05 }
-};
-
-const nameVariant = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.3, delay: 0.1 }
-};
-
-const ratingsVariant = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.3, delay: 0.15 }
-};
-
-const priceVariant = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 0.3, delay: 0.2 }
-};
-
-const discountVariant = {
-  initial: { scale: 0.8, opacity: 0 },
-  animate: { scale: 1, opacity: 1 },
-  transition: {
-    duration: 0.4,
-    delay: 0.25,
-    ease: [0.34, 1.56, 0.64, 1]
-  }
-};
+import {
+  cardHoverVariant,
+  badgeInitial,
+  badgeAnimate,
+  outOfStockVariant,
+  hoverActionsTransition,
+  categoryVariant,
+  nameVariant,
+  ratingsVariant,
+  priceVariant,
+  discountVariant
+} from "@/lib/productCardAnimations";
 
 export default memo(function ProductCarouselCard({ product, index }: { product: Product; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
