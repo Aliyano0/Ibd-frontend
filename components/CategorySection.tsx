@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { getCategories } from "@/app/actions/products";
 import type { Category } from "@/types/api";
 
-const IMG_CAT = "/homepage/btight-stationery-watercolour-around-blank-frame.jpg";
+const IMG_CAT = "https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/category-section-optimized.jpg";
 
 export default function CategorySection() {
   const [categories, setCategories] = useState<Category[]>([]);
