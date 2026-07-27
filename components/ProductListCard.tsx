@@ -7,9 +7,9 @@ import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types/api";
 import { fadeUp } from "@/lib/animationVariants";
 import { StarRow } from "@/components/SVGs";
-import { useState } from "react";
+import { useState, memo } from "react";
 
-export default function ProductListCard({ product, index }: { product: Product; index: number }) {
+export default memo(function ProductListCard({ product, index }: { product: Product; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -174,4 +174,13 @@ export default function ProductListCard({ product, index }: { product: Product; 
       </div>
     </motion.article>
   );
-}
+}, (prevProps, nextProps) => {
+  // Custom comparison for shallow equality
+  return (
+    prevProps.product.id === nextProps.product.id &&
+    prevProps.product.price === nextProps.product.price &&
+    prevProps.product.inStock === nextProps.product.inStock &&
+    prevProps.product.images === nextProps.product.images &&
+    prevProps.index === nextProps.index
+  );
+});
