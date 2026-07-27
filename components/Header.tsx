@@ -1,17 +1,23 @@
 "use client";
 
-import { useState, Suspense, useRef, useEffect } from "react";
+import { useState, Suspense, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import dynamic from "next/dynamic";
 import type { NavLink } from "@/types";
-import { getProducts, getCategories } from "@/app/actions/products";
-import type { Product, Category } from "@/types/api";
+import { getCategories } from "@/app/actions/products";
+import type { Category } from "@/types/api";
 import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
 import { ImWhatsapp } from "react-icons/im";
 import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
+
+// Dynamic imports for non-critical components
+const SearchModal = dynamic(() => import('./header/SearchModal'), { ssr: false });
+const MobileMenu = dynamic(() => import('./header/MobileMenu'), { ssr: false });
+const CategoryBar = dynamic(() => import('./header/CategoryBar'));
 
 const NAV_LINKS: NavLink[] = [
   { label: "Home",     href: "/" },
@@ -218,142 +224,15 @@ export default function Header() {
         {/* Mobile Side Drawer Menu */}
         <AnimatePresence>
           {menuOpen && (
-            <>
-              {/* Backdrop */}
-              <motion.div
-                key="drawer-backdrop"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                onClick={() => setMenuOpen(false)}
-                className="fixed inset-0 bg-black/50 z-40 md:hidden"
-              />
-
-              {/* Drawer */}
-              <motion.div
-                key="drawer-menu"
-                initial={{ x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ duration: 0.3, ease: "easeInOut" as const }}
-                className="fixed top-0 left-0 bottom-0 w-[85vw] max-w-[320px] bg-white z-50 md:hidden shadow-2xl flex flex-col"
-              >
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between px-6 h-16 border-b border-gray-100 shrink-0">
-                  <Link
-                    href="/"
-                    className="flex items-center"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <Image
-                      src="/ibd-logo-main.png"
-                      alt="Iqbal Book Depot"
-                      width={140}
-                      height={60}
-                      className="object-contain"
-                    />
-                  </Link>
-                  <button
-                    onClick={() => setMenuOpen(false)}
-                    aria-label="Close menu"
-                    className="p-2 text-ibd-dark hover:text-ibd-navy transition-colors"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* Navigation Links - Top Section */}
-                <div className="flex-1 overflow-y-auto px-6 py-6">
-                  <nav className="flex flex-col gap-1">
-                    {NAV_LINKS.map((link) => (
-                      <Link
-                        key={link.label}
-                        href={link.href}
-                        className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
-                          isNavActive(link.href)
-                            ? "text-ibd-navy font-bold bg-ibd-cream"
-                            : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
-                        }`}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-
-                    {/* Orders link - only show for logged-in users */}
-                    {isLoggedIn && (
-                      <Link
-                        href="/user"
-                        className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
-                          isNavActive("/user")
-                            ? "text-ibd-navy font-bold bg-ibd-cream"
-                            : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
-                        }`}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        Orders
-                      </Link>
-                    )}
-                  </nav>
-                </div>
-
-                {/* Account Section - Bottom */}
-                <div className="px-6 py-6 border-t border-gray-100 shrink-0">
-                  <div className="flex flex-col gap-3">
-                    <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">My Account</p>
-
-                    {isLoading ? (
-                      <div className="w-full h-12 bg-gray-100 rounded-xl animate-pulse" />
-                    ) : isLoggedIn ? (
-                      <>
-                        <Link
-                          href="/user"
-                          className="flex items-center gap-3 py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
-                          onClick={() => setMenuOpen(false)}
-                        >
-                          <ProfileIcon fill="#1a1a2e" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-jacques font-bold text-sm text-ibd-dark truncate">
-                              {session?.user?.name || session?.user?.email || 'My Profile'}
-                            </p>
-                            <p className="font-jaldi text-xs text-gray-500">View profile</p>
-                          </div>
-                        </Link>
-                        <button
-                          onClick={() => {
-                            setMenuOpen(false);
-                            signOut({ callbackUrl: '/' });
-                          }}
-                          className="w-full font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
-                        >
-                          Logout
-                        </button>
-                      </>
-                    ) : (
-                      <div className="flex flex-col gap-2">
-                        <Link
-                          href="/login"
-                          onClick={() => setMenuOpen(false)}
-                          className="w-full text-center font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy transition-all"
-                        >
-                          Login
-                        </Link>
-                        <Link
-                          href="/register"
-                          onClick={() => setMenuOpen(false)}
-                          className="w-full text-center font-jacques text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
-                        >
-                          Sign Up
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            </>
+            <MobileMenu
+              isOpen={menuOpen}
+              onClose={() => setMenuOpen(false)}
+              navLinks={NAV_LINKS}
+              pathname={pathname}
+              session={session}
+              isLoggedIn={isLoggedIn}
+              isLoading={isLoading}
+            />
           )}
         </AnimatePresence>
       </div>
@@ -378,245 +257,11 @@ export default function Header() {
         {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} categories={categories} />}
       </AnimatePresence>
 
-
       <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label="Whatsapp Button">
           <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block  fixed sm:w-45 sm:h-12 bottom-4 right-4 z-50"/>
           <ImWhatsapp fill="white" className="block bg-[#25D366] p-2 h-10 w-10 sm:hidden rounded-full fixed bottom-4 right-4 z-50"/>
       </a>
     </header>
-
-
-  );
-}
-
-// ── Search Modal ───────────────────────────────────────────────
-function SearchModal({ onClose, categories }: { onClose: () => void; categories: Category[] }) {
-  const [query, setQuery]   = useState("");
-  const [results, setResults] = useState<Product[]>([]);
-  const [searching, setSearching] = useState(false);
-  const inputRef            = useRef<HTMLInputElement>(null);
-  const router              = useRouter();
-
-  // Autofocus on open
-  useEffect(() => {
-    const t = setTimeout(() => inputRef.current?.focus(), 50);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
-  // Debounced search
-  useEffect(() => {
-    if (query.trim().length <= 1) {
-      setResults([]);
-      return;
-    }
-
-    setSearching(true);
-    const timeoutId = setTimeout(async () => {
-      try {
-        const response = await getProducts({ search: query.trim(), limit: 6 });
-        if (response.success && response.data) {
-          setResults(response.data.products);
-        }
-      } catch (error) {
-        console.error('Search failed:', error);
-        setResults([]);
-      } finally {
-        setSearching(false);
-      }
-    }, 300); // 300ms debounce
-
-    return () => clearTimeout(timeoutId);
-  }, [query]);
-
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-    router.push(`/products?search=${encodeURIComponent(query.trim())}`);
-    onClose();
-  };
-
-  const handleResultClick = () => onClose();
-
-  return (
-    <>
-      {/* Backdrop */}
-      <motion.div
-        key="search-backdrop"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        onClick={onClose}
-        className="fixed inset-0 bg-black/40 z-50"
-      />
-
-      {/* Panel */}
-      <motion.div
-        key="search-panel"
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -16 }}
-        transition={{ duration: 0.22, ease: "easeOut" as const }}
-        className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl"
-      >
-        {/* Search input row */}
-        <form onSubmit={handleSubmit} className="max-w-300 mx-auto px-6 h-16 flex items-center gap-4">
-          <SearchIcon className="w-5 h-5 text-gray-400 shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products, categories, tags…"
-            aria-label="Search products"
-            className="flex-1 font-jaldi text-base text-ibd-dark placeholder:text-gray-400 bg-transparent border-none outline-none"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")}
-              aria-label="Clear search"
-              className="text-gray-400 hover:text-gray-600 transition-colors shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          )}
-          <button type="button" onClick={onClose}
-            aria-label="Close search"
-            className="font-jaldi text-sm text-gray-500 hover:text-ibd-dark transition-colors shrink-0">
-            Cancel
-          </button>
-        </form>
-
-        {/* Results dropdown */}
-        <AnimatePresence>
-          {(results.length > 0 || query.trim().length > 1) && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.18 }}
-              className="border-t border-gray-100 overflow-hidden max-h-105 overflow-y-auto"
-            >
-              <div className="max-w-300 mx-auto px-6 py-3">
-                {results.length > 0 ? (
-                  <>
-                    <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest mb-3">
-                      {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
-                    </p>
-                    <div className="space-y-1">
-                      {results.map((product) => (
-                        <Link
-                          key={product.id}
-                          href={`/product/${product.slug}`}
-                          onClick={handleResultClick}
-                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-ibd-cream transition-colors group"
-                        >
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={product.images?.[0]?.url || '/placeholder-product.jpg'}
-                              alt={product.images?.[0]?.altText || product.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-jaldi font-bold text-sm text-ibd-dark group-hover:text-ibd-navy transition-colors truncate">
-                              {product.name}
-                            </p>
-                            <p className="font-jaldi text-xs text-gray-400">
-                              {typeof product.categories[0].category.name === 'string' ? product.categories[0].category.name : product.categories[0]?.category?.name || 'Uncategorized'}
-                            </p>
-                          </div>
-                          <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">Rs. {product.price}</p>
-                        </Link>
-                      ))}
-                    </div>
-                    {/* View all results link */}
-                    <Link
-                      href={`/products?search=${encodeURIComponent(query.trim())}`}
-                      onClick={handleResultClick}
-                      className="flex items-center justify-center gap-2 mt-3 py-2.5 font-jaldi font-bold text-sm text-ibd-navy border border-ibd-navy/20 rounded-xl hover:bg-ibd-navy hover:text-white transition-all"
-                    >
-                      View all results for &ldquo;{query}&rdquo;
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                      </svg>
-                    </Link>
-                  </>
-                ) : (
-                  <div className="py-8 text-center">
-                    <p className="font-jaldi text-sm text-gray-400">
-                      No results found for &ldquo;{query}&rdquo;
-                    </p>
-                    <p className="font-jaldi text-xs text-gray-300 mt-1">Try a different keyword or browse by category.</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Empty state — quick links */}
-        {query.trim().length <= 1 && (
-          <div className="border-t border-gray-100 max-w-300 mx-auto px-6 py-4">
-            <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest mb-3">Browse Categories</p>
-            <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/products?category=${encodeURIComponent(cat.name)}`}
-                  onClick={handleResultClick}
-                  className="font-jaldi font-bold text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-ibd-navy hover:text-white transition-all"
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </motion.div>
-    </>
-  );
-}
-
-// ── Category Bar ───────────────────────────────────────────────
-function CategoryBar({ categories }: { categories: Category[] }) {
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const activeCategory = searchParams.get("category");
-
-  const isActive = (categoryName: string) => {
-    return pathname === "/products" && activeCategory === categoryName;
-  };
-
-  return (
-    <>
-      {categories.map((cat) => (
-        <Link
-          key={cat.id}
-          href={`/products?category=${encodeURIComponent(cat.name)}`}
-          className={`font-jacques text-xs whitespace-nowrap transition-colors duration-200 relative py-2 ${
-            isActive(cat.name) ? "text-white" : "text-white/75 hover:text-white"
-          }`}
-        >
-          {cat.name}
-          <motion.span
-            layoutId="cat-underline"
-            className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-full"
-            initial={false}
-            animate={{ opacity: isActive(cat.name) ? 1 : 0 }}
-            transition={{ duration: 0.2 }}
-          />
-        </Link>
-      ))}
-    </>
   );
 }
 
