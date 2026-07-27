@@ -9,6 +9,63 @@ import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Bu
 import type { Product } from "@/types/api";
 import { StarRow } from "@/components/SVGs";
 
+// Animation variants hoisted to module level to prevent recreation on every render
+const cardHoverVariant = {
+  y: -8,
+  transition: {
+    duration: 0.3,
+    ease: [0.34, 1.56, 0.64, 1]
+  }
+};
+
+const badgeInitial = { opacity: 0, x: -10 };
+const badgeAnimate = { opacity: 1, x: 0 };
+
+const outOfStockVariant = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.3 }
+};
+
+const hoverActionsTransition = {
+  duration: 0.4,
+  ease: [0.25, 0.46, 0.45, 0.94]
+};
+
+const categoryVariant = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.3, delay: 0.05 }
+};
+
+const nameVariant = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.3, delay: 0.1 }
+};
+
+const ratingsVariant = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.3, delay: 0.15 }
+};
+
+const priceVariant = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 0.3, delay: 0.2 }
+};
+
+const discountVariant = {
+  initial: { scale: 0.8, opacity: 0 },
+  animate: { scale: 1, opacity: 1 },
+  transition: {
+    duration: 0.4,
+    delay: 0.25,
+    ease: [0.34, 1.56, 0.64, 1]
+  }
+};
+
 export default memo(function ProductCarouselCard({ product, index }: { product: Product; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -17,13 +74,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
       variants={fadeUp}
       custom={index}
       layout
-      whileHover={{
-        y: -8,
-        transition: {
-          duration: 0.3,
-          ease: [0.34, 1.56, 0.64, 1]
-        }
-      }}
+      whileHover={cardHoverVariant}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="group bg-white rounded-xl lg:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform w-65 min-[400px]:w-70 sm:w-75 md:w-full isolate"
@@ -44,8 +95,8 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
               return (
                 <motion.span
                   key={badge}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={badgeInitial}
+                  animate={badgeAnimate}
                   transition={{
                     duration: 0.4,
                     delay: 0.1 + idx * 0.1,
@@ -63,9 +114,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
         {/* Out of Stock Overlay */}
         {!product.inStock && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
+            {...outOfStockVariant}
             className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center"
           >
             <span className="bg-gray-800 text-white font-jaldi text-[10px] sm:text-xs md:text-sm px-2 sm:px-2.5 md:px-3 py-0.5 sm:py-0.5 md:py-1 rounded-full uppercase tracking-wide">
@@ -92,10 +141,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
             y: isHovered ? 0 : '100%',
             opacity: isHovered ? 1 : 0
           }}
-          transition={{
-            duration: 0.4,
-            ease: [0.25, 0.46, 0.45, 0.94]
-          }}
+          transition={hoverActionsTransition}
           className="absolute bottom-0 inset-x-0 bg-ibd-navy/90 backdrop-blur-sm flex"
         >
           <QuickAddButton product={product} />
@@ -106,9 +152,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
       <div className="p-2.5 sm:p-3 md:p-3.5 lg:p-4 flex flex-col gap-0.5 sm:gap-1 md:gap-1.5 flex-1">
         {/* Categories */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.05 }}
+          {...categoryVariant}
           className="flex items-center gap-1 flex-wrap"
         >
           {product.categories && product.categories.length > 0 ? (
@@ -132,9 +176,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
         {/* Product Name */}
         <Link href={`/product/${product.slug}`}>
           <motion.h3
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
+            {...nameVariant}
             className="font-jaldi font-bold text-xs sm:text-sm md:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
           >
             {product.name}
@@ -143,9 +185,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
 
         {/* Ratings */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
+          {...ratingsVariant}
           className="flex items-center gap-0.5 sm:gap-1 md:gap-1.5 mt-0.5"
         >
           <StarRow rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(String(product.averageRating || '0'))} size="sm" />
@@ -154,9 +194,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
 
         {/* Price and Add to Cart */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
+          {...priceVariant}
           className="flex items-center justify-between mt-auto pt-1 sm:pt-1.5 md:pt-2"
         >
           <div className="flex flex-col gap-0.5">
@@ -166,13 +204,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
                   Rs. {product.originalPrice}
                 </span>
                 <motion.span
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.25,
-                    ease: [0.34, 1.56, 0.64, 1]
-                  }}
+                  {...discountVariant}
                   className="font-jaldi font-bold text-[8px] sm:text-[9px] md:text-xs text-red-600 bg-red-50 px-1 sm:px-1.5 py-0.5 rounded"
                 >
                   {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
