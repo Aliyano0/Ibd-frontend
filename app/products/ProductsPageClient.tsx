@@ -1,7 +1,7 @@
 "use client";
 import ProductGridCard from "@/components/ProductGridCard";
 import ProductListCard from "@/components/ProductListCard";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
@@ -103,8 +103,8 @@ export default function ProductsPageClient() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [setPage]);
 
-  // Generate dynamic page title based on active filters
-  const pageTitle = (() => {
+  // Generate dynamic page title based on active filters (memoized)
+  const pageTitle = useMemo(() => {
     const activeCategory = categories.find(c => filters.categories.includes(c.id));
 
     if (filters.search) {
@@ -119,14 +119,14 @@ export default function ProductsPageClient() {
     }
 
     return "All Products";
-  })();
+  }, [categories, filters.categories, filters.search]);
 
-  const breadcrumbText = (() => {
+  const breadcrumbText = useMemo(() => {
     const activeCategory = categories.find(c => filters.categories.includes(c.id));
     if (activeCategory) return activeCategory.name;
     if (filters.search) return "Search";
     return "Products";
-  })();
+  }, [categories, filters.categories, filters.search]);
 
   return (
     <div className="min-h-screen bg-ibd-cream">
@@ -573,10 +573,12 @@ function FilterBlock({ title, children }: { title: string; children: React.React
 
 // ─── Pagination ───────────────────────────────────────────────
 function Pagination({ page, totalPages, onPageChange }: { page: number; totalPages: number; onPageChange: (p: number) => void }) {
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
-  const visible = pages.filter(
-    (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1
-  );
+  const visible = useMemo(() => {
+    const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+    return pages.filter(
+      (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1
+    );
+  }, [page, totalPages]);
 
   return (
     <div className="flex items-center justify-center gap-2 mt-10">

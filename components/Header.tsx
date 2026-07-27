@@ -379,7 +379,7 @@ export default function Header() {
       </AnimatePresence>
 
 
-      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label="Whatsapp Button">
           <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block  fixed sm:w-45 sm:h-12 bottom-4 right-4 z-50"/>
           <ImWhatsapp fill="white" className="block bg-[#25D366] p-2 h-10 w-10 sm:hidden rounded-full fixed bottom-4 right-4 z-50"/>
       </a>

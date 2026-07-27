@@ -161,7 +161,7 @@ export default function CategorySection() {
                         duration: 0.6,
                         ease: "easeInOut"
                       }}
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none"
+                      className="absolute inset-0 bg-linear-to-r from-transparent via-white to-transparent pointer-events-none"
                       style={{ transform: 'skewX(-20deg)' }}
                     />
                   </motion.div>

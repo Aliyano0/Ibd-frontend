@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -9,7 +9,7 @@ import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Bu
 import type { Product } from "@/types/api";
 import { StarRow } from "@/components/SVGs";
 
-export default function ProductCarouselCard({ product, index }: { product: Product; index: number }) {
+export default memo(function ProductCarouselCard({ product, index }: { product: Product; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -188,4 +188,13 @@ export default function ProductCarouselCard({ product, index }: { product: Produ
       </div>
     </motion.article>
   );
-}
+}, (prevProps, nextProps) => {
+  // Custom comparison for shallow equality
+  return (
+    prevProps.product.id === nextProps.product.id &&
+    prevProps.product.price === nextProps.product.price &&
+    prevProps.product.inStock === nextProps.product.inStock &&
+    prevProps.product.images === nextProps.product.images &&
+    prevProps.index === nextProps.index
+  );
+});
