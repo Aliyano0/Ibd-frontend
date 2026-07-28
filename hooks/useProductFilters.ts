@@ -19,6 +19,7 @@ export function useProductFilters(categories: Category[]) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [debouncedPriceRange, setDebouncedPriceRange] = useState<[number, number]>([0, PRICE_MAX]);
 
   // Sync URL params to filters (only on mount or when categories change)
   useEffect(() => {
@@ -39,6 +40,7 @@ export function useProductFilters(categories: Category[]) {
       search: search || '',
     }));
     setDebouncedSearch(search || '');
+    setDebouncedPriceRange([0, PRICE_MAX]);
     setPage(1);
   }, [searchParams, categories]);
 
@@ -51,6 +53,16 @@ export function useProductFilters(categories: Category[]) {
 
     return () => clearTimeout(timer);
   }, [filters.search]);
+
+  // Debounce price range changes (300ms delay)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPriceRange(filters.priceRange);
+      setPage(1);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [filters.priceRange]);
 
   // Build API query params (memoized)
   const apiParams = useMemo(() => {
@@ -66,17 +78,17 @@ export function useProductFilters(categories: Category[]) {
       params.categoryId = filters.categories[0];
     }
 
-    // Price range: only send if different from default
+    // Price range: only send if different from default (use debounced value)
     const isPriceFiltered =
-      filters.priceRange[0] > 0 ||
-      filters.priceRange[1] < PRICE_MAX;
+      debouncedPriceRange[0] > 0 ||
+      debouncedPriceRange[1] < PRICE_MAX;
 
     if (isPriceFiltered) {
-      if (filters.priceRange[0] > 0) {
-        params.minPrice = filters.priceRange[0];
+      if (debouncedPriceRange[0] > 0) {
+        params.minPrice = debouncedPriceRange[0];
       }
-      if (filters.priceRange[1] < PRICE_MAX) {
-        params.maxPrice = filters.priceRange[1];
+      if (debouncedPriceRange[1] < PRICE_MAX) {
+        params.maxPrice = debouncedPriceRange[1];
       }
     }
 
@@ -96,7 +108,7 @@ export function useProductFilters(categories: Category[]) {
     }
 
     return params;
-  }, [filters, debouncedSearch, page]);
+  }, [filters, debouncedSearch, debouncedPriceRange, page]);
 
   // Update single filter value
   const updateFilter = useCallback(
@@ -125,6 +137,7 @@ export function useProductFilters(categories: Category[]) {
   const resetFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS);
     setDebouncedSearch('');
+    setDebouncedPriceRange([0, PRICE_MAX]);
     setPage(1);
   }, []);
 
