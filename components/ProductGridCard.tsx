@@ -118,13 +118,13 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
                 </span>
               ))}
               {product.categories.length > 2 && (
-                <span className="font-jaldi text-xs sm:text-sm text-gray-500 uppercase tracking-widest">
+                <span className="font-jaldi text-xs text-gray-500 uppercase tracking-widest">
                   +{product.categories.length - 2}
                 </span>
               )}
             </>
           ) : (
-            <span className="font-jaldi text-xs sm:text-sm text-gray-400 uppercase tracking-widest">
+            <span className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">
               Uncategorized
             </span>
           )}

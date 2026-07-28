@@ -132,7 +132,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
         <Link href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
-            className="font-jaldi font-bold text-xs sm:text-sm md:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
+            className="font-jaldi font-bold text-sm md:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
           >
             {product.name}
           </motion.h3>
