@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           '/forgot-password',
           '/reset-password',
           '/cdn-cgi/',
-          '/_next/',
+          // /_next/ removed - crawlers need these assets to render JavaScript-based pages
         ],
       },
       // Allow AI search bots for citation and search (but block training)
