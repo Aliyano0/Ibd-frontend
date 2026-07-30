@@ -10,8 +10,9 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Remove static params generation since products are dynamic from database
-export const dynamic = 'force-dynamic';
+// Use ISR: Pages are pre-rendered and revalidated every hour
+// This gives Googlebot fast, pre-rendered HTML while keeping content fresh
+export const revalidate = 3600; // Revalidate every 1 hour
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

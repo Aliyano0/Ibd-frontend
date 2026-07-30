@@ -2,31 +2,58 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import ProductsPageClient from "./ProductsPageClient";
 
-export const metadata: Metadata = {
-  title: "Shop All Products — Premium Stationery & Office Supplies",
-  description:
-    "Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Fast delivery nationwide.",
-  keywords: [
-    "stationery products",
-    "office supplies Pakistan",
-    "notebooks",
-    "pens",
-    "art supplies",
-    "school supplies",
-    "student essentials",
-    "business stationery"
-  ],
-  alternates: {
-    canonical: "/products"
-  },
-  openGraph: {
-    title: "Shop All Products — Iqbal Book Depot",
-    description: "Browse our full collection of handmade notebooks, premium pens, and stationery supplies.",
-    url: "https://iqbalbookdepot.com/products"
-  }
+type Props = {
+  searchParams: Promise<{ category?: string; search?: string }>;
 };
 
-export default function ProductsPage() {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const params = await searchParams;
+
+  // Build canonical URL - normalize category names to lowercase to prevent duplicates
+  let canonicalPath = '/products';
+  if (params.category) {
+    // Normalize to lowercase to handle case-sensitivity duplicates
+    const normalizedCategory = params.category.toLowerCase();
+    canonicalPath = `/products?category=${encodeURIComponent(normalizedCategory)}`;
+  }
+
+  // Category-specific metadata
+  const categoryTitle = params.category
+    ? `${params.category} - Stationery Products`
+    : 'Shop All Products — Premium Stationery & Office Supplies';
+
+  const categoryDescription = params.category
+    ? `Browse our ${params.category} collection. Quality stationery and office supplies in Pakistan.`
+    : 'Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Fast delivery nationwide.';
+
+  return {
+    title: categoryTitle,
+    description: categoryDescription,
+    keywords: [
+      "stationery products",
+      "office supplies Pakistan",
+      "notebooks",
+      "pens",
+      "art supplies",
+      "school supplies",
+      "student essentials",
+      "business stationery",
+      ...(params.category ? [params.category, `${params.category} Pakistan`] : [])
+    ],
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: params.category
+        ? `${params.category} — Iqbal Book Depot`
+        : "Shop All Products — Iqbal Book Depot",
+      description: categoryDescription,
+      url: `https://iqbalbookdepot.com${canonicalPath}`
+    }
+  };
+}
+
+export default function ProductsPage({ searchParams }: Props) {
   return (
     <>
       {/*

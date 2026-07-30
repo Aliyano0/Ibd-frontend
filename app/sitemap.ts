@@ -43,11 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let categoryPages: MetadataRoute.Sitemap = [];
 
   try {
-    // Fetch all products with timeout
+    // Fetch all products with timeout (increased to 30s for reliability)
     const productsResponse = await Promise.race([
-      getProducts({ limit: 1000 }),
+      getProducts({ limit: 5000 }), // Increased from 1000 to support larger product catalogs
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Products fetch timeout')), 5000)
+        setTimeout(() => reject(new Error('Products fetch timeout')), 30000) // Increased from 5s to 30s
       )
     ]) as Awaited<ReturnType<typeof getProducts>>;
 
@@ -65,17 +65,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
         images: product.images?.[0]?.url ? [`${product.images[0].url}`] : [],
       }));
+
+    console.log(`[Sitemap] Successfully loaded ${products.length} products (${productPages.length} active)`);
   } catch (error) {
-    console.error('Failed to fetch products for sitemap:', error);
-    // Continue with empty product pages
+    console.error('[Sitemap ERROR] Failed to fetch products:', error);
+    // Continue with empty product pages - at least static pages will be in sitemap
   }
 
   try {
-    // Fetch all categories with timeout
+    // Fetch all categories with timeout (increased to 30s for reliability)
     const categoriesResponse = await Promise.race([
       getCategories(),
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Categories fetch timeout')), 5000)
+        setTimeout(() => reject(new Error('Categories fetch timeout')), 30000) // Increased from 5s to 30s
       )
     ]) as Awaited<ReturnType<typeof getCategories>>;
 
@@ -92,9 +94,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'daily' as const,
         priority: 0.8,
       }));
+
+    console.log(`[Sitemap] Successfully loaded ${categories.length} categories (${categoryPages.length} active)`);
   } catch (error) {
-    console.error('Failed to fetch categories for sitemap:', error);
-    // Continue with empty category pages
+    console.error('[Sitemap ERROR] Failed to fetch categories:', error);
+    // Continue with empty category pages - at least static pages will be in sitemap
   }
 
   // Always return at least static pages
