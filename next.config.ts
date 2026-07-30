@@ -48,6 +48,34 @@ const nextConfig: NextConfig = {
     ],
   },
   allowedDevOrigins: ['192.168.0.106'],
+
+  async redirects() {
+    return [
+      // Old HTML files from legacy site - redirect to homepage
+      {
+        source: '/eduiqbal.html',
+        destination: '/',
+        permanent: true, // 301 redirect
+      },
+      {
+        source: '/index.html',
+        destination: '/',
+        permanent: true, // 301 redirect
+      },
+      // Handle www subdomain - redirect to non-www
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.iqbalbookdepot.com',
+          },
+        ],
+        destination: 'https://iqbalbookdepot.com/:path*',
+        permanent: true, // 301 redirect
+      },
+    ];
+  },
 };
 
 export default nextConfig;
