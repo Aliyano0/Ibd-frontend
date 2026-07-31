@@ -99,11 +99,21 @@ export const metadata: Metadata = {
     siteName: 'Iqbal Book Depot',
     title: 'Iqbal Book Depot - Premium Stationery & Office Supplies',
     description: 'Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products with fast nationwide delivery.',
+    images: [
+      {
+        url: '/ibd-logo-main.png',
+        width: 1415,
+        height: 367,
+        alt: 'Iqbal Book Depot Logo',
+        type: 'image/png',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Iqbal Book Depot - Premium Stationery & Office Supplies',
     description: 'Shop premium stationery, office supplies, and school essentials in Pakistan.',
+    images: ['/ibd-logo-main.png'],
   },
   alternates: {
     canonical: '/',

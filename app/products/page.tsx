@@ -38,6 +38,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       "school supplies",
       "student essentials",
       "business stationery",
+      "Stationery Karachi",
+      "Stationary Karachi",
+      "Stationery Landhi",
+      "Stationary Landhi",
+      "Books Karachi",
+      "A4 Paper Karachi",
+      "BLC A4 Paper Karachi",
+      "Pencil",
+    
       ...(params.category ? [params.category, `${params.category} Pakistan`] : [])
     ],
     alternates: {
