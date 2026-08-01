@@ -1,0 +1,251 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { trackGuestOrder } from '@/app/actions/orders';
+import type { Order } from '@/types/api';
+
+export default function TrackOrderPage() {
+  const [email, setEmail] = useState('');
+  const [orderNumber, setOrderNumber] = useState('');
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleTrack = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await trackGuestOrder(email, orderNumber);
+
+      if (response.success && response.data) {
+        setOrder(response.data);
+      } else {
+        setError(response.message || 'Order not found');
+      }
+    } catch (err: any) {
+      setError('Failed to track order. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'DELIVERED':
+        return 'bg-green-500';
+      case 'CANCELLED':
+      case 'REFUNDED':
+        return 'bg-red-500';
+      case 'SHIPPED':
+        return 'bg-blue-500';
+      default:
+        return 'bg-yellow-500';
+    }
+  };
+
+  const formatDate = (date: string | Date) => {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-ibd-cream">
+      {/* Header */}
+      <div className="bg-ibd-navy py-10">
+        <div className="max-w-300 mx-auto px-6">
+          <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
+            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <span>/</span>
+            <span className="text-white">Track Order</span>
+          </nav>
+          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
+            Track Your Order
+          </h1>
+        </div>
+      </div>
+
+      <div className="max-w-180 mx-auto px-6 py-10">
+        {!order ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100"
+          >
+            <p className="font-jaldi text-gray-600 mb-6">
+              Enter your email and order number to track your order status.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-jaldi focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                  Order Number
+                </label>
+                <input
+                  type="text"
+                  value={orderNumber}
+                  onChange={(e) => setOrderNumber(e.target.value)}
+                  placeholder="e.g., clxyz123abc"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-jaldi focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
+                />
+              </div>
+
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-100 rounded-xl"
+                  >
+                    <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                    <p className="font-jaldi text-sm text-red-700">{error}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <button
+                onClick={handleTrack}
+                disabled={loading || !email || !orderNumber}
+                className="w-full btn-primary disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <>
+                    <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                    </svg>
+                    Tracking...
+                  </>
+                ) : (
+                  'Track Order'
+                )}
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            {/* Order Status */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <h2 className="font-jaldi font-bold text-lg text-ibd-dark mb-4">
+                Order #{order.orderNumber}
+              </h2>
+              <div className="flex items-center gap-3 mb-3">
+                <div className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`} />
+                <span className="font-jaldi font-bold text-sm uppercase tracking-wide">
+                  {order.status.replace('_', ' ')}
+                </span>
+              </div>
+              {order.trackingNumber && (
+                <p className="font-jaldi text-sm text-gray-600 mb-2">
+                  Tracking Number: <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
+                </p>
+              )}
+              {order.estimatedDelivery && (
+                <p className="font-jaldi text-sm text-gray-600">
+                  Estimated Delivery: <span className="font-bold text-ibd-dark">{formatDate(order.estimatedDelivery)}</span>
+                </p>
+              )}
+              <p className="font-jaldi text-sm text-gray-500 mt-2">
+                Ordered on {formatDate(order.createdAt)}
+              </p>
+            </div>
+
+            {/* Order Items */}
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-4">
+                Order Items
+              </h3>
+              <div className="space-y-3">
+                {order.items?.map((item: any) => (
+                  <div key={item.id} className="flex items-center gap-4">
+                    <div className="relative w-16 h-16 rounded-lg bg-gray-50 overflow-hidden">
+                      {item.product?.images?.[0]?.url && (
+                        <Image
+                          src={item.product.images[0].url}
+                          alt={item.productName}
+                          fill
+                          className="object-cover"
+                          sizes="64px"
+                        />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-jaldi font-bold text-sm text-ibd-dark">{item.productName}</p>
+                      <p className="font-jaldi text-xs text-gray-500">Qty: {item.quantity}</p>
+                    </div>
+                    <span className="font-jaldi font-bold text-sm text-ibd-navy">
+                      Rs. {Number(item.totalPrice).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Total */}
+              <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+                <span className="font-jaldi font-bold text-base text-ibd-dark">Total</span>
+                <span className="font-jaldi font-bold text-base text-ibd-dark">
+                  Rs. {Number(order.total).toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* Shipping Address */}
+            {order.shippingAddress && (
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">
+                  Delivery Address
+                </h3>
+                <div className="font-jaldi text-sm text-gray-700 space-y-1">
+                  <p className="font-bold text-ibd-dark">{(order.shippingAddress as any).fullName}</p>
+                  <p>{(order.shippingAddress as any).addressLine1}</p>
+                  {(order.shippingAddress as any).addressLine2 && <p>{(order.shippingAddress as any).addressLine2}</p>}
+                  <p>{(order.shippingAddress as any).city}, {(order.shippingAddress as any).state} {(order.shippingAddress as any).postalCode}</p>
+                  <p className="text-gray-500">Phone: {(order.shippingAddress as any).phoneNumber}</p>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={() => {
+                setOrder(null);
+                setEmail('');
+                setOrderNumber('');
+              }}
+              className="text-ibd-navy hover:underline font-jaldi text-sm flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+              </svg>
+              Track Another Order
+            </button>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
+}

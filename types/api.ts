@@ -399,6 +399,19 @@ export interface CreateOrderData {
   paymentMethod: PaymentMethod;
   notes?: string;
   sameAsShipping?: boolean;
+
+  // Guest checkout fields
+  guestEmail?: string;
+  guestPhone?: string;
+  guestFullName?: string;
+  items?: Array<{
+    productId: string;
+    variantId?: string;
+    quantity: number;
+  }>;
+  createAccount?: boolean;
+  password?: string;
+  _honeypot?: string;
 }
 
 export interface OrderFilters extends PaginationParams {

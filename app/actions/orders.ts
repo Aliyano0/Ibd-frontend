@@ -11,13 +11,13 @@ import type {
 } from '@/types/api';
 
 /**
- * Place a new order from the cart
+ * Place a new order from the cart (supports both authenticated and guest checkout)
  */
 export async function placeOrder(data: CreateOrderData): Promise<ApiResponse<Order>> {
   try {
     const response = await apiClient<Order>('/orders', {
       method: 'POST',
-      requireAuth: true,
+      requireAuth: false,  // Allow guest checkout
       body: JSON.stringify(data),
     });
 
@@ -163,6 +163,32 @@ export async function uploadPaymentProof(
       success: false,
       message: errorResponse.message,
       error: errorResponse.error,
+    };
+  }
+}
+
+/**
+ * Track guest order by email and order number
+ */
+export async function trackGuestOrder(
+  email: string,
+  orderNumber: string
+): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>('/orders/track', {
+      method: 'POST',
+      requireAuth: false,
+      body: JSON.stringify({ email, orderNumber }),
+    });
+
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }

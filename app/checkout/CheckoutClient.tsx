@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
 import { useUserStore } from "@/store/userStore";
@@ -73,6 +74,8 @@ const fadeUp = {
 // ─────────────────────────────────────────────────────────────
 export default function CheckoutClient() {
   const router = useRouter();
+  const { data: session } = useSession();
+  const isAuthenticated = !!session?.user;
   const { items, subtotal, clearCart, isHydrated } = useCartStore();
   const { profile, orders } = useUserStore();
 
@@ -87,6 +90,12 @@ export default function CheckoutClient() {
   const [orderId, setOrderId]         = useState("");
   const [showToast, setShowToast]     = useState(false);
   const [toastMsg, setToastMsg]       = useState("");
+
+  // Guest checkout state
+  const [honeypot, setHoneypot]       = useState("");
+  const [createAccount, setCreateAccount] = useState(false);
+  const [password, setPassword]       = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   // Pre-fill from profile
   const [shipping, setShipping] = useState<ShippingForm>({
@@ -195,6 +204,23 @@ export default function CheckoutClient() {
     setPlacing(true);
     setApiError("");
 
+    // Honeypot check (first line of defense)
+    if (honeypot) {
+      console.warn('[Security] Honeypot triggered');
+      setApiError('Unable to process order. Please try again.');
+      setPlacing(false);
+      return;
+    }
+
+    // Password validation for account creation
+    if (!isAuthenticated && createAccount) {
+      if (!password || password.length < 8) {
+        setPasswordError('Password must be at least 8 characters');
+        setPlacing(false);
+        return;
+      }
+    }
+
     try {
       // Prepare order data for backend
       const orderData: CreateOrderData = {
@@ -221,6 +247,21 @@ export default function CheckoutClient() {
         paymentMethod: "COD",
         notes: `Shipping: ${SHIPPING_OPTIONS.find(o => o.id === shippingId)?.label}`,
         sameAsShipping: true,
+        _honeypot: honeypot,
+
+        // Guest-specific fields
+        ...(!isAuthenticated && {
+          guestEmail: shipping.email,
+          guestPhone: shipping.phone,
+          guestFullName: shipping.fullName,
+          items: items.map(item => ({
+            productId: item.id,
+            variantId: item.variantId || undefined,
+            quantity: item.quantity
+          })),
+          createAccount,
+          password: createAccount ? password : undefined
+        })
       };
 
       console.log('[Checkout] Calling placeOrder API with data:', orderData);
@@ -358,13 +399,37 @@ export default function CheckoutClient() {
                         </select>
                       </Field>
                     </div>
-                    <label className="flex items-center gap-2.5 mt-4 cursor-pointer">
-                      <div onClick={() => setShipping({ ...shipping, saveAddress: !shipping.saveAddress })}
-                        className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${shipping.saveAddress ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"}`}>
-                        {shipping.saveAddress && <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>}
-                      </div>
-                      <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
-                    </label>
+                    {/* Honeypot - invisible to users, visible to bots */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: '-9999px',
+                        opacity: 0,
+                        pointerEvents: 'none'
+                      }}
+                      aria-hidden="true"
+                    >
+                      <label htmlFor="website_url">Website</label>
+                      <input
+                        type="text"
+                        name="website_url"
+                        id="website_url"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                      />
+                    </div>
+
+                    {isAuthenticated && (
+                      <label className="flex items-center gap-2.5 mt-4 cursor-pointer">
+                        <div onClick={() => setShipping({ ...shipping, saveAddress: !shipping.saveAddress })}
+                          className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${shipping.saveAddress ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"}`}>
+                          {shipping.saveAddress && <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>}
+                        </div>
+                        <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
+                      </label>
+                    )}
                   </div>
 
                   {/* Shipping method */}
@@ -496,6 +561,57 @@ export default function CheckoutClient() {
                       Cash on Delivery
                     </p>
                   </div>
+
+                  {/* Guest account creation */}
+                  {!isAuthenticated && (
+                    <div className={sectionCls}>
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={createAccount}
+                          onChange={(e) => setCreateAccount(e.target.checked)}
+                          className="mt-1"
+                        />
+                        <div>
+                          <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                            Create an account for faster checkout next time
+                          </span>
+                          <p className="font-jaldi text-xs text-gray-500 mt-1">
+                            Track your order and save your details. You'll just need to set a password.
+                          </p>
+                        </div>
+                      </label>
+
+                      <AnimatePresence>
+                        {createAccount && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="mt-4"
+                          >
+                            <Field label="Password" error={passwordError}>
+                              <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => {
+                                  setPassword(e.target.value);
+                                  setPasswordError('');
+                                }}
+                                placeholder="Minimum 8 characters"
+                                className={inputCls(passwordError)}
+                              />
+                            </Field>
+                            {password && (
+                              <p className="font-jaldi text-xs text-gray-500 mt-1">
+                                Password strength: {getPasswordStrength(password)}
+                              </p>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
 
                   {/* Items */}
                   <div className={sectionCls}>
@@ -663,6 +779,14 @@ function OrderSuccess({ orderId, total, email }: { orderId: string; total: strin
 }
 
 // ── Small helpers ─────────────────────────────────────────────
+function getPasswordStrength(pwd: string): string {
+  if (pwd.length < 8) return "Too short";
+  if (pwd.length < 10) return "Weak";
+  if (pwd.length < 12 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd)) return "Good";
+  if (pwd.length >= 12 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[!@#$%^&*]/.test(pwd)) return "Strong";
+  return "Fair";
+}
+
 function Field({ label, children, error, className = "" }: {
   label: string; children: React.ReactNode; error?: string; className?: string;
 }) {
