@@ -1,4 +1,5 @@
 import { useState, memo } from "react";
+import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { addToCart } from "@/app/actions/cart";
@@ -8,6 +9,7 @@ import { motion } from "motion/react";
 
 export const AddToCartButton = memo(function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
   const { addItem } = useCartStore();
+  const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [adding, setAdding] = useState(false);
@@ -38,17 +40,20 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
     triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
     setAdding(false);
 
-    try {
-      const response = await addToCart({
-        productId: product.id,
-        quantity: quantity,
-      });
+    // Only sync to backend if authenticated
+    if (session?.user) {
+      try {
+        const response = await addToCart({
+          productId: product.id,
+          quantity: quantity,
+        });
 
-      if (!response.success) {
-        console.error('[Cart] Backend sync failed:', response.message);
+        if (!response.success) {
+          console.error('[Cart] Backend sync failed:', response.message);
+        }
+      } catch (error) {
+        console.error('[Cart] Backend sync error:', error);
       }
-    } catch (error) {
-      console.error('[Cart] Backend sync error:', error);
     }
   };
 
@@ -119,6 +124,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
   const { addItem } = useCartStore();
+  const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [adding, setAdding] = useState(false);
@@ -149,17 +155,20 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
     triggerToast(`${product.name} added to cart`);
     setAdding(false);
 
-    try {
-      const response = await addToCart({
-        productId: product.id,
-        quantity: 1,
-      });
+    // Only sync to backend if authenticated
+    if (session?.user) {
+      try {
+        const response = await addToCart({
+          productId: product.id,
+          quantity: 1,
+        });
 
-      if (!response.success) {
-        console.error('[Cart] Backend sync failed:', response.message);
+        if (!response.success) {
+          console.error('[Cart] Backend sync failed:', response.message);
+        }
+      } catch (error) {
+        console.error('[Cart] Backend sync error:', error);
       }
-    } catch (error) {
-      console.error('[Cart] Backend sync error:', error);
     }
   };
 
