@@ -305,7 +305,7 @@ export default function CheckoutClient() {
 
   // ── Order success screen ──────────────────────────────────
   if (placed) {
-    return <OrderSuccess orderId={orderId} total={`Rs. ${total.toLocaleString()}`} email={shipping.email} />;
+    return <OrderSuccess orderId={orderId} total={`Rs. ${total.toLocaleString()}`} email={shipping.email} isAuthenticated={isAuthenticated} />;
   }
 
   if (!isHydrated) return null;
@@ -731,7 +731,7 @@ export default function CheckoutClient() {
 }
 
 // ── Order Success ─────────────────────────────────────────────
-function OrderSuccess({ orderId, total, email }: { orderId: string; total: string; email: string }) {
+function OrderSuccess({ orderId, total, email, isAuthenticated }: { orderId: string; total: string; email: string; isAuthenticated: boolean }) {
   return (
     <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-6 py-16">
       <motion.div
@@ -766,7 +766,7 @@ function OrderSuccess({ orderId, total, email }: { orderId: string; total: strin
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/user" className="btn-primary text-center">
+          <Link href={isAuthenticated ? "/user" : "/track-order"} className="btn-primary text-center">
             Track Your Order
           </Link>
           <Link href="/products" className="font-jaldi text-sm text-ibd-navy hover:underline">
