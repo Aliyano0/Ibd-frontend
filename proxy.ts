@@ -8,9 +8,7 @@ async function proxy(request: NextRequest) {
   const isAdmin = session?.user?.role === 'ADMIN';
 
   const isAuthRoute = nextUrl.pathname === '/login' || nextUrl.pathname === '/register';
-  const isProtectedRoute = nextUrl.pathname.startsWith('/user') ||
-                           nextUrl.pathname.startsWith('/cart') ||
-                           nextUrl.pathname.startsWith('/checkout');
+  const isProtectedRoute = nextUrl.pathname.startsWith('/user');
   const isAdminRoute = nextUrl.pathname.startsWith('/admin');
 
   // Redirect logged-in users away from auth pages
