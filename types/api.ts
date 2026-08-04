@@ -412,6 +412,11 @@ export interface CreateOrderData {
   createAccount?: boolean;
   password?: string;
   _honeypot?: string;
+
+  // Promo code and validation fields
+  promoCode?: string;
+  shippingMethodId?: string;
+  expectedTotal?: number;
 }
 
 export interface OrderFilters extends PaginationParams {
@@ -422,6 +427,44 @@ export interface OrderFilters extends PaginationParams {
   userId?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+}
+
+// ─── Promo Code Types ──────────────────────────────────────────────────
+
+export interface PromoCodeValidationResult {
+  valid: boolean;
+  message?: string;
+  promoCodeId?: string;
+  code?: string;
+  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountValue?: number;
+  discountAmount?: number;
+}
+
+export interface ValidatePromoCodeData {
+  code: string;
+  subtotal: number;
+}
+
+// ─── CSRF Types ────────────────────────────────────────────────────────
+
+export interface CSRFTokenResponse {
+  token: string;
+}
+
+// ─── Shipping Method Types ─────────────────────────────────────────────
+
+export interface ShippingMethod {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  duration: string;
+  baseCost: number;
+  isActive?: boolean;
+  displayOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // ─── Admin Dashboard Types ─────────────────────────────────────────────

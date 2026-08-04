@@ -1,4 +1,4 @@
-import { Product } from "@/types/api";
+import { Product, PromoCodeValidationResult } from "@/types/api";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
@@ -35,6 +35,11 @@ interface CartStore {
 
   totalItems: () => number;
   subtotal: () => number;
+
+  // ── Promo Code ────────────────────────────────────
+  promoValidation: PromoCodeValidationResult | null;
+  setPromoValidation: (validation: PromoCodeValidationResult | null) => void;
+  clearPromoValidation: () => void;
 
   // ── Wishlist ──────────────────────────────────────
   wishlist: Product[];
@@ -84,7 +89,7 @@ export const useCartStore = create<CartStore>()(
         }));
       },
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], promoValidation: null }),
 
       setHydrated: () => set({ isHydrated: true }),
 
@@ -93,6 +98,13 @@ export const useCartStore = create<CartStore>()(
 
       subtotal: () =>
         get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0),
+
+      // ── Promo code state ──────────────────────────
+      promoValidation: null,
+
+      setPromoValidation: (validation) => set({ promoValidation: validation }),
+
+      clearPromoValidation: () => set({ promoValidation: null }),
 
       // ── Wishlist state ────────────────────────────
       wishlist: [],
@@ -129,6 +141,7 @@ export const useCartStore = create<CartStore>()(
       partialize: (state) => ({
         items: state.items,
         wishlist: state.wishlist,
+        promoValidation: state.promoValidation,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();

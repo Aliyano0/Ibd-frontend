@@ -1,25 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useCartStore, type CartItem } from "@/store/useCartStore";
-
-// ─── Shipping options ─────────────────────────────────────────
-const SHIPPING_OPTIONS = [
-  { id: "standard", label: "Standard Delivery", duration: "5–7 business days", price: 0 },
-  { id: "express",  label: "Express Delivery",  duration: "2–3 business days", price: 150 },
-  { id: "overnight",label: "Overnight Delivery", duration: "Next business day", price: 350 },
-] as const;
-
-type ShippingId = (typeof SHIPPING_OPTIONS)[number]["id"];
-
-const PROMO_CODES: Record<string, number> = {
-  IBD10: 10,
-  SAVE20: 20,
-  WELCOME15: 15,
-};
+import { validatePromoCode } from "@/app/actions/promoCode";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 
 // ─── Animation variants ───────────────────────────────────────
 const listItem = {
@@ -46,32 +34,74 @@ export default function CartPage() {
 
 // ─── Main cart content ────────────────────────────────────────
 function CartContent() {
-  const { items, subtotal } = useCartStore();
-  const [shipping, setShipping] = useState<ShippingId>("standard");
+  const { items, subtotal, promoValidation, setPromoValidation, clearPromoValidation } = useCartStore();
+  const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
+  const [shippingMethodsLoading, setShippingMethodsLoading] = useState(true);
+  const [shippingId, setShippingId] = useState<string>("");
   const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
 
-  const shippingCost = SHIPPING_OPTIONS.find((o) => o.id === shipping)?.price ?? 0;
-  const discount = appliedPromo ? Math.round(subtotal() * (PROMO_CODES[appliedPromo] / 100)) : 0;
+  // Fetch shipping methods on mount
+  useEffect(() => {
+    const loadShippingMethods = async () => {
+      setShippingMethodsLoading(true);
+      try {
+        const response = await getShippingMethods();
+        if (response.success && response.data) {
+          const methods = response.data.shippingMethods;
+          setShippingMethods(methods);
+
+          // Set first method as default
+          if (methods.length > 0 && !shippingId) {
+            setShippingId(methods[0].id);
+          }
+        }
+      } catch (error) {
+        console.error('[Cart] Error loading shipping methods:', error);
+      } finally {
+        setShippingMethodsLoading(false);
+      }
+    };
+
+    loadShippingMethods();
+  }, []);
+
+  const selectedShippingMethod = shippingMethods.find((m) => m.id === shippingId);
+  const shippingCost = selectedShippingMethod?.baseCost ?? 0;
+  const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
   const total = subtotal() + shippingCost - discount;
 
-  const applyPromo = () => {
+  const applyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
     if (!code) return;
+
     setPromoLoading(true);
     setPromoError("");
-    setTimeout(() => {
-      if (PROMO_CODES[code]) {
-        setAppliedPromo(code);
-        setPromoError("");
+
+    try {
+      const response = await validatePromoCode({
+        code,
+        subtotal: subtotal(),
+      });
+
+      if (response.success && response.data?.valid) {
+        setPromoValidation(response.data);
         setPromoInput("");
       } else {
-        setPromoError("Invalid promo code. Try IBD10, SAVE20, or WELCOME15.");
+        setPromoError(response.data?.message || response.message || "Invalid promo code");
       }
+    } catch (error: any) {
+      console.error('[Cart] Promo validation error:', error);
+      setPromoError("Failed to validate promo code. Please try again.");
+    } finally {
       setPromoLoading(false);
-    }, 600);
+    }
+  };
+
+  const removePromo = () => {
+    clearPromoValidation();
+    setPromoError("");
   };
 
   return (
@@ -139,7 +169,7 @@ function CartContent() {
               <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                 Promo Code
               </h3>
-              {appliedPromo ? (
+              {promoValidation?.valid ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -148,11 +178,13 @@ function CartContent() {
                   <div className="flex items-center gap-2">
                     <CheckCircleIcon className="w-4 h-4 text-green-500 shrink-0" />
                     <span className="font-jaldi font-bold text-sm text-green-700">
-                      {appliedPromo} — {PROMO_CODES[appliedPromo]}% off
+                      {promoValidation.code} — {promoValidation.discountType === 'PERCENTAGE'
+                        ? `${promoValidation.discountValue}% off`
+                        : `Rs. ${promoValidation.discountAmount?.toLocaleString()} off`}
                     </span>
                   </div>
                   <button
-                    onClick={() => setAppliedPromo(null)}
+                    onClick={removePromo}
                     className="text-green-600 hover:text-green-800 transition-colors"
                   >
                     <XIcon className="w-4 h-4" />
@@ -193,40 +225,50 @@ function CartContent() {
               <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                 Shipping
               </h3>
-              <div className="space-y-2.5">
-                {SHIPPING_OPTIONS.map((opt) => (
-                  <label
-                    key={opt.id}
-                    className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                      shipping === opt.id
-                        ? "border-ibd-navy bg-ibd-navy/5"
-                        : "border-gray-100 hover:border-gray-200"
-                    }`}
-                  >
-                    <div className="mt-0.5 shrink-0">
-                      <div
-                        onClick={() => setShipping(opt.id)}
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
-                          shipping === opt.id ? "border-ibd-navy" : "border-gray-300"
-                        }`}
-                      >
-                        {shipping === opt.id && (
-                          <div className="w-2 h-2 rounded-full bg-ibd-navy" />
-                        )}
+              {shippingMethodsLoading ? (
+                <div className="text-center py-8 text-gray-400 font-jaldi text-sm">
+                  Loading shipping options...
+                </div>
+              ) : shippingMethods.length === 0 ? (
+                <div className="text-center py-8 text-red-500 font-jaldi text-sm">
+                  No shipping methods available
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {shippingMethods.map((opt) => (
+                    <label
+                      key={opt.id}
+                      className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        shippingId === opt.id
+                          ? "border-ibd-navy bg-ibd-navy/5"
+                          : "border-gray-100 hover:border-gray-200"
+                      }`}
+                    >
+                      <div className="mt-0.5 shrink-0">
+                        <div
+                          onClick={() => setShippingId(opt.id)}
+                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                            shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"
+                          }`}
+                        >
+                          {shippingId === opt.id && (
+                            <div className="w-2 h-2 rounded-full bg-ibd-navy" />
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex-1 min-w-0" onClick={() => setShipping(opt.id)}>
-                      <div className="flex items-center justify-between">
-                        <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.label}</span>
-                        <span className="font-jaldi font-bold text-sm text-ibd-navy">
-                          {opt.price === 0 ? "Free" : `Rs. ${opt.price}`}
-                        </span>
+                      <div className="flex-1 min-w-0" onClick={() => setShippingId(opt.id)}>
+                        <div className="flex items-center justify-between">
+                          <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.name}</span>
+                          <span className="font-jaldi font-bold text-sm text-ibd-navy">
+                            {opt.baseCost === 0 ? "Free" : `Rs. ${opt.baseCost.toLocaleString()}`}
+                          </span>
+                        </div>
+                        <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
                       </div>
-                      <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Order summary */}
@@ -237,13 +279,13 @@ function CartContent() {
               <div className="space-y-3">
                 <SummaryRow label="Subtotal" value={`Rs. ${subtotal().toLocaleString()}`} />
                 <SummaryRow
-                  label={`Shipping (${SHIPPING_OPTIONS.find((o) => o.id === shipping)?.label})`}
-                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost}`}
+                  label={`Shipping (${selectedShippingMethod?.name ?? 'Standard'})`}
+                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost.toLocaleString()}`}
                 />
-                {discount > 0 && (
+                {discount > 0 && promoValidation?.code && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <SummaryRow
-                      label={`Discount (${appliedPromo})`}
+                      label={`Discount (${promoValidation.code})`}
                       value={`−Rs. ${discount.toLocaleString()}`}
                       highlight
                     />

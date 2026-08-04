@@ -13,12 +13,23 @@ import type {
 /**
  * Place a new order from the cart (supports both authenticated and guest checkout)
  */
-export async function placeOrder(data: CreateOrderData): Promise<ApiResponse<Order>> {
+export async function placeOrder(
+  data: CreateOrderData,
+  csrfToken?: string | null
+): Promise<ApiResponse<Order>> {
   try {
+    const headers: Record<string, string> = {};
+
+    // Add CSRF token for guest checkout
+    if (csrfToken) {
+      headers['X-XSRF-TOKEN'] = csrfToken;
+    }
+
     const response = await apiClient<Order>('/orders', {
       method: 'POST',
       requireAuth: false,  // Allow guest checkout
       body: JSON.stringify(data),
+      headers,
     });
 
     return response;

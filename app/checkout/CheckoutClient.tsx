@@ -9,7 +9,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
 import { useUserStore } from "@/store/userStore";
 import { placeOrder } from "@/app/actions/orders";
-import type { CreateOrderData } from "@/types/api";
+import { validatePromoCode } from "@/app/actions/promoCode";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { fetchCSRFToken } from "@/lib/csrf";
+import type { CreateOrderData, PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 import Toast from "@/components/Toast";
 
 // ── Types ──────────────────────────────────────────────────────
@@ -32,18 +35,6 @@ interface PaymentForm {
 }
 
 // ── Constants ─────────────────────────────────────────────────
-const SHIPPING_OPTIONS = [
-  { id: "standard",  label: "Standard Delivery", duration: "5–7 business days", price: 0 },
-  { id: "express",   label: "Express Delivery",   duration: "2–3 business days", price: 150 },
-  { id: "overnight", label: "Overnight Delivery", duration: "Next business day",  price: 350 },
-] as const;
-
-type ShippingId = (typeof SHIPPING_OPTIONS)[number]["id"];
-
-const PROMO_CODES: Record<string, number> = {
-  IBD10: 10, SAVE20: 20, WELCOME15: 15,
-};
-
 const PROVINCES = [
   "Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan",
   "Islamabad Capital Territory", "Azad Kashmir", "Gilgit-Baltistan",
@@ -76,13 +67,14 @@ export default function CheckoutClient() {
   const router = useRouter();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
-  const { items, subtotal, clearCart, isHydrated } = useCartStore();
+  const { items, subtotal, clearCart, isHydrated, promoValidation, setPromoValidation, clearPromoValidation } = useCartStore();
   const { profile, orders } = useUserStore();
 
   const [step, setStep]               = useState<Step>("shipping");
-  const [shippingId, setShippingId]   = useState<ShippingId>("standard");
+  const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
+  const [shippingMethodsLoading, setShippingMethodsLoading] = useState(true);
+  const [shippingId, setShippingId]   = useState<string>("");
   const [promoInput, setPromoInput]   = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError]   = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
   const [placing, setPlacing]         = useState(false);
@@ -90,6 +82,7 @@ export default function CheckoutClient() {
   const [orderId, setOrderId]         = useState("");
   const [showToast, setShowToast]     = useState(false);
   const [toastMsg, setToastMsg]       = useState("");
+  const [csrfToken, setCSRFToken]     = useState<string | null>(null);
 
   // Guest checkout state
   const [honeypot, setHoneypot]       = useState("");
@@ -123,10 +116,57 @@ export default function CheckoutClient() {
     }
   }, [isHydrated, items, placed, router]);
 
+  // Fetch CSRF token for guest checkout
+  useEffect(() => {
+    if (!isAuthenticated && isHydrated) {
+      fetchCSRFToken().then((token) => {
+        if (token) {
+          setCSRFToken(token);
+          console.log('[Checkout] CSRF token fetched for guest checkout');
+        } else {
+          console.warn('[Checkout] Failed to fetch CSRF token');
+        }
+      });
+    }
+  }, [isAuthenticated, isHydrated]);
+
+  // Fetch shipping methods
+  useEffect(() => {
+    const loadShippingMethods = async () => {
+      setShippingMethodsLoading(true);
+      try {
+        const response = await getShippingMethods();
+        if (response.success && response.data) {
+          const methods = response.data.shippingMethods;
+          setShippingMethods(methods);
+
+          // Set first shipping method as default
+          if (methods.length > 0 && !shippingId) {
+            setShippingId(methods[0].id);
+          }
+
+          console.log('[Checkout] Shipping methods loaded:', methods.length);
+        } else {
+          console.error('[Checkout] Failed to load shipping methods:', response.message);
+          triggerToast('Failed to load shipping options');
+        }
+      } catch (error) {
+        console.error('[Checkout] Error loading shipping methods:', error);
+      } finally {
+        setShippingMethodsLoading(false);
+      }
+    };
+
+    if (isHydrated) {
+      loadShippingMethods();
+    }
+  }, [isHydrated]);
+
   // ── Derived totals ─────────────────────────────────────────
-  const shippingCost = SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.price ?? 0;
-  const discount     = appliedPromo ? Math.round(subtotal() * (PROMO_CODES[appliedPromo] / 100)) : 0;
-  const total        = subtotal() + shippingCost - discount;
+  const selectedShippingMethod = shippingMethods.find((m) => m.id === shippingId);
+  const shippingCost = selectedShippingMethod?.baseCost ?? 0;
+  const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
+  const total = subtotal() + shippingCost - discount;
 
   // ── Toast helper ──────────────────────────────────────────
   const triggerToast = (msg: string) => {
@@ -245,9 +285,14 @@ export default function CheckoutClient() {
           country: "Pakistan",
         },
         paymentMethod: "COD",
-        notes: `Shipping: ${SHIPPING_OPTIONS.find(o => o.id === shippingId)?.label}`,
+        notes: `Shipping: ${selectedShippingMethod?.name ?? 'Standard'}`,
         sameAsShipping: true,
         _honeypot: honeypot,
+
+        // Promo code and validation fields
+        promoCode: promoValidation?.valid ? promoValidation.code : undefined,
+        shippingMethodId: shippingId,
+        expectedTotal: total,
 
         // Guest-specific fields
         ...(!isAuthenticated && {
@@ -256,7 +301,6 @@ export default function CheckoutClient() {
           guestFullName: shipping.fullName,
           items: items.map(item => ({
             productId: item.id,
-            variantId: item.variantId || undefined,
             quantity: item.quantity
           })),
           createAccount,
@@ -265,17 +309,44 @@ export default function CheckoutClient() {
       };
 
       console.log('[Checkout] Calling placeOrder API with data:', orderData);
-      const response = await placeOrder(orderData);
+      const response = await placeOrder(orderData, !isAuthenticated ? csrfToken : undefined);
       console.log('[Checkout] API response:', response);
 
       if (response.success && response.data) {
         console.log('[Checkout] Order placed successfully:', response.data.id);
-        setOrderId(response.data.id);
+        setOrderId(response.data.orderNumber); // Use orderNumber for tracking, not id
         clearCart();
         setPlaced(true);
       } else {
         console.error('[Checkout] Order failed:', response.message);
-        setApiError(response.message || "Failed to place order. Please try again.");
+
+        // Handle specific error types
+        const errorCode = response.error?.code;
+
+        if (errorCode === 'PRICE_MISMATCH' || response.message?.toLowerCase().includes('price mismatch')) {
+          setApiError(
+            "The order total has changed. This may be due to price updates or promo code changes. " +
+            "Please review your order and try again."
+          );
+          // Clear promo validation to force re-validation
+          clearPromoValidation();
+        } else if (errorCode === 'INSUFFICIENT_STOCK' || response.message?.toLowerCase().includes('stock')) {
+          setApiError(
+            "One or more items in your cart are no longer available in the requested quantity. " +
+            "Please review your cart and try again."
+          );
+        } else if (errorCode === 'CSRF_TOKEN_INVALID' || response.message?.toLowerCase().includes('csrf')) {
+          setApiError(
+            "Your session has expired. Please refresh the page and try again."
+          );
+          // Refetch CSRF token
+          if (!isAuthenticated) {
+            fetchCSRFToken().then(token => setCSRFToken(token));
+          }
+        } else {
+          setApiError(response.message || "Failed to place order. Please try again.");
+        }
+
         setPlacing(false);
       }
     } catch (error: any) {
@@ -286,21 +357,41 @@ export default function CheckoutClient() {
   };
 
   // ── Promo ─────────────────────────────────────────────────
-  const applyPromo = () => {
+  const applyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
     if (!code) return;
+
     setPromoLoading(true);
     setPromoError("");
-    setTimeout(() => {
-      if (PROMO_CODES[code]) {
-        setAppliedPromo(code);
+
+    try {
+      const response = await validatePromoCode({
+        code,
+        subtotal: subtotal(),
+      });
+
+      if (response.success && response.data?.valid) {
+        setPromoValidation(response.data);
         setPromoInput("");
-        triggerToast(`Promo code ${code} applied! ${PROMO_CODES[code]}% off`);
+        const discountInfo = response.data.discountType === 'PERCENTAGE'
+          ? `${response.data.discountValue}% off`
+          : `Rs. ${response.data.discountAmount?.toLocaleString()} off`;
+        triggerToast(`Promo code ${code} applied! ${discountInfo}`);
       } else {
-        setPromoError("Invalid code. Try IBD10, SAVE20, or WELCOME15.");
+        setPromoError(response.data?.message || response.message || "Invalid promo code");
       }
+    } catch (error: any) {
+      console.error('[Checkout] Promo validation error:', error);
+      setPromoError("Failed to validate promo code. Please try again.");
+    } finally {
       setPromoLoading(false);
-    }, 600);
+    }
+  };
+
+  const removePromo = () => {
+    clearPromoValidation();
+    setPromoError("");
+    triggerToast("Promo code removed");
   };
 
   // ── Order success screen ──────────────────────────────────
@@ -438,23 +529,29 @@ export default function CheckoutClient() {
                       <StepIcon d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                       Shipping Method
                     </h2>
-                    <div className="space-y-2.5">
-                      {SHIPPING_OPTIONS.map((opt) => (
-                        <label key={opt.id} onClick={() => setShippingId(opt.id)}
-                          className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${shippingId === opt.id ? "border-ibd-navy bg-ibd-navy/5" : "border-gray-100 hover:border-gray-200"}`}>
-                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"}`}>
-                            {shippingId === opt.id && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.label}</span>
-                              <span className="font-jaldi font-bold text-sm text-ibd-navy">{opt.price === 0 ? "Free" : `Rs. ${opt.price}`}</span>
+                    {shippingMethodsLoading ? (
+                      <div className="text-center py-8 text-gray-400 font-jaldi">Loading shipping options...</div>
+                    ) : shippingMethods.length === 0 ? (
+                      <div className="text-center py-8 text-red-500 font-jaldi">No shipping methods available</div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {shippingMethods.map((opt) => (
+                          <label key={opt.id} onClick={() => setShippingId(opt.id)}
+                            className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${shippingId === opt.id ? "border-ibd-navy bg-ibd-navy/5" : "border-gray-100 hover:border-gray-200"}`}>
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"}`}>
+                              {shippingId === opt.id && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
                             </div>
-                            <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between">
+                                <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.name}</span>
+                                <span className="font-jaldi font-bold text-sm text-ibd-navy">{opt.baseCost === 0 ? "Free" : `Rs. ${opt.baseCost.toLocaleString()}`}</span>
+                              </div>
+                              <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex justify-end">
@@ -538,7 +635,7 @@ export default function CheckoutClient() {
                         ["Phone",    shipping.phone],
                         ["City",     `${shipping.city}, ${shipping.province}`],
                         ["Address",  shipping.address],
-                        ["Method",   SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.label ?? ""],
+                        ["Method",   selectedShippingMethod?.name ?? ""],
                       ].map(([k, v]) => (
                         <div key={k} className={k === "Address" || k === "Method" ? "col-span-2" : ""}>
                           <p className="font-jaldi font-bold text-xs text-gray-400 uppercase tracking-wider">{k}</p>
@@ -682,14 +779,18 @@ export default function CheckoutClient() {
             {/* Promo */}
             <div className={sectionCls}>
               <h3 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">Promo Code</h3>
-              {appliedPromo ? (
+              {promoValidation?.valid ? (
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
                   className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-2.5">
                   <div className="flex items-center gap-2">
                     <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                    <span className="font-jaldi font-bold text-sm text-green-700">{appliedPromo} — {PROMO_CODES[appliedPromo]}% off</span>
+                    <span className="font-jaldi font-bold text-sm text-green-700">
+                      {promoValidation.code} — {promoValidation.discountType === 'PERCENTAGE'
+                        ? `${promoValidation.discountValue}% off`
+                        : `Rs. ${promoValidation.discountAmount?.toLocaleString()} off`}
+                    </span>
                   </div>
-                  <button onClick={() => { setAppliedPromo(null); triggerToast("Promo code removed"); }} className="text-green-600 hover:text-green-800">
+                  <button onClick={removePromo} className="text-green-600 hover:text-green-800">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </motion.div>
@@ -712,10 +813,10 @@ export default function CheckoutClient() {
             <div className={sectionCls}>
               <div className="space-y-2.5">
                 <Row label="Subtotal" value={`Rs. ${subtotal().toLocaleString()}`} />
-                <Row label={`Shipping (${SHIPPING_OPTIONS.find((o) => o.id === shippingId)?.label})`}
-                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost}`} />
-                {discount > 0 && (
-                  <Row label={`Discount (${appliedPromo})`} value={`−Rs. ${discount.toLocaleString()}`} green />
+                <Row label={`Shipping (${selectedShippingMethod?.name ?? 'Standard'})`}
+                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost.toLocaleString()}`} />
+                {discount > 0 && promoValidation?.code && (
+                  <Row label={`Discount (${promoValidation.code})`} value={`−Rs. ${discount.toLocaleString()}`} green />
                 )}
                 <div className="border-t border-gray-100 pt-2.5 mt-1">
                   <Row label="Total" value={`Rs. ${total.toLocaleString()}`} bold />
