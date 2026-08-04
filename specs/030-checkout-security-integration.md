@@ -1,10 +1,25 @@
 # Spec 030: Checkout Security Integration (Frontend)
 
-**Status:** ✅ Implemented  
+**Status:** ✅ IMPLEMENTED & TESTED  
 **Priority:** Critical  
+**Implementation Date:** 2026-08-03 to 2026-08-04  
 **Estimated Effort:** 4 hours  
-**Actual Effort:** 3 hours  
-**Dependencies:** Backend Spec 015 (Checkout Security Fixes)
+**Actual Effort:** 6 hours (including bug fixes and admin UI)  
+**Dependencies:** Backend Spec 015 (Checkout Security Fixes) - ✅ Complete  
+**Related Commits:** Frontend 2de96a5, Backend 09da9c0
+
+---
+
+## Implementation Summary
+
+✅ **Backend Promo Validation** - Integrated `/api/v1/promo-codes/validate`  
+✅ **CSRF Protection** - Token fetch and header injection for guest checkout  
+✅ **Dynamic Shipping Methods** - Fetched from `/api/v1/shipping-methods`  
+✅ **Order Total Validation** - `expectedTotal` sent and verified by backend  
+✅ **Promo Persistence** - Zustand store integration across cart/checkout pages  
+✅ **Admin UI** - Full CRUD for promo codes, read-only for shipping methods  
+✅ **Error Handling** - Specific handling for PRICE_MISMATCH, INSUFFICIENT_STOCK, CSRF errors  
+✅ **Bug Fixes** - Field name alignments, null safety, ISO-8601 datetime format
 
 ---
 
