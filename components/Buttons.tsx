@@ -135,7 +135,9 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
     setTimeout(() => setShowToast(false), 2800);
   };
 
-  const handleQuickAdd = async () => {
+  const handleQuickAdd = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     if (adding) return;
     setAdding(true);
 
@@ -202,7 +204,9 @@ export const WishListButton = memo(function WishListButton({ product, type }: { 
     setTimeout(() => setShowToast(false), 2800);
   };
 
-  const handleWishlistToggle = () => {
+  const handleWishlistToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     const isInWishlist = wishlist.some((item) => item.id === product.id);
     if (isInWishlist) {
       removeFromWishlist(product.id);

@@ -69,6 +69,8 @@ export default function ProductsPageClient() {
 
     async function fetchProducts() {
       setLoading(true);
+      const startTime = Date.now();
+
       try {
         const response = await getProducts(apiParams);
 
@@ -85,7 +87,15 @@ export default function ProductsPageClient() {
         }
       } finally {
         if (!cancelled) {
-          setLoading(false);
+          // Ensure minimum 400ms loading time so skeleton is visible
+          const elapsed = Date.now() - startTime;
+          const minDelay = Math.max(0, 400 - elapsed);
+
+          setTimeout(() => {
+            if (!cancelled) {
+              setLoading(false);
+            }
+          }, minDelay);
         }
       }
     }
