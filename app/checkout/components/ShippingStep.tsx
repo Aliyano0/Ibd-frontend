@@ -1,0 +1,259 @@
+/**
+ * Shipping address form step
+ */
+
+'use client';
+
+import { motion } from 'motion/react';
+import type { ShippingFormData, ShippingFormErrors } from '../types';
+
+interface ShippingStepProps {
+  data: ShippingFormData;
+  errors: ShippingFormErrors;
+  isAuthenticated: boolean;
+  honeypot: string;
+  setHoneypot: (value: string) => void;
+  onChange: (field: keyof ShippingFormData, value: any) => void;
+  onNext: () => void;
+  isValidating?: boolean;
+}
+
+const PROVINCES = [
+  'Sindh',
+  'Punjab',
+  'Khyber Pakhtunkhwa',
+  'Balochistan',
+  'Islamabad Capital Territory',
+  'Azad Kashmir',
+  'Gilgit-Baltistan',
+];
+
+const inputCls = (err?: string) =>
+  `w-full px-4 py-2.5 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+    err
+      ? 'border-red-300 focus:ring-red-200 focus:border-red-400'
+      : 'border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy'
+  }`;
+
+const labelCls = 'block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
+const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.28 } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.18 } },
+};
+
+function Field({
+  label,
+  error,
+  children,
+  className = '',
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label className={labelCls}>{label}</label>
+      {children}
+      {error && (
+        <p className="font-jaldi text-xs text-red-500 mt-1.5 flex items-center gap-1">
+          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fillRule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+              clipRule="evenodd"
+            />
+          </svg>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function StepIcon({ d }: { d: string }) {
+  return (
+    <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
+}
+
+export function ShippingStep({
+  data,
+  errors,
+  isAuthenticated,
+  honeypot,
+  setHoneypot,
+  onChange,
+  onNext,
+  isValidating = false,
+}: ShippingStepProps) {
+  return (
+    <motion.div
+      key="shipping"
+      variants={fadeUp}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="space-y-5"
+    >
+      <div className={sectionCls}>
+        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
+          <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          Delivery Address
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Full Name" error={errors.fullName}>
+            <input
+              value={data.fullName}
+              onChange={(e) => onChange('fullName', e.target.value)}
+              placeholder="Ayesha Khan"
+              className={inputCls(errors.fullName)}
+            />
+          </Field>
+
+          <Field label="Email" error={errors.email}>
+            <input
+              type="email"
+              value={data.email}
+              onChange={(e) => onChange('email', e.target.value)}
+              placeholder="you@example.com"
+              className={inputCls(errors.email)}
+            />
+          </Field>
+
+          <Field label="Phone" error={errors.phone}>
+            <input
+              type="tel"
+              value={data.phone}
+              onChange={(e) => onChange('phone', e.target.value)}
+              placeholder="+92 300 000 0000"
+              className={inputCls(errors.phone)}
+            />
+          </Field>
+
+          <Field label="Postal Code" error={errors.postalCode}>
+            <input
+              value={data.postalCode}
+              onChange={(e) => onChange('postalCode', e.target.value)}
+              placeholder="75600"
+              className={inputCls(errors.postalCode)}
+            />
+          </Field>
+
+          <Field label="Street Address" error={errors.address} className="sm:col-span-2">
+            <input
+              value={data.address}
+              onChange={(e) => onChange('address', e.target.value)}
+              placeholder="House/Flat No., Street, Area"
+              className={inputCls(errors.address)}
+            />
+          </Field>
+
+          <Field label="City" error={errors.city}>
+            <input
+              value={data.city}
+              onChange={(e) => onChange('city', e.target.value)}
+              placeholder="Karachi"
+              className={inputCls(errors.city)}
+            />
+          </Field>
+
+          <Field label="Province">
+            <select
+              value={data.province}
+              onChange={(e) => onChange('province', e.target.value)}
+              className={inputCls()}
+            >
+              {PROVINCES.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        {/* Honeypot - invisible to users, visible to bots */}
+        <div
+          style={{
+            position: 'absolute',
+            left: '-9999px',
+            opacity: 0,
+            pointerEvents: 'none',
+          }}
+          aria-hidden="true"
+        >
+          <label htmlFor="website_url">Website</label>
+          <input
+            type="text"
+            name="website_url"
+            id="website_url"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
+
+        {isAuthenticated && (
+          <label className="flex items-center gap-2.5 mt-4 cursor-pointer">
+            <div
+              onClick={() => onChange('saveAddress', !data.saveAddress)}
+              className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${
+                data.saveAddress ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
+              }`}
+            >
+              {data.saveAddress && (
+                <svg
+                  className="w-2.5 h-2.5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={3}
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              )}
+            </div>
+            <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
+          </label>
+        )}
+      </div>
+
+      <div className="flex justify-end">
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={onNext}
+          disabled={isValidating}
+          className="px-8 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all disabled:opacity-70 flex items-center gap-2"
+        >
+          {isValidating ? (
+            <>
+              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                />
+              </svg>
+              Validating...
+            </>
+          ) : (
+            <>
+              Continue to Payment
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </>
+          )}
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}

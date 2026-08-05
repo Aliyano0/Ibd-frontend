@@ -103,7 +103,7 @@ export const shippingAddressSchema = z.object({
  * Payment Method Schema
  */
 export const paymentMethodSchema = z.enum(['COD', 'BANK_TRANSFER'], {
-  errorMap: () => ({ message: 'Invalid payment method' }),
+  message: 'Invalid payment method',
 });
 
 /**

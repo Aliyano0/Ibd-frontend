@@ -1,0 +1,82 @@
+/**
+ * Shipping methods hook
+ * Handles fetching, selecting, and managing shipping methods
+ */
+
+import { useState, useEffect, useMemo } from 'react';
+import { getShippingMethods } from '@/app/actions/shippingMethods';
+import { logger } from '../utils/logger';
+import type { ShippingMethod } from '@/types/api';
+
+export function useShippingMethods() {
+  const [methods, setMethods] = useState<ShippingMethod[]>([]);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadShippingMethods();
+  }, []);
+
+  const loadShippingMethods = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await getShippingMethods();
+
+      if (response.success && response.data) {
+        const shippingMethods = response.data.shippingMethods;
+        setMethods(shippingMethods);
+
+        // Auto-select first method if available
+        if (shippingMethods.length > 0 && !selectedId) {
+          setSelectedId(shippingMethods[0].id);
+          logger.info('Auto-selected first shipping method', {
+            methodId: shippingMethods[0].id,
+            methodName: shippingMethods[0].name,
+          });
+        }
+
+        logger.info('Shipping methods loaded', {
+          count: shippingMethods.length,
+        });
+      } else {
+        const errorMsg = response.message || 'Failed to load shipping methods';
+        setError(errorMsg);
+        logger.error('Failed to load shipping methods', {
+          message: response.message,
+        });
+      }
+    } catch (err: any) {
+      const errorMsg = 'An error occurred loading shipping methods';
+      setError(errorMsg);
+      logger.error('Shipping methods fetch error', { error: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Memoized selected method
+  const selectedMethod = useMemo(
+    () => methods.find((m) => m.id === selectedId),
+    [methods, selectedId]
+  );
+
+  // Memoized shipping cost
+  const shippingCost = useMemo(
+    () => selectedMethod?.baseCost ?? 0,
+    [selectedMethod]
+  );
+
+  return {
+    methods,
+    selectedMethod,
+    selectedId,
+    setSelectedId,
+    shippingCost,
+    loading,
+    error,
+    reload: loadShippingMethods,
+  };
+}
