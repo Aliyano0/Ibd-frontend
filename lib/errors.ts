@@ -125,6 +125,24 @@ export function handleApiError(error: unknown): ErrorResponse {
     return error as ErrorResponse;
   }
 
+  // If it's an ApiClientError (has statusCode, code, details)
+  if (
+    error instanceof Error &&
+    'statusCode' in error &&
+    'code' in error
+  ) {
+    const apiError = error as any;
+    return {
+      success: false,
+      message: apiError.message || ERROR_MESSAGES.UNKNOWN_ERROR,
+      error: {
+        code: apiError.code,
+        message: apiError.message,
+        details: apiError.details,
+      },
+    };
+  }
+
   // If it's a standard Error
   if (error instanceof Error) {
     return {
