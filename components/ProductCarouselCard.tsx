@@ -81,7 +81,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
         {/* Product Image */}
         <div className="relative w-full h-full overflow-hidden">
           <Image
-            src={product.images?.[0]?.url || '/placeholder-product.jpg'}
+            src={product.images?.[0]?.url || '/placeholder-product.svg'}
             alt={product.name}
             fill
             className="object-contain transition-transform duration-700 ease-out group-hover:scale-110 will-change-transform"

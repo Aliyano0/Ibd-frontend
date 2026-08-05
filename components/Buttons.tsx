@@ -29,7 +29,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
       name: product.name,
       price: `Rs. ${product.price}`,
       priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
-      image: product.images?.[0]?.url || '/placeholder-product.jpg',
+      image: product.images?.[0]?.url || '/placeholder-product.svg',
       category: product.categories && product.categories.length > 0
         ? product.categories[0].category.name
         : 'Uncategorized',
@@ -147,7 +147,7 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
       name: product.name,
       price: `Rs. ${product.price}`,
       priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
-      image: product.images?.[0]?.url || '/placeholder-product.jpg',
+      image: product.images?.[0]?.url || '/placeholder-product.svg',
       category: product?.categories && product.categories.length > 0
         ? product.categories[0].category.name
         : 'Uncategorized',

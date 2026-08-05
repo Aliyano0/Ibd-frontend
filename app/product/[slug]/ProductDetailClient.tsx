@@ -110,7 +110,7 @@ export default function ProductDetailClient({ product, related }: Props) {
   // Normalize images to always be strings (handle API ProductImage[] type)
   const allImages = product.images?.length
     ? product.images.map(img => img.url)
-    : ['/placeholder-product.jpg'];
+    : ['/placeholder-product.svg'];
 
   // Mock rating breakdown (reviews would come from separate API call)
   const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({

@@ -421,7 +421,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
               name: product.name,
               price: `Rs. ${product.price}`,
               priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
-              image: product.images?.[0]?.url || '/placeholder-product.jpg',
+              image: product.images?.[0]?.url || '/placeholder-product.svg',
               category: product.categories && product.categories.length > 0
                 ? product.categories[0].category.name
                 : 'Uncategorized',
@@ -545,7 +545,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
               {/* Product Image */}
               <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-gray-200 shrink-0">
                 <Image
-                  src={item.product?.images?.[0]?.url || '/placeholder-product.jpg'}
+                  src={item.product?.images?.[0]?.url || '/placeholder-product.svg'}
                   alt={item.productName}
                   fill
                   className="object-cover"
@@ -909,7 +909,7 @@ function WishlistTab() {
             className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden group"
           >
             <Link href={`/product/${item.slug}`} className="relative aspect-4/3 block overflow-hidden bg-gray-50">
-              <Image src={item.images?.[0]?.url || '/placeholder-product.jpg'} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width: 640px) 100vw, 50vw" />
+              <Image src={item.images?.[0]?.url || '/placeholder-product.svg'} alt={item.name} fill className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width: 640px) 100vw, 50vw" />
             </Link>
             <div className="p-4 space-y-3">
               <div>

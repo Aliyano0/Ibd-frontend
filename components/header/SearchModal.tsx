@@ -143,7 +143,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                           <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={product.images?.[0]?.url || '/placeholder-product.jpg'}
+                              src={product.images?.[0]?.url || '/placeholder-product.svg'}
                               alt={product.images?.[0]?.altText || product.name}
                               className="w-full h-full object-cover"
                             />
