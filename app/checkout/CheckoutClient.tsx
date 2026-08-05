@@ -12,6 +12,7 @@ import { placeOrder } from "@/app/actions/orders";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { fetchCSRFToken } from "@/lib/csrf";
+import { normalizePhone } from "@/lib/validators/checkout";
 import type { CreateOrderData, PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 import Toast from "@/components/Toast";
 
@@ -262,11 +263,14 @@ export default function CheckoutClient() {
     }
 
     try {
+      // Normalize phone number to E.164 format
+      const normalizedPhone = normalizePhone(shipping.phone);
+
       // Prepare order data for backend
       const orderData: CreateOrderData = {
         shippingAddress: {
           fullName: shipping.fullName,
-          phoneNumber: shipping.phone,
+          phoneNumber: normalizedPhone,
           addressLine1: shipping.address,
           addressLine2: "",
           city: shipping.city,
@@ -276,7 +280,7 @@ export default function CheckoutClient() {
         },
         billingAddress: {
           fullName: shipping.fullName,
-          phoneNumber: shipping.phone,
+          phoneNumber: normalizedPhone,
           addressLine1: shipping.address,
           addressLine2: "",
           city: shipping.city,
@@ -297,7 +301,7 @@ export default function CheckoutClient() {
         // Guest-specific fields
         ...(!isAuthenticated && {
           guestEmail: shipping.email,
-          guestPhone: shipping.phone,
+          guestPhone: normalizedPhone,
           guestFullName: shipping.fullName,
           items: items.map(item => ({
             productId: item.id,
@@ -466,23 +470,23 @@ export default function CheckoutClient() {
                       Delivery Address
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <Field label="Full Name" error={(shippingErrors as any).fullName}>
-                        <input value={shipping.fullName} onChange={(e) => setShipping({ ...shipping, fullName: e.target.value })} placeholder="Ayesha Khan" className={inputCls((shippingErrors as any).fullName)} />
+                      <Field label="Full Name" error={shippingErrors.fullName}>
+                        <input value={shipping.fullName} onChange={(e) => setShipping({ ...shipping, fullName: e.target.value })} placeholder="Ayesha Khan" className={inputCls(shippingErrors.fullName)} />
                       </Field>
-                      <Field label="Email" error={(shippingErrors as any).email}>
-                        <input type="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })} placeholder="you@example.com" className={inputCls((shippingErrors as any).email)} />
+                      <Field label="Email" error={shippingErrors.email}>
+                        <input type="email" value={shipping.email} onChange={(e) => setShipping({ ...shipping, email: e.target.value })} placeholder="you@example.com" className={inputCls(shippingErrors.email)} />
                       </Field>
-                      <Field label="Phone" error={(shippingErrors as any).phone}>
-                        <input type="tel" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })} placeholder="+92 300 000 0000" className={inputCls((shippingErrors as any).phone)} />
+                      <Field label="Phone" error={shippingErrors.phone}>
+                        <input type="tel" value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })} placeholder="+92 300 000 0000" className={inputCls(shippingErrors.phone)} />
                       </Field>
-                      <Field label="Postal Code" error={(shippingErrors as any).postalCode}>
-                        <input value={shipping.postalCode} onChange={(e) => setShipping({ ...shipping, postalCode: e.target.value })} placeholder="75600" className={inputCls((shippingErrors as any).postalCode)} />
+                      <Field label="Postal Code" error={shippingErrors.postalCode}>
+                        <input value={shipping.postalCode} onChange={(e) => setShipping({ ...shipping, postalCode: e.target.value })} placeholder="75600" className={inputCls(shippingErrors.postalCode)} />
                       </Field>
-                      <Field label="Street Address" error={(shippingErrors as any).address} className="sm:col-span-2">
-                        <input value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} placeholder="House/Flat No., Street, Area" className={inputCls((shippingErrors as any).address)} />
+                      <Field label="Street Address" error={shippingErrors.address} className="sm:col-span-2">
+                        <input value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} placeholder="House/Flat No., Street, Area" className={inputCls(shippingErrors.address)} />
                       </Field>
-                      <Field label="City" error={(shippingErrors as any).city}>
-                        <input value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} placeholder="Karachi" className={inputCls((shippingErrors as any).city)} />
+                      <Field label="City" error={shippingErrors.city}>
+                        <input value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} placeholder="Karachi" className={inputCls(shippingErrors.city)} />
                       </Field>
                       <Field label="Province">
                         <select value={shipping.province} onChange={(e) => setShipping({ ...shipping, province: e.target.value })} className={inputCls()}>
