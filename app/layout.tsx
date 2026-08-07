@@ -3,6 +3,7 @@ import { Jacques_Francois, Jacques_Francois_Shadow, Italianno, Jaldi } from "nex
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AnnouncementBanner from "@/components/AnnouncementBanner";
 import { AuthSync } from "@/components/AuthSync";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
@@ -155,6 +156,7 @@ export default function RootLayout({
           <SessionProvider>
             <SessionErrorHandler />
             <AuthSync />
+            <AnnouncementBanner />
             <Header/>
             {children}
             <Footer/>
