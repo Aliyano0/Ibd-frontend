@@ -1,6 +1,7 @@
 import { Product, PromoCodeValidationResult } from "@/types/api";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { removeFromCart as removeFromCartAPI, updateCartItem, clearCart as clearCartAPI } from "@/app/actions/cart";
 
 export interface CartItem {
   id: string;
@@ -11,6 +12,7 @@ export interface CartItem {
   image: string;
   category: string;
   quantity: number;
+  cartItemId?: string; // Backend cart item ID for authenticated users
 }
 
 // export interface WishlistItem {

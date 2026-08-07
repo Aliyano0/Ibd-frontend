@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
+import { useSession } from "next-auth/react";
 import { useCartStore, type CartItem } from "@/store/useCartStore";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
 import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 
 // ─── Animation variants ───────────────────────────────────────
@@ -333,6 +335,39 @@ function CartContent() {
 // ─── Cart item row ────────────────────────────────────────────
 function CartItemRow({ item, index }: { item: CartItem; index: number }) {
   const { removeItem, updateQuantity } = useCartStore();
+  const { data: session } = useSession();
+  const isAuthenticated = !!session?.user;
+
+  const handleRemove = async () => {
+    // Sync to backend if authenticated
+    if (isAuthenticated && item.cartItemId) {
+      try {
+        await removeFromCartAPI(item.cartItemId);
+      } catch (error) {
+        console.error('[Cart] Failed to remove item from backend:', error);
+      }
+    }
+    // Update local store
+    removeItem(item.id);
+  };
+
+  const handleUpdateQuantity = async (newQuantity: number) => {
+    if (newQuantity < 1) {
+      handleRemove();
+      return;
+    }
+
+    // Sync to backend if authenticated
+    if (isAuthenticated && item.cartItemId) {
+      try {
+        await updateCartItem(item.cartItemId, { quantity: newQuantity });
+      } catch (error) {
+        console.error('[Cart] Failed to update quantity in backend:', error);
+      }
+    }
+    // Update local store
+    updateQuantity(item.id, newQuantity);
+  };
 
   return (
     <motion.div
@@ -360,11 +395,11 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
               quantity={item.quantity}
-              onDecrement={() => updateQuantity(item.id, item.quantity - 1)}
-              onIncrement={() => updateQuantity(item.id, item.quantity + 1)}
+              onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
+              onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
             />
             <button
-              onClick={() => removeItem(item.id)}
+              onClick={handleRemove}
               className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
               aria-label="Remove item"
             >
@@ -397,8 +432,8 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
         {/* Quantity */}
         <QuantityStepper
           quantity={item.quantity}
-          onDecrement={() => updateQuantity(item.id, item.quantity - 1)}
-          onIncrement={() => updateQuantity(item.id, item.quantity + 1)}
+          onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
+          onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
         />
 
         {/* Total */}
@@ -408,7 +443,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
 
         {/* Remove */}
         <button
-          onClick={() => removeItem(item.id)}
+          onClick={handleRemove}
           className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
           aria-label="Remove item"
         >

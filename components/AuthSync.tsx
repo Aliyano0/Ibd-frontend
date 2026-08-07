@@ -72,6 +72,7 @@ export function AuthSync() {
               : parseFloat(String(item.product.price)),
             image: item.product.images?.[0]?.url || '/placeholder-product.svg',
             category: item.product.categories?.[0]?.category.name || 'Uncategorized',
+            cartItemId: item.id, // Store backend cart item ID
           }, item.quantity);
         });
       }
