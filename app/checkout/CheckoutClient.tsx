@@ -133,7 +133,13 @@ export default function CheckoutClient() {
       return;
     }
 
-    const result = await submitOrder(formData, shippingCost, discount);
+    // Pass promo code from cart store, not from formData
+    const result = await submitOrder(
+      formData,
+      shippingCost,
+      discount,
+      promoValidation?.valid ? promoValidation.code : null
+    );
 
     if (result.success) {
       clearForm();

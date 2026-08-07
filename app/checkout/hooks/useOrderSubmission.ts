@@ -27,7 +27,8 @@ export function useOrderSubmission(csrfToken: string | null) {
     async (
       formData: CheckoutFormData,
       shippingCost: number,
-      discount: number
+      discount: number,
+      promoCode: string | null = null
     ): Promise<OrderSubmissionResult> => {
       logger.info('Submitting order', { itemCount: items.length });
 
@@ -88,9 +89,7 @@ export function useOrderSubmission(csrfToken: string | null) {
           _honeypot: formData.guest.honeypot,
 
           // Promo code and validation
-          promoCode: formData.promo.applied && formData.promo.code
-            ? formData.promo.code
-            : undefined,
+          promoCode: promoCode || undefined,
           shippingMethodId: formData.shippingMethodId,
           expectedTotal: subtotal() + shippingCost - discount,
 
