@@ -134,7 +134,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
         <Link href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
-            className="font-jaldi font-bold text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300"
+            className="font-jaldi font-bold text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
           >
             {product.name}
           </motion.h3>

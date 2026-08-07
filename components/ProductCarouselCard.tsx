@@ -32,7 +32,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
       whileHover={cardHoverVariant}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="group bg-white rounded-xl lg:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform w-65 min-[400px]:w-70 sm:w-75 md:w-full isolate"
+      className="group bg-white rounded-xl lg:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform w-65 min-[400px]:w-70 sm:w-75 md:w-80 shrink-0 isolate"
     >
       <Link href={`/product/${product.slug}`} className="relative aspect-4/3 overflow-hidden bg-gray-50 block">
         {/* Badges */}
@@ -132,7 +132,7 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
         <Link href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
-            className="font-jaldi font-bold text-sm md:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
+            className="font-jaldi font-bold text-sm md:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2 h-10 md:h-12 overflow-hidden"
           >
             {product.name}
           </motion.h3>

@@ -21,7 +21,7 @@ const SLIDES = [
     title: "",
     subtitle: "",
     ctaText: "Shop Now",
-    ctaLink: "/products/cmrskj33l000501un0jmeg2pr",
+    ctaLink: "/products",
   },
   {
     id: 3,
