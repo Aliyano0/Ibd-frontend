@@ -70,15 +70,23 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   }, [isAuthenticated, profile]);
 
   const [formData, setFormData] = useState<CheckoutFormData>(getInitialFormData);
+  const [hasRestoredData, setHasRestoredData] = useState(false);
 
   // Form persistence (only for guest users to avoid privacy issues)
   const { savedData, save, clear } = useFormPersistence<CheckoutFormData>(
     'checkout-form'
   );
 
-  // Load from localStorage on mount (guest only)
+  // Clear localStorage when user is authenticated
   useEffect(() => {
-    if (!isAuthenticated && savedData) {
+    if (isAuthenticated) {
+      clear();
+    }
+  }, [isAuthenticated, clear]);
+
+  // Load from localStorage on mount (guest only, one-time)
+  useEffect(() => {
+    if (!isAuthenticated && savedData && !hasRestoredData) {
       setFormData((prev) => ({
         ...prev,
         ...savedData,
@@ -90,9 +98,10 @@ export function useCheckoutForm(isAuthenticated: boolean) {
         },
       }));
       logger.info('Restored form data from localStorage');
+      setHasRestoredData(true);
     }
     setIsHydrated(true);
-  }, [isAuthenticated, savedData]);
+  }, [isAuthenticated, savedData, hasRestoredData]);
 
   // Auto-save to localStorage (debounced, guest only)
   useEffect(() => {

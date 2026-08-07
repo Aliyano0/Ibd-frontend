@@ -19,9 +19,12 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
   const { input, setInput, appliedPromo, discount, isValidating, error, validate, remove } =
     usePromoCode();
 
-  const handleApply = () => {
-    validate(subtotal());
-    onApplied?.();
+  const handleApply = async () => {
+    const result = await validate(subtotal());
+    // Only call onApplied if validation was successful
+    if (result === true) {
+      onApplied?.();
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

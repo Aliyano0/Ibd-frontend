@@ -67,7 +67,11 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
             className="mt-4 space-y-3"
           >
             <div className="relative">
+              <label htmlFor="guest-password" className="sr-only">
+                Password
+              </label>
               <input
+                id="guest-password"
                 type={showPassword ? 'text' : 'password'}
                 value={data.password}
                 onChange={(e) => onChange('password', e.target.value)}

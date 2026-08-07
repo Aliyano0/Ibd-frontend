@@ -30,12 +30,13 @@ export default function CheckoutClient() {
   const router = useRouter();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
-  const { items, subtotal, isHydrated } = useCartStore();
+  const { items, subtotal, isHydrated, promoValidation } = useCartStore();
 
   const [step, setStep] = useState<CheckoutStep>('shipping');
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [isValidating, setIsValidating] = useState(false);
 
   // Custom hooks
@@ -62,8 +63,8 @@ export default function CheckoutClient() {
 
   const { submitOrder, isSubmitting, orderNumber, error: submitError } = useOrderSubmission(csrfToken);
 
-  // Derived values
-  const discount = formData.promo.applied && formData.promo.code ? 0 : 0; // Handled by cart store
+  // Derived values - get discount from cart store's promo validation
+  const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
   const total = subtotal() + shippingCost - discount;
 
   // Redirect if cart is empty (after hydration)
@@ -95,8 +96,9 @@ export default function CheckoutClient() {
   }, [shippingId, formData.shippingMethodId, setShippingMethodId]);
 
   // Toast helper
-  const triggerToast = (msg: string) => {
+  const triggerToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToastMsg(msg);
+    setToastType(type);
     setShowToast(true);
     setTimeout(() => setShowToast(false), 2800);
   };
@@ -127,7 +129,7 @@ export default function CheckoutClient() {
     // Final validation
     const isValid = await validateStep('review');
     if (!isValid) {
-      triggerToast('Please fix the errors before submitting');
+      triggerToast('Please fix the errors before submitting', 'error');
       return;
     }
 
@@ -137,7 +139,7 @@ export default function CheckoutClient() {
       clearForm();
       logger.info('Order placed successfully', { orderNumber: result.orderNumber });
     } else {
-      triggerToast('Order placement failed. Please try again.');
+      triggerToast(result.error || 'Order placement failed. Please try again.', 'error');
     }
   };
 
@@ -235,7 +237,7 @@ export default function CheckoutClient() {
       </div>
 
       {/* Toast Notification */}
-      <Toast message={toastMsg} show={showToast} />
+      <Toast message={toastMsg} show={showToast} type={toastType} />
     </div>
   );
 }

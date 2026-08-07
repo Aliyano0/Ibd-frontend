@@ -15,12 +15,12 @@ export function usePromoCode() {
   const [error, setError] = useState('');
   const { promoValidation, setPromoValidation, clearPromoValidation } = useCartStore();
 
-  const validate = useCallback(async (subtotal: number) => {
+  const validate = useCallback(async (subtotal: number): Promise<boolean> => {
     const code = input.trim().toUpperCase();
 
     if (!code) {
       setError('Please enter a promo code');
-      return;
+      return false;
     }
 
     setIsValidating(true);
@@ -37,15 +37,18 @@ export function usePromoCode() {
           code: response.data.code,
           discount: response.data.discountAmount,
         });
+        return true;
       } else {
         const errorMsg = response.data?.message || 'Invalid promo code';
         setError(errorMsg);
         logger.warn('Promo code validation failed', { code, message: errorMsg });
+        return false;
       }
     } catch (err: any) {
       const errorMsg = 'Failed to validate promo code. Please try again.';
       setError(errorMsg);
       logger.error('Promo code validation error', { error: err.message });
+      return false;
     } finally {
       setIsValidating(false);
     }

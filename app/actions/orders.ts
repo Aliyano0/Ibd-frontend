@@ -20,14 +20,17 @@ export async function placeOrder(
   try {
     const headers: Record<string, string> = {};
 
+    // Determine if this is guest checkout or authenticated
+    const isGuestCheckout = !!csrfToken;
+
     // Add CSRF token for guest checkout
-    if (csrfToken) {
+    if (isGuestCheckout) {
       headers['X-XSRF-TOKEN'] = csrfToken;
     }
 
     const response = await apiClient<Order>('/orders', {
       method: 'POST',
-      requireAuth: false,  // Allow guest checkout
+      requireAuth: !isGuestCheckout,  // Require auth for authenticated users, allow guest
       body: JSON.stringify(data),
       headers,
     });

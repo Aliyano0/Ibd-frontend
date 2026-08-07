@@ -1,8 +1,22 @@
 import { AnimatePresence, motion } from "motion/react";
 import { memo } from "react";
+import { createPortal } from "react-dom";
 
-export default memo(function Toast({ message, show }: { message: string; show: boolean }) {
-  return (
+type ToastType = 'success' | 'error';
+
+interface ToastProps {
+  message: string;
+  show: boolean;
+  type?: ToastType;
+}
+
+export default memo(function Toast({ message, show, type = 'success' }: ToastProps) {
+  const isError = type === 'error';
+
+  // Only render portal on client side
+  if (typeof window === 'undefined') return null;
+
+  const toastContent = (
     <AnimatePresence>
       {show && (
         <motion.div
@@ -41,13 +55,17 @@ export default memo(function Toast({ message, show }: { message: string; show: b
                 delay: 0.1
               }
             }}
-            className="w-4 h-4 text-green-400 shrink-0"
+            className={`w-4 h-4 shrink-0 ${isError ? 'text-red-400' : 'text-green-400'}`}
             fill="none"
             stroke="currentColor"
             strokeWidth={2.5}
             viewBox="0 0 24 24"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            {isError ? (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            )}
           </motion.svg>
           <motion.span
             initial={{ opacity: 0, x: -10 }}
@@ -67,4 +85,6 @@ export default memo(function Toast({ message, show }: { message: string; show: b
       )}
     </AnimatePresence>
   );
+
+  return createPortal(toastContent, document.body);
 });

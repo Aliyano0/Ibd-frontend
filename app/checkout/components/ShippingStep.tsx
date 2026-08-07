@@ -49,15 +49,17 @@ function Field({
   error,
   children,
   className = '',
+  id,
 }: {
   label: string;
   error?: string;
   children: React.ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
     <div className={className}>
-      <label className={labelCls}>{label}</label>
+      <label htmlFor={id} className={labelCls}>{label}</label>
       {children}
       {error && (
         <p className="font-jaldi text-xs text-red-500 mt-1.5 flex items-center gap-1">
@@ -109,8 +111,9 @@ export function ShippingStep({
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Full Name" error={errors.fullName}>
+          <Field label="Full Name" error={errors.fullName} id="fullName">
             <input
+              id="fullName"
               value={data.fullName}
               onChange={(e) => onChange('fullName', e.target.value)}
               placeholder="Ayesha Khan"
@@ -118,8 +121,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Email" error={errors.email}>
+          <Field label="Email" error={errors.email} id="email">
             <input
+              id="email"
               type="email"
               value={data.email}
               onChange={(e) => onChange('email', e.target.value)}
@@ -128,8 +132,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Phone" error={errors.phone}>
+          <Field label="Phone" error={errors.phone} id="phone">
             <input
+              id="phone"
               type="tel"
               value={data.phone}
               onChange={(e) => onChange('phone', e.target.value)}
@@ -138,8 +143,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Postal Code" error={errors.postalCode}>
+          <Field label="Postal Code" error={errors.postalCode} id="postalCode">
             <input
+              id="postalCode"
               value={data.postalCode}
               onChange={(e) => onChange('postalCode', e.target.value)}
               placeholder="75600"
@@ -147,8 +153,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Street Address" error={errors.address} className="sm:col-span-2">
+          <Field label="Street Address" error={errors.address} className="sm:col-span-2" id="address">
             <input
+              id="address"
               value={data.address}
               onChange={(e) => onChange('address', e.target.value)}
               placeholder="House/Flat No., Street, Area"
@@ -156,8 +163,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="City" error={errors.city}>
+          <Field label="City" error={errors.city} id="city">
             <input
+              id="city"
               value={data.city}
               onChange={(e) => onChange('city', e.target.value)}
               placeholder="Karachi"
@@ -165,8 +173,9 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Province">
+          <Field label="Province" id="province">
             <select
+              id="province"
               value={data.province}
               onChange={(e) => onChange('province', e.target.value)}
               className={inputCls()}

@@ -91,4 +91,5 @@ export interface OrderSubmissionResult {
   success: boolean;
   orderNumber?: string;
   orderId?: string;
+  error?: string;
 }
