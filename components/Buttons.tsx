@@ -36,11 +36,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
       slug: product.slug,
     };
 
-    addItem(cartItem, quantity);
-    triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
-    setAdding(false);
-
-    // Only sync to backend if authenticated
+    // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
       try {
         const response = await addToCart({
@@ -48,13 +44,26 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
           quantity: quantity,
         });
 
-        if (!response.success) {
+        if (response.success && response.data) {
+          // Add to localStorage with backend cart item ID
+          const backendItem = response.data.items.find(item => item.product.id === product.id);
+          addItem({ ...cartItem, cartItemId: backendItem?.id }, quantity);
+          triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
+        } else {
           console.error('[Cart] Backend sync failed:', response.message);
+          triggerToast('Failed to add to cart. Please try again.');
         }
       } catch (error) {
         console.error('[Cart] Backend sync error:', error);
+        triggerToast('Failed to add to cart. Please try again.');
       }
+    } else {
+      // Guest users: only update localStorage
+      addItem(cartItem, quantity);
+      triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
     }
+
+    setAdding(false);
   };
 
   if (type === "productDetails") {
@@ -153,11 +162,7 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
         : 'Uncategorized',
     };
 
-    addItem(cartItem);
-    triggerToast(`${product.name} added to cart`);
-    setAdding(false);
-
-    // Only sync to backend if authenticated
+    // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
       try {
         const response = await addToCart({
@@ -165,13 +170,26 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
           quantity: 1,
         });
 
-        if (!response.success) {
+        if (response.success && response.data) {
+          // Add to localStorage with backend cart item ID
+          const backendItem = response.data.items.find(item => item.product.id === product.id);
+          addItem({ ...cartItem, cartItemId: backendItem?.id }, 1);
+          triggerToast(`${product.name} added to cart`);
+        } else {
           console.error('[Cart] Backend sync failed:', response.message);
+          triggerToast('Failed to add to cart. Please try again.');
         }
       } catch (error) {
         console.error('[Cart] Backend sync error:', error);
+        triggerToast('Failed to add to cart. Please try again.');
       }
+    } else {
+      // Guest users: only update localStorage
+      addItem(cartItem);
+      triggerToast(`${product.name} added to cart`);
     }
+
+    setAdding(false);
   };
 
   return (

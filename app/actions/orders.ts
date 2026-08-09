@@ -20,11 +20,11 @@ export async function placeOrder(
   try {
     const headers: Record<string, string> = {};
 
-    // Determine if this is guest checkout or authenticated
-    const isGuestCheckout = !!csrfToken;
+    // Determine if this is guest checkout based on presence of guest fields
+    const isGuestCheckout = !!data.guestEmail;
 
-    // Add CSRF token for guest checkout
-    if (isGuestCheckout) {
+    // Add CSRF token for guest checkout (if available)
+    if (isGuestCheckout && csrfToken) {
       headers['X-XSRF-TOKEN'] = csrfToken;
     }
 

@@ -15,9 +15,14 @@ interface PromoCodeInputProps {
 const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
 
 export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
-  const { subtotal } = useCartStore();
+  const { subtotal, isHydrated } = useCartStore();
   const { input, setInput, appliedPromo, discount, isValidating, error, validate, remove } =
     usePromoCode();
+
+  // Don't render until cart store is hydrated to prevent flash of empty state
+  if (!isHydrated) {
+    return <div className={sectionCls}><div className="h-20 animate-pulse bg-gray-100 rounded-lg" /></div>;
+  }
 
   const handleApply = async () => {
     const result = await validate(subtotal());
