@@ -111,6 +111,51 @@ export async function logoutUser(): Promise<ApiResponse<{ message: string }>> {
   };
 }
 
+/**
+ * Check if email is available for registration
+ * Used in guest checkout to prevent email conflicts at order submission
+ */
+export async function checkEmailAvailability(email: string): Promise<ApiResponse<{
+  available: boolean;
+  message?: string;
+}>> {
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check-email`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data.message || 'Failed to check email availability',
+        data: { available: false },
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message,
+      data: {
+        available: data.available,
+        message: data.message,
+      },
+    };
+  } catch (error) {
+    console.error('[Auth] Email availability check failed:', error);
+    return {
+      success: false,
+      message: 'Network error while checking email',
+      data: { available: false },
+    };
+  }
+}
+
 // Re-export other functions
 export const registerUser = registerUserNextAuth;
 export const verifyEmail = verifyEmailNextAuth;

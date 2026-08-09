@@ -215,6 +215,7 @@ export default function CheckoutClient() {
                     data={formData.shipping}
                     errors={errors.shipping || {}}
                     isAuthenticated={isAuthenticated}
+                    guestCreateAccount={formData.guest.createAccount}
                     honeypot={formData.guest.honeypot}
                     setHoneypot={(value) => updateField('guest', 'honeypot', value)}
                     onChange={(field, value) => updateField('shipping', field, value)}

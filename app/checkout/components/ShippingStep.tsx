@@ -4,13 +4,16 @@
 
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'motion/react';
+import { checkEmailAvailability } from '@/app/actions/auth';
 import type { ShippingFormData, ShippingFormErrors } from '../types';
 
 interface ShippingStepProps {
   data: ShippingFormData;
   errors: ShippingFormErrors;
   isAuthenticated: boolean;
+  guestCreateAccount: boolean;
   honeypot: string;
   setHoneypot: (value: string) => void;
   onChange: (field: keyof ShippingFormData, value: any) => void;
@@ -89,12 +92,31 @@ export function ShippingStep({
   data,
   errors,
   isAuthenticated,
+  guestCreateAccount,
   honeypot,
   setHoneypot,
   onChange,
   onNext,
   isValidating = false,
 }: ShippingStepProps) {
+  const [emailCheckError, setEmailCheckError] = useState<string>('');
+  const [checkingEmail, setCheckingEmail] = useState(false);
+
+  const handleEmailBlur = async () => {
+    // Only check if guest wants to create account and email is provided
+    if (!isAuthenticated && guestCreateAccount && data.email && !errors.email) {
+      setCheckingEmail(true);
+      setEmailCheckError('');
+
+      const result = await checkEmailAvailability(data.email);
+      setCheckingEmail(false);
+
+      if (result.success && result.data && !result.data.available) {
+        setEmailCheckError('This email is already registered. Please login or use a different email.');
+      }
+    }
+  };
+
   return (
     <motion.div
       key="shipping"
@@ -121,15 +143,33 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Email" error={errors.email} id="email">
-            <input
-              id="email"
-              type="email"
-              value={data.email}
-              onChange={(e) => onChange('email', e.target.value)}
-              placeholder="you@example.com"
-              className={inputCls(errors.email)}
-            />
+          <Field label="Email" error={errors.email || emailCheckError} id="email">
+            <div className="relative">
+              <input
+                id="email"
+                type="email"
+                value={data.email}
+                onChange={(e) => {
+                  onChange('email', e.target.value);
+                  setEmailCheckError(''); // Clear error on change
+                }}
+                onBlur={handleEmailBlur}
+                placeholder="you@example.com"
+                className={inputCls(errors.email || emailCheckError)}
+              />
+              {checkingEmail && (
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <svg className="w-4 h-4 animate-spin text-ibd-navy" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                </div>
+              )}
+            </div>
           </Field>
 
           <Field label="Phone" error={errors.phone} id="phone">
