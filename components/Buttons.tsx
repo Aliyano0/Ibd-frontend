@@ -9,7 +9,7 @@ import Toast from "./Toast";
 import { motion } from "motion/react";
 
 export const AddToCartButton = memo(function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
-  const { addItem } = useCartStore();
+  const { addItem, removeItem } = useCartStore();
   const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -37,25 +37,36 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
       slug: product.slug,
     };
 
-    // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
+      // Authenticated: Optimistic update + backend sync
+      const tempId = `temp-${Date.now()}-${product.id}`;
+
+      // 1. Optimistic update - add to cart immediately
+      addItem({ ...cartItem, id: tempId }, quantity);
+      triggerToast(`Adding ${quantity > 1 ? `${quantity}x ` : ''}${product.name} to cart...`);
+
       try {
+        // 2. Sync to backend with retry
         const response = await withCartRetry(() => addToCart({
           productId: product.id,
           quantity: quantity,
         }));
 
         if (response.success && response.data) {
-          // Add to localStorage with backend cart item ID
+          // 3. Replace temp item with real backend item
           const backendItem = response.data.items.find(item => item.product.id === product.id);
+          removeItem(tempId);
           addItem({ ...cartItem, cartItemId: backendItem?.id }, quantity);
           triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);
         } else {
-          console.error('[Cart] Backend sync failed:', response.message);
+          // 4. Rollback on failure
+          removeItem(tempId);
           triggerToast('Failed to add to cart. Please try again.');
         }
       } catch (error) {
-        console.error('[Cart] Backend sync error:', error);
+        // 5. Rollback on exception
+        removeItem(tempId);
+        console.error('[Cart] Optimistic update rollback:', error);
         triggerToast('Failed to add to cart. Please try again.');
       }
     } else {
@@ -133,7 +144,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
 });
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
-  const { addItem } = useCartStore();
+  const { addItem, removeItem } = useCartStore();
   const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -163,25 +174,36 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
         : 'Uncategorized',
     };
 
-    // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
+      // Authenticated: Optimistic update + backend sync
+      const tempId = `temp-${Date.now()}-${product.id}`;
+
+      // 1. Optimistic update - add to cart immediately
+      addItem({ ...cartItem, id: tempId }, 1);
+      triggerToast(`Adding ${product.name} to cart...`);
+
       try {
+        // 2. Sync to backend with retry
         const response = await withCartRetry(() => addToCart({
           productId: product.id,
           quantity: 1,
         }));
 
         if (response.success && response.data) {
-          // Add to localStorage with backend cart item ID
+          // 3. Replace temp item with real backend item
           const backendItem = response.data.items.find(item => item.product.id === product.id);
+          removeItem(tempId);
           addItem({ ...cartItem, cartItemId: backendItem?.id }, 1);
           triggerToast(`${product.name} added to cart`);
         } else {
-          console.error('[Cart] Backend sync failed:', response.message);
+          // 4. Rollback on failure
+          removeItem(tempId);
           triggerToast('Failed to add to cart. Please try again.');
         }
       } catch (error) {
-        console.error('[Cart] Backend sync error:', error);
+        // 5. Rollback on exception
+        removeItem(tempId);
+        console.error('[Cart] Optimistic update rollback:', error);
         triggerToast('Failed to add to cart. Please try again.');
       }
     } else {
