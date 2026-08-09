@@ -5,6 +5,14 @@
  * Useful for handling transient network errors and temporary backend issues.
  */
 
+/**
+ * Error structure with code and message
+ */
+interface ErrorWithCode {
+  code?: string;
+  message?: string;
+}
+
 export interface RetryOptions {
   /**
    * Number of retry attempts (default: 3)
@@ -21,14 +29,14 @@ export interface RetryOptions {
    * Function to determine if error should be retried
    * Return false for errors that shouldn't be retried (validation, stock errors)
    */
-  shouldRetry?: (error: any) => boolean;
+  shouldRetry?: (error: ErrorWithCode) => boolean;
 }
 
 /**
  * Default shouldRetry function
  * Retries network errors but not validation or business logic errors
  */
-function defaultShouldRetry(error: any): boolean {
+function defaultShouldRetry(error: ErrorWithCode): boolean {
   // Don't retry validation errors
   if (error?.code === 'VALIDATION_ERROR') return false;
   if (error?.code === 'INVALID_INPUT') return false;
@@ -78,24 +86,24 @@ export async function withRetry<T>(
     shouldRetry = defaultShouldRetry
   } = options;
 
-  let lastError: any;
+  let lastError: ErrorWithCode | Error = new Error('Retry failed');
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
       // Try the operation
       return await fn();
-    } catch (error: any) {
-      lastError = error;
+    } catch (error) {
+      lastError = error as ErrorWithCode;
       const isLastAttempt = attempt === retries - 1;
-      const shouldRetryError = shouldRetry(error);
+      const shouldRetryError = shouldRetry(lastError);
 
       // Log retry attempt
       console.log('[Retry]', {
         attempt: attempt + 1,
         maxRetries: retries,
         shouldRetry: shouldRetryError,
-        errorCode: error?.code,
-        errorMessage: error?.message,
+        errorCode: lastError.code,
+        errorMessage: lastError.message,
       });
 
       // Don't retry if it's the last attempt or error shouldn't be retried

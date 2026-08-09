@@ -18,6 +18,7 @@ import { useOrderSubmission } from './hooks/useOrderSubmission';
 import { logger } from './utils/logger';
 import { CheckoutHeader } from './components/CheckoutHeader';
 import { CheckoutGate } from './components/CheckoutGate';
+import { ErrorRecoveryModal, type ErrorDetails } from './components/ErrorRecoveryModal';
 import { ShippingStep } from './components/ShippingStep';
 import { ShippingMethodSelect } from './components/ShippingMethodSelect';
 import { PaymentStep } from './components/PaymentStep';
@@ -41,6 +42,11 @@ export default function CheckoutClient() {
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [isValidating, setIsValidating] = useState(false);
   const [showGate, setShowGate] = useState(true);
+
+  // Error recovery modal state
+  const [showErrorModal, setShowErrorModal] = useState(false);
+  const [modalError, setModalError] = useState('');
+  const [errorDetails, setErrorDetails] = useState<ErrorDetails | undefined>();
 
   // Custom hooks
   const {
@@ -164,7 +170,15 @@ export default function CheckoutClient() {
       clearForm();
       logger.info('Order placed successfully', { orderNumber: result.orderNumber });
     } else {
-      triggerToast(result.error || 'Order placement failed. Please try again.', 'error');
+      // Show error recovery modal for order failures
+      const errorMessage = result.error || 'Order placement failed. Please try again.';
+      setModalError(errorMessage);
+      setErrorDetails({
+        // Error code would come from backend response, not available in current result
+        retryable: true,
+      });
+      setShowErrorModal(true);
+      logger.error('Order submission failed', { error: errorMessage });
     }
   };
 
@@ -270,6 +284,15 @@ export default function CheckoutClient() {
 
       {/* Toast Notification */}
       <Toast message={toastMsg} show={showToast} type={toastType} />
+
+      {/* Error Recovery Modal */}
+      <ErrorRecoveryModal
+        isOpen={showErrorModal}
+        error={modalError}
+        errorDetails={errorDetails}
+        onClose={() => setShowErrorModal(false)}
+        onRetry={handleSubmitOrder}
+      />
     </div>
   );
 }
