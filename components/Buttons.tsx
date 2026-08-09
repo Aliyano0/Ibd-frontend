@@ -3,6 +3,7 @@ import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { addToCart } from "@/app/actions/cart";
+import { withCartRetry } from "@/lib/retry";
 import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import { motion } from "motion/react";
@@ -39,10 +40,10 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
     // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
       try {
-        const response = await addToCart({
+        const response = await withCartRetry(() => addToCart({
           productId: product.id,
           quantity: quantity,
-        });
+        }));
 
         if (response.success && response.data) {
           // Add to localStorage with backend cart item ID
@@ -165,10 +166,10 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
     // Sync to backend first for authenticated users to prevent race condition
     if (session?.user) {
       try {
-        const response = await addToCart({
+        const response = await withCartRetry(() => addToCart({
           productId: product.id,
           quantity: 1,
-        });
+        }));
 
         if (response.success && response.data) {
           // Add to localStorage with backend cart item ID
