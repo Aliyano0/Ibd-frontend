@@ -3,13 +3,14 @@ import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { addToCart } from "@/app/actions/cart";
+import { checkStock } from "@/app/actions/products";
 import { withCartRetry } from "@/lib/retry";
 import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import { motion } from "motion/react";
 
 export const AddToCartButton = memo(function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
-  const { addItem, removeItem } = useCartStore();
+  const { addItem, removeItem, items } = useCartStore();
   const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -24,6 +25,29 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
   const handleAddToCart = async () => {
     if (adding) return;
     setAdding(true);
+
+    // Check stock availability
+    const stockCheck = await checkStock(product.id);
+    if (!stockCheck.success || !stockCheck.data) {
+      triggerToast('Unable to verify stock. Please try again.');
+      setAdding(false);
+      return;
+    }
+
+    // Check current quantity in cart
+    const currentInCart = items.find(i => i.id === product.id)?.quantity || 0;
+    const totalRequested = currentInCart + quantity;
+
+    if (totalRequested > stockCheck.data.available) {
+      const remaining = stockCheck.data.available - currentInCart;
+      if (remaining <= 0) {
+        triggerToast(`This item is out of stock. You already have ${currentInCart} in your cart.`);
+      } else {
+        triggerToast(`Only ${stockCheck.data.available} available. You have ${currentInCart} in cart. Can add ${remaining} more.`);
+      }
+      setAdding(false);
+      return;
+    }
 
     const cartItem = {
       id: product.id,
@@ -144,7 +168,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
 });
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
-  const { addItem, removeItem } = useCartStore();
+  const { addItem, removeItem, items } = useCartStore();
   const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -161,6 +185,28 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
     e.preventDefault();
     if (adding) return;
     setAdding(true);
+
+    // Check stock availability
+    const stockCheck = await checkStock(product.id);
+    if (!stockCheck.success || !stockCheck.data) {
+      triggerToast('Unable to verify stock. Please try again.');
+      setAdding(false);
+      return;
+    }
+
+    // Check current quantity in cart
+    const currentInCart = items.find(i => i.id === product.id)?.quantity || 0;
+    const totalRequested = currentInCart + 1;
+
+    if (totalRequested > stockCheck.data.available) {
+      if (currentInCart >= stockCheck.data.available) {
+        triggerToast(`Out of stock. You already have ${currentInCart} in your cart.`);
+      } else {
+        triggerToast(`Only ${stockCheck.data.available} available. You have ${currentInCart} in cart.`);
+      }
+      setAdding(false);
+      return;
+    }
 
     const cartItem = {
       id: product.id,

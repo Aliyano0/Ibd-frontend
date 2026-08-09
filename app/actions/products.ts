@@ -231,3 +231,31 @@ export async function getProductsByCategorySlug(
     };
   }
 }
+
+/**
+ * Check product stock availability
+ * Returns current stock level and availability status
+ */
+export async function checkStock(productId: string): Promise<ApiResponse<{
+  available: number;
+  inStock: boolean;
+}>> {
+  try {
+    const response = await apiClient<{ available: number; inStock: boolean }>(
+      `/products/${productId}/stock`,
+      {
+        requireAuth: false,
+      }
+    );
+
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
