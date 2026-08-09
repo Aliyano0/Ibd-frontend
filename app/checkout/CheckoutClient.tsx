@@ -221,6 +221,11 @@ export default function CheckoutClient() {
                     onChange={(field, value) => updateField('shipping', field, value)}
                     onNext={handleShippingNext}
                     isValidating={isValidating}
+                    useSeparateBilling={formData.useSeparateBilling}
+                    setUseSeparateBilling={(value) => updateSection('useSeparateBilling', value)}
+                    billingData={formData.billing}
+                    billingErrors={errors.billing || {}}
+                    onBillingChange={(field, value) => updateField('billing', field, value)}
                   />
 
                   {/* Shipping Method Selection */}

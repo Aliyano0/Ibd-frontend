@@ -113,6 +113,24 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     }
   }, [formData, isHydrated, isAuthenticated, save]);
 
+  // Initialize billing data when separate billing is enabled
+  useEffect(() => {
+    if (formData.useSeparateBilling && !formData.billing) {
+      setFormData((prev) => ({
+        ...prev,
+        billing: {
+          fullName: '',
+          email: '',
+          phone: '',
+          address: '',
+          city: '',
+          province: 'Sindh',
+          postalCode: '',
+        },
+      }));
+    }
+  }, [formData.useSeparateBilling, formData.billing]);
+
   // Update single field
   const updateField = useCallback(
     (section: keyof CheckoutFormData, field: string, value: any) => {

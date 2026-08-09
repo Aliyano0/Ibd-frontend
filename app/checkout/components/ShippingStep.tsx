@@ -5,9 +5,9 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { checkEmailAvailability } from '@/app/actions/auth';
-import type { ShippingFormData, ShippingFormErrors } from '../types';
+import type { ShippingFormData, ShippingFormErrors, BillingFormData, BillingFormErrors } from '../types';
 
 interface ShippingStepProps {
   data: ShippingFormData;
@@ -19,6 +19,12 @@ interface ShippingStepProps {
   onChange: (field: keyof ShippingFormData, value: any) => void;
   onNext: () => void;
   isValidating?: boolean;
+  // Billing address props
+  useSeparateBilling: boolean;
+  setUseSeparateBilling: (value: boolean) => void;
+  billingData: BillingFormData | null;
+  billingErrors: BillingFormErrors;
+  onBillingChange: (field: keyof BillingFormData, value: any) => void;
 }
 
 const PROVINCES = [
@@ -98,6 +104,11 @@ export function ShippingStep({
   onChange,
   onNext,
   isValidating = false,
+  useSeparateBilling,
+  setUseSeparateBilling,
+  billingData,
+  billingErrors,
+  onBillingChange,
 }: ShippingStepProps) {
   const [emailCheckError, setEmailCheckError] = useState<string>('');
   const [checkingEmail, setCheckingEmail] = useState(false);
@@ -272,6 +283,127 @@ export function ShippingStep({
             <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
           </label>
         )}
+      </div>
+
+      {/* Billing Address Section */}
+      <div className={sectionCls}>
+        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
+          <StepIcon d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          Billing Address
+        </h2>
+
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <div
+            onClick={() => setUseSeparateBilling(!useSeparateBilling)}
+            className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${
+              !useSeparateBilling ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
+            }`}
+          >
+            {!useSeparateBilling && (
+              <svg
+                className="w-2.5 h-2.5 text-white"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            )}
+          </div>
+          <span className="font-jaldi text-sm text-gray-700">
+            Billing address same as shipping
+          </span>
+        </label>
+
+        <AnimatePresence>
+          {useSeparateBilling && billingData && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="mt-4 space-y-4 overflow-hidden"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Field label="Full Name" error={billingErrors.fullName} id="billing-fullName">
+                  <input
+                    id="billing-fullName"
+                    value={billingData.fullName}
+                    onChange={(e) => onBillingChange('fullName', e.target.value)}
+                    placeholder="Ayesha Khan"
+                    className={inputCls(billingErrors.fullName)}
+                  />
+                </Field>
+
+                <Field label="Email" error={billingErrors.email} id="billing-email">
+                  <input
+                    id="billing-email"
+                    type="email"
+                    value={billingData.email}
+                    onChange={(e) => onBillingChange('email', e.target.value)}
+                    placeholder="you@example.com"
+                    className={inputCls(billingErrors.email)}
+                  />
+                </Field>
+
+                <Field label="Phone" error={billingErrors.phone} id="billing-phone">
+                  <input
+                    id="billing-phone"
+                    type="tel"
+                    value={billingData.phone}
+                    onChange={(e) => onBillingChange('phone', e.target.value)}
+                    placeholder="+92 300 000 0000"
+                    className={inputCls(billingErrors.phone)}
+                  />
+                </Field>
+
+                <Field label="Postal Code" error={billingErrors.postalCode} id="billing-postalCode">
+                  <input
+                    id="billing-postalCode"
+                    value={billingData.postalCode}
+                    onChange={(e) => onBillingChange('postalCode', e.target.value)}
+                    placeholder="75600"
+                    className={inputCls(billingErrors.postalCode)}
+                  />
+                </Field>
+
+                <Field label="Street Address" error={billingErrors.address} className="sm:col-span-2" id="billing-address">
+                  <input
+                    id="billing-address"
+                    value={billingData.address}
+                    onChange={(e) => onBillingChange('address', e.target.value)}
+                    placeholder="House/Flat No., Street, Area"
+                    className={inputCls(billingErrors.address)}
+                  />
+                </Field>
+
+                <Field label="City" error={billingErrors.city} id="billing-city">
+                  <input
+                    id="billing-city"
+                    value={billingData.city}
+                    onChange={(e) => onBillingChange('city', e.target.value)}
+                    placeholder="Karachi"
+                    className={inputCls(billingErrors.city)}
+                  />
+                </Field>
+
+                <Field label="Province" id="billing-province">
+                  <select
+                    id="billing-province"
+                    value={billingData.province}
+                    onChange={(e) => onBillingChange('province', e.target.value)}
+                    className={inputCls()}
+                  >
+                    {PROVINCES.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="flex justify-end">
