@@ -7,6 +7,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { placeOrder } from '@/app/actions/orders';
+import { validatePromoCode } from '@/app/actions/promoCode';
 import { useCartStore } from '@/store/useCartStore';
 import { normalizePhone } from '@/lib/validators/checkout';
 import { logger } from '../utils/logger';
@@ -44,6 +45,44 @@ export function useOrderSubmission(csrfToken: string | null) {
       }
 
       try {
+        // Re-validate promo code if provided (prevent expired/invalid codes)
+        let freshDiscount = discount;
+        if (promoCode) {
+          logger.info('Re-validating promo code before order submission', { code: promoCode });
+
+          const freshValidation = await validatePromoCode({
+            code: promoCode,
+            subtotal: subtotal()
+          });
+
+          if (!freshValidation.success || !freshValidation.data?.valid) {
+            const errorMsg = freshValidation.data?.message ||
+              'Promo code is no longer valid. Please remove it and try again.';
+
+            logger.warn('Promo code re-validation failed', {
+              code: promoCode,
+              message: errorMsg
+            });
+
+            setError(errorMsg);
+            setIsSubmitting(false);
+            return {
+              success: false,
+              error: errorMsg
+            };
+          }
+
+          // Use fresh discount amount
+          freshDiscount = freshValidation.data.discountAmount || 0;
+
+          if (freshDiscount !== discount) {
+            logger.info('Promo discount updated from fresh validation', {
+              oldDiscount: discount,
+              newDiscount: freshDiscount
+            });
+          }
+        }
+
         // Normalize phone numbers
         const normalizedShippingPhone = normalizePhone(formData.shipping.phone);
         const normalizedBillingPhone = formData.useSeparateBilling && formData.billing
@@ -88,10 +127,10 @@ export function useOrderSubmission(csrfToken: string | null) {
           sameAsShipping: !formData.useSeparateBilling,
           _honeypot: formData.guest.honeypot,
 
-          // Promo code and validation
+          // Promo code and validation (use fresh discount)
           promoCode: promoCode || undefined,
           shippingMethodId: formData.shippingMethodId,
-          expectedTotal: subtotal() + shippingCost - discount,
+          expectedTotal: subtotal() + shippingCost - freshDiscount,
 
           // Guest-specific fields
           ...(!isAuthenticated && {

@@ -59,22 +59,102 @@ export function AuthSync() {
       if (response.success && response.data) {
         const backendItems = response.data.items;
 
-        // Clear local cart and sync with backend cart
+        // Merge strategy: keep higher quantity, preserve both item sets
+        const mergeCartItems = (localItems: any[], backendItems: any[]) => {
+          const merged = new Map();
+
+          // Add local items first
+          localItems.forEach(item => {
+            merged.set(item.id, {
+              ...item,
+              source: 'local',
+              needsBackendSync: true
+            });
+          });
+
+          // Merge backend items (keep higher quantity)
+          backendItems.forEach(backendItem => {
+            const productId = backendItem.product.id;
+            const existing = merged.get(productId);
+
+            const backendCartItem = {
+              id: productId,
+              slug: backendItem.product.slug,
+              name: backendItem.product.name,
+              price: `Rs. ${backendItem.product.price}`,
+              priceValue: typeof backendItem.product.price === 'number'
+                ? backendItem.product.price
+                : parseFloat(String(backendItem.product.price)),
+              image: backendItem.product.images?.[0]?.url || '/placeholder-product.svg',
+              category: backendItem.product.categories?.[0]?.category.name || 'Uncategorized',
+              cartItemId: backendItem.id,
+              quantity: backendItem.quantity,
+            };
+
+            if (existing) {
+              // Item exists in both - keep higher quantity
+              const mergedQuantity = Math.max(existing.quantity, backendItem.quantity);
+              merged.set(productId, {
+                ...backendCartItem,
+                quantity: mergedQuantity,
+                source: 'merged',
+                needsBackendSync: mergedQuantity !== backendItem.quantity,
+              });
+            } else {
+              // Item only in backend
+              merged.set(productId, {
+                ...backendCartItem,
+                source: 'backend',
+                needsBackendSync: false,
+              });
+            }
+          });
+
+          return Array.from(merged.values());
+        };
+
+        const mergedItems = mergeCartItems(localItems, backendItems);
+
+        // Clear and repopulate with merged items
         clearCart();
-        backendItems.forEach((item) => {
+        mergedItems.forEach((item) => {
           addItem({
-            id: item.product.id,
-            slug: item.product.slug,
-            name: item.product.name,
-            price: `Rs. ${item.product.price}`,
-            priceValue: typeof item.product.price === 'number'
-              ? item.product.price
-              : parseFloat(String(item.product.price)),
-            image: item.product.images?.[0]?.url || '/placeholder-product.svg',
-            category: item.product.categories?.[0]?.category.name || 'Uncategorized',
-            cartItemId: item.id, // Store backend cart item ID
+            id: item.id,
+            slug: item.slug,
+            name: item.name,
+            price: item.price,
+            priceValue: item.priceValue,
+            image: item.image,
+            category: item.category,
+            cartItemId: item.cartItemId,
           }, item.quantity);
         });
+
+        // Sync items that need backend update (merged or local-only)
+        const itemsNeedingSync = mergedItems.filter(item => item.needsBackendSync);
+        if (itemsNeedingSync.length > 0) {
+          console.log('[AuthSync] Syncing merged cart to backend:', itemsNeedingSync.length, 'items');
+
+          // Import cart actions dynamically
+          const { addToCart, updateCartItem } = await import('@/app/actions/cart');
+
+          for (const item of itemsNeedingSync) {
+            try {
+              if (item.cartItemId) {
+                // Update existing backend item with merged quantity
+                await updateCartItem(item.cartItemId, { quantity: item.quantity });
+              } else {
+                // Add local-only item to backend
+                await addToCart({
+                  productId: item.id,
+                  quantity: item.quantity,
+                });
+              }
+            } catch (error) {
+              console.error('[AuthSync] Failed to sync item to backend:', item.name, error);
+            }
+          }
+        }
       }
     } catch (error) {
       console.error('[AuthSync] Failed to sync backend cart:', error);

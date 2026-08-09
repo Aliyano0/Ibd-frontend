@@ -77,9 +77,10 @@ export default function CheckoutClient() {
     }
   }, [isHydrated, items, orderNumber, router]);
 
-  // Fetch CSRF token for guest checkout
+  // Fetch CSRF token for guest checkout with auto-refresh
   useEffect(() => {
     if (!isAuthenticated && isHydrated) {
+      // Initial fetch
       fetchCSRFToken().then((token) => {
         if (token) {
           setCSRFToken(token);
@@ -88,6 +89,21 @@ export default function CheckoutClient() {
           logger.warn('Failed to fetch CSRF token');
         }
       });
+
+      // Auto-refresh every 50 minutes (before 60-minute expiry)
+      const refreshInterval = setInterval(() => {
+        fetchCSRFToken().then((token) => {
+          if (token) {
+            setCSRFToken(token);
+            logger.debug('CSRF token auto-refreshed');
+          } else {
+            logger.warn('CSRF token refresh failed');
+          }
+        });
+      }, 50 * 60 * 1000); // 50 minutes
+
+      // Cleanup interval on unmount
+      return () => clearInterval(refreshInterval);
     }
   }, [isAuthenticated, isHydrated]);
 
