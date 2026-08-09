@@ -11,11 +11,13 @@ import { useSession } from 'next-auth/react';
 import { AnimatePresence } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
 import { fetchCSRFToken } from '@/lib/csrf';
+import { features } from '@/lib/features';
 import { useCheckoutForm } from './hooks/useCheckoutForm';
 import { useShippingMethods } from './hooks/useShippingMethods';
 import { useOrderSubmission } from './hooks/useOrderSubmission';
 import { logger } from './utils/logger';
 import { CheckoutHeader } from './components/CheckoutHeader';
+import { CheckoutGate } from './components/CheckoutGate';
 import { ShippingStep } from './components/ShippingStep';
 import { ShippingMethodSelect } from './components/ShippingMethodSelect';
 import { PaymentStep } from './components/PaymentStep';
@@ -38,6 +40,7 @@ export default function CheckoutClient() {
   const [toastMsg, setToastMsg] = useState('');
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [isValidating, setIsValidating] = useState(false);
+  const [showGate, setShowGate] = useState(true);
 
   // Custom hooks
   const {
@@ -157,6 +160,13 @@ export default function CheckoutClient() {
   // Wait for hydration
   if (!isHydrated || !formHydrated) {
     return null;
+  }
+
+  // Show gate for non-authenticated users when feature is enabled
+  const shouldShowGate = features.checkoutGate && !isAuthenticated && showGate;
+
+  if (shouldShowGate) {
+    return <CheckoutGate onGuestSelected={() => setShowGate(false)} />;
   }
 
   return (

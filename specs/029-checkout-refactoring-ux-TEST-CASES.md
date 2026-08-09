@@ -43,7 +43,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Main `CheckoutClient.tsx` reduced from 929 to ~150 lines
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -63,7 +63,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ All components render
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -91,7 +91,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Console log (dev mode): "Restored form data from localStorage"
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -112,7 +112,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Honeypot field remains empty (security)
 
 **Actual Result:**
-- [ ] Pass
+- [x] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -133,7 +133,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Profile data pre-fills form instead
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass Checkout-form key is there but only name and email is getting stored or it was from previous guest session i guess. The form gets cleared when i refresh the page except these two fields.
 - [ ] Fail (details: _______________)
 
 ---
@@ -151,7 +151,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Clean slate for next order
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -169,13 +169,13 @@ NODE_ENV=development  # For testing logger output
 4. Open browser console
 
 **Expected Result:**
-- ✅ Console shows: "[Checkout] Restored form data from localStorage"
+- ✅ Console shows: "[Checkout] Restored form data from localStorage" it's showing every second
 - ✅ Console shows: "[Checkout] Shipping method selected: [id]"
 - ✅ Console shows: "[Checkout] Order placed successfully"
 - ✅ Detailed logs visible
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -217,7 +217,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Other sensitive fields (token, apiKey, cvv) also redacted
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass (The password is vanishing from the input field in dev mode will check in production)
 - [ ] Fail (details: _______________)
 
 ---
@@ -240,7 +240,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Error message: "Password must be at least 8 characters"
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -259,7 +259,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Validation passes (meets minimum requirements)
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -278,7 +278,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No validation errors
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -297,7 +297,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No validation errors
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -318,7 +318,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Smooth transition
 
 **Actual Result:**
-- [ ] Pass
+- [X]  Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -338,7 +338,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No lag or flickering
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -361,7 +361,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Field highlighted in red
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -382,7 +382,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Smooth transition to next step
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -404,7 +404,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Progress indicator updates
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -426,7 +426,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No data loss
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -446,7 +446,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Review step reflects updated information
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -468,7 +468,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No jarring transitions
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -487,7 +487,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Feels responsive
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -506,7 +506,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Smooth transition
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -528,7 +528,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ First method auto-selected
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass Shipping method is on shipping page before payment page step.
 - [ ] Fail (details: _______________)
 
 ---
@@ -549,7 +549,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ No delay in update
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -569,7 +569,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ User can retry or continue
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -592,7 +592,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Memoization working correctly
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass The form inputs doesnt have their ids and also not labeled. 
 - [ ] Fail (details: _______________)
 
 ---
@@ -614,7 +614,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Prices calculated correctly (price × quantity)
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -638,7 +638,7 @@ NODE_ENV=development  # For testing logger output
 
 **Actual Result:**
 - [ ] Pass
-- [ ] Fail (details: _______________)
+- [X] Fail (details: I applied the promo code of 10% off on 1st step of checkout page and it said that it applied but the prices remains the same as before.)
 
 ---
 
@@ -655,7 +655,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ User can modify cart and return
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -679,7 +679,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Password validation only active when checked
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -744,9 +744,26 @@ NODE_ENV=development  # For testing logger output
 - ✅ tabIndex: -1
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
-
+[
+   On loggedIn checkout it says
+   [NextAuth] Token still valid, expires in: 5 minutes
+   POST /checkout 200 in 96ms (next.js: 37ms, proxy.ts: 26ms, application-code: 33ms)
+   └─ ƒ placeOrder({"_honeypot":"","billingAddress":{"addressLine1":"Area 36C Korangi Block 5","addressLine2":"","city":"Karachi","...":"5 items not stringified"},"expectedTotal":1280,"...":"5 items not stringified"}, undefined) in 10ms app/actions/orders.ts
+   [browser] [2026-08-06T22:49:54.107Z] [ERROR] Order placement failed { code: 'FORBIDDEN', message: 'CSRF token missing' }
+      at Logger.log (app/checkout/utils/logger.ts:27:29)
+      at Logger.error (app/checkout/utils/logger.ts:62:10)
+      at useOrderSubmission.useCallback[submitOrder] (app/checkout/hooks/useOrderSubmission.ts:135:18)
+      at async handleSubmitOrder (app/checkout/CheckoutClient.tsx:134:20)
+   25 |       // Rich logging in development
+   26 |       const consoleMethod = level === 'info' ? 'log' : level;
+   > 27 |       console[consoleMethod](
+      |                             ^
+   28 |         `${prefix} ${message}`,
+   29 |         metadata || ''
+   30 |       ); (app/checkout/utils/logger.ts:27:29)
+]
 ---
 
 ### TC-029-035: Honeypot Filled by Bot (Simulated)
@@ -786,7 +803,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Country code included
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -805,7 +822,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Field highlighted in red
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -829,7 +846,7 @@ NODE_ENV=development  # For testing logger output
 
 **Actual Result:**
 - [ ] Pass
-- [ ] Fail (details: _______________)
+- [X] Fail (details: The error handling is not that great and also when something failed to be successful the toast notification pops up either wise in both failed and success of an operation saying the same thing.)
 
 ---
 
@@ -848,7 +865,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Redirect to cart page
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -868,7 +885,7 @@ NODE_ENV=development  # For testing logger output
 
 **Actual Result:**
 - [ ] Pass
-- [ ] Fail (details: _______________)
+- [X] Fail (details: Details Mentioned above in 2 places. Other issue of this is that toast notification issue)
 
 ---
 
@@ -894,7 +911,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Postal code empty (not in profile)
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -915,7 +932,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Next checkout pre-fills with updated address
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -960,7 +977,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Touch targets ≥44px
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass Check other components for responsiveness as well.
 - [ ] Fail (details: _______________)
 
 ---
@@ -980,7 +997,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Readable text sizes
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -1000,7 +1017,7 @@ NODE_ENV=development  # For testing logger output
 - ✅ Professional appearance
 
 **Actual Result:**
-- [ ] Pass
+- [X] Pass
 - [ ] Fail (details: _______________)
 
 ---
@@ -1053,7 +1070,7 @@ NODE_ENV=development  # For testing logger output
 
 **Actual Result:**
 - [ ] Pass
-- [ ] Fail (details: _______________)
+- [X] Fail (details: Error mentioned above of csrf token)
 
 ---
 
@@ -1074,7 +1091,7 @@ NODE_ENV=development  # For testing logger output
 
 **Actual Result:**
 - [ ] Pass
-- [ ] Fail (details: _______________)
+- [X] Fail (details: Says applied but price isn't deducted.)
 
 ---
 
@@ -1105,9 +1122,9 @@ NODE_ENV=development  # For testing logger output
 
 ## Test Execution Record
 
-**Test Date:** __________  
-**Tester:** __________  
-**Environment:** [ ] Local Dev [ ] Staging [ ] Production
+**Test Date:** 7-Aug-2026 
+**Tester:** Aliyan 
+**Environment:** [X] Local Dev [ ] Staging [ ] Production
 
 **Results:**
 - Passed: _____ / 49
