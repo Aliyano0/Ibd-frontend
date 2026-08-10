@@ -89,7 +89,7 @@ Successfully implemented a comprehensive Terms and Conditions page for Iqbal Boo
 
 5. **Orders and Payments**
    - Order placement process
-   - Payment methods: COD, Bank Transfer, Payfast (coming soon)
+   - Payment methods: COD, Bank Transfer, XPay by PostEX (coming soon)
    - Order confirmation flow
    - Payment security measures
    - Cancellation policy
@@ -215,7 +215,7 @@ Successfully implemented a comprehensive Terms and Conditions page for Iqbal Boo
 ✅ Consumer Protection Laws
 ✅ Contract Act 1872
 ✅ Electronic Transactions Ordinance 2002
-✅ State Bank of Pakistan regulations (for Payfast)
+✅ PCI-DSS security standards (for XPay by PostEX)
 ✅ Arbitration Act 1940
 ✅ Sindh business regulations
 

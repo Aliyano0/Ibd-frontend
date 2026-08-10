@@ -32,9 +32,9 @@ export default memo(function ProductCarouselCard({ product, index }: { product: 
       whileHover={cardHoverVariant}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="group bg-white rounded-xl lg:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform w-65 min-[400px]:w-70 sm:w-75 md:w-80 shrink-0 isolate"
+      className="group bg-white rounded-xl lg:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform w-54 min-[480px]:w-56 sm:w-58 md:w-64 lg:w-64 shrink-0 isolate"
     >
-      <Link href={`/product/${product.slug}`} className="relative aspect-4/3 overflow-hidden bg-gray-50 block">
+      <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-gray-50 block">
         {/* Badges */}
         {product.badges && product.badges.length > 0 && (
           <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 md:top-3 md:left-3 z-10 flex flex-col gap-1 sm:gap-1.5">

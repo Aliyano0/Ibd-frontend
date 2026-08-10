@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const alt = 'Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan';
 export const size = {
   width: 1200,
@@ -83,15 +82,15 @@ export default async function Image() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>✓</span>
+              <span>•</span>
               <span>Handmade Notebooks</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>✓</span>
+              <span>•</span>
               <span>Quality Products</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>✓</span>
+              <span>•</span>
               <span>Fast Delivery</span>
             </div>
           </div>

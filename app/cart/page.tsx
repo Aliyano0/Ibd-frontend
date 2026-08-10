@@ -304,23 +304,27 @@ function CartContent() {
               <Link href="/checkout" className="w-full mt-5">
                 <motion.button
                   whileTap={{ scale: 0.98 }}
-                  className="w-full mt-5 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
                   >
                   <LockIcon className="w-4 h-4" />
                   Proceed to Checkout
                 </motion.button>
+                <p className="text-center text-xs text-gray-500 mt-2 font-jaldi">
+                  ✓ No account required
+                </p>
               </Link>
 
               {/* Trust badges */}
-              <div className="flex items-center justify-center gap-4 mt-4">
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-4">
                 {[
                   { icon: <ShieldIcon className="w-4 h-4" />, label: "Secure" },
                   { icon: <TruckIcon className="w-4 h-4" />,  label: "Fast Delivery" },
                   { icon: <RefreshIcon className="w-4 h-4" />, label: "Easy Returns" },
+                  { icon: <UserIcon className="w-4 h-4" />, label: "Guest Checkout" },
                 ].map(({ icon, label }) => (
-                  <div key={label} className="flex flex-col items-center gap-1 text-gray-400">
+                  <div key={label} className="flex flex-col items-center gap-1 text-gray-400 min-w-[70px]">
                     {icon}
-                    <span className="font-jaldi text-xs uppercase tracking-wide">{label}</span>
+                    <span className="font-jaldi text-xs uppercase tracking-wide text-center">{label}</span>
                   </div>
                 ))}
               </div>
@@ -611,6 +615,7 @@ const LockIcon        = (p: { className?: string }) => <Icon {...p} d="M19 11H5a
 const ShieldIcon      = (p: { className?: string }) => <Icon {...p} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />;
 const TruckIcon       = (p: { className?: string }) => <Icon {...p} d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />;
 const RefreshIcon     = (p: { className?: string }) => <Icon {...p} d="M23 4v6h-6M1 20v-6h6M3.5 9A9 9 0 0121 12M20.5 15A9 9 0 013 12" />;
+const UserIcon        = (p: { className?: string }) => <Icon {...p} d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />;
 const SpinnerIcon     = (p: { className?: string }) => <Icon {...p} d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />;
 
 function CheckCircleIcon({ className }: { className?: string }) {

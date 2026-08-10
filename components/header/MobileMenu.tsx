@@ -97,20 +97,18 @@ export default function MobileMenu({
               </Link>
             ))}
 
-            {/* Orders link - only show for logged-in users */}
-            {isLoggedIn && (
-              <Link
-                href="/user"
-                className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
-                  isNavActive("/user")
-                    ? "text-ibd-navy font-bold bg-ibd-cream"
-                    : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
-                }`}
-                onClick={onClose}
-              >
-                Orders
-              </Link>
-            )}
+            {/* Orders link - visible for everyone */}
+            <Link
+              href="/user"
+              className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
+                isNavActive("/user")
+                  ? "text-ibd-navy font-bold bg-ibd-cream"
+                  : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
+              }`}
+              onClick={onClose}
+            >
+              Orders
+            </Link>
           </nav>
         </div>
 
@@ -147,22 +145,13 @@ export default function MobileMenu({
                 </button>
               </>
             ) : (
-              <div className="flex flex-col gap-2">
-                <Link
-                  href="/login"
-                  onClick={onClose}
-                  className="w-full text-center font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy transition-all"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={onClose}
-                  className="w-full text-center font-jacques text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
-                >
-                  Sign Up
-                </Link>
-              </div>
+              <Link
+                href="/login"
+                onClick={onClose}
+                className="w-full text-center font-jacques text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
+              >
+                Login/Signup
+              </Link>
             )}
           </div>
         </div>

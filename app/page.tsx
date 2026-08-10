@@ -6,6 +6,10 @@ import CategorySection from "@/components/CategorySection";
 import AuthErrorHandler from "@/components/AuthErrorHandler";
 import { getFeaturedProducts, getNewArrivals } from "@/app/actions/products";
 
+// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+// export const instant = false;
+
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
   description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Serving 12K+ happy customers with fast nationwide delivery from Landhi 6, Karachi.",

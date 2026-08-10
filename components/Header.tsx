@@ -100,24 +100,22 @@ export default function Header() {
               </Link>
             ))}
 
-            {/* Orders link - only show for logged-in users */}
-            {isLoggedIn && (
-              <Link
-                href="/user"
-                className={`font-jacques text-sm transition-colors duration-200 relative ${
-                  isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
-                }`}
-              >
-                Orders
-                <motion.span
-                  layoutId="nav-underline-orders"
-                  className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
-                  initial={false}
-                  animate={{ opacity: isNavActive("/user") ? 1 : 0 }}
-                  transition={{ duration: 0.2 }}
-                />
-              </Link>
-            )}
+            {/* Orders link - visible for everyone */}
+            <Link
+              href="/user"
+              className={`font-jacques text-sm transition-colors duration-200 relative ${
+                isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+              }`}
+            >
+              Orders
+              <motion.span
+                layoutId="nav-underline-orders"
+                className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
+                initial={false}
+                animate={{ opacity: isNavActive("/user") ? 1 : 0 }}
+                transition={{ duration: 0.2 }}
+              />
+            </Link>
 
             {/* Search trigger */}
             <button
@@ -145,7 +143,7 @@ export default function Header() {
               )}
             </Link>
 
-            {/* Auth: profile icon when logged in, Login + Sign Up when logged out */}
+            {/* Auth: profile icon when logged in, Login/Signup when logged out */}
             {isLoading ? (
               // Skeleton placeholder while loading NextAuth session to prevent layout shift
               <div className="w-16 h-5 bg-gray-100 rounded-full animate-pulse" />
@@ -154,20 +152,12 @@ export default function Header() {
                 <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
               </Link>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/login"
-                  className="font-jacques text-sm text-ibd-dark hover:text-ibd-navy transition-colors duration-200"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="font-jacques text-sm bg-ibd-navy text-white px-4 py-1.5 rounded-full hover:bg-ibd-dark transition-colors duration-200"
-                >
-                  Sign Up
-                </Link>
-              </div>
+              <Link
+                href="/login"
+                className="font-jacques text-sm bg-ibd-navy text-white px-4 py-1.5 rounded-full hover:bg-ibd-dark transition-colors duration-200"
+              >
+                Login/Signup
+              </Link>
             )}
           </nav>
 

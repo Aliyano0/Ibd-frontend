@@ -1,6 +1,10 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 
+// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+// export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Terms and Conditions | Iqbal Book Depot',
   description: 'Read the terms and conditions for using Iqbal Book Depot e-commerce platform. Learn about our policies, shipping, returns, and user responsibilities.',
@@ -148,7 +152,7 @@ export default function TermsAndConditionsPage() {
                   <ul className="list-disc list-inside space-y-1 ml-4">
                     <li><strong>Cash on Delivery (COD):</strong> Pay in cash when your order is delivered</li>
                     <li><strong>Bank Transfer:</strong> Direct bank deposit to our designated account</li>
-                    <li><strong>Payfast (Coming Soon):</strong> Secure online payment gateway registered with the State Bank of Pakistan</li>
+                    <li><strong>XPay by PostEX (Coming Soon):</strong> Secure online payment gateway with PCI-DSS certification, tokenization, and XShield fraud protection</li>
                   </ul>
                 </Subsection>
 

@@ -355,6 +355,13 @@ export default function RegisterPage() {
           Already have an account?{" "}
           <Link href="/login" className="text-ibd-navy font-bold hover:underline">Sign in</Link>
         </p>
+
+        <p className="text-center font-jaldi text-sm text-gray-500 mt-2">
+          Just browsing?{" "}
+          <Link href="/cart" className="text-ibd-navy font-bold hover:underline">
+            Continue as Guest →
+          </Link>
+        </p>
       </form>
       <Toast message={toastMsg} show={showToast} />
     </AuthLayout>

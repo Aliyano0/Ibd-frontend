@@ -88,7 +88,7 @@ Implementation of a comprehensive, responsive Terms and Conditions page for Iqba
 
 ### 5. Orders and Payments
 - Order process
-- Payment methods (COD, Bank Transfer, Payfast)
+- Payment methods (COD, Bank Transfer, XPay by PostEX)
 - Order confirmation
 
 ### 6. Shipping and Delivery

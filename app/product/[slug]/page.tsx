@@ -6,13 +6,13 @@ import ProductSchema from "@/components/structured-data/ProductSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 import type { Product } from "@/types/api";
 
+// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+// export const instant = false;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
-
-// Use ISR: Pages are pre-rendered and revalidated every hour
-// This gives Googlebot fast, pre-rendered HTML while keeping content fresh
-export const revalidate = 3600; // Revalidate every 1 hour
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

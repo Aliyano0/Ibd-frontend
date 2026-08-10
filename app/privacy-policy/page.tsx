@@ -1,6 +1,10 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 
+// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+// export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Privacy Policy | Iqbal Book Depot',
   description: 'Learn how Iqbal Book Depot collects, uses, and protects your personal information. Our privacy policy explains your data rights under Pakistani law.',
@@ -201,7 +205,7 @@ export default function PrivacyPolicyPage() {
                 <Subsection title="5.2 Service Providers">
                   <p>We share information with trusted third-party service providers who assist us in:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li><strong>Payment Processing:</strong> Payfast (State Bank of Pakistan registered)</li>
+                    <li><strong>Payment Processing:</strong> XPay by PostEX Pakistan (PCI-DSS certified with advanced fraud protection)</li>
                     <li><strong>Email Services:</strong> For sending transactional emails</li>
                     <li><strong>Delivery Services:</strong> To ship your orders</li>
                     <li><strong>Cloud Hosting:</strong> For secure data storage</li>
