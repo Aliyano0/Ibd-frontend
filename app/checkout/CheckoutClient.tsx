@@ -37,6 +37,7 @@ export default function CheckoutClient() {
 
   const [step, setStep] = useState<CheckoutStep>('shipping');
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
+  const [csrfLoading, setCsrfLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
@@ -87,6 +88,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     if (!isAuthenticated && isHydrated) {
       // Initial fetch
+      setCsrfLoading(true);
       fetchCSRFToken().then((token) => {
         if (token) {
           setCSRFToken(token);
@@ -94,6 +96,7 @@ export default function CheckoutClient() {
         } else {
           logger.warn('Failed to fetch CSRF token');
         }
+        setCsrfLoading(false);
       });
 
       // Auto-refresh every 50 minutes (before 60-minute expiry)
@@ -150,6 +153,18 @@ export default function CheckoutClient() {
 
   const handleSubmitOrder = async () => {
     logger.info('Starting order submission');
+
+    // Prevent guest checkout if CSRF token is still loading
+    if (!isAuthenticated && csrfLoading) {
+      triggerToast('Please wait while we prepare your checkout...', 'error');
+      return;
+    }
+
+    // Prevent guest checkout if CSRF token failed to load
+    if (!isAuthenticated && !csrfToken) {
+      triggerToast('Unable to process guest checkout. Please refresh the page and try again.', 'error');
+      return;
+    }
 
     // Final validation
     const isValid = await validateStep('review');

@@ -26,7 +26,16 @@ export async function placeOrder(
     // Add CSRF token for guest checkout (if available)
     if (isGuestCheckout && csrfToken) {
       headers['X-XSRF-TOKEN'] = csrfToken;
+      console.log('[Orders] Adding CSRF token to headers for guest checkout');
+    } else if (isGuestCheckout && !csrfToken) {
+      console.error('[Orders] Guest checkout attempted without CSRF token!');
     }
+
+    console.log('[Orders] Placing order', {
+      isGuestCheckout,
+      hasCSRFToken: !!csrfToken,
+      headers: Object.keys(headers)
+    });
 
     const response = await apiClient<Order>('/orders', {
       method: 'POST',

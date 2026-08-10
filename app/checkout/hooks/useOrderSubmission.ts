@@ -10,6 +10,7 @@ import { placeOrder } from '@/app/actions/orders';
 import { validatePromoCode } from '@/app/actions/promoCode';
 import { useCartStore } from '@/store/useCartStore';
 import { normalizePhone } from '@/lib/validators/checkout';
+import { submitGuestOrder } from '../utils/clientOrderSubmission';
 import { logger } from '../utils/logger';
 import type { CheckoutFormData, OrderSubmissionResult } from '../types';
 import type { CreateOrderData } from '@/types/api';
@@ -45,6 +46,17 @@ export function useOrderSubmission(csrfToken: string | null) {
       }
 
       try {
+        // Guest checkout requires CSRF token
+        if (!isAuthenticated && !csrfToken) {
+          logger.error('CSRF token missing for guest checkout');
+          setError('Session token missing. Please refresh the page and try again.');
+          setIsSubmitting(false);
+          return {
+            success: false,
+            error: 'CSRF token missing'
+          };
+        }
+
         // Re-validate promo code if provided (prevent expired/invalid codes)
         let freshDiscount = discount;
         if (promoCode) {
@@ -146,10 +158,11 @@ export function useOrderSubmission(csrfToken: string | null) {
           }),
         };
 
-        const response = await placeOrder(
-          orderData,
-          !isAuthenticated ? csrfToken : undefined
-        );
+        // Use client-side submission for guest checkout (includes cookies automatically)
+        // Use server action for authenticated users
+        const response = !isAuthenticated && csrfToken
+          ? await submitGuestOrder(orderData, csrfToken)
+          : await placeOrder(orderData, !isAuthenticated ? csrfToken : undefined);
 
         if (response.success && response.data) {
           logger.info('Order placed successfully', {

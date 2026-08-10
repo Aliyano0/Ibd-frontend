@@ -1,6 +1,6 @@
 # Spec 032: Checkout Flow Improvements
 
-**Status:** In Progress (Phase 1 & 2 Complete)  
+**Status:** Complete  
 **Priority:** High  
 **Dependencies:** Spec 029 (Checkout Refactoring), Spec 030 (Checkout Security)
 
@@ -10,21 +10,22 @@
 - ✅ Cart merge on login (`components/AuthSync.tsx`)
 - ✅ Promo code re-validation (`app/checkout/hooks/useOrderSubmission.ts`)
 - ✅ CSRF token auto-refresh (`app/checkout/CheckoutClient.tsx`)
-- ❌ Guest email availability check (Not yet implemented)
+- ✅ Guest email availability check (`app/checkout/components/ShippingStep.tsx`, `app/actions/auth.ts`)
 
 ### ✅ Phase 2: Reliability (Complete)
-- ❌ Real-time stock validation at add-to-cart (Not yet implemented)
 - ✅ Backend sync retry logic (`lib/retry.ts`, `components/Buttons.tsx`)
 - ✅ Error recovery modal (`app/checkout/components/ErrorRecoveryModal.tsx`)
+- ❌ Real-time stock validation at checkout submission (Not implemented - moved to add-to-cart level)
 
-### 🚧 Phase 3: UX Polish (Partial)
+### ✅ Phase 3: UX Polish (Complete)
 - ✅ Optimistic UI updates (`components/Buttons.tsx`)
 - ✅ Pakistani phone validation (`lib/validators/checkout.ts`)
-- ❌ Real-time stock validation at add-to-cart (Not yet implemented)
-- ❌ Simplified billing address (Not yet implemented)
-- ❌ Mini cart preview (Not yet implemented)
+- ✅ Real-time stock validation at add-to-cart (`app/actions/products.ts`, `components/Buttons.tsx`)
+- ✅ Simplified billing address (`app/checkout/components/ShippingStep.tsx`, `app/checkout/hooks/useCheckoutForm.ts`)
+- ✅ Mini cart preview (`app/checkout/components/CheckoutHeader.tsx`)
 
 **Last Updated:** 2026-08-10  
+**Completion Date:** 2026-08-10  
 **Commits:**
 - Cart merge: `6d5e3c2` (2026-08-09)
 - Promo re-validation: `8f4a1d9` (2026-08-09)
@@ -32,6 +33,7 @@
 - Retry logic: `3a9f2c1` (2026-08-09)
 - Error recovery modal: `7d8b4e2` (2026-08-09)
 - Optimistic UI updates: `11a59f8` (2026-08-10)
+- Email availability + billing + cart preview + stock validation: `6572db3`, `b91fdab`, `f4aa0f1` (2026-08-10)
 
 ## Overview
 

@@ -1,8 +1,8 @@
 # Test Cases: Checkout Flow Improvements (Spec 032)
 
-**Document Version:** 1.0  
+**Document Version:** 2.0  
 **Last Updated:** 2026-08-10  
-**Test Scope:** Phase 1 & 2 implementations  
+**Test Scope:** Phase 1, 2 & 3 implementations (Complete)  
 **Test Environment:** Development + Staging
 
 ---
@@ -17,8 +17,12 @@
 | Retry Logic | 5 | High | Not Tested |
 | Error Recovery Modal | 4 | Medium | Not Tested |
 | Optimistic UI Updates | 6 | Medium | Not Tested |
+| Guest Email Availability | 4 | High | Not Tested |
+| Simplified Billing Address | 4 | Medium | Not Tested |
+| Mini Cart Preview | 3 | Low | Not Tested |
+| Real-Time Stock Validation | 6 | High | Not Tested |
 
-**Total Test Cases:** 28
+**Total Test Cases:** 45
 
 ---
 
@@ -773,6 +777,463 @@ _[To be filled during testing]_
 - Cart updates instantly
 - Backend sync with retry logic
 - Rollback on failure
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+## 7. Guest Email Availability Check
+
+### TC-032-029: Email Available for New Account
+**Priority:** High  
+**Feature:** Guest Email Availability Check  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is guest on checkout
+- Guest opts to create account during checkout
+
+**Steps:**
+1. Add items to cart as guest
+2. Navigate to /checkout
+3. Complete shipping form with email: newuser@test.com
+4. Check "Create an account for faster checkout next time"
+5. Enter password
+6. Tab out of email field (trigger onBlur)
+7. Observe email validation
+
+**Expected Result:**
+- No error message appears
+- Email field remains green/neutral
+- User can proceed with checkout
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-030: Email Already Registered Shows Error
+**Priority:** Critical  
+**Feature:** Guest Email Availability Check  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is guest on checkout
+- Email existing@test.com already exists in database
+- Guest opts to create account
+
+**Steps:**
+1. Add items to cart as guest
+2. Navigate to /checkout
+3. Complete shipping form with email: existing@test.com
+4. Check "Create an account for faster checkout next time"
+5. Enter password
+6. Tab out of email field
+
+**Expected Result:**
+- Loading spinner appears briefly during check
+- Error message: "This email is already registered. Please login or use a different email."
+- Email field shows red border
+- Error persists until email is changed
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-031: Email Check Only When Creating Account
+**Priority:** Medium  
+**Feature:** Guest Email Availability Check  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is guest on checkout
+- Guest does NOT opt to create account
+
+**Steps:**
+1. Add items to cart as guest
+2. Navigate to /checkout
+3. Complete shipping form with email: existing@test.com
+4. Do NOT check "Create an account" checkbox
+5. Tab out of email field
+
+**Expected Result:**
+- No email availability check occurs
+- No loading spinner
+- No error message about email being registered
+- User can proceed with guest checkout
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-032: Email Check Network Failure Handling
+**Priority:** Medium  
+**Feature:** Guest Email Availability Check  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is guest on checkout
+- Guest opts to create account
+- Backend API is unreachable (simulate with network throttling)
+
+**Steps:**
+1. Enable network throttling in DevTools (offline mode)
+2. Add items to cart as guest
+3. Navigate to /checkout
+4. Complete shipping form
+5. Check "Create an account" checkbox
+6. Tab out of email field
+7. Wait for check to timeout
+
+**Expected Result:**
+- Loading spinner appears
+- After timeout, no error shown (fails gracefully)
+- User can still proceed with checkout
+- Backend will validate at order submission
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+## 8. Simplified Billing Address
+
+### TC-032-033: Default Same As Shipping Checked
+**Priority:** Medium  
+**Feature:** Simplified Billing Address  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is on checkout shipping step
+
+**Steps:**
+1. Navigate to /checkout
+2. Scroll to billing address section
+3. Observe default state
+
+**Expected Result:**
+- "Billing address same as shipping" checkbox is checked by default
+- Separate billing form is hidden
+- No billing fields visible
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-034: Separate Billing Form Expands
+**Priority:** Medium  
+**Feature:** Simplified Billing Address  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is on checkout shipping step
+- "Same as shipping" is checked
+
+**Steps:**
+1. Navigate to /checkout
+2. Uncheck "Billing address same as shipping"
+3. Observe form behavior
+
+**Expected Result:**
+- Billing form expands with smooth animation
+- All billing fields appear (name, email, phone, address, city, province, postal code)
+- Fields are empty and ready for input
+- Animation duration ~300ms
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-035: Separate Billing Form Validates
+**Priority:** High  
+**Feature:** Simplified Billing Address  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User is on checkout shipping step
+- Separate billing is enabled
+
+**Steps:**
+1. Navigate to /checkout
+2. Fill shipping address completely
+3. Uncheck "Billing address same as shipping"
+4. Leave billing fields empty
+5. Click "Continue to Payment"
+
+**Expected Result:**
+- Validation errors appear on billing fields
+- User cannot proceed to next step
+- Error messages show for required fields
+- Shipping step does not advance
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-036: Toggle Back to Same As Shipping
+**Priority:** Low  
+**Feature:** Simplified Billing Address  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User has separate billing form open with data entered
+
+**Steps:**
+1. Navigate to /checkout
+2. Uncheck "Same as shipping"
+3. Fill billing form with data
+4. Re-check "Billing address same as shipping"
+5. Uncheck again
+
+**Expected Result:**
+- Billing form collapses when re-checked
+- Billing form expands again when unchecked
+- Previously entered billing data is cleared
+- Form resets to empty state
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+## 9. Mini Cart Preview in Checkout Header
+
+### TC-032-037: Cart Preview Toggle Works
+**Priority:** Low  
+**Feature:** Mini Cart Preview  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User has 3 items in cart
+- User is on any checkout step
+
+**Steps:**
+1. Add 3 items to cart
+2. Navigate to /checkout
+3. Look at checkout header
+4. Click cart preview button
+5. Observe dropdown
+
+**Expected Result:**
+- Button shows "3 items" and total amount
+- Clicking button toggles dropdown
+- Dropdown expands with smooth animation
+- All 3 items visible with images, names, quantities, prices
+- Subtotal shown at bottom
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-038: Cart Preview Shows Current Cart State
+**Priority:** Medium  
+**Feature:** Mini Cart Preview  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User starts with 2 items in cart
+- User is on checkout
+
+**Steps:**
+1. Navigate to /checkout with 2 items
+2. Open cart preview - verify 2 items shown
+3. Close preview
+4. Open new tab, go to /cart
+5. Add another item
+6. Return to checkout tab
+7. Open cart preview again
+
+**Expected Result:**
+- Preview initially shows 2 items
+- After adding item in other tab, preview still shows 2 items (no auto-sync)
+- Preview reflects cart state at page load
+- Refreshing page would show 3 items
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-039: Cart Preview Scrollable for Many Items
+**Priority:** Low  
+**Feature:** Mini Cart Preview  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- User has 10+ items in cart
+
+**Steps:**
+1. Add 10 different items to cart
+2. Navigate to /checkout
+3. Open cart preview dropdown
+
+**Expected Result:**
+- Dropdown has max-height with scrollbar
+- All items are accessible via scroll
+- Scroll is smooth
+- Subtotal remains visible at bottom (sticky or always visible)
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+## 10. Real-Time Stock Validation
+
+### TC-032-040: Add to Cart with Sufficient Stock
+**Priority:** High  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Product A has 50 units in stock
+- Cart is empty
+
+**Steps:**
+1. Navigate to Product A page
+2. Set quantity to 5
+3. Click "Add to Cart"
+4. Observe behavior
+
+**Expected Result:**
+- Stock check occurs (brief moment)
+- Item adds to cart successfully
+- Success toast: "Product A added to cart"
+- Cart badge updates to 5
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-041: Cannot Add More Than Available Stock
+**Priority:** Critical  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Product B has 3 units in stock
+- Cart is empty
+
+**Steps:**
+1. Navigate to Product B page
+2. Set quantity to 5
+3. Click "Add to Cart"
+4. Observe error
+
+**Expected Result:**
+- Stock check detects insufficient stock
+- Error toast: "Only 3 available. You have 0 in cart. Can add 3 more."
+- Item NOT added to cart
+- Cart remains empty
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-042: Stock Check Considers Current Cart Quantity
+**Priority:** Critical  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Product C has 10 units in stock
+- User already has 7 units of Product C in cart
+
+**Steps:**
+1. Add 7 units of Product C to cart
+2. Navigate to Product C page again
+3. Try to add 5 more units
+4. Observe error
+
+**Expected Result:**
+- Stock check calculates: current (7) + requested (5) = 12 > available (10)
+- Error toast: "Only 10 available. You have 7 in cart. Can add 3 more."
+- Item NOT added to cart
+- Cart quantity remains 7
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-043: Stock Check Network Failure Handling
+**Priority:** High  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Backend stock API is down
+
+**Steps:**
+1. Simulate backend failure (network offline)
+2. Try to add product to cart
+3. Observe behavior
+
+**Expected Result:**
+- Error toast: "Unable to verify stock. Please try again."
+- Item NOT added to cart
+- User can retry after network restored
+
+**Actual Result:**
+_[To be filled during testing]_
+
+---
+
+### TC-032-044: Low Stock Warning (If Implemented)
+**Priority:** Low  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Product D has 2 units in stock
+- Cart is empty
+
+**Steps:**
+1. Navigate to Product D page
+2. Observe product details
+
+**Expected Result:**
+- Warning message visible: "Only 2 left in stock!"
+- Message shown in orange/warning color
+- User can still add to cart (within stock limit)
+
+**Actual Result:**
+_[To be filled during testing]_
+
+**Note:** This test case is optional - depends on if low stock warnings are displayed on product pages.
+
+---
+
+### TC-032-045: Quick Add Button Stock Validation
+**Priority:** High  
+**Feature:** Real-Time Stock Validation  
+**Status:** ⚪ Not Tested
+
+**Preconditions:**
+- Product E has 1 unit in stock
+- User already has 1 unit in cart
+- User is on products grid page
+
+**Steps:**
+1. Add 1 unit of Product E to cart
+2. Navigate to products page
+3. Hover over Product E card
+4. Click "Quick Add" button
+
+**Expected Result:**
+- Stock check runs
+- Error toast: "Out of stock. You already have 1 in your cart."
+- Item NOT added to cart
+- Cart quantity remains 1
 
 **Actual Result:**
 _[To be filled during testing]_

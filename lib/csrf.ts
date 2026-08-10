@@ -5,7 +5,8 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
 export interface CSRFTokenResponse {
-  token: string;
+  success: boolean;
+  csrfToken: string;
 }
 
 /**
@@ -25,7 +26,7 @@ export async function fetchCSRFToken(): Promise<string | null> {
     }
 
     const data: CSRFTokenResponse = await response.json();
-    return data.token;
+    return data.csrfToken;
   } catch (error) {
     console.error('[CSRF] Error fetching token:', error);
     return null;

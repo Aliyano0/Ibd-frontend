@@ -18,6 +18,7 @@ export class ApiClientError extends Error implements ApiClientErrorType {
 
 interface RequestOptions extends RequestInit {
   requireAuth?: boolean;
+  cookies?: string; // Allow passing cookies from client to server action
 }
 
 /**
