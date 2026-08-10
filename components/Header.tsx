@@ -72,8 +72,8 @@ export default function Header() {
             <Image
               src="/ibd-logo-main.png"
               alt="Iqbal Book Depot"
-              width={180}
-              height={90}
+              width={165}
+              height={85}
               className="object-contain"
               priority
             />
@@ -154,7 +154,7 @@ export default function Header() {
             ) : (
               <Link
                 href="/login"
-                className="font-jacques text-sm bg-ibd-navy text-white px-4 py-1.5 rounded-full hover:bg-ibd-dark transition-colors duration-200"
+                className="font-jacques text-xs bg-ibd-navy text-white px-3.5 py-2 rounded-full hover:bg-ibd-dark transition-colors duration-200 tracking-wide"
               >
                 Login/Signup
               </Link>
