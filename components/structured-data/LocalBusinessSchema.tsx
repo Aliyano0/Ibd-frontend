@@ -12,7 +12,7 @@ export default function LocalBusinessSchema() {
     "email": "info@iqbalbookdepot.com",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Landhi 6",
+      "streetAddress": "QTR 43/1 4/D Landhi 6",
       "addressLocality": "Karachi",
       "addressRegion": "Sindh",
       "postalCode": "75160",

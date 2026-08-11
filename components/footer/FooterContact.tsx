@@ -23,7 +23,7 @@ const SOCIAL_LINKS = [
     label: "WhatsApp",
     icon: FaWhatsapp,
     hoverColor: "#25D366",
-    link: "#",
+    link: "https://wa.me/923332359864",
   },
 ];
 
@@ -51,7 +51,7 @@ export default function FooterContact() {
       >
         <LocationIcon />
         <div className="text-sm text-gray-500 leading-normal">
-          <p className="m-0">Landhi 6, Karachi</p>
+          <p className="m-0">QTR 43/1 4/D Landhi 6, Karachi</p>
           <p className="m-0">Sindh 75160, Pakistan</p>
         </div>
       </motion.div>
@@ -128,7 +128,7 @@ function SocialIcon({ label, icon: Icon, link, hoverColor, index }: {
         aria-label={label}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="block w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300"
+        className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300"
         style={{
           borderColor: isHovered ? hoverColor : undefined,
         }}

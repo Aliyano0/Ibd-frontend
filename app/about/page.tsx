@@ -98,7 +98,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Visit Us",
-    value: "Landhi No.6, AlamghirMarket, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Pakistan  (On Google Maps)",
+    value: "QTR 43/1 4/D Landhi No.6, AlamghirMarket, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Pakistan  (On Google Maps)",
   },
   {
     icon: (

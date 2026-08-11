@@ -353,7 +353,7 @@ export default function PrivacyPolicyPage() {
                   <ContactInfo label="Business Name" value="Iqbal Book Depot" />
                   <ContactInfo
                     label="Address"
-                    value="Landhi 6, Karachi, Sindh 75160, Pakistan"
+                    value="QTR 43/1 4/D Landhi No.6, Alamghir Market, Karachi, Sindh 75160, Pakistan"
                   />
                   <ContactInfo label="Phone" value="+92 333 2359864" />
                   <ContactInfo label="Email" value="info@iqbalbookdepot.com" />

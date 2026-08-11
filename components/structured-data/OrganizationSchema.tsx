@@ -9,7 +9,7 @@ export default function OrganizationSchema() {
     "description": "Trusted stationery and office supplies shop serving Pakistan since 1975. Over 51 years of quality notebooks, pens, art supplies, and school essentials. Now offering online shopping with nationwide delivery.",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Landhi 6",
+      "streetAddress": "QTR 43/1 4/D Landhi 6",
       "addressLocality": "Karachi",
       "addressRegion": "Sindh",
       "postalCode": "75160",

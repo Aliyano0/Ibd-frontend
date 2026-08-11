@@ -449,7 +449,7 @@ export default function TermsAndConditionsPage() {
                   <ContactInfo label="Business Name" value="Iqbal Book Depot" />
                   <ContactInfo
                     label="Address"
-                    value="Landhi No.6, Alamghir Market, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Sindh, Pakistan"
+                    value="QTR 43/1 4/D Landhi No.6, Alamghir Market, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Sindh, Pakistan"
                   />
                   <ContactInfo label="Phone" value="+92 333 2359864" />
                   <ContactInfo label="Service Area" value="Karachi, Pakistan" />
@@ -525,7 +525,7 @@ function Subsection({ title, children }: { title: string; children: React.ReactN
 function ContactInfo({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col sm:flex-row sm:gap-2">
-      <span className="font-semibold text-gray-900 min-w-[140px]">{label}:</span>
+      <span className="font-semibold text-gray-900 min-w-35">{label}:</span>
       <span className="text-gray-700">{value}</span>
     </div>
   );

@@ -12,7 +12,7 @@ import { getFeaturedProducts, getNewArrivals } from "@/app/actions/products";
 
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-  description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Serving 12K+ happy customers with fast nationwide delivery from Landhi 6, Karachi.",
+  description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Serving 12K+ happy customers with fast nationwide delivery from Landhi 6, Karachi, Pakistan.",
   openGraph: {
     title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
     description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products with fast nationwide delivery.",
