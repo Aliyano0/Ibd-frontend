@@ -97,11 +97,11 @@ export default function MobileMenu({
               </Link>
             ))}
 
-            {/* Orders link - visible for everyone */}
+            {/* Orders link - dynamic based on auth status */}
             <Link
-              href="/user"
+              href={isLoggedIn ? "/user" : "/track-order"}
               className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
-                isNavActive("/user")
+                isNavActive(isLoggedIn ? "/user" : "/track-order")
                   ? "text-ibd-navy font-bold bg-ibd-cream"
                   : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
               }`}

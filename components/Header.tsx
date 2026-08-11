@@ -100,11 +100,11 @@ export default function Header() {
               </Link>
             ))}
 
-            {/* Orders link - visible for everyone */}
+            {/* Orders link - dynamic based on auth status */}
             <Link
-              href="/user"
+              href={isLoggedIn ? "/user" : "/track-order"}
               className={`font-jacques text-sm transition-colors duration-200 relative ${
-                isNavActive("/user") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                isNavActive(isLoggedIn ? "/user" : "/track-order") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
               }`}
             >
               Orders
@@ -112,7 +112,7 @@ export default function Header() {
                 layoutId="nav-underline-orders"
                 className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
                 initial={false}
-                animate={{ opacity: isNavActive("/user") ? 1 : 0 }}
+                animate={{ opacity: isNavActive(isLoggedIn ? "/user" : "/track-order") ? 1 : 0 }}
                 transition={{ duration: 0.2 }}
               />
             </Link>
