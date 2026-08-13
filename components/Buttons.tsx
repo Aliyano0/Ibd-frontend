@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useState, memo, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
@@ -284,6 +284,12 @@ export const WishListButton = memo(function WishListButton({ product, type }: { 
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
   const [wishlisted, setWishlisted] = useState(false);
+
+  // Check if product is in wishlist on mount and when wishlist changes
+  useEffect(() => {
+    const isInWishlist = wishlist.some((item) => item.id === product.id);
+    setWishlisted(isInWishlist);
+  }, [wishlist, product.id]);
 
   const triggerToast = (msg: string) => {
     setToastMsg(msg);
