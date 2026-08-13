@@ -188,7 +188,6 @@ export default function PrivacyPolicyPage() {
                 <Subsection title="4.4 Third-Party Tracking">
                   <p>We use the following third-party services:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li><strong>Google reCAPTCHA:</strong> To prevent spam and abuse</li>
                     <li><strong>Cloudinary:</strong> For image hosting and optimization</li>
                   </ul>
                 </Subsection>

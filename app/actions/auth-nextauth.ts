@@ -16,15 +16,13 @@ import type {
 export async function loginUserAction(
   email: string,
   password: string,
-  rememberMe: boolean = false,
-  recaptchaToken?: string
+  rememberMe: boolean = false
 ): Promise<{ success: boolean; error?: string }> {
   try {
     await signIn('credentials', {
       email,
       password,
       rememberMe,
-      recaptchaToken,
       redirect: false,
     });
 

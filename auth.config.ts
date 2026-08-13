@@ -41,10 +41,9 @@ function getTokenExpiry(token: string): number {
 
 // Login schema validation
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(1),
   rememberMe: z.coerce.boolean().optional().default(false),
-  recaptchaToken: z.string().optional(),
 });
 
 export default {
@@ -68,14 +67,14 @@ export default {
             return null;
           }
 
-          const { email, password, rememberMe, recaptchaToken } = validatedFields.data;
+          const { email, password, rememberMe } = validatedFields.data;
           console.log('[NextAuth] Attempting login for:', email);
 
-          // Call backend login API with reCAPTCHA token
+          // Call backend login API
           const response = await fetch(`${API_URL}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, recaptchaToken }),
+            body: JSON.stringify({ email, password, rememberMe }),
           });
 
           console.log('[NextAuth] Response status:', response.status);

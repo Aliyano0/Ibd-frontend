@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
 import Toast from "@/components/Toast";
 
@@ -20,7 +19,6 @@ function LoginForm() {
   const callbackUrl = searchParams.get('callbackUrl') || '/';
   const errorParam = searchParams.get('error');
   const { update } = useSession();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const [form, setForm]         = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors]     = useState<Record<string, string>>({});
@@ -49,32 +47,20 @@ function LoginForm() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
     setApiError("");
     setNeedsVerification(false);
     setResendMessage(null);
-    setSessionExpired(false); // Clear session expired message on login attempt
+    setSessionExpired(false);
 
     try {
-      // Generate reCAPTCHA token if available
-      let recaptchaToken: string | undefined;
-      if (executeRecaptcha) {
-        try {
-          recaptchaToken = await executeRecaptcha('login');
-        } catch (error) {
-          console.error('reCAPTCHA error:', error);
-          // Continue without token if reCAPTCHA fails
-        }
-      }
-
       const result = await loginUserAction(
         form.email,
         form.password,
-        form.rememberMe,
-        recaptchaToken
+        form.rememberMe
       );
 
       if (!result.success) {

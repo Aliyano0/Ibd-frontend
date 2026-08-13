@@ -7,7 +7,6 @@ import AnnouncementBanner from "@/components/AnnouncementBanner";
 import { AuthSync } from "@/components/AuthSync";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
-import { RecaptchaProvider } from "@/components/RecaptchaProvider";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -156,16 +155,14 @@ export default function RootLayout({
       <body
         className={`${jacquesFrancois.variable} ${jacquesFrancoisShadow.variable} ${italianno.variable} ${jaldi.variable}`}
       >
-        <RecaptchaProvider>
-          <SessionProvider>
-            <SessionErrorHandler />
-            <AuthSync />
-            <AnnouncementBanner />
-            <Header/>
-            {children}
-            <Footer/>
-          </SessionProvider>
-        </RecaptchaProvider>
+        <SessionProvider>
+          <SessionErrorHandler />
+          <AuthSync />
+          <AnnouncementBanner />
+          <Header/>
+          {children}
+          <Footer/>
+        </SessionProvider>
       </body>
     </html>
   );
