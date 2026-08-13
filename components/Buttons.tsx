@@ -366,10 +366,20 @@ export const WishListButton = memo(function WishListButton({ product, type }: { 
           whileTap={{ scale: 0.93 }}
           transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
           onClick={handleWishlistToggle}
-          aria-label={`Add ${product.name} to wishlist`}
-          className={type === "grid" ? "px-4 py-2.5 text-white transition-colors duration-300 will-change-transform" : "p-2 rounded-full border border-gray-200 hover:border-ibd-navy hover:text-ibd-navy transition-all duration-300 will-change-transform"}
+          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+          className={type === "grid" ? `px-4 py-2.5 transition-colors duration-300 will-change-transform ${wishlisted ? "text-red-500" : "text-white"}` : `p-2 rounded-full border transition-all duration-300 will-change-transform ${wishlisted ? "border-red-400 bg-red-50 text-red-500" : "border-gray-200 hover:border-ibd-navy hover:text-ibd-navy"}`}
         >
-          <HeartIcon className="w-4 h-4" />
+          <motion.svg
+            animate={{ scale: wishlisted ? [1, 1.2, 1] : 1 }}
+            transition={{ duration: 0.3 }}
+            className="w-4 h-4"
+            fill={wishlisted ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+          </motion.svg>
         </motion.button>
         <Toast message={toastMsg} show={showToast} />
       </>
