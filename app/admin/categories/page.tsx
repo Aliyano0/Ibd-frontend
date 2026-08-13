@@ -22,7 +22,7 @@ export default function AdminCategoriesPage() {
     slug: "",
     description: "",
     isActive: true,
-    displayOrder: -1,
+    displayOrder: 0,
   });
 
   useEffect(() => {
@@ -50,16 +50,23 @@ export default function AdminCategoriesPage() {
         slug: category.slug,
         description: category.description || "",
         isActive: category.isActive,
-        displayOrder: category.displayOrder || -1
+        displayOrder: category.displayOrder || 0
       });
     } else {
+      // Calculate the next display order for new categories
+      const maxDisplayOrder = categories.reduce((max, cat) => {
+        const order = cat.displayOrder ?? 0;
+        return order > max ? order : max;
+      }, -1);
+      const nextDisplayOrder = maxDisplayOrder + 1;
+
       setEditingCategory(null);
       setFormData({
         name: "",
         slug: "",
         description: "",
         isActive: true,
-        displayOrder: -1,
+        displayOrder: nextDisplayOrder,
       });
     }
     setIsModalOpen(true);
@@ -75,7 +82,7 @@ export default function AdminCategoriesPage() {
       slug: "",
       description: "",
       isActive: true,
-      displayOrder: -1,
+      displayOrder: 0,
     });
   };
 
@@ -248,7 +255,7 @@ export default function AdminCategoriesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-jaldi text-sm text-gray-600">
-                        {category._count?.products || 0} products
+                        {category._count?.productCategories || 0} products
                       </p>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -313,7 +320,7 @@ export default function AdminCategoriesPage() {
                   {category.slug}
                 </code>
                 <span className="font-jaldi text-xs text-gray-500 ml-auto">
-                  {category._count?.products || 0} products
+                  {category._count?.productCategories || 0} products
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -390,7 +397,7 @@ export default function AdminCategoriesPage() {
               </div>
               <div>
                 <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
-                  Display Order (-1 will display at last.)
+                  Display Order
                 </label>
                 <input
                   type="number"
@@ -398,7 +405,7 @@ export default function AdminCategoriesPage() {
                   onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) })}
                   inputMode="numeric"
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
-                  placeholder="Highest or -1 on last"
+                  placeholder="Auto-set to last position"
                 />
               </div>
 

@@ -70,14 +70,12 @@ export interface RegisterData {
   password: string;
   fullName: string;
   phoneNumber?: string;
-  recaptchaToken?: string;
 }
 
 export interface LoginData {
   email: string;
   password: string;
   rememberMe?: boolean;
-  recaptchaToken?: string;
 }
 
 // ─── Address Types ─────────────────────────────────────────────────────
@@ -203,7 +201,7 @@ export interface Category {
   children?: Category[];
   _count?: {
     children?: number;
-    products?: number;
+    productCategories?: number;
   };
   createdAt?: string;
   updatedAt?: string;
