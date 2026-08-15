@@ -10,7 +10,6 @@ import { placeOrder } from '@/app/actions/orders';
 import { validatePromoCode } from '@/app/actions/promoCode';
 import { useCartStore } from '@/store/useCartStore';
 import { normalizePhone } from '@/lib/validators/checkout';
-import { submitGuestOrder } from '../utils/clientOrderSubmission';
 import { logger } from '../utils/logger';
 import type { CheckoutFormData, OrderSubmissionResult } from '../types';
 import type { CreateOrderData } from '@/types/api';
@@ -158,11 +157,9 @@ export function useOrderSubmission(csrfToken: string | null) {
           }),
         };
 
-        // Use client-side submission for guest checkout (includes cookies automatically)
-        // Use server action for authenticated users
-        const response = !isAuthenticated && csrfToken
-          ? await submitGuestOrder(orderData, csrfToken)
-          : await placeOrder(orderData, !isAuthenticated ? csrfToken : undefined);
+        // Use server action for both authenticated and guest checkout
+        // Server actions automatically forward cookies and bypass CORS
+        const response = await placeOrder(orderData, !isAuthenticated ? csrfToken : undefined);
 
         if (response.success && response.data) {
           logger.info('Order placed successfully', {
