@@ -474,6 +474,63 @@ export async function updateProductStock(
 }
 
 /**
+ * Create product variant (admin only)
+ */
+export async function createProductVariant(data: {
+  productId: string;
+  name: string;
+  sku: string;
+  attributes: Record<string, string>;
+  price: number;
+  stockQuantity: number;
+  isActive: boolean;
+}): Promise<ApiResponse<any>> {
+  try {
+    const response = await apiClient('/variants', {
+      method: 'POST',
+      requireAuth: true,
+      body: JSON.stringify(data),
+    });
+
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Set default product variant (admin only)
+ */
+export async function setDefaultVariant(
+  productId: string,
+  variantId: string
+): Promise<ApiResponse<any>> {
+  try {
+    const response = await apiClient(`/products/${productId}/default-variant`, {
+      method: 'PATCH',
+      requireAuth: true,
+      body: JSON.stringify({ variantId }),
+    });
+
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
  * Get low stock products
  */
 export async function getLowStockProducts(
