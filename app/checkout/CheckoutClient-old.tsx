@@ -122,7 +122,7 @@ export default function CheckoutClient() {
     if (!isAuthenticated && isHydrated) {
       fetchCSRFToken().then((token) => {
         if (token) {
-          setCSRFToken(token);
+          // setCSRFToken(token); // COMMENTED: API changed to return {token, signature}
           console.log('[Checkout] CSRF token fetched for guest checkout');
         } else {
           console.warn('[Checkout] Failed to fetch CSRF token');
@@ -345,7 +345,7 @@ export default function CheckoutClient() {
           );
           // Refetch CSRF token
           if (!isAuthenticated) {
-            fetchCSRFToken().then(token => setCSRFToken(token));
+            // fetchCSRFToken().then(token => setCSRFToken(token)); // COMMENTED: API changed
           }
         } else {
           setApiError(response.message || "Failed to place order. Please try again.");
