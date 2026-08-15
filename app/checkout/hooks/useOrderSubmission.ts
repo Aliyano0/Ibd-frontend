@@ -14,7 +14,7 @@ import { logger } from '../utils/logger';
 import type { CheckoutFormData, OrderSubmissionResult } from '../types';
 import type { CreateOrderData } from '@/types/api';
 
-export function useOrderSubmission(csrfToken: string | null) {
+export function useOrderSubmission(csrfToken: string | null, csrfSignature: string | null) {
   const router = useRouter();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
@@ -159,7 +159,11 @@ export function useOrderSubmission(csrfToken: string | null) {
 
         // Use server action for both authenticated and guest checkout
         // Server actions automatically forward cookies and bypass CORS
-        const response = await placeOrder(orderData, !isAuthenticated ? csrfToken : undefined);
+        const response = await placeOrder(
+          orderData,
+          !isAuthenticated ? csrfToken : undefined,
+          !isAuthenticated ? csrfSignature : undefined
+        );
 
         if (response.success && response.data) {
           logger.info('Order placed successfully', {

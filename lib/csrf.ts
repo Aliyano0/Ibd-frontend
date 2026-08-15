@@ -7,13 +7,14 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1
 export interface CSRFTokenResponse {
   success: boolean;
   csrfToken: string;
+  csrfSignature: string;
 }
 
 /**
  * Fetch CSRF token for guest checkout
  * This must be called from the client side as it sets cookies
  */
-export async function fetchCSRFToken(): Promise<string | null> {
+export async function fetchCSRFToken(): Promise<{ token: string; signature: string } | null> {
   try {
     const response = await fetch(`${API_URL}/csrf-token`, {
       method: 'GET',
@@ -26,7 +27,16 @@ export async function fetchCSRFToken(): Promise<string | null> {
     }
 
     const data: CSRFTokenResponse = await response.json();
-    return data.csrfToken;
+
+    // Store signature in sessionStorage for server actions to access
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('csrf-signature', data.csrfSignature);
+    }
+
+    return {
+      token: data.csrfToken,
+      signature: data.csrfSignature
+    };
   } catch (error) {
     console.error('[CSRF] Error fetching token:', error);
     return null;

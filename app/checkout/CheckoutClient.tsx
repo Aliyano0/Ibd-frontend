@@ -37,6 +37,7 @@ export default function CheckoutClient() {
 
   const [step, setStep] = useState<CheckoutStep>('shipping');
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
+  const [csrfSignature, setCSRFSignature] = useState<string | null>(null);
   const [csrfLoading, setCsrfLoading] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -71,7 +72,7 @@ export default function CheckoutClient() {
     error: shippingMethodsError,
   } = useShippingMethods();
 
-  const { submitOrder, isSubmitting, orderNumber, error: submitError } = useOrderSubmission(csrfToken);
+  const { submitOrder, isSubmitting, orderNumber, error: submitError } = useOrderSubmission(csrfToken, csrfSignature);
 
   // Derived values - get discount from cart store's promo validation
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
@@ -89,10 +90,11 @@ export default function CheckoutClient() {
     if (!isAuthenticated && isHydrated) {
       // Initial fetch
       setCsrfLoading(true);
-      fetchCSRFToken().then((token) => {
-        if (token) {
-          setCSRFToken(token);
-          logger.debug('CSRF token fetched for guest checkout');
+      fetchCSRFToken().then((result) => {
+        if (result) {
+          setCSRFToken(result.token);
+          setCSRFSignature(result.signature);
+          logger.debug('CSRF token and signature fetched for guest checkout');
         } else {
           logger.warn('Failed to fetch CSRF token');
         }
@@ -101,9 +103,10 @@ export default function CheckoutClient() {
 
       // Auto-refresh every 50 minutes (before 60-minute expiry)
       const refreshInterval = setInterval(() => {
-        fetchCSRFToken().then((token) => {
-          if (token) {
-            setCSRFToken(token);
+        fetchCSRFToken().then((result) => {
+          if (result) {
+            setCSRFToken(result.token);
+            setCSRFSignature(result.signature);
             logger.debug('CSRF token auto-refreshed');
           } else {
             logger.warn('CSRF token refresh failed');
