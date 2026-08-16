@@ -126,6 +126,27 @@ export async function getNewArrivals(
     };
   }
 }
+/**
+ * Get Locally Manufactured products
+ */
+export async function getLocallyManufactured(
+  limit = 8
+): Promise<ApiResponse<Product[]>> {
+  try {
+    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`);
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+
 
 /**
  * Get all categories

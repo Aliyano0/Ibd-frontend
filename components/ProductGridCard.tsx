@@ -113,18 +113,18 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
           {product.categories && product.categories.length > 0 ? (
             <>
               {product.categories.slice(0, 2).map((pc: any, idx: number) => (
-                <span key={pc.category.id} className="font-jaldi text-xs sm:text-sm text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
+                <span key={pc.category.id} className="font-jaldi text-[9px] sm:text-[10px] md:text-xs text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
                   {pc.category.name}{idx < Math.min(product.categories.length - 1, 1) && ','}
                 </span>
               ))}
               {product.categories.length > 2 && (
-                <span className="font-jaldi text-xs text-gray-500 uppercase tracking-widest">
+                <span className="font-jaldi text-[9px] sm:text-[10px] md:text-xs text-gray-500 uppercase tracking-widest">
                   +{product.categories.length - 2}
                 </span>
               )}
             </>
           ) : (
-            <span className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">
+            <span className="font-jaldi text-[9px] sm:text-[10px] md:text-xs text-gray-400 uppercase tracking-widest">
               Uncategorized
             </span>
           )}

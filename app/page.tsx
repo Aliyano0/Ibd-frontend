@@ -4,7 +4,7 @@ import HeroSection from "@/components/HeroSection";
 import ProductSection from "@/components/ProductSection";
 import CategorySection from "@/components/CategorySection";
 import AuthErrorHandler from "@/components/AuthErrorHandler";
-import { getFeaturedProducts, getNewArrivals } from "@/app/actions/products";
+import { getFeaturedProducts, getLocallyManufactured, getNewArrivals } from "@/app/actions/products";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -58,6 +58,13 @@ export default function HomePage() {
           fetchProducts={getNewArrivals}
           backgroundColor="cream"
           emptyMessage="No new arrivals available at the moment."
+        />
+        <ProductSection
+          title="Locally Manufactured"
+          sectionId="locally-manufactured"
+          fetchProducts={getLocallyManufactured}
+          backgroundColor="white"
+          emptyMessage="No locally manufactured products available at the moment."
         />
         <CategorySection />
       </main>
