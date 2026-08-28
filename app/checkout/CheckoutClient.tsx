@@ -21,6 +21,7 @@ import { CheckoutGate } from './components/CheckoutGate';
 import { ErrorRecoveryModal, type ErrorDetails } from './components/ErrorRecoveryModal';
 import { ShippingStep } from './components/ShippingStep';
 import { ShippingMethodSelect } from './components/ShippingMethodSelect';
+import { FreeShippingProgress } from './components/FreeShippingProgress';
 import { PaymentStep } from './components/PaymentStep';
 import { ReviewStep } from './components/ReviewStep';
 import { OrderSummary } from './components/OrderSummary';
@@ -68,9 +69,10 @@ export default function CheckoutClient() {
     selectedId: shippingId,
     setSelectedId: setShippingId,
     shippingCost,
+    freeShippingProgress,
     loading: shippingMethodsLoading,
     error: shippingMethodsError,
-  } = useShippingMethods();
+  } = useShippingMethods(subtotal());
 
   const { submitOrder, isSubmitting, orderNumber, error: submitError } = useOrderSubmission(csrfToken, csrfSignature);
 
@@ -246,6 +248,19 @@ export default function CheckoutClient() {
                     onBillingChange={(field, value) => updateField('billing', field, value)}
                   />
 
+                  {/* Free Shipping Progress */}
+                  {freeShippingProgress && (
+                    <div className="mt-5">
+                      <FreeShippingProgress
+                        threshold={freeShippingProgress.threshold}
+                        remaining={freeShippingProgress.remaining}
+                        isEligible={freeShippingProgress.isEligible}
+                        percentage={freeShippingProgress.percentage}
+                        methodName={selectedMethod?.name}
+                      />
+                    </div>
+                  )}
+
                   {/* Shipping Method Selection */}
                   <div className="mt-5">
                     <ShippingMethodSelect
@@ -254,6 +269,8 @@ export default function CheckoutClient() {
                       loading={shippingMethodsLoading}
                       error={shippingMethodsError}
                       onSelect={setShippingId}
+                      subtotal={subtotal()}
+                      currentShippingCost={shippingCost}
                     />
                   </div>
 

@@ -459,6 +459,8 @@ export interface ShippingMethod {
   description?: string;
   duration: string;
   baseCost: number;
+  freeShippingThreshold?: number | null;
+  conditionalCost?: number | null;
   isActive?: boolean;
   displayOrder?: number;
   createdAt?: string;

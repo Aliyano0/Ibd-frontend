@@ -33,6 +33,8 @@ export default function AdminShippingMethodsPage() {
     description: "",
     duration: "",
     baseCost: 0,
+    freeShippingThreshold: null,
+    conditionalCost: null,
     isActive: true,
     displayOrder: 0,
   });
@@ -69,6 +71,8 @@ export default function AdminShippingMethodsPage() {
       description: "",
       duration: "",
       baseCost: 0,
+      freeShippingThreshold: null,
+      conditionalCost: null,
       isActive: true,
       displayOrder: 0,
     });
@@ -85,6 +89,8 @@ export default function AdminShippingMethodsPage() {
       description: method.description || "",
       duration: method.duration,
       baseCost: method.baseCost,
+      freeShippingThreshold: method.freeShippingThreshold ?? null,
+      conditionalCost: method.conditionalCost ?? null,
       isActive: method.isActive ?? true,
       displayOrder: method.displayOrder ?? 0,
     });
@@ -309,6 +315,22 @@ export default function AdminShippingMethodsPage() {
                     </p>
                   </div>
                 </div>
+
+                {/* Conditional Pricing */}
+                {method.freeShippingThreshold && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+                      </svg>
+                      <span className="font-jaldi text-xs font-bold text-blue-900">Conditional Pricing</span>
+                    </div>
+                    <div className="font-jaldi text-xs text-blue-700 space-y-1">
+                      <p>• Below Rs. {method.freeShippingThreshold.toLocaleString()}: Rs. {(method.conditionalCost ?? method.baseCost).toLocaleString()}</p>
+                      <p>• Above Rs. {method.freeShippingThreshold.toLocaleString()}: Free</p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Display Order */}
                 {method.displayOrder !== undefined && method.displayOrder !== null && (
@@ -619,6 +641,146 @@ export default function AdminShippingMethodsPage() {
                         </svg>
                         Enter 0 for free shipping
                       </p>
+                    )}
+                  </div>
+
+                  {/* Conditional Pricing Section */}
+                  <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                        <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+                        </svg>
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-jaldi font-bold text-sm text-blue-900 mb-1">
+                          Conditional Pricing (Optional)
+                        </h4>
+                        <p className="font-jaldi text-xs text-blue-700 leading-relaxed">
+                          Set a threshold to offer free shipping above a certain order total. When enabled, orders below the threshold will use the conditional cost.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Free Shipping Threshold */}
+                    <div>
+                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                        Free Shipping Threshold <span className="text-gray-400 font-normal">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <span className="font-jaldi text-gray-500 font-bold">Rs</span>
+                        </div>
+                        <input
+                          type="number"
+                          value={formData.freeShippingThreshold ?? ""}
+                          onChange={(e) => {
+                            const value = e.target.value === "" ? null : parseFloat(e.target.value);
+                            setFormData({ ...formData, freeShippingThreshold: value });
+                            if (formErrors.freeShippingThreshold) {
+                              const newErrors = { ...formErrors };
+                              delete newErrors.freeShippingThreshold;
+                              setFormErrors(newErrors);
+                            }
+                          }}
+                          disabled={formLoading}
+                          className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                            ${formErrors.freeShippingThreshold
+                              ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
+                              : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
+                            }
+                            disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
+                            placeholder:text-gray-400`}
+                          placeholder="e.g., 1000"
+                          step="0.01"
+                          min="0"
+                        />
+                      </div>
+                      {formErrors.freeShippingThreshold && (
+                        <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {formErrors.freeShippingThreshold}
+                        </p>
+                      )}
+                      {!formErrors.freeShippingThreshold && (
+                        <p className="font-jaldi text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Orders above this amount get free shipping (e.g., Rs. 1000)
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Conditional Cost */}
+                    <div>
+                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                        Conditional Cost <span className="text-gray-400 font-normal">(Optional)</span>
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <span className="font-jaldi text-gray-500 font-bold">Rs</span>
+                        </div>
+                        <input
+                          type="number"
+                          value={formData.conditionalCost ?? ""}
+                          onChange={(e) => {
+                            const value = e.target.value === "" ? null : parseFloat(e.target.value);
+                            setFormData({ ...formData, conditionalCost: value });
+                            if (formErrors.conditionalCost) {
+                              const newErrors = { ...formErrors };
+                              delete newErrors.conditionalCost;
+                              setFormErrors(newErrors);
+                            }
+                          }}
+                          disabled={formLoading}
+                          className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                            ${formErrors.conditionalCost
+                              ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
+                              : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
+                            }
+                            disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
+                            placeholder:text-gray-400`}
+                          placeholder="e.g., 200"
+                          step="0.01"
+                          min="0"
+                        />
+                      </div>
+                      {formErrors.conditionalCost && (
+                        <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                          {formErrors.conditionalCost}
+                        </p>
+                      )}
+                      {!formErrors.conditionalCost && (
+                        <p className="font-jaldi text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Cost for orders below threshold (uses base cost if not set)
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Example Display */}
+                    {formData.freeShippingThreshold && (
+                      <div className="bg-white border border-blue-200 rounded-lg p-3">
+                        <p className="font-jaldi text-xs font-bold text-gray-700 mb-2">Example:</p>
+                        <ul className="font-jaldi text-xs text-gray-600 space-y-1">
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-500 mt-0.5">•</span>
+                            <span>Order Rs. {(formData.freeShippingThreshold - 100).toLocaleString()} → Shipping: Rs. {(formData.conditionalCost ?? formData.baseCost).toLocaleString()}</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-500 mt-0.5">•</span>
+                            <span>Order Rs. {formData.freeShippingThreshold.toLocaleString()}+ → Shipping: Free</span>
+                          </li>
+                        </ul>
+                      </div>
                     )}
                   </div>
 

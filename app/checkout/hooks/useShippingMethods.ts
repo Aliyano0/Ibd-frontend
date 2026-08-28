@@ -1,6 +1,6 @@
 /**
  * Shipping methods hook
- * Handles fetching, selecting, and managing shipping methods
+ * Handles fetching, selecting, and managing shipping methods with dynamic cost calculation
  */
 
 import { useState, useEffect, useMemo } from 'react';
@@ -8,7 +8,7 @@ import { getShippingMethods } from '@/app/actions/shippingMethods';
 import { logger } from '../utils/logger';
 import type { ShippingMethod } from '@/types/api';
 
-export function useShippingMethods() {
+export function useShippingMethods(subtotal: number = 0) {
   const [methods, setMethods] = useState<ShippingMethod[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -63,11 +63,44 @@ export function useShippingMethods() {
     [methods, selectedId]
   );
 
-  // Memoized shipping cost
-  const shippingCost = useMemo(
-    () => selectedMethod?.baseCost ?? 0,
-    [selectedMethod]
-  );
+  // Calculate dynamic shipping cost based on subtotal and conditional pricing
+  const shippingCost = useMemo(() => {
+    if (!selectedMethod) return 0;
+
+    const { baseCost, freeShippingThreshold, conditionalCost } = selectedMethod;
+
+    // If free shipping threshold is set and order qualifies
+    if (freeShippingThreshold && subtotal >= freeShippingThreshold) {
+      return 0;
+    }
+
+    // If threshold is set but order doesn't qualify, use conditional cost (or fall back to base cost)
+    if (freeShippingThreshold && subtotal < freeShippingThreshold) {
+      return conditionalCost ?? baseCost;
+    }
+
+    // No threshold set, use base cost
+    return baseCost;
+  }, [selectedMethod, subtotal]);
+
+  // Calculate free shipping progress
+  const freeShippingProgress = useMemo(() => {
+    if (!selectedMethod?.freeShippingThreshold) {
+      return null;
+    }
+
+    const threshold = selectedMethod.freeShippingThreshold;
+    const remaining = threshold - subtotal;
+    const isEligible = subtotal >= threshold;
+    const percentage = Math.min((subtotal / threshold) * 100, 100);
+
+    return {
+      threshold,
+      remaining: Math.max(remaining, 0),
+      isEligible,
+      percentage,
+    };
+  }, [selectedMethod, subtotal]);
 
   return {
     methods,
@@ -75,6 +108,7 @@ export function useShippingMethods() {
     selectedId,
     setSelectedId,
     shippingCost,
+    freeShippingProgress,
     loading,
     error,
     reload: loadShippingMethods,

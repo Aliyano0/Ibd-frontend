@@ -12,6 +12,8 @@ export interface CreateShippingMethodData {
   description?: string;
   duration: string;
   baseCost: number;
+  freeShippingThreshold?: number | null;
+  conditionalCost?: number | null;
   isActive?: boolean;
   displayOrder?: number;
 }
@@ -22,6 +24,8 @@ export interface UpdateShippingMethodData {
   description?: string;
   duration?: string;
   baseCost?: number;
+  freeShippingThreshold?: number | null;
+  conditionalCost?: number | null;
   isActive?: boolean;
   displayOrder?: number;
 }
