@@ -11,13 +11,13 @@ const SOCIAL_LINKS = [
     label: "Facebook",
     icon: FaFacebook,
     hoverColor: "#1877F2",
-    link: "#",
+    link: "https://www.facebook.com/profile.php?id=61593650481440",
   },
   {
     label: "Instagram",
     icon: FaInstagram,
     hoverColor: "#E1306C",
-    link: "#",
+    link: "https://www.instagram.com/iqbalbookdepot06/",
   },
   {
     label: "WhatsApp",
