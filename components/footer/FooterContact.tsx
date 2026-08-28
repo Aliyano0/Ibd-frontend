@@ -11,7 +11,7 @@ const SOCIAL_LINKS = [
     label: "Facebook",
     icon: FaFacebook,
     hoverColor: "#1877F2",
-    link: "https://www.facebook.com/profile.php?id=61593650481440",
+    link: "https://www.facebook.com/ibd06/",
   },
   {
     label: "Instagram",
