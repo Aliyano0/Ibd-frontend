@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,6 +9,7 @@ import { useCartStore, type CartItem } from "@/store/useCartStore";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
+import { FreeShippingProgress } from "@/app/checkout/components/FreeShippingProgress";
 import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 
 // ─── Animation variants ───────────────────────────────────────
@@ -70,9 +71,44 @@ function CartContent() {
   }, []);
 
   const selectedShippingMethod = shippingMethods.find((m) => m.id === shippingId);
-  const shippingCost = selectedShippingMethod?.baseCost ?? 0;
+
+  // Compute subtotal once - recalculates when items change
+  const currentSubtotal = subtotal();
+
+  // Calculate dynamic shipping cost based on subtotal and threshold
+  const shippingCost = useMemo(() => {
+    if (!selectedShippingMethod) return 0;
+
+    const { baseCost, freeShippingThreshold, conditionalCost } = selectedShippingMethod;
+
+    // Free shipping if threshold met
+    if (freeShippingThreshold && currentSubtotal >= freeShippingThreshold) {
+      return 0;
+    }
+
+    // Conditional cost if below threshold
+    if (freeShippingThreshold && currentSubtotal < freeShippingThreshold) {
+      return conditionalCost ?? baseCost;
+    }
+
+    // Default to base cost
+    return baseCost;
+  }, [selectedShippingMethod, currentSubtotal]);
+
+  // Calculate free shipping progress
+  const freeShippingProgress = useMemo(() => {
+    if (!selectedShippingMethod?.freeShippingThreshold) return null;
+
+    const threshold = selectedShippingMethod.freeShippingThreshold;
+    const remaining = threshold - currentSubtotal;
+    const isEligible = currentSubtotal >= threshold;
+    const percentage = Math.min((currentSubtotal / threshold) * 100, 100);
+
+    return { threshold, remaining: Math.max(remaining, 0), isEligible, percentage };
+  }, [selectedShippingMethod, currentSubtotal]);
+
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
-  const total = subtotal() + shippingCost - discount;
+  const total = currentSubtotal + shippingCost - discount;
 
   const applyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
@@ -222,6 +258,17 @@ function CartContent() {
               )}
             </div>
 
+            {/* Free Shipping Progress */}
+            {freeShippingProgress && (
+              <FreeShippingProgress
+                threshold={freeShippingProgress.threshold}
+                remaining={freeShippingProgress.remaining}
+                isEligible={freeShippingProgress.isEligible}
+                percentage={freeShippingProgress.percentage}
+                methodName={selectedShippingMethod?.name}
+              />
+            )}
+
             {/* Shipping */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
@@ -237,38 +284,77 @@ function CartContent() {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {shippingMethods.map((opt) => (
-                    <label
-                      key={opt.id}
-                      className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                        shippingId === opt.id
-                          ? "border-ibd-navy bg-ibd-navy/5"
-                          : "border-gray-100 hover:border-gray-200"
-                      }`}
-                    >
-                      <div className="mt-0.5 shrink-0">
-                        <div
-                          onClick={() => setShippingId(opt.id)}
-                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
-                            shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"
-                          }`}
-                        >
-                          {shippingId === opt.id && (
-                            <div className="w-2 h-2 rounded-full bg-ibd-navy" />
+                  {shippingMethods.map((opt) => {
+                    const { baseCost, freeShippingThreshold, conditionalCost } = opt;
+
+                    // Calculate cost for this method
+                    let methodCost = baseCost;
+                    if (freeShippingThreshold && currentSubtotal >= freeShippingThreshold) {
+                      methodCost = 0;
+                    } else if (freeShippingThreshold && currentSubtotal < freeShippingThreshold) {
+                      methodCost = conditionalCost ?? baseCost;
+                    }
+
+                    const isFree = methodCost === 0;
+                    const hasConditionalPricing = freeShippingThreshold != null;
+
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                          shippingId === opt.id
+                            ? "border-ibd-navy bg-ibd-navy/5"
+                            : "border-gray-100 hover:border-gray-200"
+                        }`}
+                      >
+                        <div className="mt-0.5 shrink-0">
+                          <div
+                            onClick={() => setShippingId(opt.id)}
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                              shippingId === opt.id ? "border-ibd-navy" : "border-gray-300"
+                            }`}
+                          >
+                            {shippingId === opt.id && (
+                              <div className="w-2 h-2 rounded-full bg-ibd-navy" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0" onClick={() => setShippingId(opt.id)}>
+                          <div className="flex items-center justify-between">
+                            <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.name}</span>
+                            <span className={`font-jaldi font-bold text-sm ${isFree ? "text-green-600" : "text-ibd-navy"}`}>
+                              {isFree ? (
+                                <span className="flex items-center gap-1">
+                                  <CheckCircleIcon className="w-3.5 h-3.5" />
+                                  Free
+                                </span>
+                              ) : (
+                                `Rs. ${methodCost.toLocaleString()}`
+                              )}
+                            </span>
+                          </div>
+                          <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
+
+                          {/* Conditional pricing info */}
+                          {hasConditionalPricing && !isFree && (
+                            <div className="mt-1.5 px-2.5 py-1.5 bg-blue-50 border border-blue-100 rounded-lg">
+                              <p className="font-jaldi text-xs text-blue-700 leading-relaxed">
+                                Rs. {methodCost.toLocaleString()} below Rs. {freeShippingThreshold!.toLocaleString()}, then <span className="font-bold">FREE</span>
+                              </p>
+                            </div>
+                          )}
+
+                          {hasConditionalPricing && isFree && (
+                            <div className="mt-1.5 px-2.5 py-1.5 bg-green-50 border border-green-100 rounded-lg">
+                              <p className="font-jaldi text-xs text-green-700 leading-relaxed">
+                                Free shipping unlocked! 🎉
+                              </p>
+                            </div>
                           )}
                         </div>
-                      </div>
-                      <div className="flex-1 min-w-0" onClick={() => setShippingId(opt.id)}>
-                        <div className="flex items-center justify-between">
-                          <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.name}</span>
-                          <span className="font-jaldi font-bold text-sm text-ibd-navy">
-                            {opt.baseCost === 0 ? "Free" : `Rs. ${opt.baseCost.toLocaleString()}`}
-                          </span>
-                        </div>
-                        <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
-                      </div>
-                    </label>
-                  ))}
+                      </label>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -322,7 +408,7 @@ function CartContent() {
                   { icon: <RefreshIcon className="w-4 h-4" />, label: "Easy Returns" },
                   { icon: <UserIcon className="w-4 h-4" />, label: "Guest Checkout" },
                 ].map(({ icon, label }) => (
-                  <div key={label} className="flex flex-col items-center gap-1 text-gray-400 min-w-[70px]">
+                  <div key={label} className="flex flex-col items-center gap-1 text-gray-400 min-w-17.5">
                     {icon}
                     <span className="font-jaldi text-xs uppercase tracking-wide text-center">{label}</span>
                   </div>

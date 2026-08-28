@@ -18,7 +18,7 @@ export function FreeShippingProgress({
   methodName = "this method",
 }: FreeShippingProgressProps) {
   return (
-    <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4 mb-6">
+    <div className="bg-linear-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-4 mb-6">
       <div className="flex items-start gap-3 mb-3">
         <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center shrink-0">
           {isEligible ? (
@@ -63,8 +63,8 @@ export function FreeShippingProgress({
             transition={{ duration: 0.5, ease: "easeOut" }}
             className={`h-full rounded-full ${
               isEligible
-                ? "bg-gradient-to-r from-green-400 to-green-500"
-                : "bg-gradient-to-r from-green-300 to-green-400"
+                ? "bg-linear-to-r from-green-400 to-green-500"
+                : "bg-linear-to-r from-green-300 to-green-400"
             }`}
           />
         </div>
