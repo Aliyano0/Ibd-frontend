@@ -3,6 +3,28 @@ import { auth } from '@/auth';
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
+
+  // ─── URL Normalization (SEO) ────────────────────────────────────
+
+  // 1. Normalize category parameter to lowercase to prevent duplicate URLs
+  if (nextUrl.pathname === '/products' && nextUrl.searchParams.has('category')) {
+    const category = nextUrl.searchParams.get('category');
+    if (category && category !== category.toLowerCase()) {
+      const url = nextUrl.clone();
+      url.searchParams.set('category', category.toLowerCase());
+      return NextResponse.redirect(url, { status: 301 });
+    }
+  }
+
+  // 2. Remove trailing slashes (except root)
+  if (nextUrl.pathname.endsWith('/') && nextUrl.pathname !== '/') {
+    const url = nextUrl.clone();
+    url.pathname = nextUrl.pathname.slice(0, -1);
+    return NextResponse.redirect(url, { status: 301 });
+  }
+
+  // ─── Authentication & Authorization ─────────────────────────────
+
   const session = await auth();
   const isLoggedIn = !!session?.user;
   const isAdmin = session?.user?.role === 'ADMIN';
@@ -39,7 +61,15 @@ async function proxy(request: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  // ─── Security Headers ───────────────────────────────────────────
+
+  const response = NextResponse.next();
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  return response;
 }
 
 export default proxy;
@@ -57,4 +87,3 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
   ],
 };
-

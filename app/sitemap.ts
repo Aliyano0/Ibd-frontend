@@ -85,11 +85,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? categoriesResponse.data.categories
       : [];
 
-    // Category pages
+    // Category pages - normalize to lowercase to match canonical URLs
     categoryPages = categories
       .filter(category => category.isActive)
       .map(category => ({
-        url: `${baseUrl}/products?category=${encodeURIComponent(category.name)}`,
+        url: `${baseUrl}/products?category=${encodeURIComponent(category.name.toLowerCase())}`,
         lastModified: new Date(),
         changeFrequency: 'daily' as const,
         priority: 0.8,

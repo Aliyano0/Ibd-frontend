@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import CheckoutClient from "./CheckoutClient";
 
@@ -6,10 +5,7 @@ import CheckoutClient from "./CheckoutClient";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 // export const instant = false;
 
-export const metadata: Metadata = {
-  title: "Checkout — IBD Stationery",
-  description: "Complete your order securely.",
-};
+// Metadata moved to layout.tsx to include robots directives
 
 export default function CheckoutPage() {
   return (

@@ -9,7 +9,7 @@ import { useCartStore, type CartItem } from "@/store/useCartStore";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
-import { FreeShippingProgress } from "@/app/checkout/components/FreeShippingProgress";
+import { FreeShippingProgress } from "@/app/(protected)/checkout/components/FreeShippingProgress";
 import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 
 // ─── Animation variants ───────────────────────────────────────
