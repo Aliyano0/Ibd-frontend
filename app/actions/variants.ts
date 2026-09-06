@@ -1,0 +1,144 @@
+'use server';
+
+import { apiClient } from '@/lib/api-client';
+import { handleApiError } from '@/lib/errors';
+import type { ApiResponse, ProductVariant } from '@/types/api';
+
+/**
+ * Get all variants for a product
+ */
+export async function getProductVariants(
+  productId: string
+): Promise<ApiResponse<{ variants: ProductVariant[] }>> {
+  try {
+    const response = await apiClient<{ variants: ProductVariant[] }>(
+      `/products/${productId}/variants`
+    );
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Create a new product variant
+ */
+export async function createVariant(
+  variantData: {
+    productId: string;
+    name: string;
+    sku: string;
+    price: number;
+    stockQuantity: number;
+    attributes?: Record<string, any>;
+    isActive?: boolean;
+    isDefault?: boolean;
+  }
+): Promise<ApiResponse<ProductVariant>> {
+  try {
+    const response = await apiClient<ProductVariant>('/variants', {
+      method: 'POST',
+      body: JSON.stringify(variantData),
+      requireAuth: true,
+    });
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Update an existing product variant
+ */
+export async function updateVariant(
+  variantId: string,
+  variantData: {
+    name?: string;
+    sku?: string;
+    price?: number;
+    stockQuantity?: number;
+    attributes?: Record<string, any>;
+    isActive?: boolean;
+    isDefault?: boolean;
+  }
+): Promise<ApiResponse<ProductVariant>> {
+  try {
+    const response = await apiClient<ProductVariant>(`/variants/${variantId}`, {
+      method: 'PUT',
+      body: JSON.stringify(variantData),
+      requireAuth: true,
+    });
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Delete a product variant
+ */
+export async function deleteVariant(
+  variantId: string
+): Promise<ApiResponse<void>> {
+  try {
+    const response = await apiClient<void>(`/variants/${variantId}`, {
+      method: 'DELETE',
+      requireAuth: true,
+    });
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Set default variant for a product
+ */
+export async function setDefaultVariant(
+  productId: string,
+  variantId: string
+): Promise<ApiResponse<ProductVariant>> {
+  try {
+    const response = await apiClient<ProductVariant>(
+      `/products/${productId}/default-variant`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ variantId }),
+        requireAuth: true,
+      }
+    );
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}

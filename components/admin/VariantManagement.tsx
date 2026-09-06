@@ -1,0 +1,577 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import type { ProductVariant } from "@/types/api";
+import { getProductVariants, createVariant, updateVariant, deleteVariant, setDefaultVariant } from "@/app/actions/variants";
+
+interface VariantManagementProps {
+  productId: string;
+  onSuccess?: () => void;
+}
+
+interface VariantFormData {
+  name: string;
+  sku: string;
+  price: string;
+  stockQuantity: string;
+  attributes: {
+    size?: string;
+    color?: string;
+    bindingType?: string;
+    paperQuality?: string;
+    pageCount?: string;
+    material?: string;
+    packSize?: string;
+  };
+  isActive: boolean;
+  isDefault: boolean;
+}
+
+const emptyFormData: VariantFormData = {
+  name: "",
+  sku: "",
+  price: "",
+  stockQuantity: "",
+  attributes: {},
+  isActive: true,
+  isDefault: false,
+};
+
+export function VariantManagement({ productId, onSuccess }: VariantManagementProps) {
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(null);
+  const [modalLoading, setModalLoading] = useState(false);
+  const [formData, setFormData] = useState<VariantFormData>(emptyFormData);
+
+  useEffect(() => {
+    fetchVariants();
+  }, [productId]);
+
+  const fetchVariants = async () => {
+    try {
+      const response = await getProductVariants(productId);
+
+      if (response.success && response.data) {
+        setVariants(response.data.variants || []);
+      } else {
+        setError(response.message || "Failed to load variants");
+      }
+    } catch (err) {
+      setError("Failed to load variants");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenModal = (variant?: ProductVariant) => {
+    if (variant) {
+      const attrs = typeof variant.attributes === 'string'
+        ? JSON.parse(variant.attributes)
+        : variant.attributes;
+
+      setEditingVariant(variant);
+      setFormData({
+        name: variant.name,
+        sku: variant.sku,
+        price: String(variant.price),
+        stockQuantity: String(variant.stockQuantity),
+        attributes: attrs || {},
+        isActive: variant.isActive,
+        isDefault: variant.isDefault || false,
+      });
+    } else {
+      setEditingVariant(null);
+      setFormData(emptyFormData);
+    }
+    setIsModalOpen(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingVariant(null);
+    setFormData(emptyFormData);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setModalLoading(true);
+    setError("");
+
+    try {
+      const variantData = {
+        productId,
+        name: formData.name.trim(),
+        sku: formData.sku.trim(),
+        price: parseFloat(formData.price),
+        stockQuantity: parseInt(formData.stockQuantity),
+        attributes: formData.attributes,
+        isActive: formData.isActive,
+        isDefault: formData.isDefault,
+      };
+
+      let response;
+      if (editingVariant) {
+        response = await updateVariant(editingVariant.id, variantData);
+      } else {
+        response = await createVariant(variantData);
+      }
+
+      if (response.success) {
+        setSuccess(editingVariant ? "Variant updated" : "Variant created");
+        handleCloseModal();
+        fetchVariants();
+        onSuccess?.();
+        setTimeout(() => setSuccess(""), 3000);
+      } else {
+        setError(response.message || "Failed to save variant");
+      }
+    } catch (err: any) {
+      setError(err.message || "An error occurred");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleDelete = async (variantId: string, variantName: string) => {
+    if (!confirm(`Delete variant "${variantName}"?`)) return;
+
+    try {
+      const response = await deleteVariant(variantId);
+
+      if (response.success) {
+        setSuccess("Variant deleted");
+        fetchVariants();
+        onSuccess?.();
+        setTimeout(() => setSuccess(""), 3000);
+      } else {
+        setError(response.message || "Failed to delete variant");
+      }
+    } catch (err: any) {
+      setError(err.message || "An error occurred");
+    }
+  };
+
+  const handleSetDefault = async (variantId: string) => {
+    try {
+      const response = await setDefaultVariant(productId, variantId);
+
+      if (response.success) {
+        setSuccess("Default variant updated");
+        fetchVariants();
+        setTimeout(() => setSuccess(""), 3000);
+      } else {
+        setError(response.message || "Failed to set default variant");
+      }
+    } catch (err: any) {
+      setError(err.message || "An error occurred");
+    }
+  };
+
+  const updateAttribute = (key: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      attributes: {
+        ...prev.attributes,
+        [key]: value || undefined,
+      },
+    }));
+  };
+
+  const formatAttributes = (attrs: any) => {
+    if (!attrs) return "No attributes";
+    const parsed = typeof attrs === 'string' ? JSON.parse(attrs) : attrs;
+    const entries = Object.entries(parsed).filter(([_, v]) => v);
+    if (entries.length === 0) return "No attributes";
+    return entries.map(([k, v]) => `${k}: ${v}`).join(", ");
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-jaldi font-bold text-base">Product Variants</h3>
+          <p className="font-jaldi text-xs text-gray-500 mt-1">
+            {variants.length} {variants.length === 1 ? "variant" : "variants"}
+          </p>
+        </div>
+        <button
+          onClick={() => handleOpenModal()}
+          className="bg-ibd-navy text-white px-4 py-2 rounded-lg font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors"
+        >
+          + Add Variant
+        </button>
+      </div>
+
+      {/* Success/Error Messages */}
+      {success && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-green-600 font-jaldi text-sm">
+          {success}
+        </div>
+      )}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 font-jaldi text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Variants List */}
+      {variants.length === 0 ? (
+        <div className="border-2 border-dashed border-gray-200 rounded-lg p-12 text-center">
+          <p className="font-jaldi text-sm text-gray-400">
+            No variants yet. Add variants to offer different options.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {variants.map((variant) => (
+            <div
+              key={variant.id}
+              className="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                      {variant.name}
+                    </p>
+                    {variant.isDefault && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        Default
+                      </span>
+                    )}
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold ${
+                        variant.isActive
+                          ? "bg-green-50 text-green-700 border border-green-200"
+                          : "bg-gray-100 text-gray-600 border border-gray-200"
+                      }`}
+                    >
+                      {variant.isActive ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600 font-jaldi mb-2">
+                    <p>
+                      <span className="text-gray-400">SKU:</span> {variant.sku}
+                    </p>
+                    <p>
+                      <span className="text-gray-400">Price:</span> Rs.{" "}
+                      {variant.price.toFixed(2)}
+                    </p>
+                    <p>
+                      <span className="text-gray-400">Stock:</span>{" "}
+                      {variant.stockQuantity}
+                    </p>
+                  </div>
+
+                  <p className="font-jaldi text-xs text-gray-500 truncate">
+                    {formatAttributes(variant.attributes)}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {!variant.isDefault && (
+                    <button
+                      onClick={() => handleSetDefault(variant.id)}
+                      className="px-3 py-1.5 text-xs font-jaldi font-bold text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
+                    >
+                      Set Default
+                    </button>
+                  )}
+                  <button
+                    onClick={() => handleOpenModal(variant)}
+                    className="px-3 py-1.5 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(variant.id, variant.name)}
+                    className="px-3 py-1.5 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white p-6 border-b border-gray-100 z-10">
+              <h2 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide">
+                {editingVariant ? "Edit Variant" : "Add Variant"}
+              </h2>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                    Variant Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                    placeholder="e.g., Large - Blue"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                    SKU *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.sku}
+                    onChange={(e) =>
+                      setFormData({ ...formData, sku: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                    placeholder="Unique SKU"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                    Price *
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={formData.price}
+                    onChange={(e) =>
+                      setFormData({ ...formData, price: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                    Stock Quantity *
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.stockQuantity}
+                    onChange={(e) =>
+                      setFormData({ ...formData, stockQuantity: e.target.value })
+                    }
+                    required
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+
+              {/* Attributes */}
+              <div className="border-t border-gray-100 pt-4">
+                <h3 className="font-jaldi font-bold text-sm mb-3">
+                  Variant Attributes
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Size
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.attributes.size || ""}
+                      onChange={(e) => updateAttribute("size", e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., A4, 2x3 ft"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Color
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.attributes.color || ""}
+                      onChange={(e) => updateAttribute("color", e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., Blue, Red"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Binding Type
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.attributes.bindingType || ""}
+                      onChange={(e) =>
+                        updateAttribute("bindingType", e.target.value)
+                      }
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., Spiral, Hardbound"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Paper Quality
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.attributes.paperQuality || ""}
+                      onChange={(e) =>
+                        updateAttribute("paperQuality", e.target.value)
+                      }
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., 80 GSM, Premium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Page Count
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.attributes.pageCount || ""}
+                      onChange={(e) =>
+                        updateAttribute("pageCount", e.target.value)
+                      }
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., 100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Material
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.attributes.material || ""}
+                      onChange={(e) =>
+                        updateAttribute("material", e.target.value)
+                      }
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., PVC, Leather"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-jaldi text-xs text-gray-500 mb-1.5">
+                      Pack Size
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.attributes.packSize || ""}
+                      onChange={(e) =>
+                        updateAttribute("packSize", e.target.value)
+                      }
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                      placeholder="e.g., 12"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isActive}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isActive: e.target.checked })
+                    }
+                    className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+                  />
+                  <div>
+                    <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                      Active
+                    </p>
+                    <p className="font-jaldi text-xs text-gray-500">
+                      Variant is available for purchase
+                    </p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isDefault}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isDefault: e.target.checked })
+                    }
+                    className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+                  />
+                  <div>
+                    <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                      Set as Default
+                    </p>
+                    <p className="font-jaldi text-xs text-gray-500">
+                      Pre-selected when customers view this product
+                    </p>
+                  </div>
+                </label>
+              </div>
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-600 font-jaldi text-sm">
+                  {error}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  type="submit"
+                  disabled={modalLoading}
+                  className="flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {modalLoading
+                    ? "Saving..."
+                    : editingVariant
+                    ? "Update Variant"
+                    : "Create Variant"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  disabled={modalLoading}
+                  className="px-6 py-3 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

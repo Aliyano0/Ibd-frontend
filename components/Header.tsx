@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 import dynamic from "next/dynamic";
 import type { NavLink } from "@/types";
-import { getCategories } from "@/app/actions/products";
+import { getCategoryTreeView } from "@/app/actions/products";
 import type { Category } from "@/types/api";
 import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
 import { ImWhatsapp } from "react-icons/im";
@@ -42,14 +42,16 @@ export default function Header() {
   const isLoggedIn = status === "authenticated";
   const isLoading = status === "loading";
 
-  // Fetch categories for the category bar
+  // Fetch categories for the category bar (tree-view for parent categories with children)
   useEffect(() => {
     async function fetchCategories() {
       try {
-        const response = await getCategories();
+        const response = await getCategoryTreeView();
+
         if (response.success && response.data) {
-          // Limit to 6 categories for the top bar
-          setCategories(response.data.categories.filter(c => c.isActive).slice(0, 6));
+          // Get parent categories only (tree-view returns hierarchical structure)
+          const parentCategories = response.data.categories.filter((c: any) => c.isActive);
+          setCategories(parentCategories);
         }
       } catch (error) {
         console.error('Failed to fetch categories:', error);
@@ -62,9 +64,9 @@ export default function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href) && href !== "/";
 
   return (
-    <header>
+    <header className="overflow-visible">
       {/* ── Main Navbar ── */}
-      <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+      <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm overflow-visible">
         <div className="max-w-300 mx-auto px-6 h-16 flex items-center justify-between">
 
           {/* Logo - Desktop only */}
@@ -228,17 +230,9 @@ export default function Header() {
       </div>
 
       {/* ── Category Bar ── */}
-      <div className="bg-ibd-navy">
-        <div className="max-w-300 mx-auto px-6 h-9 flex items-center gap-8 overflow-x-auto category-scroll">
-          <Suspense fallback={
-            <div className="flex items-center gap-8">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i} className="h-3 w-20 bg-white/20 rounded animate-pulse"></span>
-              ))}
-            </div>
-          }>
-            <CategoryBar categories={categories} />
-          </Suspense>
+      <div className="bg-ibd-navy overflow-visible relative">
+        <div className="max-w-300 mx-auto px-6 py-2 flex items-center gap-8 overflow-x-auto overflow-y-visible category-scroll relative">
+          <CategoryBar categories={categories} />
         </div>
       </div>
 

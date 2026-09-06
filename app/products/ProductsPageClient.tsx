@@ -6,9 +6,13 @@ import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
 import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
-import { getProducts, getCategories } from "@/app/actions/products";
+import { getProducts, getCategoryTreeView } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
 import { useProductFilters, PRICE_MAX } from "@/hooks/useProductFilters";
+
+interface CategoryWithChildren extends Category {
+  children?: CategoryWithChildren[];
+}
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "featured", label: "Featured" },
@@ -20,8 +24,10 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 export default function ProductsPageClient() {
   // Categories state
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
+  const [allCategories, setAllCategories] = useState<Category[]>([]); // Flat list for filter logic
   const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
 
   // Product filters hook (centralized state management)
   const {
@@ -34,7 +40,7 @@ export default function ProductsPageClient() {
     toggleCategory,
     resetFilters,
     setPage,
-  } = useProductFilters(categories);
+  } = useProductFilters(allCategories);
 
   // Products state
   const [products, setProducts] = useState<Product[]>([]);
@@ -48,20 +54,57 @@ export default function ProductsPageClient() {
 
   // Fetch categories once on mount
   useEffect(() => {
+    let retryCount = 0;
+    const maxRetries = 3;
+
     async function fetchCategories() {
       try {
-        const response = await getCategories();
+        setCategoriesError(null);
+
+        const response = await getCategoryTreeView();
+
         if (response.success && response.data) {
-          setCategories(response.data.categories);
+          const treeData = response.data.categories.filter((c: any) => c.isActive);
+          setCategories(treeData);
+
+          // Flatten for filter logic
+          const flatList = flattenCategories(treeData);
+          setAllCategories(flatList);
+        } else {
+          throw new Error(response.message || 'Failed to load categories');
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Failed to fetch categories:', error);
+
+        // Retry logic
+        if (retryCount < maxRetries) {
+          retryCount++;
+          console.log(`Retrying... Attempt ${retryCount} of ${maxRetries}`);
+          setTimeout(fetchCategories, 1000 * retryCount); // Exponential backoff
+        } else {
+          setCategoriesError(error.message || 'Failed to load categories. Please refresh the page.');
+        }
       } finally {
         setCategoriesLoading(false);
       }
     }
     fetchCategories();
   }, []);
+
+  // Flatten tree structure to flat list
+  const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
+    const result: Category[] = [];
+    const flatten = (items: CategoryWithChildren[]) => {
+      items.forEach(item => {
+        result.push(item);
+        if (item.children && item.children.length > 0) {
+          flatten(item.children);
+        }
+      });
+    };
+    flatten(tree);
+    return result;
+  };
 
   // Fetch products when apiParams change
   useEffect(() => {
@@ -115,7 +158,7 @@ export default function ProductsPageClient() {
 
   // Generate dynamic page title based on active filters (memoized)
   const pageTitle = useMemo(() => {
-    const activeCategory = categories.find(c => filters.categories.includes(c.id));
+    const activeCategory = allCategories.find(c => filters.categories.includes(c.id));
 
     if (filters.search) {
       if (activeCategory) {
@@ -129,14 +172,14 @@ export default function ProductsPageClient() {
     }
 
     return "All Products";
-  }, [categories, filters.categories, filters.search]);
+  }, [allCategories, filters.categories, filters.search]);
 
   const breadcrumbText = useMemo(() => {
-    const activeCategory = categories.find(c => filters.categories.includes(c.id));
+    const activeCategory = allCategories.find(c => filters.categories.includes(c.id));
     if (activeCategory) return activeCategory.name;
     if (filters.search) return "Search";
     return "Products";
-  }, [categories, filters.categories, filters.search]);
+  }, [allCategories, filters.categories, filters.search]);
 
   return (
     <div className="min-h-screen bg-ibd-cream">
@@ -235,7 +278,7 @@ export default function ProductsPageClient() {
             className="flex flex-wrap gap-2 mb-5"
           >
             {filters.categories.map((catId) => {
-              const cat = categories.find(c => c.id === catId);
+              const cat = allCategories.find(c => c.id === catId);
               return cat ? (
                 <FilterChip key={catId} label={cat.name} onRemove={() => toggleCategory(catId)} />
               ) : null;
@@ -275,6 +318,7 @@ export default function ProductsPageClient() {
               activeCount={activeFilterCount}
               categories={categories}
               categoriesLoading={categoriesLoading}
+              categoriesError={categoriesError}
             />
           </aside>
 
@@ -381,6 +425,7 @@ export default function ProductsPageClient() {
                   activeCount={activeFilterCount}
                   categories={categories}
                   categoriesLoading={categoriesLoading}
+                  categoriesError={categoriesError}
                 />
               </div>
               <div className="sticky bottom-0 bg-white border-t border-gray-100 p-4">
@@ -406,8 +451,70 @@ function FilterSidebar({
   onReset,
   activeCount,
   categories,
-  categoriesLoading
-}: FilterSidebarProps & { categories: Category[]; categoriesLoading: boolean }) {
+  categoriesLoading,
+  categoriesError
+}: FilterSidebarProps & { categories: CategoryWithChildren[]; categoriesLoading: boolean; categoriesError: string | null }) {
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+
+  const toggleExpand = (categoryId: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  const renderCategory = (cat: CategoryWithChildren, depth = 0) => {
+    const hasChildren = cat.children && cat.children.length > 0;
+    const isExpanded = expandedCategories.has(cat.id);
+    const isChecked = filters.categories.includes(cat.id);
+
+    return (
+      <div key={cat.id}>
+        <div className="flex items-center gap-2" style={{ paddingLeft: `${depth * 1.25}rem` }}>
+          {/* Expand/Collapse button for parents */}
+          {hasChildren ? (
+            <button
+              onClick={() => toggleExpand(cat.id)}
+              className="flex-shrink-0 w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <ChevronIcon className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+            </button>
+          ) : (
+            <div className="w-4 flex-shrink-0" />
+          )}
+
+          {/* Checkbox */}
+          <label className="flex items-center gap-2 cursor-pointer group flex-1 min-w-0 py-1">
+            <div
+              onClick={() => onToggleCategory(cat.id)}
+              className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                isChecked
+                  ? "bg-ibd-navy border-ibd-navy"
+                  : "border-gray-300 group-hover:border-ibd-navy"
+              }`}
+            >
+              {isChecked && <CheckIcon className="w-3 h-3 text-white" />}
+            </div>
+            <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark select-none truncate">
+              {cat.name}
+            </span>
+          </label>
+        </div>
+
+        {/* Render children if expanded */}
+        {hasChildren && isExpanded && (
+          <div className="mt-1 space-y-1">
+            {cat.children!.map(child => renderCategory(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -429,25 +536,27 @@ function FilterSidebar({
               <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
             ))}
           </div>
+        ) : categoriesError ? (
+          <div className="space-y-3">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="font-jaldi text-xs text-red-600">
+                {categoriesError}
+              </p>
+            </div>
+            <button
+              onClick={() => window.location.reload()}
+              className="w-full px-3 py-2 bg-ibd-navy text-white rounded-lg font-jaldi text-sm hover:bg-ibd-dark transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        ) : categories.length === 0 ? (
+          <p className="font-jaldi text-sm text-gray-400 text-center py-2">
+            No categories available
+          </p>
         ) : (
-          <div className="space-y-2">
-            {categories.map((cat) => (
-              <label key={cat.id} className="flex items-center gap-2.5 cursor-pointer group">
-                <div
-                  onClick={() => onToggleCategory(cat.id)}
-                  className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                    filters.categories.includes(cat.id)
-                      ? "bg-ibd-navy border-ibd-navy"
-                      : "border-gray-300 group-hover:border-ibd-navy"
-                  }`}
-                >
-                  {filters.categories.includes(cat.id) && <CheckIcon className="w-3 h-3 text-white" />}
-                </div>
-                <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark select-none">
-                  {cat.name}
-                </span>
-              </label>
-            ))}
+          <div className="space-y-1">
+            {categories.map((cat) => renderCategory(cat))}
           </div>
         )}
       </FilterBlock>

@@ -1,15 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getCategories } from "@/app/actions/products";
 import { createCategory, updateCategory, deleteCategory } from "@/app/actions/admin";
+import { getCategoryTreeView } from "@/app/actions/products";
 import type { Category } from "@/types/api";
 
+interface CategoryWithChildren extends Category {
+  children?: CategoryWithChildren[];
+  _count?: {
+    productCategories: number;
+  };
+}
+
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
+  const [allCategories, setAllCategories] = useState<CategoryWithChildren[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,6 +30,7 @@ export default function AdminCategoriesPage() {
     name: "",
     slug: "",
     description: "",
+    parentId: "",
     isActive: true,
     displayOrder: 0,
   });
@@ -31,42 +41,73 @@ export default function AdminCategoriesPage() {
 
   const fetchCategories = async () => {
     try {
-      const response = await getCategories();
+      // Fetch tree view from the API endpoint using server action
+      const response = await getCategoryTreeView();
+
       if (response.success && response.data) {
-        setCategories(response.data.categories);
+        const treeData = response.data.categories || [];
+        setCategories(treeData);
+        // Flatten for parent selection dropdown
+        setAllCategories(flattenCategories(treeData));
+      } else {
+        setError(response.message || "Failed to load categories");
       }
     } catch (err) {
+      console.error("Category fetch error:", err);
       setError("Failed to load categories");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleOpenModal = (category?: Category) => {
+  const flattenCategories = (cats: CategoryWithChildren[]): CategoryWithChildren[] => {
+    const result: CategoryWithChildren[] = [];
+
+    const flatten = (items: CategoryWithChildren[], depth = 0) => {
+      items.forEach(item => {
+        result.push({ ...item, displayOrder: depth });
+        if (item.children && item.children.length > 0) {
+          flatten(item.children, depth + 1);
+        }
+      });
+    };
+
+    flatten(cats);
+    return result;
+  };
+
+  const toggleCategory = (categoryId: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  const handleOpenModal = (category?: CategoryWithChildren) => {
     if (category) {
       setEditingCategory(category);
       setFormData({
         name: category.name,
         slug: category.slug,
         description: category.description || "",
+        parentId: category.parentId || "",
         isActive: category.isActive,
         displayOrder: category.displayOrder || 0
       });
     } else {
-      // Calculate the next display order for new categories
-      const maxDisplayOrder = categories.reduce((max, cat) => {
-        const order = cat.displayOrder ?? 0;
-        return order > max ? order : max;
-      }, -1);
-      const nextDisplayOrder = maxDisplayOrder + 1;
-
       setEditingCategory(null);
       setFormData({
         name: "",
         slug: "",
         description: "",
+        parentId: "",
         isActive: true,
-        displayOrder: nextDisplayOrder,
+        displayOrder: 0,
       });
     }
     setIsModalOpen(true);
@@ -81,18 +122,18 @@ export default function AdminCategoriesPage() {
       name: "",
       slug: "",
       description: "",
+      parentId: "",
       isActive: true,
       displayOrder: 0,
     });
   };
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalLoading(true);
     setError("");
 
     try {
-      // Generate slug from name if not provided
       const slug = formData.slug || formData.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
@@ -102,6 +143,7 @@ export default function AdminCategoriesPage() {
         name: formData.name.trim(),
         slug,
         description: formData.description.trim(),
+        parentId: formData.parentId || undefined,
         isActive: formData.isActive,
         displayOrder: formData.displayOrder,
       };
@@ -147,6 +189,107 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  const renderCategoryTree = (cats: CategoryWithChildren[], depth = 0) => {
+    return cats.map((category) => {
+      const hasChildren = category.children && category.children.length > 0;
+      const isExpanded = expandedCategories.has(category.id);
+      const productCount = category._count?.productCategories || 0;
+
+      return (
+        <div key={category.id} className="border-b border-gray-100 last:border-b-0">
+          <div
+            className={`flex items-center gap-2 p-4 hover:bg-gray-50/50 transition-colors ${
+              depth > 0 ? 'bg-gray-50/30' : ''
+            }`}
+            style={{ paddingLeft: `${depth * 2 + 1}rem` }}
+          >
+            {/* Expand/Collapse Button */}
+            {hasChildren ? (
+              <button
+                onClick={() => toggleCategory(category.id)}
+                className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                {isExpanded ? (
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                ) : (
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                )}
+              </button>
+            ) : (
+              <div className="w-6" />
+            )}
+
+            {/* Category Icon */}
+            <div className="flex-shrink-0 text-gray-400">
+              {hasChildren ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              )}
+            </div>
+
+            {/* Category Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                  {category.name}
+                </p>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold shrink-0 ${
+                    category.isActive
+                      ? "bg-green-50 text-green-700 border border-green-200"
+                      : "bg-gray-100 text-gray-600 border border-gray-200"
+                  }`}
+                >
+                  {category.isActive ? "Active" : "Inactive"}
+                </span>
+              </div>
+              {category.description && (
+                <p className="font-jaldi text-xs text-gray-500 mt-0.5 truncate">
+                  {category.description}
+                </p>
+              )}
+            </div>
+
+            {/* Product Count */}
+            <div className="flex-shrink-0 px-3">
+              <p className="font-jaldi text-sm text-gray-600">
+                {productCount} {productCount === 1 ? 'product' : 'products'}
+              </p>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => handleOpenModal(category)}
+                className="px-3 py-1.5 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
+              >
+                Edit
+              </button>
+              <button
+                onClick={() => handleDelete(category.id, category.name)}
+                className="px-3 py-1.5 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+
+          {/* Render Children */}
+          {hasChildren && isExpanded && renderCategoryTree(category.children!, depth + 1)}
+        </div>
+      );
+    });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -168,7 +311,7 @@ export default function AdminCategoriesPage() {
               Categories
             </h1>
             <p className="font-jaldi text-xs sm:text-sm text-gray-500">
-              Manage product categories
+              Manage product categories and subcategories
             </p>
           </div>
           <button
@@ -192,153 +335,16 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
-      {/* Categories - Desktop Table View */}
-      <div className="hidden md:block bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
-                  Name
-                </th>
-                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
-                  Slug
-                </th>
-                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
-                  Status
-                </th>
-                <th className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
-                  Products
-                </th>
-                <th className="px-4 py-3 text-right font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {categories.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center">
-                    <p className="font-jaldi text-sm text-gray-400">No categories found</p>
-                  </td>
-                </tr>
-              ) : (
-                categories.map((category) => (
-                  <tr key={category.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div>
-                        <p className="font-jaldi font-bold text-sm text-ibd-dark">
-                          {category.name}
-                        </p>
-                        {category.description && (
-                          <p className="font-jaldi text-xs text-gray-500 mt-0.5">
-                            {category.description}
-                          </p>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <code className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-                        {category.slug}
-                      </code>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-jaldi font-bold ${
-                          category.isActive
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-gray-100 text-gray-600 border border-gray-200"
-                        }`}
-                      >
-                        {category.isActive ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-jaldi text-sm text-gray-600">
-                        {category._count?.productCategories || 0} products
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleOpenModal(category)}
-                          className="px-3 py-1.5 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(category.id, category.name)}
-                          className="px-3 py-1.5 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Categories - Mobile Card View */}
-      <div className="md:hidden space-y-3">
+      {/* Category Tree */}
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {categories.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+          <div className="p-12 text-center">
             <p className="font-jaldi text-sm text-gray-400">No categories found</p>
           </div>
         ) : (
-          categories.map((category) => (
-            <div
-              key={category.id}
-              className="bg-white rounded-xl border border-gray-100 shadow-sm p-4"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1 min-w-0">
-                  <p className="font-jaldi font-bold text-sm text-ibd-dark">
-                    {category.name}
-                  </p>
-                  {category.description && (
-                    <p className="font-jaldi text-xs text-gray-500 mt-0.5 line-clamp-2">
-                      {category.description}
-                    </p>
-                  )}
-                </div>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold shrink-0 ml-2 ${
-                    category.isActive
-                      ? "bg-green-50 text-green-700 border border-green-200"
-                      : "bg-gray-100 text-gray-600 border border-gray-200"
-                  }`}
-                >
-                  {category.isActive ? "Active" : "Inactive"}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 mb-3">
-                <code className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-                  {category.slug}
-                </code>
-                <span className="font-jaldi text-xs text-gray-500 ml-auto">
-                  {category._count?.productCategories || 0} products
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleOpenModal(category)}
-                  className="flex-1 px-3 py-2 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(category.id, category.name)}
-                  className="flex-1 px-3 py-2 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
+          <div className="divide-y divide-gray-100">
+            {renderCategoryTree(categories)}
+          </div>
         )}
       </div>
 
@@ -363,8 +369,31 @@ export default function AdminCategoriesPage() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
-                  placeholder="e.g., Notebooks"
+                  placeholder="e.g., Spiral Notebooks"
                 />
+              </div>
+
+              <div>
+                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  Parent Category
+                </label>
+                <select
+                  value={formData.parentId}
+                  onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                >
+                  <option value="">None (Top Level)</option>
+                  {allCategories
+                    .filter(cat => !cat.parentId && (!editingCategory || cat.id !== editingCategory.id))
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                </select>
+                <p className="font-jaldi text-xs text-gray-400 mt-1">
+                  Select a parent to create a subcategory
+                </p>
               </div>
 
               <div>
@@ -395,6 +424,7 @@ export default function AdminCategoriesPage() {
                   placeholder="Optional description"
                 />
               </div>
+
               <div>
                 <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Display Order
@@ -402,11 +432,13 @@ export default function AdminCategoriesPage() {
                 <input
                   type="number"
                   value={formData.displayOrder}
-                  onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) })}
-                  inputMode="numeric"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
-                  placeholder="Auto-set to last position"
+                  onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  placeholder="0"
                 />
+                <p className="font-jaldi text-xs text-gray-400 mt-1">
+                  Lower numbers appear first
+                </p>
               </div>
 
               <div>

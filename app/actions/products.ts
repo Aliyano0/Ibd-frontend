@@ -178,6 +178,24 @@ export async function getCategories(
 }
 
 /**
+ * Get category tree view (hierarchical structure)
+ */
+export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: Category[] }>> {
+  try {
+    const response = await apiClient<{ categories: Category[] }>('/categories/tree-view');
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
  * Get a single category by ID
  */
 export async function getCategoryById(id: string): Promise<ApiResponse<Category>> {
