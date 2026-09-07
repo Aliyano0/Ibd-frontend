@@ -176,6 +176,8 @@ export interface ProductVariant {
   stockQuantity: number;
   attributes: Record<string, string> | string;
   isActive?: boolean;
+  isDefault?: boolean;
+  sortOrder?: number;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -107,7 +107,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
 
                 return (
                   <option key={variant.id} value={variant.id}>
-                    {variant.name} - Rs. {variant.price.toFixed(2)}
+                    {variant.name} - Rs. {Number(variant.price).toFixed(2)}
                     {attrStr && ` (${attrStr})`}
                     {variant.stockQuantity === 0 && " - Out of Stock"}
                   </option>
@@ -122,7 +122,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-jaldi font-bold text-base text-ibd-dark">
-                  Rs. {selectedVariant.price.toFixed(2)}
+                  Rs. {Number(selectedVariant.price).toFixed(2)}
                 </p>
                 <p className="font-jaldi text-xs text-gray-500">
                   SKU: {selectedVariant.sku}

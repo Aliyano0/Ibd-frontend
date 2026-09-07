@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import type { ProductVariant } from "@/types/api";
 import { getProductVariants, createVariant, updateVariant, deleteVariant, setDefaultVariant } from "@/app/actions/variants";
+import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
+import { VariantImageUpload } from "./VariantImageUpload";
 
 interface VariantManagementProps {
   productId: string;
@@ -49,6 +51,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   const [modalLoading, setModalLoading] = useState(false);
   const [formData, setFormData] = useState<VariantFormData>(emptyFormData);
 
+  // Image state
+  const [variantImages, setVariantImages] = useState<VariantImage[]>([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
+
   useEffect(() => {
     fetchVariants();
   }, [productId]);
@@ -82,16 +88,34 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         price: String(variant.price),
         stockQuantity: String(variant.stockQuantity),
         attributes: attrs || {},
-        isActive: variant.isActive,
-        isDefault: variant.isDefault || false,
+        isActive: variant.isActive ?? true,
+        isDefault: variant.isDefault ?? false,
       });
+
+      // Load variant images if editing
+      loadVariantImages(variant.id);
     } else {
       setEditingVariant(null);
       setFormData(emptyFormData);
+      setVariantImages([]);
     }
     setIsModalOpen(true);
     setError("");
     setSuccess("");
+  };
+
+  const loadVariantImages = async (variantId: string) => {
+    setImagesLoading(true);
+    try {
+      const response = await getVariantImages(variantId);
+      if (response.success && response.data) {
+        setVariantImages(response.data);
+      }
+    } catch (err) {
+      console.error("Failed to load variant images", err);
+    } finally {
+      setImagesLoading(false);
+    }
   };
 
   const handleCloseModal = () => {
@@ -273,7 +297,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                     </p>
                     <p>
                       <span className="text-gray-400">Price:</span> Rs.{" "}
-                      {variant.price.toFixed(2)}
+                      {Number(variant.price).toFixed(2)}
                     </p>
                     <p>
                       <span className="text-gray-400">Stock:</span>{" "}
@@ -500,6 +524,17 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
                 </div>
               </div>
+
+              {/* Variant Images - Only show when editing existing variant */}
+              {editingVariant && (
+                <div className="border-t border-gray-100 pt-4">
+                  <VariantImageUpload
+                    variantId={editingVariant.id}
+                    images={variantImages}
+                    onImagesChange={() => loadVariantImages(editingVariant.id)}
+                  />
+                </div>
+              )}
 
               <div className="space-y-2">
                 <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">

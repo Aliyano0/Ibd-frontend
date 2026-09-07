@@ -46,9 +46,9 @@ export default function AdminCategoriesPage() {
 
       if (response.success && response.data) {
         const treeData = response.data.categories || [];
-        setCategories(treeData);
+        setCategories(treeData as CategoryWithChildren[]);
         // Flatten for parent selection dropdown
-        setAllCategories(flattenCategories(treeData));
+        setAllCategories(flattenCategories(treeData as CategoryWithChildren[]));
       } else {
         setError(response.message || "Failed to load categories");
       }

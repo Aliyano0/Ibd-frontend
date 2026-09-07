@@ -4,10 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import type { Product, Review } from "@/types/api";
+import type { Product, Review, ProductVariant } from "@/types/api";
 import ProductGridCard from "@/components/ProductGridCard"
 import {StarRow as Stars} from "@/components/SVGs"
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
+import { VariantSelector } from "@/components/product/VariantSelector";
 
 
 interface Props {
@@ -106,6 +107,12 @@ export default function ProductDetailClient({ product, related }: Props) {
   const [quantity, setQuantity]         = useState(1);
   const [tab, setTab]                   = useState<Tab>("description");
   const [imageZoomed, setImageZoomed]   = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+
+  // Use variant price/stock if a variant is selected, otherwise use product defaults
+  const displayPrice = selectedVariant?.price ?? product.price;
+  const displayStock = selectedVariant?.stockQuantity ?? product.stockQuantity;
+  const displaySKU = selectedVariant?.sku ?? product.sku;
 
   // Normalize images to always be strings (handle API ProductImage[] type)
   const allImages = product.images?.length
@@ -257,7 +264,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   </span>
                 )}
               </div>
-              <span className="font-jaldi text-xs text-gray-400 whitespace-nowrap">SKU: {product.sku}</span>
+              <span className="font-jaldi text-xs text-gray-400 whitespace-nowrap">SKU: {displaySKU}</span>
             </div>
 
             {/* Name */}
@@ -276,10 +283,10 @@ export default function ProductDetailClient({ product, related }: Props) {
                 {product.totalReviews} reviews
               </button>
               <span className="w-px h-4 bg-gray-200" />
-              <span className={`font-jaldi text-sm font-bold ${product.stockQuantity > 0 ? "text-green-600" : "text-red-500"}`}>
-                {product.stockQuantity > 0
-                  ? product.stockQuantity <= 10
-                    ? `Only ${product.stockQuantity} left!`
+              <span className={`font-jaldi text-sm font-bold ${displayStock > 0 ? "text-green-600" : "text-red-500"}`}>
+                {displayStock > 0
+                  ? displayStock <= 10
+                    ? `Only ${displayStock} left!`
                     : "In Stock"
                   : "Out of Stock"}
               </span>
@@ -287,12 +294,12 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {product.price}</span>
-              {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
+              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {displayPrice}</span>
+              {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(displayPrice)) && (
                 <>
                   <span className="font-jaldi text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
                   <span className="font-jaldi font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
-                    {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
+                    {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(displayPrice))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                   </span>
                 </>
               )}
@@ -303,14 +310,30 @@ export default function ProductDetailClient({ product, related }: Props) {
               {product.description.slice(0, 180)}{product.description.length > 180 ? "…" : ""}
             </p>
 
+            {/* Variant Selector */}
+            <VariantSelector
+              productId={product.id}
+              onVariantChange={(variant) => {
+                setSelectedVariant(variant);
+                // Reset quantity when variant changes
+                setQuantity(1);
+              }}
+              className="border-t border-gray-100 pt-4"
+            />
+
             {/* Quantity + CTA */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <QuantityStepper
                 value={quantity}
                 onChange={setQuantity}
-                max={product.stockQuantity}
+                max={displayStock}
               />
-              <AddToCartButton type="productDetails" product={product} quantity={quantity}/>
+              <AddToCartButton
+                type="productDetails"
+                product={product}
+                quantity={quantity}
+                variantId={selectedVariant?.id}
+              />
               <WishListButton type="productDetails" product={product} />
             </div>
 

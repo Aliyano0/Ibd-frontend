@@ -9,7 +9,17 @@ import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import { motion } from "motion/react";
 
-export const AddToCartButton = memo(function AddToCartButton({ product, type, quantity = 1 }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist", quantity?: number }) {
+export const AddToCartButton = memo(function AddToCartButton({
+  product,
+  type,
+  quantity = 1,
+  variantId
+}: {
+  product: Product,
+  type: "grid" | "list" | "productDetails" | "profileWishlist",
+  quantity?: number,
+  variantId?: string
+}) {
   const { addItem, removeItem, items } = useCartStore();
   const { data: session } = useSession();
   const [showToast, setShowToast] = useState(false);
@@ -74,6 +84,7 @@ export const AddToCartButton = memo(function AddToCartButton({ product, type, qu
         const response = await withCartRetry(() => addToCart({
           productId: product.id,
           quantity: quantity,
+          variantId: variantId,
         }));
 
         if (response.success && response.data) {
