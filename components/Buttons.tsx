@@ -8,6 +8,7 @@ import { withCartRetry } from "@/lib/retry";
 import { HeartIcon } from "./SVGs";
 import Toast from "./Toast";
 import { motion } from "motion/react";
+import QuickViewModal from "./product/QuickViewModal";
 
 export const AddToCartButton = memo(function AddToCartButton({
   product,
@@ -179,97 +180,12 @@ export const AddToCartButton = memo(function AddToCartButton({
 });
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
-  const { addItem, removeItem, items } = useCartStore();
-  const { data: session } = useSession();
-  const [showToast, setShowToast] = useState(false);
-  const [toastMsg, setToastMsg] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const triggerToast = (msg: string) => {
-    setToastMsg(msg);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2800);
-  };
-
-  const handleQuickAdd = async (e: React.MouseEvent) => {
+  const handleQuickView = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    if (adding) return;
-    setAdding(true);
-
-    // Check stock availability
-    const stockCheck = await checkStock(product.id);
-    if (!stockCheck.success || !stockCheck.data) {
-      triggerToast('Unable to verify stock. Please try again.');
-      setAdding(false);
-      return;
-    }
-
-    // Check current quantity in cart
-    const currentInCart = items.find(i => i.id === product.id)?.quantity || 0;
-    const totalRequested = currentInCart + 1;
-
-    if (totalRequested > stockCheck.data.available) {
-      if (currentInCart >= stockCheck.data.available) {
-        triggerToast(`Out of stock. You already have ${currentInCart} in your cart.`);
-      } else {
-        triggerToast(`Only ${stockCheck.data.available} available. You have ${currentInCart} in cart.`);
-      }
-      setAdding(false);
-      return;
-    }
-
-    const cartItem = {
-      id: product.id,
-      slug: product.slug,
-      name: product.name,
-      price: `Rs. ${product.price}`,
-      priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
-      image: product.images?.[0]?.url || '/placeholder-product.svg',
-      category: product?.categories && product.categories.length > 0
-        ? product.categories[0].category.name
-        : 'Uncategorized',
-    };
-
-    if (session?.user) {
-      // Authenticated: Optimistic update + backend sync
-      const tempId = `temp-${Date.now()}-${product.id}`;
-
-      // 1. Optimistic update - add to cart immediately
-      addItem({ ...cartItem, id: tempId }, 1);
-      triggerToast(`Adding ${product.name} to cart...`);
-
-      try {
-        // 2. Sync to backend with retry
-        const response = await withCartRetry(() => addToCart({
-          productId: product.id,
-          quantity: 1,
-        }));
-
-        if (response.success && response.data) {
-          // 3. Replace temp item with real backend item
-          const backendItem = response.data.items.find(item => item.product.id === product.id);
-          removeItem(tempId);
-          addItem({ ...cartItem, cartItemId: backendItem?.id }, 1);
-          triggerToast(`${product.name} added to cart`);
-        } else {
-          // 4. Rollback on failure
-          removeItem(tempId);
-          triggerToast('Failed to add to cart. Please try again.');
-        }
-      } catch (error) {
-        // 5. Rollback on exception
-        removeItem(tempId);
-        console.error('[Cart] Optimistic update rollback:', error);
-        triggerToast('Failed to add to cart. Please try again.');
-      }
-    } else {
-      // Guest users: only update localStorage
-      addItem(cartItem);
-      triggerToast(`${product.name} added to cart`);
-    }
-
-    setAdding(false);
+    setIsModalOpen(true);
   };
 
   return (
@@ -278,14 +194,22 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
         whileHover={{ backgroundColor: "rgba(255, 255, 255, 0.1)" }}
         whileTap={{ scale: 0.98 }}
         transition={{ duration: 0.2 }}
-        onClick={handleQuickAdd}
-        disabled={!product.inStock || adding}
-        aria-label={`Quick add ${product.name} to cart`}
+        onClick={handleQuickView}
+        disabled={!product.inStock}
+        aria-label={`Quick view ${product.name}`}
         className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 transition-colors duration-300 disabled:opacity-50 will-change-transform"
       >
-        {adding ? "Adding..." : "Quick Add"}
+        Quick View
       </motion.button>
-      <Toast message={toastMsg} show={showToast} />
+
+      {/* Lazy load modal only when needed */}
+      {isModalOpen && (
+        <QuickViewModal
+          product={product}
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
+      )}
     </>
   )
 }, (prev, next) => prev.product.id === next.product.id && prev.product.inStock === next.product.inStock);
