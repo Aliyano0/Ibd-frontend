@@ -3,13 +3,22 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/app/actions/admin";
-import { getCategories } from "@/app/actions/products";
+import { getCategoryTreeView } from "@/app/actions/products";
+import CategorySelector from "@/components/admin/CategorySelector";
 import type { Category } from "@/types/api";
+
+interface CategoryWithChildren extends Category {
+  children?: CategoryWithChildren[];
+}
+
+export const dynamic = 'force-dynamic';
 
 export default function AddProductPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
@@ -31,9 +40,18 @@ export default function AddProductPage() {
 
   useEffect(() => {
     async function fetchCategories() {
-      const response = await getCategories();
-      if (response.success && response.data) {
-        setCategories(response.data.categories);
+      try {
+        setCategoriesLoading(true);
+        const response = await getCategoryTreeView();
+        if (response.success && response.data) {
+          setCategories(response.data.categories);
+        } else {
+          setCategoriesError(response.message || "Failed to load categories");
+        }
+      } catch (err: any) {
+        setCategoriesError(err.message || "An error occurred loading categories");
+      } finally {
+        setCategoriesLoading(false);
       }
     }
     fetchCategories();
@@ -241,27 +259,13 @@ export default function AddProductPage() {
               <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
                 Categories * (Select at least one)
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {categories.map((cat) => (
-                  <label
-                    key={cat.id}
-                    className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.categoryIds.includes(cat.id)}
-                      onChange={() => toggleCategory(cat.id)}
-                      className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
-                    />
-                    <span className="font-jaldi text-sm text-ibd-dark">{cat.name}</span>
-                  </label>
-                ))}
-              </div>
-              {formData.categoryIds.length > 0 && (
-                <p className="font-jaldi text-xs text-gray-500 mt-2">
-                  {formData.categoryIds.length} {formData.categoryIds.length === 1 ? 'category' : 'categories'} selected
-                </p>
-              )}
+              <CategorySelector
+                categories={categories}
+                selectedIds={formData.categoryIds}
+                onToggle={toggleCategory}
+                loading={categoriesLoading}
+                error={categoriesError}
+              />
             </div>
           </div>
         </div>
