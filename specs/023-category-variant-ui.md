@@ -874,7 +874,7 @@ describe('ColorSwatchSelector', () => {
 ### Phase 2 - Advanced (Week 3-4)
 
 #### Admin Dashboard
-- [ ] Build Bulk Variant Generator wizard
+- [x] Build Bulk Variant Generator wizard (2026-09-08 - 4-step wizard with cartesian product generation)
 - [ ] Implement drag-and-drop category reordering
 - [ ] Add inline editing for categories
 - [ ] Create visual image management grid
