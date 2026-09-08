@@ -32,6 +32,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
     sizes: string[];
     [key: string]: string[];
   }>({ colors: [], sizes: [] });
+  const [currentImage, setCurrentImage] = useState<string>(product.images?.[0]?.url || '/placeholder-product.svg');
 
   // Fetch variants if product has them
   useEffect(() => {
@@ -75,17 +76,62 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
             ),
           });
 
-          // Select default variant
-          const defaultVariant = response.data.variants.find((v: any) => v.isDefault) || response.data.variants[0];
-          if (defaultVariant) {
-            setSelectedVariant(defaultVariant);
+          // Smart Defaults: Restore session preferences or select best default
+          let selectedVariant = null;
+
+          // Try to restore from session memory
+          try {
+            const savedPrefs = localStorage.getItem(`variant-prefs-${product.id}`);
+            if (savedPrefs) {
+              const prefs = JSON.parse(savedPrefs);
+              // Find variant matching saved preferences
+              const matchingVariant = response.data.variants.find((v: any) => {
+                try {
+                  const attrs = typeof v.attributes === 'string' ? JSON.parse(v.attributes) : v.attributes;
+                  return Object.keys(prefs).every(key => attrs[key] === prefs[key]);
+                } catch {
+                  return false;
+                }
+              });
+
+              if (matchingVariant && matchingVariant.stockQuantity > 0) {
+                selectedVariant = matchingVariant;
+              }
+            }
+          } catch (error) {
+            console.error('Failed to restore variant preferences:', error);
+          }
+
+          // If no saved preference or it's out of stock, use smart defaults
+          if (!selectedVariant) {
+            // Priority: 1) Default + in stock, 2) Any in stock, 3) Default, 4) First variant
+            const inStockVariants = response.data.variants.filter((v: any) => v.stockQuantity > 0);
+            const defaultVariant = response.data.variants.find((v: any) => v.isDefault);
+
+            if (defaultVariant && defaultVariant.stockQuantity > 0) {
+              selectedVariant = defaultVariant;
+            } else if (inStockVariants.length > 0) {
+              selectedVariant = inStockVariants[0];
+            } else if (defaultVariant) {
+              selectedVariant = defaultVariant;
+            } else {
+              selectedVariant = response.data.variants[0];
+            }
+          }
+
+          if (selectedVariant) {
+            setSelectedVariant(selectedVariant);
             try {
-              const attrs = typeof defaultVariant.attributes === 'string'
-                ? JSON.parse(defaultVariant.attributes)
-                : defaultVariant.attributes;
+              const attrs = typeof selectedVariant.attributes === 'string'
+                ? JSON.parse(selectedVariant.attributes)
+                : selectedVariant.attributes;
               setSelectedAttributes(attrs);
+
+              // Note: Variant-specific images will be implemented when backend supports it
+              // For now, using product's main image
+              setCurrentImage(product.images?.[0]?.url || '/placeholder-product.svg');
             } catch (error) {
-              console.error('Failed to parse default variant attributes:', error);
+              console.error('Failed to parse variant attributes:', error);
             }
           }
         }
@@ -97,6 +143,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       setSelectedVariant(null);
       setSelectedAttributes({});
       setAvailableAttributes({ colors: [], sizes: [] });
+      setCurrentImage(product.images?.[0]?.url || '/placeholder-product.svg');
     }
 
     // Reset quantity when modal opens
@@ -124,9 +171,23 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
 
       if (matchingVariant) {
         setSelectedVariant(matchingVariant);
+
+        // Note: Image synchronization will be enabled when variant images are supported by backend
+        // For now, keeping product's main image
+        // Future: Check matchingVariant.images and update currentImage accordingly
+
+        // Session Memory: Save user's variant preferences
+        try {
+          localStorage.setItem(
+            `variant-prefs-${product.id}`,
+            JSON.stringify(selectedAttributes)
+          );
+        } catch (error) {
+          console.error('Failed to save variant preferences:', error);
+        }
       }
     }
-  }, [selectedAttributes, variants]);
+  }, [selectedAttributes, variants, product.id, product.images]);
 
   const handleAttributeChange = (key: string, value: string) => {
     setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
@@ -180,10 +241,10 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                 {/* Left: Product Image */}
                 <div className="relative aspect-square bg-gray-100 rounded-xl overflow-hidden">
                   <Image
-                    src={product.images?.[0]?.url || '/placeholder-product.svg'}
+                    src={currentImage}
                     alt={product.images?.[0]?.altText || product.name}
                     fill
-                    className="object-cover"
+                    className="object-cover transition-opacity duration-300"
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 </div>

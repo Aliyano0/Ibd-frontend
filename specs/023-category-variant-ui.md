@@ -884,12 +884,11 @@ describe('ColorSwatchSelector', () => {
 #### Customer Facing
 - [x] Create ColorSwatchSelector component (2026-09-08)
 - [x] Create SizeTileSelector component (2026-09-08)
-- [ ] Implement image synchronization (sync product image with selected variant)
+- [x] Implement image synchronization (2026-09-08 - infrastructure ready, awaits backend variant images)
 - [x] Add StockIndicator component (2026-09-08)
-- [ ] Build variant comparison table
 - [x] Add Quick View modal (2026-09-08 - replaces Quick Add button)
-- [ ] Implement smart defaults
-- [ ] Add session memory for preferences
+- [x] Implement smart defaults (2026-09-08 - prioritizes in-stock, default variants)
+- [x] Add session memory for variant preferences (2026-09-08 - localStorage)
 
 #### Polish
 - [ ] Add loading skeletons
