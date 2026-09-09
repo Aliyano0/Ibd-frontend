@@ -536,6 +536,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                           }
                           return selectedVariant.name || undefined;
                         })() : undefined}
+                        onAddSuccess={onClose}
                       />
                     </div>
                     <Link
