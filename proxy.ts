@@ -6,18 +6,29 @@ async function proxy(request: NextRequest) {
 
   // ─── URL Normalization (SEO) ────────────────────────────────────
 
+  // Only normalize plain browser navigations. Server actions (POST with a
+  // `Next-Action` header) and client RSC requests must pass through untouched —
+  // redirecting them breaks the response contract and the client throws
+  // "An unexpected response was received from the server".
+  const isClientRouterRequest =
+    request.method !== 'GET' ||
+    request.headers.has('RSC') ||
+    request.headers.has('Next-Action');
+
   // 1. Normalize category parameter to lowercase to prevent duplicate URLs
-  if (nextUrl.pathname === '/products' && nextUrl.searchParams.has('category')) {
+  if (!isClientRouterRequest && nextUrl.pathname === '/products' && nextUrl.searchParams.has('category')) {
     const category = nextUrl.searchParams.get('category');
     if (category && category !== category.toLowerCase()) {
-      const url = nextUrl.clone();
-      url.searchParams.set('category', category.toLowerCase());
-      return NextResponse.redirect(url, { status: 301 });
+      // encodeURIComponent (not URLSearchParams) so spaces become %20, not +
+      return NextResponse.redirect(
+        `${nextUrl.origin}/products?category=${encodeURIComponent(category.toLowerCase())}`,
+        { status: 301 }
+      );
     }
   }
 
   // 2. Remove trailing slashes (except root)
-  if (nextUrl.pathname.endsWith('/') && nextUrl.pathname !== '/') {
+  if (!isClientRouterRequest && nextUrl.pathname.endsWith('/') && nextUrl.pathname !== '/') {
     const url = nextUrl.clone();
     url.pathname = nextUrl.pathname.slice(0, -1);
     return NextResponse.redirect(url, { status: 301 });

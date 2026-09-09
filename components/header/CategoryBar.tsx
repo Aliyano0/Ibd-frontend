@@ -133,7 +133,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
       {/* Desktop Hover Dropdown - Portal */}
       {mounted && !isMobileView && hoveredCat && hasChildren(hoveredCat) && typeof window !== 'undefined' && createPortal(
         <div
-          className="fixed bg-white shadow-xl rounded-lg py-2 min-w-[200px] z-[9999] border border-gray-200"
+          className="fixed bg-white shadow-xl rounded-lg py-2 min-w-50 z-9999 border border-gray-200"
           style={{
             top: `${dropdownPosition.top}px`,
             left: `${dropdownPosition.left}px`
@@ -165,7 +165,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black/50 z-[9998]"
+                className="fixed inset-0 bg-black/50 z-9998"
                 onClick={closeMobileSheet}
               />
 
@@ -175,7 +175,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-[9999] max-h-[70vh] overflow-hidden"
+                className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-9999 max-h-[70vh] overflow-hidden"
               >
                 {/* Handle */}
                 <div className="flex justify-center py-3 border-b border-gray-200">

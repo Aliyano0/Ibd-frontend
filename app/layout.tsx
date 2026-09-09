@@ -10,6 +10,7 @@ import { SessionErrorHandler } from "@/components/SessionErrorHandler";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { Toaster } from "sonner";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -158,6 +159,7 @@ export default function RootLayout({
         <SessionProvider>
           <SessionErrorHandler />
           <AuthSync />
+          <Toaster position="top-right" richColors />
           <AnnouncementBanner />
           <Header/>
           {children}

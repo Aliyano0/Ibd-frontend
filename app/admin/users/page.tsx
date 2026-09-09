@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { getUsers, updateUserRole, updateUserStatus } from "@/app/actions/admin";
 import type { AdminUser } from "@/types/api";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);

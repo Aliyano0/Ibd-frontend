@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
-import type { Product } from "@/types/api";
+import Link from "next/link";
+import { X } from "lucide-react";
+import type { Product, ProductVariant } from "@/types/api";
 import { getProductVariants } from "@/app/actions/variants";
 import ColorSwatchSelector from "./ColorSwatchSelector";
 import SizeTileSelector from "./SizeTileSelector";
 import StockIndicator from "./StockIndicator";
 import { AddToCartButton } from "../Buttons";
-import { X } from "lucide-react";
 
 interface QuickViewModalProps {
   product: Product;
@@ -21,191 +23,194 @@ interface VariantAttribute {
   [key: string]: string;
 }
 
-export default function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps) {
-  const [selectedVariant, setSelectedVariant] = useState<any>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [variants, setVariants] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
-  const [availableAttributes, setAvailableAttributes] = useState<{
-    colors: string[];
-    sizes: string[];
-    [key: string]: string[];
-  }>({ colors: [], sizes: [] });
-  const [currentImage, setCurrentImage] = useState<string>(product.images?.[0]?.url || '/placeholder-product.svg');
+interface AvailableAttributes {
+  colors: string[];
+  sizes: string[];
+  [key: string]: string[];
+}
 
-  // Fetch variants if product has them
-  useEffect(() => {
-    if (isOpen && product.variants && product.variants.length > 0) {
-      setLoading(true);
-      getProductVariants(product.id).then((response) => {
-        if (response.success && response.data) {
-          setVariants(response.data.variants);
-
-          // Extract unique attribute values
-          const colors = new Set<string>();
-          const sizes = new Set<string>();
-          const otherAttrs: Record<string, Set<string>> = {};
-
-          response.data.variants.forEach((variant: any) => {
-            try {
-              const attrs = typeof variant.attributes === 'string'
-                ? JSON.parse(variant.attributes)
-                : variant.attributes;
-
-              if (attrs.color) colors.add(attrs.color);
-              if (attrs.size) sizes.add(attrs.size);
-
-              // Collect other attributes
-              Object.entries(attrs).forEach(([key, value]) => {
-                if (key !== 'color' && key !== 'size') {
-                  if (!otherAttrs[key]) otherAttrs[key] = new Set();
-                  otherAttrs[key].add(value as string);
-                }
-              });
-            } catch (error) {
-              console.error('Failed to parse variant attributes:', error);
-            }
-          });
-
-          setAvailableAttributes({
-            colors: Array.from(colors),
-            sizes: Array.from(sizes),
-            ...Object.fromEntries(
-              Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])
-            ),
-          });
-
-          // Smart Defaults: Restore session preferences or select best default
-          let selectedVariant = null;
-
-          // Try to restore from session memory
-          try {
-            const savedPrefs = localStorage.getItem(`variant-prefs-${product.id}`);
-            if (savedPrefs) {
-              const prefs = JSON.parse(savedPrefs);
-              // Find variant matching saved preferences
-              const matchingVariant = response.data.variants.find((v: any) => {
-                try {
-                  const attrs = typeof v.attributes === 'string' ? JSON.parse(v.attributes) : v.attributes;
-                  return Object.keys(prefs).every(key => attrs[key] === prefs[key]);
-                } catch {
-                  return false;
-                }
-              });
-
-              if (matchingVariant && matchingVariant.stockQuantity > 0) {
-                selectedVariant = matchingVariant;
-              }
-            }
-          } catch (error) {
-            console.error('Failed to restore variant preferences:', error);
-          }
-
-          // If no saved preference or it's out of stock, use smart defaults
-          if (!selectedVariant) {
-            // Priority: 1) Default + in stock, 2) Any in stock, 3) Default, 4) First variant
-            const inStockVariants = response.data.variants.filter((v: any) => v.stockQuantity > 0);
-            const defaultVariant = response.data.variants.find((v: any) => v.isDefault);
-
-            if (defaultVariant && defaultVariant.stockQuantity > 0) {
-              selectedVariant = defaultVariant;
-            } else if (inStockVariants.length > 0) {
-              selectedVariant = inStockVariants[0];
-            } else if (defaultVariant) {
-              selectedVariant = defaultVariant;
-            } else {
-              selectedVariant = response.data.variants[0];
-            }
-          }
-
-          if (selectedVariant) {
-            setSelectedVariant(selectedVariant);
-            try {
-              const attrs = typeof selectedVariant.attributes === 'string'
-                ? JSON.parse(selectedVariant.attributes)
-                : selectedVariant.attributes;
-              setSelectedAttributes(attrs);
-
-              // Note: Variant-specific images will be implemented when backend supports it
-              // For now, using product's main image
-              setCurrentImage(product.images?.[0]?.url || '/placeholder-product.svg');
-            } catch (error) {
-              console.error('Failed to parse variant attributes:', error);
-            }
-          }
-        }
-        setLoading(false);
-      });
-    } else if (isOpen && (!product.variants || product.variants.length === 0)) {
-      // Reset for non-variant products
-      setVariants([]);
-      setSelectedVariant(null);
-      setSelectedAttributes({});
-      setAvailableAttributes({ colors: [], sizes: [] });
-      setCurrentImage(product.images?.[0]?.url || '/placeholder-product.svg');
+/** Variant attributes can come back as a JSON string or an object */
+function parseAttributes(attrs: ProductVariant["attributes"]): Record<string, string> {
+  if (!attrs) return {};
+  if (typeof attrs === "string") {
+    try {
+      return JSON.parse(attrs);
+    } catch {
+      return {};
     }
+  }
+  return attrs;
+}
 
-    // Reset quantity when modal opens
+export default function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps) {
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
+  const [currentImage, setCurrentImage] = useState<string>(
+    product.images?.[0]?.url || "/placeholder-product.svg"
+  );
+  const [mounted, setMounted] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  // createPortal is client-only
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const fetchVariants = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const response = await getProductVariants(product.id);
+      if (response.success && response.data) {
+        setVariants(response.data.variants || []);
+      } else {
+        setLoadError(response.message || "Failed to load product options");
+      }
+    } catch {
+      setLoadError("Failed to load product options");
+    } finally {
+      setLoading(false);
+    }
+  }, [product.id]);
+
+  // Fetch variants each time the modal opens — list endpoints may not include them
+  useEffect(() => {
     if (isOpen) {
       setQuantity(1);
+      setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
+      fetchVariants();
     }
-  }, [isOpen, product.id, product.variants]);
+  }, [isOpen, fetchVariants, product.images]);
 
-  // Find matching variant when attributes change
+
+  // Escape to close + body scroll lock + focus management
   useEffect(() => {
-    if (variants.length > 0 && Object.keys(selectedAttributes).length > 0) {
-      const matchingVariant = variants.find((variant) => {
-        try {
-          const attrs = typeof variant.attributes === 'string'
-            ? JSON.parse(variant.attributes)
-            : variant.attributes;
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
 
-          return Object.keys(selectedAttributes).every(
-            (key) => attrs[key] === selectedAttributes[key]
-          );
-        } catch (error) {
-          return false;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [isOpen, onClose]);
+
+  // Extract selectable attribute values from the fetched variants
+  const availableAttributes = useMemo<AvailableAttributes>(() => {
+    const colors = new Set<string>();
+    const sizes = new Set<string>();
+    const otherAttrs: Record<string, Set<string>> = {};
+
+    variants.forEach((variant) => {
+      const attrs = parseAttributes(variant.attributes);
+      if (attrs.color) colors.add(attrs.color);
+      if (attrs.size) sizes.add(attrs.size);
+      Object.entries(attrs).forEach(([key, value]) => {
+        if (key !== "color" && key !== "size" && value) {
+          if (!otherAttrs[key]) otherAttrs[key] = new Set();
+          otherAttrs[key].add(value);
         }
       });
+    });
 
-      if (matchingVariant) {
-        setSelectedVariant(matchingVariant);
+    return {
+      colors: Array.from(colors),
+      sizes: Array.from(sizes),
+      ...Object.fromEntries(
+        Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])
+      ),
+    };
+  }, [variants]);
 
-        // Note: Image synchronization will be enabled when variant images are supported by backend
-        // For now, keeping product's main image
-        // Future: Check matchingVariant.images and update currentImage accordingly
 
-        // Session Memory: Save user's variant preferences
-        try {
-          localStorage.setItem(
-            `variant-prefs-${product.id}`,
-            JSON.stringify(selectedAttributes)
-          );
-        } catch (error) {
-          console.error('Failed to save variant preferences:', error);
-        }
-      }
+  // Smart default: session preferences → default variant → first in-stock → first active
+  useEffect(() => {
+    if (variants.length === 0) {
+      setSelectedVariant(null);
+      setSelectedAttributes({});
+      return;
     }
-  }, [selectedAttributes, variants, product.id, product.images]);
+
+    let prefs: VariantAttribute = {};
+    try {
+      const saved = localStorage.getItem(`variant-prefs-${product.id}`);
+      if (saved) prefs = JSON.parse(saved);
+    } catch {
+      /* ignore malformed prefs */
+    }
+
+    const matches = (variant: ProductVariant, selection: VariantAttribute) => {
+      const attrs = parseAttributes(variant.attributes);
+      return Object.keys(selection).every((key) => attrs[key] === selection[key]);
+    };
+
+    const active = variants.filter((v) => v.isActive !== false);
+    const preferred =
+      (Object.keys(prefs).length > 0 && active.find((v) => matches(v, prefs))) ||
+      active.find((v) => v.isDefault) ||
+      active.find((v) => v.stockQuantity > 0) ||
+      active[0] ||
+      null;
+
+    if (preferred) {
+      setSelectedVariant(preferred);
+      setSelectedAttributes(parseAttributes(preferred.attributes));
+    } else {
+      setSelectedVariant(null);
+      setSelectedAttributes({});
+    }
+  }, [variants, product.id]);
+
+  // Resolve the matching variant whenever the attribute selection changes
+  useEffect(() => {
+    if (variants.length === 0 || Object.keys(selectedAttributes).length === 0) return;
+
+    const matchingVariant =
+      variants.find((variant) => {
+        const attrs = parseAttributes(variant.attributes);
+        return Object.keys(selectedAttributes).every(
+          (key) => attrs[key] === selectedAttributes[key]
+        );
+      }) ?? null;
+
+    setSelectedVariant(matchingVariant);
+
+    // Session memory: remember the shopper's preferences for next time
+    try {
+      localStorage.setItem(`variant-prefs-${product.id}`, JSON.stringify(selectedAttributes));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [selectedAttributes, variants, product.id]);
+
+  const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
+  const currentPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
 
   const handleAttributeChange = (key: string, value: string) => {
     setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleQuantityChange = (delta: number) => {
-    setQuantity((prev) => Math.max(1, prev + delta));
+    setQuantity((prev) => Math.min(Math.max(1, prev + delta), Math.max(currentStock, 1)));
   };
 
-  const currentStock = selectedVariant
-    ? selectedVariant.stockQuantity
-    : (product.inStock ? 999 : 0);
+  if (!mounted) return null;
 
-  const currentPrice = selectedVariant ? selectedVariant.price : product.price;
-
-  if (!isOpen) return null;
-
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <>
@@ -214,58 +219,96 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 z-[100] backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+            aria-hidden="true"
           />
 
-          {/* Modal */}
-          <div className="fixed inset-0 z-[101] flex items-center justify-center p-4">
+          {/* Dialog wrapper — the portal keeps this outside the product card's
+              transformed (motion) ancestor so position:fixed resolves against
+              the viewport again */}
+          <div className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none">
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${product.name} quick view`}
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.2 }}
-              className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
+              className="pointer-events-auto relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl focus:outline-none"
             >
-              {/* Close button */}
+              {/* Close button — inside the relative dialog, so it positions correctly */}
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors"
-                aria-label="Close modal"
+                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors"
+                aria-label="Close quick view"
               >
-                <X className="w-6 h-6 text-gray-600" />
+                <X className="h-6 w-6 text-gray-600" />
               </button>
 
-              <div className="grid md:grid-cols-2 gap-8 p-6 md:p-8">
-                {/* Left: Product Image */}
-                <div className="relative aspect-square bg-gray-100 rounded-xl overflow-hidden">
-                  <Image
-                    src={currentImage}
-                    alt={product.images?.[0]?.altText || product.name}
-                    fill
-                    className="object-cover transition-opacity duration-300"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 p-4 sm:p-6 md:p-8">
+                {/* Left: Product Images */}
+                <div className="space-y-3 w-full max-w-md mx-auto md:max-w-none">
+                  <div className="relative aspect-square w-full bg-gray-100 rounded-xl overflow-hidden">
+                    <Image
+                      src={currentImage}
+                      alt={product.images?.[0]?.altText || product.name}
+                      fill
+                      className="object-contain p-2 sm:p-4"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                  </div>
+
+                  {product.images && product.images.length > 1 && (
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {product.images.map((image) => (
+                        <button
+                          key={image.id}
+                          onClick={() => setCurrentImage(image.url)}
+                          aria-label={`Show image: ${image.altText || "product image"}`}
+                          className={`relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-colors ${
+                            currentImage === image.url
+                              ? "border-ibd-navy"
+                              : "border-transparent hover:border-gray-300"
+                          }`}
+                        >
+                          <Image src={image.url} alt="" fill className="object-contain" sizes="64px" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Right: Product Details */}
-                <div className="flex flex-col gap-6">
-                  {/* Product Name */}
+                <div className="flex flex-col gap-4 md:gap-5">
                   <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-1 pr-12">
                       {product.name}
                     </h2>
                     {product.categories && product.categories.length > 0 && (
                       <p className="text-sm text-gray-500">
-                        {product.categories[0].category.name}
+                        {product.categories[0]?.category?.name}
                       </p>
                     )}
                   </div>
 
                   {/* Price */}
-                  <div className="text-3xl font-bold text-ibd-navy">
-                    Rs. {currentPrice.toFixed(2)}
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-2xl sm:text-3xl font-bold text-ibd-navy">
+                      Rs. {currentPrice.toFixed(2)}
+                    </span>
+                    {!selectedVariant &&
+                      product.originalPrice &&
+                      Number(product.originalPrice) > currentPrice && (
+                        <span className="text-lg text-gray-400 line-through">
+                          Rs. {Number(product.originalPrice).toFixed(2)}
+                        </span>
+                      )}
                   </div>
 
                   {/* Stock Indicator */}
@@ -273,70 +316,87 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
 
                   {/* Variant Selectors */}
                   {loading && (
-                    <div className="text-sm text-gray-500">Loading variants...</div>
+                    <div className="space-y-3 animate-pulse" aria-label="Loading options">
+                      <div className="h-4 w-24 bg-gray-200 rounded" />
+                      <div className="h-10 w-full bg-gray-200 rounded" />
+                      <div className="h-4 w-20 bg-gray-200 rounded" />
+                      <div className="h-10 w-full bg-gray-200 rounded" />
+                    </div>
                   )}
 
-                  {!loading && product.variants && product.variants.length > 0 && (
-                    <>
-                      {/* Color Selector */}
-                      {availableAttributes.colors.length > 0 && (
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Color: <span className="text-ibd-navy">{selectedAttributes.color || 'Select'}</span>
+                  {loadError && !loading && (
+                    <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 rounded-xl p-3">
+                      <p className="text-sm text-red-600">{loadError}</p>
+                      <button
+                        onClick={fetchVariants}
+                        className="text-sm font-bold text-ibd-navy hover:underline"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  {!loading && !loadError && availableAttributes.colors.length > 0 && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Color:{" "}
+                        <span className="text-ibd-navy">{selectedAttributes.color || "Select"}</span>
+                      </label>
+                      <ColorSwatchSelector
+                        colors={availableAttributes.colors}
+                        selectedColor={selectedAttributes.color || ""}
+                        onColorSelect={(color) => handleAttributeChange("color", color)}
+                        disabled={currentStock === 0}
+                      />
+                    </div>
+                  )}
+
+                  {!loading && !loadError && availableAttributes.sizes.length > 0 && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Size:{" "}
+                        <span className="text-ibd-navy">{selectedAttributes.size || "Select"}</span>
+                      </label>
+                      <SizeTileSelector
+                        sizes={availableAttributes.sizes}
+                        selectedSize={selectedAttributes.size || ""}
+                        onSizeSelect={(size) => handleAttributeChange("size", size)}
+                        disabled={currentStock === 0}
+                      />
+                    </div>
+                  )}
+
+                  {!loading &&
+                    !loadError &&
+                    Object.entries(availableAttributes).map(([key, values]) => {
+                      if (key === "colors" || key === "sizes" || values.length === 0) return null;
+
+                      return (
+                        <div key={key}>
+                          <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
+                            {key}:{" "}
+                            <span className="text-ibd-navy">
+                              {selectedAttributes[key] || "Select"}
+                            </span>
                           </label>
-                          <ColorSwatchSelector
-                            colors={availableAttributes.colors}
-                            selectedColor={selectedAttributes.color || ''}
-                            onColorSelect={(color) => handleAttributeChange('color', color)}
-                            disabled={currentStock === 0}
-                          />
-                        </div>
-                      )}
-
-                      {/* Size Selector */}
-                      {availableAttributes.sizes.length > 0 && (
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Size: <span className="text-ibd-navy">{selectedAttributes.size || 'Select'}</span>
-                          </label>
-                          <SizeTileSelector
-                            sizes={availableAttributes.sizes}
-                            selectedSize={selectedAttributes.size || ''}
-                            onSizeSelect={(size) => handleAttributeChange('size', size)}
-                            disabled={currentStock === 0}
-                          />
-                        </div>
-                      )}
-
-                      {/* Other Attributes */}
-                      {Object.entries(availableAttributes).map(([key, values]) => {
-                        if (key === 'colors' || key === 'sizes' || values.length === 0) return null;
-
-                        return (
-                          <div key={key}>
-                            <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
-                              {key}: <span className="text-ibd-navy">{selectedAttributes[key] || 'Select'}</span>
-                            </label>
-                            <div className="flex flex-wrap gap-2">
-                              {values.map((value) => (
-                                <button
-                                  key={value}
-                                  onClick={() => handleAttributeChange(key, value)}
-                                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                                    selectedAttributes[key] === value
-                                      ? 'bg-ibd-navy text-white'
-                                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                  }`}
-                                >
-                                  {value}
-                                </button>
-                              ))}
-                            </div>
+                          <div className="flex flex-wrap gap-2">
+                            {values.map((value) => (
+                              <button
+                                key={value}
+                                onClick={() => handleAttributeChange(key, value)}
+                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                                  selectedAttributes[key] === value
+                                    ? "bg-ibd-navy text-white"
+                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                }`}
+                              >
+                                {value}
+                              </button>
+                            ))}
                           </div>
-                        );
-                      })}
-                    </>
-                  )}
+                        </div>
+                      );
+                    })}
 
                   {/* Quantity Selector */}
                   <div>
@@ -368,14 +428,26 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                     </div>
                   </div>
 
-                  {/* Add to Cart Button */}
-                  <div className="mt-auto pt-4 border-t">
-                    <AddToCartButton
-                      product={product}
-                      type="productDetails"
-                      quantity={quantity}
-                      variantId={selectedVariant?.id}
-                    />
+                  {/* Actions */}
+                  <div className="mt-auto pt-4 border-t space-y-3">
+                    {/* flex wrapper lets AddToCartButton's flex-1 stretch to full width */}
+                    <div className="flex">
+                      <AddToCartButton
+                        product={product}
+                        type="productDetails"
+                        quantity={quantity}
+                        variantId={selectedVariant?.id}
+                        variantPrice={selectedVariant ? currentPrice : undefined}
+                        variantStock={selectedVariant ? selectedVariant.stockQuantity : undefined}
+                      />
+                    </div>
+                    <Link
+                      href={`/product/${product.slug}`}
+                      onClick={onClose}
+                      className="block text-center text-sm font-jaldi font-bold text-ibd-navy hover:underline"
+                    >
+                      View Full Details →
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -383,6 +455,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
           </div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

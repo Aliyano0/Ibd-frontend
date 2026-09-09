@@ -10,9 +10,19 @@ import Link from 'next/link';
 interface OrderSuccessProps {
   orderNumber: string;
   isAuthenticated: boolean;
+  /** Snapshot captured at submit time (cart is cleared by the time this renders) */
+  shippingName?: string | null;
+  deliveryEstimate?: string | null;
+  orderTotal?: number | null;
 }
 
-export function OrderSuccess({ orderNumber, isAuthenticated }: OrderSuccessProps) {
+export function OrderSuccess({
+  orderNumber,
+  isAuthenticated,
+  shippingName,
+  deliveryEstimate,
+  orderTotal,
+}: OrderSuccessProps) {
   return (
     <div className="min-h-screen bg-ibd-cream">
       <div className="max-w-2xl mx-auto px-6 py-20">
@@ -53,14 +63,47 @@ export function OrderSuccess({ orderNumber, isAuthenticated }: OrderSuccessProps
           </p>
 
           {/* Order Number */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-8">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
             <p className="font-jaldi text-xs uppercase tracking-widest text-gray-500 mb-1">
               Order Number
             </p>
             <p className="font-jaldi text-2xl font-bold text-ibd-dark">
               {orderNumber}
             </p>
+            {orderTotal != null && (
+              <p className="font-jaldi text-sm text-gray-600 mt-2">
+                Total: <span className="font-bold text-ibd-navy">Rs. {orderTotal.toLocaleString()}</span>
+              </p>
+            )}
           </div>
+
+          {/* Delivery Estimate — reflects the shipping method chosen at checkout */}
+          {deliveryEstimate && (
+            <div className="bg-green-50 border border-green-100 rounded-xl p-4 mb-8 flex items-start gap-3 text-left">
+              <svg
+                className="w-5 h-5 text-green-600 shrink-0 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <div>
+                <p className="font-jaldi text-sm font-bold text-green-900 mb-1">
+                  Estimated Delivery
+                </p>
+                <p className="font-jaldi text-sm text-green-700">
+                  {shippingName ? `${shippingName}: ` : ''}
+                  {deliveryEstimate}
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-8 text-left">
@@ -84,7 +127,12 @@ export function OrderSuccess({ orderNumber, isAuthenticated }: OrderSuccessProps
                 </p>
                 <ul className="font-jaldi text-sm text-blue-700 space-y-1">
                   <li>• You'll receive a confirmation email with order details</li>
-                  <li>• We'll process and ship your order within 1-2 business days</li>
+                  <li>
+                    •{' '}
+                    {deliveryEstimate
+                      ? `Your order is expected to arrive in ${deliveryEstimate}`
+                      : "We'll process and ship your order within 1-2 business days"}
+                  </li>
                   <li>• Track your order status {isAuthenticated ? 'in your account' : 'using the order number above'}</li>
                 </ul>
               </div>

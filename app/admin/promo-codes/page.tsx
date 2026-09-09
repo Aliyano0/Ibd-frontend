@@ -13,6 +13,8 @@ import {
   type PromoCodeStats,
 } from "@/app/actions/adminPromo";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminPromoCodesPage() {
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [loading, setLoading] = useState(true);

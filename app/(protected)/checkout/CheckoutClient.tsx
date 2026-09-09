@@ -51,6 +51,13 @@ export default function CheckoutClient() {
   const [modalError, setModalError] = useState('');
   const [errorDetails, setErrorDetails] = useState<ErrorDetails | undefined>();
 
+  // Snapshot of the placed order for the success screen (cart is cleared on success)
+  const [placedOrder, setPlacedOrder] = useState<{
+    shippingName: string | null;
+    deliveryEstimate: string | null;
+    orderTotal: number;
+  } | null>(null);
+
   // Custom hooks
   const {
     formData,
@@ -178,6 +185,15 @@ export default function CheckoutClient() {
       return;
     }
 
+    // Snapshot the order details BEFORE submitting — after a successful submit
+    // the cart is cleared (subtotal()/total become 0) and the form is reset,
+    // so the success screen needs this snapshot for delivery/total info
+    const orderSnapshot = {
+      shippingName: selectedMethod?.name ?? null,
+      deliveryEstimate: selectedMethod?.duration ?? null,
+      orderTotal: total,
+    };
+
     // Pass promo code from cart store, not from formData
     const result = await submitOrder(
       formData,
@@ -187,6 +203,7 @@ export default function CheckoutClient() {
     );
 
     if (result.success) {
+      setPlacedOrder(orderSnapshot);
       clearForm();
       logger.info('Order placed successfully', { orderNumber: result.orderNumber });
     } else {
@@ -204,7 +221,15 @@ export default function CheckoutClient() {
 
   // Show success screen
   if (orderNumber) {
-    return <OrderSuccess orderNumber={orderNumber} isAuthenticated={isAuthenticated} />;
+    return (
+      <OrderSuccess
+        orderNumber={orderNumber}
+        isAuthenticated={isAuthenticated}
+        shippingName={placedOrder?.shippingName}
+        deliveryEstimate={placedOrder?.deliveryEstimate}
+        orderTotal={placedOrder?.orderTotal}
+      />
+    );
   }
 
   // Wait for hydration

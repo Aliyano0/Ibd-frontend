@@ -142,3 +142,102 @@ export async function setDefaultVariant(
     };
   }
 }
+
+/**
+ * Bulk create product variants (for Bulk Variant Wizard)
+ */
+export async function bulkCreateVariants(
+  productId: string,
+  variants: Array<{
+    name: string;
+    sku: string;
+    price: number;
+    stockQuantity: number;
+    attributes?: Record<string, any>;
+    isActive?: boolean;
+    isDefault?: boolean;
+  }>
+): Promise<ApiResponse<{ variants: ProductVariant[]; count: number }>> {
+  try {
+    const response = await apiClient<{ variants: ProductVariant[]; count: number }>(
+      '/variants/bulk-create',
+      {
+        method: 'POST',
+        body: JSON.stringify({ productId, variants }),
+        requireAuth: true,
+      }
+    );
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Bulk update product variants
+ */
+export async function bulkUpdateVariants(
+  updates: Array<{
+    id: string;
+    name?: string;
+    sku?: string;
+    price?: number;
+    stockQuantity?: number;
+    attributes?: Record<string, any>;
+    isActive?: boolean;
+    isDefault?: boolean;
+  }>
+): Promise<ApiResponse<{ count: number }>> {
+  try {
+    const response = await apiClient<{ count: number }>(
+      '/variants/bulk-update',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ variants: updates }),
+        requireAuth: true,
+      }
+    );
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Bulk delete product variants
+ */
+export async function bulkDeleteVariants(
+  variantIds: string[]
+): Promise<ApiResponse<{ count: number }>> {
+  try {
+    const response = await apiClient<{ count: number }>(
+      '/variants/bulk-delete',
+      {
+        method: 'DELETE',
+        body: JSON.stringify({ variantIds }),
+        requireAuth: true,
+      }
+    );
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}

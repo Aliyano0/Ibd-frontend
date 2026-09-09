@@ -14,12 +14,18 @@ export const AddToCartButton = memo(function AddToCartButton({
   product,
   type,
   quantity = 1,
-  variantId
+  variantId,
+  variantPrice,
+  variantStock
 }: {
   product: Product,
   type: "grid" | "list" | "productDetails" | "profileWishlist",
   quantity?: number,
-  variantId?: string
+  variantId?: string,
+  /** Price of the selected variant — used for the cart line so guests see the variant price */
+  variantPrice?: number,
+  /** Stock of the selected variant — enables variant-level stock guarding */
+  variantStock?: number
 }) {
   const { addItem, removeItem, items } = useCartStore();
   const { data: session } = useSession();
@@ -37,39 +43,61 @@ export const AddToCartButton = memo(function AddToCartButton({
     if (adding) return;
     setAdding(true);
 
-    // Check stock availability
-    const stockCheck = await checkStock(product.id);
-    if (!stockCheck.success || !stockCheck.data) {
-      triggerToast('Unable to verify stock. Please try again.');
-      setAdding(false);
-      return;
-    }
-
-    // Check current quantity in cart
     const currentInCart = items.find(i => i.id === product.id)?.quantity || 0;
     const totalRequested = currentInCart + quantity;
 
-    if (totalRequested > stockCheck.data.available) {
-      const remaining = stockCheck.data.available - currentInCart;
-      if (remaining <= 0) {
-        triggerToast(`This item is out of stock. You already have ${currentInCart} in your cart.`);
-      } else {
-        triggerToast(`Only ${stockCheck.data.available} available. You have ${currentInCart} in cart. Can add ${remaining} more.`);
+    if (variantId && variantStock !== undefined) {
+      // Variant selected: the variant's stock is authoritative
+      if (variantStock <= 0) {
+        triggerToast('This variant is out of stock.');
+        setAdding(false);
+        return;
       }
-      setAdding(false);
-      return;
+      if (totalRequested > variantStock) {
+        const remaining = variantStock - currentInCart;
+        if (remaining <= 0) {
+          triggerToast(`Only ${variantStock} available for this variant. You already have ${currentInCart} in your cart.`);
+        } else {
+          triggerToast(`Only ${variantStock} available for this variant. You can add ${remaining} more.`);
+        }
+        setAdding(false);
+        return;
+      }
+    } else {
+      // No variant: fall back to the product-level stock check
+      const stockCheck = await checkStock(product.id);
+      if (!stockCheck.success || !stockCheck.data) {
+        triggerToast('Unable to verify stock. Please try again.');
+        setAdding(false);
+        return;
+      }
+
+      if (totalRequested > stockCheck.data.available) {
+        const remaining = stockCheck.data.available - currentInCart;
+        if (remaining <= 0) {
+          triggerToast(`This item is out of stock. You already have ${currentInCart} in your cart.`);
+        } else {
+          triggerToast(`Only ${stockCheck.data.available} available. You have ${currentInCart} in cart. Can add ${remaining} more.`);
+        }
+        setAdding(false);
+        return;
+      }
     }
+
+    const effectivePrice = variantPrice ??
+      (typeof product.price === 'number' ? product.price : parseFloat(String(product.price)));
 
     const cartItem = {
       id: product.id,
       name: product.name,
-      price: `Rs. ${product.price}`,
-      priceValue: typeof product.price === 'number' ? product.price : parseFloat(String(product.price)),
+      price: `Rs. ${effectivePrice}`,
+      priceValue: effectivePrice,
       image: product.images?.[0]?.url || '/placeholder-product.svg',
       category: product.categories && product.categories.length > 0
         ? product.categories[0].category.name
         : 'Uncategorized',
       slug: product.slug,
+      variantId: variantId,
     };
 
     if (session?.user) {
@@ -133,7 +161,7 @@ export const AddToCartButton = memo(function AddToCartButton({
             <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
             <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
           </motion.svg>
-          {adding ? "Adding..." : product.inStock ? "Add to Cart" : "Out of Stock"}
+          {adding ? "Adding..." : !product.inStock ? "Out of Stock" : "Add to Cart"}
         </motion.button>
         <Toast message={toastMsg} show={showToast} />
       </>
@@ -176,16 +204,22 @@ export const AddToCartButton = memo(function AddToCartButton({
   return prev.product.id === next.product.id &&
          prev.product.inStock === next.product.inStock &&
          prev.type === next.type &&
-         prev.quantity === next.quantity;
+         prev.quantity === next.quantity &&
+         prev.variantId === next.variantId &&
+         prev.variantPrice === next.variantPrice &&
+         prev.variantStock === next.variantStock;
 });
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // Keep the modal mounted after the first open so AnimatePresence can play exit animations
+  const [hasOpened, setHasOpened] = useState(false);
 
   const handleQuickView = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
     setIsModalOpen(true);
+    setHasOpened(true);
   };
 
   return (
@@ -195,15 +229,15 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
         whileTap={{ scale: 0.98 }}
         transition={{ duration: 0.2 }}
         onClick={handleQuickView}
-        disabled={!product.inStock}
+        aria-haspopup="dialog"
         aria-label={`Quick view ${product.name}`}
-        className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 transition-colors duration-300 disabled:opacity-50 will-change-transform"
+        className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 transition-colors duration-300 will-change-transform"
       >
         Quick View
       </motion.button>
 
       {/* Lazy load modal only when needed */}
-      {isModalOpen && (
+      {hasOpened && (
         <QuickViewModal
           product={product}
           isOpen={isModalOpen}

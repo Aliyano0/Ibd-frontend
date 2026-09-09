@@ -12,6 +12,8 @@ import {
 } from "@/app/actions/adminShipping";
 import type { ShippingMethod } from "@/types/api";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminShippingMethodsPage() {
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [loading, setLoading] = useState(true);

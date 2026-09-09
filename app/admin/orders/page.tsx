@@ -7,6 +7,8 @@ import Link from "next/link";
 import { getAllOrders, updateOrderStatus } from "@/app/actions/admin";
 import type { Order, OrderStatus } from "@/types/api";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);

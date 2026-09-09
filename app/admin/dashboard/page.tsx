@@ -5,6 +5,8 @@ import { motion } from "motion/react";
 import { getDashboardStats } from "@/app/actions/admin";
 import type { DashboardStats } from "@/types/api";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);

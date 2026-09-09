@@ -7,6 +7,8 @@ import { getProducts } from "@/app/actions/products";
 import { getLowStockProducts, createProduct, updateProduct, deleteProduct } from "@/app/actions/admin";
 import type { Product } from "@/types/api";
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);

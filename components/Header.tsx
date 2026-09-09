@@ -232,7 +232,9 @@ export default function Header() {
       {/* ── Category Bar ── */}
       <div className="bg-ibd-navy overflow-visible relative">
         <div className="max-w-300 mx-auto px-6 py-2 flex items-center gap-8 overflow-x-auto overflow-y-visible category-scroll relative">
-          <CategoryBar categories={categories} />
+          <Suspense fallback={<div className="h-8" />}>
+            <CategoryBar categories={categories} />
+          </Suspense>
         </div>
       </div>
 

@@ -30,7 +30,12 @@ export function useProductFilters(categories: Category[]) {
 
     let categoryId: string[] = [];
     if (catName) {
-      const foundCat = categories.find((c) => c.name === catName);
+      // Case-insensitive match by name or slug — the URL param is normalized
+      // to lowercase by proxy.ts (SEO), so 'PVC Tapes' arrives as 'pvc tapes'
+      const needle = catName.trim().toLowerCase();
+      const foundCat = categories.find(
+        (c) => c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle
+      );
       if (foundCat) categoryId = [foundCat.id];
     }
 

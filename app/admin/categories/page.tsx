@@ -1,31 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createCategory, updateCategory, deleteCategory } from "@/app/actions/admin";
-import { getCategoryTreeView } from "@/app/actions/products";
+import CategoryTreeWithInlineEdit from "@/components/admin/CategoryTreeWithInlineEdit";
+import CategoryTreeWithDragDrop from "@/components/admin/CategoryTreeWithDragDrop";
+import {
+  getCategoryTreeView,
+  updateCategory,
+  deleteCategory,
+  createCategory,
+  reorderCategories,
+} from "@/app/actions/categories";
+import { toast } from "sonner";
 import type { Category } from "@/types/api";
 
-interface CategoryWithChildren extends Category {
-  children?: CategoryWithChildren[];
-  _count?: {
-    productCategories: number;
-  };
-}
+export const dynamic = 'force-dynamic';
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
-  const [allCategories, setAllCategories] = useState<CategoryWithChildren[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-
-  // Modal state
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [modalLoading, setModalLoading] = useState(false);
-
-  // Form state
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     slug: "",
@@ -34,90 +29,109 @@ export default function AdminCategoriesPage() {
     isActive: true,
     displayOrder: 0,
   });
+  const [modalLoading, setModalLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Tree interaction mode: inline editing or drag-and-drop reordering
+  const [viewMode, setViewMode] = useState<'edit' | 'reorder'>('edit');
 
   useEffect(() => {
     fetchCategories();
   }, []);
 
   const fetchCategories = async () => {
-    try {
-      // Fetch tree view from the API endpoint using server action
-      const response = await getCategoryTreeView();
+    setLoading(true);
+    const response = await getCategoryTreeView();
 
-      if (response.success && response.data) {
-        const treeData = response.data.categories || [];
-        setCategories(treeData as CategoryWithChildren[]);
-        // Flatten for parent selection dropdown
-        setAllCategories(flattenCategories(treeData as CategoryWithChildren[]));
-      } else {
-        setError(response.message || "Failed to load categories");
-      }
-    } catch (err) {
-      console.error("Category fetch error:", err);
-      setError("Failed to load categories");
-    } finally {
-      setLoading(false);
-    }
-  };
+    if (response.success && response.data) {
+      // Filter out inactive categories recursively
+      const filterActive = (cats: Category[]): Category[] => {
+        return cats
+          .filter(cat => cat.isActive)
+          .map(cat => ({
+            ...cat,
+            children: cat.children ? filterActive(cat.children) : undefined,
+          }));
+      };
 
-  const flattenCategories = (cats: CategoryWithChildren[]): CategoryWithChildren[] => {
-    const result: CategoryWithChildren[] = [];
-
-    const flatten = (items: CategoryWithChildren[], depth = 0) => {
-      items.forEach(item => {
-        result.push({ ...item, displayOrder: depth });
-        if (item.children && item.children.length > 0) {
-          flatten(item.children, depth + 1);
-        }
-      });
-    };
-
-    flatten(cats);
-    return result;
-  };
-
-  const toggleCategory = (categoryId: string) => {
-    setExpandedCategories(prev => {
-      const next = new Set(prev);
-      if (next.has(categoryId)) {
-        next.delete(categoryId);
-      } else {
-        next.add(categoryId);
-      }
-      return next;
-    });
-  };
-
-  const handleOpenModal = (category?: CategoryWithChildren) => {
-    if (category) {
-      setEditingCategory(category);
-      setFormData({
-        name: category.name,
-        slug: category.slug,
-        description: category.description || "",
-        parentId: category.parentId || "",
-        isActive: category.isActive,
-        displayOrder: category.displayOrder || 0
-      });
+      const activeCategories = filterActive(response.data.categories as Category[]);
+      setCategories(activeCategories);
     } else {
-      setEditingCategory(null);
-      setFormData({
-        name: "",
-        slug: "",
-        description: "",
-        parentId: "",
-        isActive: true,
-        displayOrder: 0,
-      });
+      toast.error(response.message || "Failed to load categories");
     }
-    setIsModalOpen(true);
-    setError("");
-    setSuccess("");
+    setLoading(false);
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingCategory(null);
+  const findCategoryById = (
+    cats: Category[],
+    categoryId: string
+  ): Category | null => {
+    for (const cat of cats) {
+      if (cat.id === categoryId) {
+        return cat;
+      }
+      if (cat.children && cat.children.length > 0) {
+        const found = findCategoryById(cat.children, categoryId);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  const handleUpdate = async (categoryId: string, newName: string) => {
+    const response = await updateCategory(categoryId, { name: newName });
+
+    if (response.success) {
+      toast.success("Category updated");
+      await fetchCategories();
+    } else {
+      toast.error(response.message || "Update failed");
+      throw new Error(response.message); // Re-throw to keep edit mode open
+    }
+  };
+
+  const handleDelete = async (categoryId: string) => {
+    const category = findCategoryById(categories, categoryId);
+    if (category) {
+      setCategoryToDelete(category);
+      setIsDeleteModalOpen(true);
+    }
+  };
+
+  const handleReorder = async (
+    categoryId: string,
+    _newParentId: string | null,
+    newOrder: number
+  ) => {
+    const response = await reorderCategories([{ id: categoryId, displayOrder: newOrder }]);
+
+    if (response.success) {
+      toast.success("Category order updated");
+      await fetchCategories();
+    } else {
+      toast.error(response.message || "Reorder failed");
+      throw new Error(response.message); // Re-throw so dnd-kit can roll back visually
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!categoryToDelete) return;
+
+    setDeleteLoading(true);
+    const response = await deleteCategory(categoryToDelete.id);
+
+    if (response.success) {
+      toast.success("Category deleted");
+      setIsDeleteModalOpen(false);
+      setCategoryToDelete(null);
+      await fetchCategories();
+    } else {
+      toast.error(response.message || "Delete failed");
+    }
+    setDeleteLoading(false);
+  };
+
+  const handleOpenCreateModal = () => {
     setFormData({
       name: "",
       slug: "",
@@ -126,12 +140,12 @@ export default function AdminCategoriesPage() {
       isActive: true,
       displayOrder: 0,
     });
+    setIsCreateModalOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalLoading(true);
-    setError("");
 
     try {
       const slug = formData.slug || formData.name
@@ -142,152 +156,26 @@ export default function AdminCategoriesPage() {
       const categoryData = {
         name: formData.name.trim(),
         slug,
-        description: formData.description.trim(),
+        description: formData.description.trim() || undefined,
         parentId: formData.parentId || undefined,
         isActive: formData.isActive,
         displayOrder: formData.displayOrder,
       };
 
-      let response;
-      if (editingCategory) {
-        response = await updateCategory(editingCategory.id, categoryData);
-      } else {
-        response = await createCategory(categoryData);
-      }
+      const response = await createCategory(categoryData);
 
       if (response.success) {
-        setSuccess(editingCategory ? "Category updated successfully" : "Category created successfully");
-        handleCloseModal();
-        fetchCategories();
-        setTimeout(() => setSuccess(""), 3000);
+        toast.success("Category created successfully");
+        setIsCreateModalOpen(false);
+        await fetchCategories();
       } else {
-        setError(response.message || "Failed to save category");
+        toast.error(response.message || "Failed to create category");
       }
     } catch (err: any) {
-      setError(err.message || "An error occurred");
+      toast.error(err.message || "An error occurred");
     } finally {
       setModalLoading(false);
     }
-  };
-
-  const handleDelete = async (categoryId: string, categoryName: string) => {
-    if (!confirm(`Are you sure you want to delete "${categoryName}"?`)) {
-      return;
-    }
-
-    try {
-      const response = await deleteCategory(categoryId);
-      if (response.success) {
-        setSuccess("Category deleted successfully");
-        fetchCategories();
-        setTimeout(() => setSuccess(""), 3000);
-      } else {
-        setError(response.message || "Failed to delete category");
-      }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    }
-  };
-
-  const renderCategoryTree = (cats: CategoryWithChildren[], depth = 0) => {
-    return cats.map((category) => {
-      const hasChildren = category.children && category.children.length > 0;
-      const isExpanded = expandedCategories.has(category.id);
-      const productCount = category._count?.productCategories || 0;
-
-      return (
-        <div key={category.id} className="border-b border-gray-100 last:border-b-0">
-          <div
-            className={`flex items-center gap-2 p-4 hover:bg-gray-50/50 transition-colors ${
-              depth > 0 ? 'bg-gray-50/30' : ''
-            }`}
-            style={{ paddingLeft: `${depth * 2 + 1}rem` }}
-          >
-            {/* Expand/Collapse Button */}
-            {hasChildren ? (
-              <button
-                onClick={() => toggleCategory(category.id)}
-                className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                {isExpanded ? (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                )}
-              </button>
-            ) : (
-              <div className="w-6" />
-            )}
-
-            {/* Category Icon */}
-            <div className="flex-shrink-0 text-gray-400">
-              {hasChildren ? (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                </svg>
-              )}
-            </div>
-
-            {/* Category Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
-                  {category.name}
-                </p>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-jaldi font-bold shrink-0 ${
-                    category.isActive
-                      ? "bg-green-50 text-green-700 border border-green-200"
-                      : "bg-gray-100 text-gray-600 border border-gray-200"
-                  }`}
-                >
-                  {category.isActive ? "Active" : "Inactive"}
-                </span>
-              </div>
-              {category.description && (
-                <p className="font-jaldi text-xs text-gray-500 mt-0.5 truncate">
-                  {category.description}
-                </p>
-              )}
-            </div>
-
-            {/* Product Count */}
-            <div className="flex-shrink-0 px-3">
-              <p className="font-jaldi text-sm text-gray-600">
-                {productCount} {productCount === 1 ? 'product' : 'products'}
-              </p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                onClick={() => handleOpenModal(category)}
-                className="px-3 py-1.5 text-xs font-jaldi font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
-              >
-                Edit
-              </button>
-              <button
-                onClick={() => handleDelete(category.id, category.name)}
-                className="px-3 py-1.5 text-xs font-jaldi font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-
-          {/* Render Children */}
-          {hasChildren && isExpanded && renderCategoryTree(category.children!, depth + 1)}
-        </div>
-      );
-    });
   };
 
   if (loading) {
@@ -311,54 +199,86 @@ export default function AdminCategoriesPage() {
               Categories
             </h1>
             <p className="font-jaldi text-xs sm:text-sm text-gray-500">
-              Manage product categories and subcategories
+              {viewMode === 'edit'
+                ? 'Click category names to edit inline. Manage product categories hierarchy.'
+                : 'Drag categories (or use arrow keys) to reorder them within their level.'}
             </p>
           </div>
-          <button
-            onClick={() => handleOpenModal()}
-            className="w-full sm:w-auto bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors shrink-0"
-          >
-            + Add Category
-          </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0">
+            {/* Mode toggle */}
+            <div className="inline-flex rounded-xl border border-gray-200 p-0.5 bg-gray-50">
+              <button
+                onClick={() => setViewMode('edit')}
+                className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-colors ${
+                  viewMode === 'edit'
+                    ? 'bg-ibd-navy text-white'
+                    : 'text-gray-600 hover:text-ibd-navy'
+                }`}
+              >
+                ✏️ Edit
+              </button>
+              <button
+                onClick={() => setViewMode('reorder')}
+                className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-colors ${
+                  viewMode === 'reorder'
+                    ? 'bg-ibd-navy text-white'
+                    : 'text-gray-600 hover:text-ibd-navy'
+                }`}
+              >
+                ⇅ Reorder
+              </button>
+            </div>
+            <button
+              onClick={handleOpenCreateModal}
+              className="w-full sm:w-auto bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors shrink-0"
+            >
+              + Add Category
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Success/Error Messages */}
-      {success && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-green-600 font-jaldi text-xs sm:text-sm">
-          {success}
-        </div>
-      )}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-600 font-jaldi text-xs sm:text-sm">
-          {error}
-        </div>
-      )}
-
-      {/* Category Tree */}
+      {/* Category Tree with Inline Edit */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {categories.length === 0 ? (
           <div className="p-12 text-center">
             <p className="font-jaldi text-sm text-gray-400">No categories found</p>
+            <button
+              onClick={handleOpenCreateModal}
+              className="mt-4 text-ibd-navy font-jaldi font-bold text-sm hover:underline"
+            >
+              Create your first category
+            </button>
           </div>
+        ) : viewMode === 'reorder' ? (
+          <CategoryTreeWithDragDrop
+            categories={categories}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+            onReorder={handleReorder}
+            loading={false}
+          />
         ) : (
-          <div className="divide-y divide-gray-100">
-            {renderCategoryTree(categories)}
-          </div>
+          <CategoryTreeWithInlineEdit
+            categories={categories}
+            onUpdate={handleUpdate}
+            onDelete={handleDelete}
+            loading={false}
+          />
         )}
       </div>
 
-      {/* Modal */}
-      {isModalOpen && (
+      {/* Create Modal */}
+      {isCreateModalOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-0 sm:p-4">
           <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-lg w-full h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white p-4 sm:p-6 border-b border-gray-100 z-10">
               <h2 className="font-jacquesShadow text-lg sm:text-xl text-ibd-dark uppercase tracking-wide">
-                {editingCategory ? "Edit Category" : "Add Category"}
+                Add Category
               </h2>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+            <form onSubmit={handleCreateSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
                 <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Category Name *
@@ -383,13 +303,11 @@ export default function AdminCategoriesPage() {
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 >
                   <option value="">None (Top Level)</option>
-                  {allCategories
-                    .filter(cat => !cat.parentId && (!editingCategory || cat.id !== editingCategory.id))
-                    .map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
                 </select>
                 <p className="font-jaldi text-xs text-gray-400 mt-1">
                   Select a parent to create a subcategory
@@ -458,23 +376,17 @@ export default function AdminCategoriesPage() {
                 </label>
               </div>
 
-              {error && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-600 font-jaldi text-sm">
-                  {error}
-                </div>
-              )}
-
               <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={modalLoading}
                   className="w-full sm:flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {modalLoading ? "Saving..." : editingCategory ? "Update Category" : "Create Category"}
+                  {modalLoading ? "Creating..." : "Create Category"}
                 </button>
                 <button
                   type="button"
-                  onClick={handleCloseModal}
+                  onClick={() => setIsCreateModalOpen(false)}
                   disabled={modalLoading}
                   className="w-full sm:w-auto px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
@@ -482,6 +394,54 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && categoryToDelete && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="font-jacquesShadow text-lg text-ibd-dark uppercase tracking-wide mb-2">
+                  Delete Category
+                </h3>
+                <p className="font-jaldi text-sm text-gray-600 mb-1">
+                  Are you sure you want to delete <span className="font-bold text-ibd-dark">"{categoryToDelete.name}"</span>?
+                </p>
+                <p className="font-jaldi text-xs text-red-600">
+                  This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDeleteModalOpen(false);
+                  setCategoryToDelete(null);
+                }}
+                disabled={deleteLoading}
+                className="flex-1 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={deleteLoading}
+                className="flex-1 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {deleteLoading ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}

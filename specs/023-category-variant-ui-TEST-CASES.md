@@ -13,14 +13,18 @@
 |----------|-------------|--------|-----------------|
 | Admin Variant Management | 30+ | ✅ PASS | `tests/components/admin/VariantManagement.test.tsx` |
 | Admin Image Upload | 25+ | ✅ PASS | `tests/components/admin/VariantImageUpload.test.tsx` |
+| Admin Inline Category Editing | 20+ | 🔄 PENDING | `tests/components/admin/CategoryTreeWithInlineEdit.test.tsx` |
+| Admin Bulk Variant Wizard | 25+ | 🔄 PENDING | `tests/components/admin/BulkVariantWizard.test.tsx` |
 | Customer Variant Selection | 35+ | ✅ PASS | `tests/components/product/VariantSelector.test.tsx` |
+| Customer Visual Selectors | 30+ | 🔄 PENDING | `tests/components/product/VisualSelectors.test.tsx` |
+| Customer Quick View Modal | 35+ | 🔄 PENDING | `tests/components/product/QuickViewModal.test.tsx` |
 | Add to Cart Button | 40+ | ✅ PASS | `tests/components/Buttons.test.tsx` |
 | Category Navigation | 50+ | ✅ PASS | `tests/components/header/CategoryBar.test.tsx` |
 | Integration Tests | 20+ | ✅ PASS | `tests/integration/user-flows.test.tsx` |
 | Keyboard Accessibility | 15+ | ✅ PASS | `audits/accessibility-keyboard-navigation.md` |
 | Screen Reader Support | 15+ | ✅ PASS | `audits/accessibility-screen-reader.md` |
 | Color Contrast | Manual | ⚠️ VERIFY | `audits/accessibility-color-contrast.md` |
-| **TOTAL** | **230+** | **✅ PASS** | **6 test files + 3 audits** |
+| **TOTAL** | **340+** | **🔄 IN PROGRESS** | **10 test files + 3 audits** |
 
 **Test Coverage:** Comprehensive  
 **Test Framework:** Vitest + React Testing Library  
@@ -92,6 +96,162 @@ it('should render variant list', async () => {
 - ✅ TC-ADM-VAR-032: Update UI to show new default badge
 - ✅ TC-ADM-VAR-033: Remove default badge from previous default
 - ✅ TC-ADM-VAR-034: Handle server error on default change
+
+---
+
+## 1A. Admin Inline Category Editing Tests
+
+**Test File:** `tests/components/admin/CategoryTreeWithInlineEdit.test.tsx`  
+**Total Test Cases:** 20+  
+**Component:** Inline editing for category tree with keyboard shortcuts  
+**Status:** 🔄 PENDING IMPLEMENTATION
+
+### Implemented Test Suites
+
+#### 1A.1 Rendering Tests
+- 🔄 TC-CAT-EDIT-001: Render category tree with parent-child hierarchy
+- 🔄 TC-CAT-EDIT-002: Show folder icon for each category
+- 🔄 TC-CAT-EDIT-003: Display category name as clickable button
+- 🔄 TC-CAT-EDIT-004: Show inactive badge for inactive categories
+- 🔄 TC-CAT-EDIT-005: Display child count for parent categories
+- 🔄 TC-CAT-EDIT-006: Show expand/collapse chevron for categories with children
+- 🔄 TC-CAT-EDIT-007: Render empty state when no categories exist
+- 🔄 TC-CAT-EDIT-008: Show loading skeleton during data fetch
+
+**Key Test:**
+```typescript
+it('should render category tree with hierarchy', () => {
+  const mockCategories = [
+    { id: '1', name: 'Electronics', children: [
+      { id: '2', name: 'Laptops', children: [] }
+    ]}
+  ];
+  
+  render(<CategoryTreeWithInlineEdit 
+    categories={mockCategories}
+    onUpdate={mockUpdate}
+    onDelete={mockDelete}
+  />);
+  
+  expect(screen.getByText('Electronics')).toBeInTheDocument();
+  expect(screen.getByText('(1 item)')).toBeInTheDocument();
+});
+```
+
+#### 1A.2 Inline Editing Flow Tests
+- 🔄 TC-CAT-EDIT-009: Click category name to enter edit mode
+- 🔄 TC-CAT-EDIT-010: Click edit icon to enter edit mode
+- 🔄 TC-CAT-EDIT-011: Show input field with current name pre-filled
+- 🔄 TC-CAT-EDIT-012: Auto-focus and select text when editing starts
+- 🔄 TC-CAT-EDIT-013: Show save (✓) and cancel (✕) buttons in edit mode
+- 🔄 TC-CAT-EDIT-014: Only allow one category to be edited at a time
+- 🔄 TC-CAT-EDIT-015: Hide hover actions (edit/delete) during edit mode
+
+**Key Test:**
+```typescript
+it('should enter edit mode on category name click', async () => {
+  render(<CategoryTreeWithInlineEdit {...props} />);
+  
+  const categoryButton = screen.getByText('Electronics');
+  await userEvent.click(categoryButton);
+  
+  const input = screen.getByDisplayValue('Electronics');
+  expect(input).toBeInTheDocument();
+  expect(input).toHaveFocus();
+  expect(screen.getByLabelText('Save')).toBeInTheDocument();
+  expect(screen.getByLabelText('Cancel')).toBeInTheDocument();
+});
+```
+
+#### 1A.3 Keyboard Shortcuts Tests
+- 🔄 TC-CAT-EDIT-016: Press Enter to save changes
+- 🔄 TC-CAT-EDIT-017: Press Escape to cancel editing
+- 🔄 TC-CAT-EDIT-018: Prevent Enter default behavior (no form submit)
+- 🔄 TC-CAT-EDIT-019: Tab navigation works correctly
+
+**Key Test:**
+```typescript
+it('should save on Enter key press', async () => {
+  const onUpdate = vi.fn().mockResolvedValue(undefined);
+  render(<CategoryTreeWithInlineEdit {...props} onUpdate={onUpdate} />);
+  
+  await userEvent.click(screen.getByText('Electronics'));
+  const input = screen.getByDisplayValue('Electronics');
+  
+  await userEvent.clear(input);
+  await userEvent.type(input, 'Tech Products{Enter}');
+  
+  await waitFor(() => {
+    expect(onUpdate).toHaveBeenCalledWith('1', 'Tech Products');
+  });
+});
+
+it('should cancel on Escape key press', async () => {
+  render(<CategoryTreeWithInlineEdit {...props} />);
+  
+  await userEvent.click(screen.getByText('Electronics'));
+  const input = screen.getByDisplayValue('Electronics');
+  
+  await userEvent.type(input, ' Updated{Escape}');
+  
+  expect(screen.queryByDisplayValue('Electronics Updated')).not.toBeInTheDocument();
+  expect(screen.getByText('Electronics')).toBeInTheDocument();
+});
+```
+
+#### 1A.4 Save/Cancel Operations
+- 🔄 TC-CAT-EDIT-020: Save valid name change via save button
+- 🔄 TC-CAT-EDIT-021: Cancel editing via cancel button
+- 🔄 TC-CAT-EDIT-022: Disable save button when input is empty
+- 🔄 TC-CAT-EDIT-023: Disable save button when name unchanged
+- 🔄 TC-CAT-EDIT-024: Trim whitespace before saving
+- 🔄 TC-CAT-EDIT-025: Show loading state during save operation
+- 🔄 TC-CAT-EDIT-026: Disable input and buttons during save
+- 🔄 TC-CAT-EDIT-027: Exit edit mode after successful save
+- 🔄 TC-CAT-EDIT-028: Revert to original name on cancel
+
+**Key Test:**
+```typescript
+it('should disable save button when input is empty', async () => {
+  render(<CategoryTreeWithInlineEdit {...props} />);
+  
+  await userEvent.click(screen.getByText('Electronics'));
+  const input = screen.getByDisplayValue('Electronics');
+  const saveButton = screen.getByLabelText('Save');
+  
+  await userEvent.clear(input);
+  
+  expect(saveButton).toBeDisabled();
+});
+```
+
+#### 1A.5 Error Handling Tests
+- 🔄 TC-CAT-EDIT-029: Handle API error during save
+- 🔄 TC-CAT-EDIT-030: Keep edit mode open on error
+- 🔄 TC-CAT-EDIT-031: Log error to console
+- 🔄 TC-CAT-EDIT-032: Allow retry after error
+
+#### 1A.6 Tree Interaction Tests
+- 🔄 TC-CAT-EDIT-033: Expand category to show children
+- 🔄 TC-CAT-EDIT-034: Collapse category to hide children
+- 🔄 TC-CAT-EDIT-035: Animate expand/collapse with Framer Motion
+- 🔄 TC-CAT-EDIT-036: Edit nested child categories
+- 🔄 TC-CAT-EDIT-037: Preserve expand/collapse state during edits
+- 🔄 TC-CAT-EDIT-038: Show correct indentation for nested levels
+
+#### 1A.7 Hover Actions Tests
+- 🔄 TC-CAT-EDIT-039: Show edit/delete buttons on hover
+- 🔄 TC-CAT-EDIT-040: Hide edit/delete buttons on mouse leave
+- 🔄 TC-CAT-EDIT-041: Edit button triggers edit mode
+- 🔄 TC-CAT-EDIT-042: Delete button triggers delete callback
+- 🔄 TC-CAT-EDIT-043: Smooth opacity transition for hover actions
+
+#### 1A.8 Accessibility Tests
+- 🔄 TC-CAT-EDIT-044: All interactive elements keyboard accessible
+- 🔄 TC-CAT-EDIT-045: ARIA labels on action buttons
+- 🔄 TC-CAT-EDIT-046: Input has proper placeholder text
+- 🔄 TC-CAT-EDIT-047: Focus management works correctly
+- 🔄 TC-CAT-EDIT-048: Screen reader announces edit mode changes
 
 ---
 

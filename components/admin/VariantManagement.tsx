@@ -5,6 +5,7 @@ import type { ProductVariant } from "@/types/api";
 import { getProductVariants, createVariant, updateVariant, deleteVariant, setDefaultVariant } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import { VariantImageUpload } from "./VariantImageUpload";
+import VariantImagePreview from "./VariantImagePreview";
 
 interface VariantManagementProps {
   productId: string;
@@ -55,6 +56,9 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   const [variantImages, setVariantImages] = useState<VariantImage[]>([]);
   const [imagesLoading, setImagesLoading] = useState(false);
 
+  // Per-variant image map for the list previews
+  const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
+
   useEffect(() => {
     fetchVariants();
   }, [productId]);
@@ -64,7 +68,21 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       const response = await getProductVariants(productId);
 
       if (response.success && response.data) {
-        setVariants(response.data.variants || []);
+        const variantList = response.data.variants || [];
+        setVariants(variantList);
+
+        // Load images for every variant in parallel so list rows can show previews
+        const imageResults = await Promise.all(
+          variantList.map((variant) => getVariantImages(variant.id).catch(() => null))
+        );
+        const imagesMap: Record<string, VariantImage[]> = {};
+        variantList.forEach((variant, index) => {
+          const result = imageResults[index];
+          if (result?.success && result.data) {
+            imagesMap[variant.id] = result.data;
+          }
+        });
+        setVariantImagesMap(imagesMap);
       } else {
         setError(response.message || "Failed to load variants");
       }
@@ -110,6 +128,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       const response = await getVariantImages(variantId);
       if (response.success && response.data) {
         setVariantImages(response.data);
+        // Keep the list-row preview in sync with the edited variant's images
+        setVariantImagesMap((prev) => ({ ...prev, [variantId]: response.data! }));
       }
     } catch (err) {
       console.error("Failed to load variant images", err);
@@ -308,6 +328,16 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   <p className="font-jaldi text-xs text-gray-500 truncate">
                     {formatAttributes(variant.attributes)}
                   </p>
+
+                  {(variantImagesMap[variant.id]?.length ?? 0) > 0 && (
+                    <div className="mt-3">
+                      <VariantImagePreview
+                        images={variantImagesMap[variant.id]}
+                        variantName={variant.name}
+                        maxPreviewImages={3}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">

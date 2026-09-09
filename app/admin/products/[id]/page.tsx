@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { getProductById, getCategoryTreeView } from '@/app/actions/products';
-import { updateProduct } from '@/app/actions/admin';
-import { ProductImageUpload } from '@/components/admin/ProductImageUpload';
+import { updateProduct, uploadProductImages, deleteProductImage } from '@/app/actions/admin';
+import { bulkCreateVariants } from '@/app/actions/variants';
 import { VariantManagement } from '@/components/admin/VariantManagement';
+import BulkVariantWizard from '@/components/admin/BulkVariantWizard';
+import VisualImageGrid from '@/components/admin/VisualImageGrid';
 import CategorySelector from '@/components/admin/CategorySelector';
 import type { Product, Category } from '@/types/api';
 
@@ -115,6 +117,46 @@ export default function AdminProductEditPage() {
       }
     } catch (err) {
       console.error('Failed to refetch product:', err);
+    }
+  };
+
+  // ── Bulk Variant Wizard ──────────────────────────────────────
+  const [isBulkWizardOpen, setIsBulkWizardOpen] = useState(false);
+
+  const handleBulkGenerate = async (variants: any[]) => {
+    const response = await bulkCreateVariants(productId, variants);
+
+    if (response.success) {
+      const count = response.data?.count ?? variants.length;
+      setSuccess(`Created ${count} variant${count === 1 ? '' : 's'} successfully`);
+      await refetchProduct();
+    } else {
+      // Throwing lets the wizard show the error and stay open
+      throw new Error(response.message || 'Failed to create variants');
+    }
+  };
+
+  // ── Visual Image Grid handlers ───────────────────────────────
+  const handleProductImageUpload = async (files: File[]) => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('images', file));
+
+    const response = await uploadProductImages(productId, formData);
+    if (response.success) {
+      await refetchProduct();
+      setSuccess('Images uploaded successfully');
+    } else {
+      throw new Error(response.message || 'Failed to upload images');
+    }
+  };
+
+  const handleProductImageDelete = async (imageId: string) => {
+    const response = await deleteProductImage(productId, imageId);
+    if (response.success) {
+      await refetchProduct();
+      setSuccess('Image deleted');
+    } else {
+      throw new Error(response.message || 'Failed to delete image');
     }
   };
 
@@ -471,19 +513,37 @@ export default function AdminProductEditPage() {
       {/* Product Images */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <h2 className="font-jaldi font-bold text-lg mb-4">Product Images</h2>
-        <ProductImageUpload
-          productId={productId}
-          existingImages={product?.images || []}
-          onUploadComplete={async () => {
-            // Refetch product data to show new images immediately
-            await refetchProduct();
-            setSuccess('Images updated successfully');
+        <VisualImageGrid
+          images={(product?.images || []).map((img) => ({
+            id: img.id,
+            url: img.url,
+            altText: img.altText,
+            isPrimary: img.displayOrder === 0,
+          }))}
+          onImagesChange={() => {
+            // Drag-to-reorder updates local state inside the grid; display order
+            // persistence requires a product-image reorder endpoint (not yet available)
           }}
+          onUpload={handleProductImageUpload}
+          onDelete={handleProductImageDelete}
+          maxImages={5}
+          uploadLabel="Upload Images"
+          emptyMessage="No images yet. Upload the first image for this product."
         />
       </div>
 
       {/* Product Variants */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+          <h2 className="font-jaldi font-bold text-lg">Product Variants</h2>
+          <button
+            type="button"
+            onClick={() => setIsBulkWizardOpen(true)}
+            className="px-4 py-2 bg-ibd-navy text-white rounded-lg font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors shrink-0"
+          >
+            ⚡ Bulk Generate
+          </button>
+        </div>
         <VariantManagement
           productId={productId}
           onSuccess={async () => {
@@ -491,6 +551,14 @@ export default function AdminProductEditPage() {
           }}
         />
       </div>
+
+      {/* Bulk Variant Generator Wizard */}
+      <BulkVariantWizard
+        isOpen={isBulkWizardOpen}
+        onClose={() => setIsBulkWizardOpen(false)}
+        productId={productId}
+        onGenerate={handleBulkGenerate}
+      />
     </div>
   );
 }
