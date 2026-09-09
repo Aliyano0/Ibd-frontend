@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -8,12 +8,39 @@ import type { Product, Review, ProductVariant } from "@/types/api";
 import ProductGridCard from "@/components/ProductGridCard"
 import {StarRow as Stars} from "@/components/SVGs"
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
-import { VariantSelector } from "@/components/product/VariantSelector";
+import { getProductVariants } from "@/app/actions/variants";
+import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
+import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
+import SizeTileSelector from "@/components/product/SizeTileSelector";
+import StockIndicator from "@/components/product/StockIndicator";
 
 
 interface Props {
   product: Product;
   related: Product[];
+}
+
+interface VariantAttribute {
+  [key: string]: string;
+}
+
+interface AvailableAttributes {
+  colors: string[];
+  sizes: string[];
+  [key: string]: string[];
+}
+
+/** Variant attributes can come back as a JSON string or an object */
+function parseAttributes(attrs: ProductVariant["attributes"]): Record<string, string> {
+  if (!attrs) return {};
+  if (typeof attrs === "string") {
+    try {
+      return JSON.parse(attrs);
+    } catch {
+      return {};
+    }
+  }
+  return attrs;
 }
 
 // ── Quantity stepper ───────────────────────────────────────────
@@ -108,6 +135,11 @@ export default function ProductDetailClient({ product, related }: Props) {
   const [tab, setTab]                   = useState<Tab>("description");
   const [imageZoomed, setImageZoomed]   = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
+  const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
 
   // Use variant price/stock if a variant is selected, otherwise use product defaults
   const displayPrice = selectedVariant?.price ?? product.price;
@@ -118,6 +150,189 @@ export default function ProductDetailClient({ product, related }: Props) {
   const allImages = product.images?.length
     ? product.images.map(img => img.url)
     : ['/placeholder-product.svg'];
+
+  // Fetch variants on mount
+  useEffect(() => {
+    const fetchVariants = async () => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const response = await getProductVariants(product.id);
+        if (response.success && response.data) {
+          setVariants(response.data.variants || []);
+        } else {
+          setLoadError(response.message || "Failed to load product options");
+        }
+      } catch {
+        setLoadError("Failed to load product options");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchVariants();
+  }, [product.id]);
+
+  // Extract selectable attribute values from the fetched variants
+  const availableAttributes = useMemo<AvailableAttributes>(() => {
+    const colors = new Set<string>();
+    const sizes = new Set<string>();
+    const otherAttrs: Record<string, Set<string>> = {};
+
+    variants.forEach((variant) => {
+      const attrs = parseAttributes(variant.attributes);
+      if (attrs.color) colors.add(attrs.color);
+      if (attrs.size) sizes.add(attrs.size);
+      Object.entries(attrs).forEach(([key, value]) => {
+        if (key !== "color" && key !== "size" && value) {
+          if (!otherAttrs[key]) otherAttrs[key] = new Set();
+          otherAttrs[key].add(value);
+        }
+      });
+    });
+
+    return {
+      colors: Array.from(colors),
+      sizes: Array.from(sizes),
+      ...Object.fromEntries(
+        Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])
+      ),
+    };
+  }, [variants]);
+
+  // Smart default: session preferences → default variant → first in-stock → first active
+  useEffect(() => {
+    if (variants.length === 0) {
+      setSelectedVariant(null);
+      setSelectedAttributes({});
+      return;
+    }
+
+    let prefs: VariantAttribute = {};
+    try {
+      const saved = localStorage.getItem(`variant-prefs-${product.id}`);
+      if (saved) prefs = JSON.parse(saved);
+    } catch {
+      /* ignore malformed prefs */
+    }
+
+    const matches = (variant: ProductVariant, selection: VariantAttribute) => {
+      const attrs = parseAttributes(variant.attributes);
+      return Object.keys(selection).every((key) => attrs[key] === selection[key]);
+    };
+
+    const active = variants.filter((v) => v.isActive !== false);
+    const preferred =
+      (Object.keys(prefs).length > 0 && active.find((v) => matches(v, prefs))) ||
+      active.find((v) => v.isDefault) ||
+      active.find((v) => v.stockQuantity > 0) ||
+      active[0] ||
+      null;
+
+    if (preferred) {
+      setSelectedVariant(preferred);
+      setSelectedAttributes(parseAttributes(preferred.attributes));
+    } else {
+      setSelectedVariant(null);
+      setSelectedAttributes({});
+    }
+  }, [variants, product.id]);
+
+  // Resolve the matching variant whenever the attribute selection changes
+  useEffect(() => {
+    if (variants.length === 0 || Object.keys(selectedAttributes).length === 0) return;
+
+    const matchingVariant =
+      variants.find((variant) => {
+        const attrs = parseAttributes(variant.attributes);
+        return Object.keys(selectedAttributes).every(
+          (key) => attrs[key] === selectedAttributes[key]
+        );
+      }) ?? null;
+
+    setSelectedVariant(matchingVariant);
+
+    // Session memory: remember the shopper's preferences for next time
+    try {
+      localStorage.setItem(`variant-prefs-${product.id}`, JSON.stringify(selectedAttributes));
+    } catch {
+      /* storage unavailable */
+    }
+
+    // Reset quantity when variant changes
+    setQuantity(1);
+  }, [selectedAttributes, variants, product.id]);
+
+  // Image synchronization: switch the main image to the selected variant's image
+  useEffect(() => {
+    if (!selectedVariant) {
+      setActiveImage(0);
+      return;
+    }
+
+    // Check if we already have variant images cached
+    const variantImages = variantImagesMap[selectedVariant.id];
+
+    if (variantImages && variantImages.length > 0) {
+      // Use cached variant image
+      return;
+    }
+
+    // Lazy fetch variant images on first selection
+    const variantId = selectedVariant.id;
+    getVariantImages(variantId)
+      .then((response) => {
+        const images = response.data ?? [];
+        // Cache so we don't re-fetch on every toggle
+        setVariantImagesMap((prev) => ({ ...prev, [variantId]: images }));
+      })
+      .catch(() => {
+        // Keep product images on error
+      });
+  }, [selectedVariant, variantImagesMap]);
+
+  // For each attribute, the set of values that have NO in-stock variant
+  // matching the currently-selected attributes (combination-based disabling).
+  const disabledCombos = useMemo<Record<string, Set<string>>>(() => {
+    const disabled: Record<string, Set<string>> = {};
+    const activeVariants = variants.filter((v) => v.isActive !== false);
+
+    // Map the plural display keys back to the singular attribute names stored on variants
+    const attrKeyFor = (displayKey: string): string => {
+      if (displayKey === 'colors') return 'color';
+      if (displayKey === 'sizes') return 'size';
+      return displayKey;
+    };
+
+    Object.entries(availableAttributes).forEach(([displayKey, values]) => {
+      const attrKey = attrKeyFor(displayKey);
+
+      values.forEach((value) => {
+        // A value is unavailable if no in-stock variant matches the current
+        // selection AND this value for this attribute
+        const hasAvailable = activeVariants.some((variant) => {
+          if (variant.stockQuantity <= 0) return false;
+          const attrs = parseAttributes(variant.attributes);
+          if (attrs[attrKey] !== value) return false;
+          // All other selected attributes must also match
+          return Object.entries(selectedAttributes).every(
+            ([k, v]) => k === attrKey || attrs[k] === v
+          );
+        });
+
+        if (!hasAvailable) {
+          if (!disabled[attrKey]) disabled[attrKey] = new Set();
+          disabled[attrKey].add(value);
+        }
+      });
+    });
+
+    return disabled;
+  }, [availableAttributes, variants, selectedAttributes]);
+
+  const handleAttributeChange = (key: string, value: string) => {
+    setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
+  };
 
   // Mock rating breakdown (reviews would come from separate API call)
   const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
@@ -310,16 +525,91 @@ export default function ProductDetailClient({ product, related }: Props) {
               {product.description.slice(0, 180)}{product.description.length > 180 ? "…" : ""}
             </p>
 
-            {/* Variant Selector */}
-            <VariantSelector
-              productId={product.id}
-              onVariantChange={(variant) => {
-                setSelectedVariant(variant);
-                // Reset quantity when variant changes
-                setQuantity(1);
-              }}
-              className="border-t border-gray-100 pt-4"
-            />
+            {/* Variant Selectors */}
+            <div className="border-t border-gray-100 pt-4 space-y-4">
+              {loading && (
+                <div className="space-y-3 animate-pulse" aria-label="Loading options">
+                  <div className="h-4 w-24 bg-gray-200 rounded" />
+                  <div className="h-10 w-full bg-gray-200 rounded" />
+                </div>
+              )}
+
+              {loadError && !loading && (
+                <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 rounded-xl p-3">
+                  <p className="text-sm text-red-600">{loadError}</p>
+                </div>
+              )}
+
+              {!loading && !loadError && availableAttributes.colors.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Color:{" "}
+                    <span className="text-ibd-navy">{selectedAttributes.color || "Select"}</span>
+                  </label>
+                  <ColorSwatchSelector
+                    colors={availableAttributes.colors}
+                    selectedColor={selectedAttributes.color || ""}
+                    onColorSelect={(color) => handleAttributeChange("color", color)}
+                    disabled={displayStock === 0}
+                    disabledValues={Array.from(disabledCombos.color || [])}
+                  />
+                </div>
+              )}
+
+              {!loading && !loadError && availableAttributes.sizes.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Size:{" "}
+                    <span className="text-ibd-navy">{selectedAttributes.size || "Select"}</span>
+                  </label>
+                  <SizeTileSelector
+                    sizes={availableAttributes.sizes}
+                    selectedSize={selectedAttributes.size || ""}
+                    onSizeSelect={(size) => handleAttributeChange("size", size)}
+                    disabled={displayStock === 0}
+                    disabledValues={Array.from(disabledCombos.size || [])}
+                  />
+                </div>
+              )}
+
+              {!loading &&
+                !loadError &&
+                Object.entries(availableAttributes).map(([key, values]) => {
+                  if (key === "colors" || key === "sizes" || values.length === 0) return null;
+
+                  return (
+                    <div key={key}>
+                      <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
+                        {key}:{" "}
+                        <span className="text-ibd-navy">
+                          {selectedAttributes[key] || "Select"}
+                        </span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {values.map((value) => {
+                          const isDisabledCombination = disabledCombos[key]?.has(value);
+                          return (
+                            <button
+                              key={value}
+                              onClick={() => !isDisabledCombination && handleAttributeChange(key, value)}
+                              disabled={isDisabledCombination}
+                              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                                selectedAttributes[key] === value
+                                  ? "bg-ibd-navy text-white"
+                                  : isDisabledCombination
+                                  ? "bg-gray-100 text-gray-300 opacity-40 cursor-not-allowed"
+                                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              }`}
+                            >
+                              {value}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
 
             {/* Quantity + CTA */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
