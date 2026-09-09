@@ -173,6 +173,7 @@ export interface ProductVariant {
   name: string;
   sku: string;
   price: string | number;
+  originalPrice?: string | number;
   stockQuantity: number;
   attributes: Record<string, string> | string;
   isActive?: boolean;

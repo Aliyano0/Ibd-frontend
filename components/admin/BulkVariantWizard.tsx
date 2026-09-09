@@ -52,6 +52,7 @@ export default function BulkVariantWizard({
     )
   );
   const [basePrice, setBasePrice] = useState<number>(0);
+  const [baseOriginalPrice, setBaseOriginalPrice] = useState<number>(0);
   const [stockPerVariant, setStockPerVariant] = useState<number>(50);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,11 +115,12 @@ export default function BulkVariantWizard({
         name,
         sku,
         price: basePrice,
+        originalPrice: baseOriginalPrice > 0 ? baseOriginalPrice : undefined,
         stockQuantity: stockPerVariant,
         attributes: allAttrs,
       };
     });
-  }, [attributes, basePrice, stockPerVariant]);
+  }, [attributes, basePrice, baseOriginalPrice, stockPerVariant]);
 
   const handleAttributeToggle = (attrName: string) => {
     setAttributes((prev) => ({
@@ -357,6 +359,21 @@ export default function BulkVariantWizard({
                       step="0.01"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
                       placeholder="250.00"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Original Price (Rs.) <span className="text-gray-500 text-xs">(optional, for discount display)</span>
+                    </label>
+                    <input
+                      type="number"
+                      value={baseOriginalPrice}
+                      onChange={(e) => setBaseOriginalPrice(Number(e.target.value))}
+                      min="0"
+                      step="0.01"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
+                      placeholder="300.00"
                     />
                   </div>
 

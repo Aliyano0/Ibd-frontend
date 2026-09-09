@@ -235,7 +235,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       .catch(() => {
         setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
       });
-  }, [selectedVariant, variantImagesMap, product.id, product.images]);
+  }, [selectedVariant, product.id, product.images]);
 
   const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
   const currentPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);

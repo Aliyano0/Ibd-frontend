@@ -289,7 +289,7 @@ export default function ProductDetailClient({ product, related }: Props) {
       .catch(() => {
         // Keep product images on error
       });
-  }, [selectedVariant, variantImagesMap]);
+  }, [selectedVariant, product.images]);
 
   // For each attribute, the set of values that have NO in-stock variant
   // matching the currently-selected attributes (combination-based disabling).

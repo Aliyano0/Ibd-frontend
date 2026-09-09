@@ -24,6 +24,20 @@ import {
 export default memo(function ProductGridCard({ product, index }: { product: Product; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
 
+  // Use default variant pricing if available, otherwise use base product pricing
+  const defaultVariant = product.variants?.find(v => v.isDefault);
+  const displayPrice = defaultVariant
+    ? (typeof defaultVariant.price === 'number' ? defaultVariant.price : parseFloat(String(defaultVariant.price)))
+    : (typeof product.price === 'number' ? product.price : parseFloat(String(product.price)));
+
+  const displayOriginalPrice = defaultVariant?.originalPrice
+    ? (typeof defaultVariant.originalPrice === 'number' ? defaultVariant.originalPrice : parseFloat(String(defaultVariant.originalPrice)))
+    : product.originalPrice
+    ? (typeof product.originalPrice === 'number' ? product.originalPrice : parseFloat(String(product.originalPrice)))
+    : null;
+
+  const hasDiscount = displayOriginalPrice && displayOriginalPrice > displayPrice;
+
   return (
     <motion.article
       variants={fadeUp}
@@ -155,21 +169,21 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
           className="flex items-center justify-between mt-auto pt-2"
         >
           <div className="flex flex-col gap-0.5">
-            {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
+            {hasDiscount && (
               <div className="flex items-center gap-2">
                 <span className="font-jaldi text-xs text-gray-400 line-through">
-                  Rs. {product.originalPrice}
+                  Rs. {displayOriginalPrice}
                 </span>
                 <motion.span
                   {...discountVariant}
                   className="font-jaldi font-bold text-xs text-red-600 bg-red-50 px-1.5 py-0.5 rounded"
                 >
-                  {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
+                  {Math.round(((displayOriginalPrice! - displayPrice) / displayOriginalPrice!) * 100)}% OFF
                 </motion.span>
               </div>
             )}
 
-            <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {product.price}</span>
+            <span className="font-jaldi font-bold text-ibd-navy text-base">Rs. {displayPrice}</span>
 
           </div>
           <AddToCartButton product={product} type="grid" />
