@@ -16,7 +16,8 @@ export const AddToCartButton = memo(function AddToCartButton({
   quantity = 1,
   variantId,
   variantPrice,
-  variantStock
+  variantStock,
+  variantLabel
 }: {
   product: Product,
   type: "grid" | "list" | "productDetails" | "profileWishlist",
@@ -25,7 +26,9 @@ export const AddToCartButton = memo(function AddToCartButton({
   /** Price of the selected variant — used for the cart line so guests see the variant price */
   variantPrice?: number,
   /** Stock of the selected variant — enables variant-level stock guarding */
-  variantStock?: number
+  variantStock?: number,
+  /** Human-readable variant info (e.g. "Color: Red") shown on the cart line */
+  variantLabel?: string
 }) {
   const { addItem, removeItem, items } = useCartStore();
   const { data: session } = useSession();
@@ -43,7 +46,7 @@ export const AddToCartButton = memo(function AddToCartButton({
     if (adding) return;
     setAdding(true);
 
-    const currentInCart = items.find(i => i.id === product.id)?.quantity || 0;
+    const currentInCart = items.find(i => i.id === product.id && (i.variantId ?? undefined) === (variantId ?? undefined))?.quantity || 0;
     const totalRequested = currentInCart + quantity;
 
     if (variantId && variantStock !== undefined) {
@@ -98,6 +101,7 @@ export const AddToCartButton = memo(function AddToCartButton({
         : 'Uncategorized',
       slug: product.slug,
       variantId: variantId,
+      variantLabel: variantLabel,
     };
 
     if (session?.user) {
@@ -117,8 +121,11 @@ export const AddToCartButton = memo(function AddToCartButton({
         }));
 
         if (response.success && response.data) {
-          // 3. Replace temp item with real backend item
-          const backendItem = response.data.items.find(item => item.product.id === product.id);
+          // 3. Replace temp item with real backend item (match by product + variant)
+          const backendItem = response.data.items.find(
+            item => item.product.id === product.id &&
+                    (item.variantId ?? undefined) === (variantId ?? undefined)
+          );
           removeItem(tempId);
           addItem({ ...cartItem, cartItemId: backendItem?.id }, quantity);
           triggerToast(`${quantity > 1 ? `${quantity}x ` : ''}${product.name} added to cart`);

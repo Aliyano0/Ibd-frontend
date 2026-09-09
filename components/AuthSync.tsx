@@ -77,18 +77,49 @@ export function AuthSync() {
             const productId = backendItem.product.id;
             const existing = merged.get(productId);
 
+            // Use variant price if available, otherwise product price
+            const effectivePrice = backendItem.variant?.price ?? backendItem.product.price;
+            const priceValue = typeof effectivePrice === 'number'
+              ? effectivePrice
+              : parseFloat(String(effectivePrice));
+
+            // Build variant label if variant exists
+            let variantLabel: string | undefined;
+            if (backendItem.variant) {
+              // Parse attributes if they exist
+              let attributes: Record<string, string> = {};
+              if (backendItem.variant.attributes) {
+                try {
+                  attributes = typeof backendItem.variant.attributes === 'string'
+                    ? JSON.parse(backendItem.variant.attributes)
+                    : backendItem.variant.attributes;
+                } catch (e) {
+                  console.error('[AuthSync] Failed to parse variant attributes:', e);
+                }
+              }
+
+              // Create label from attributes or use variant name
+              if (Object.keys(attributes).length > 0) {
+                variantLabel = Object.entries(attributes)
+                  .map(([key, value]) => `${key}: ${value}`)
+                  .join(', ');
+              } else if (backendItem.variant.name) {
+                variantLabel = backendItem.variant.name;
+              }
+            }
+
             const backendCartItem = {
               id: productId,
               slug: backendItem.product.slug,
               name: backendItem.product.name,
-              price: `Rs. ${backendItem.product.price}`,
-              priceValue: typeof backendItem.product.price === 'number'
-                ? backendItem.product.price
-                : parseFloat(String(backendItem.product.price)),
+              price: `Rs. ${priceValue}`,
+              priceValue,
               image: backendItem.product.images?.[0]?.url || '/placeholder-product.svg',
               category: backendItem.product.categories?.[0]?.category.name || 'Uncategorized',
               cartItemId: backendItem.id,
               quantity: backendItem.quantity,
+              variantId: backendItem.variantId,
+              variantLabel,
             };
 
             if (existing) {
@@ -127,6 +158,8 @@ export function AuthSync() {
             image: item.image,
             category: item.category,
             cartItemId: item.cartItemId,
+            variantId: item.variantId,
+            variantLabel: item.variantLabel,
           }, item.quantity);
         });
 

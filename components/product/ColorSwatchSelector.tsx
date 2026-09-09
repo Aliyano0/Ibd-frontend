@@ -7,6 +7,8 @@ interface ColorSwatchSelectorProps {
   selectedColor: string;
   onColorSelect: (color: string) => void;
   disabled?: boolean;
+  /** Individual colors that have no in-stock variant for the currently-selected attributes */
+  disabledValues?: string[];
 }
 
 // Color mapping for common color names to hex values
@@ -47,12 +49,14 @@ export default function ColorSwatchSelector({
   colors,
   selectedColor,
   onColorSelect,
-  disabled = false
+  disabled = false,
+  disabledValues = []
 }: ColorSwatchSelectorProps) {
   return (
     <div className="flex flex-wrap gap-2">
       {colors.map((color) => {
         const isSelected = selectedColor === color;
+        const isDisabled = disabled || disabledValues.includes(color);
         const hexColor = getColorHex(color);
         const isLightColor = ["white", "yellow", "lime", "cyan"].includes(color.toLowerCase());
 
@@ -60,19 +64,20 @@ export default function ColorSwatchSelector({
           <motion.button
             key={color}
             type="button"
-            onClick={() => !disabled && onColorSelect(color)}
-            disabled={disabled}
-            whileHover={!disabled ? { scale: 1.1 } : {}}
-            whileTap={!disabled ? { scale: 0.95 } : {}}
+            onClick={() => !isDisabled && onColorSelect(color)}
+            disabled={isDisabled}
+            whileHover={!isDisabled ? { scale: 1.1 } : {}}
+            whileTap={!isDisabled ? { scale: 0.95 } : {}}
             className={`
               relative w-10 h-10 rounded-full transition-all
               ${isSelected ? "ring-2 ring-ibd-navy ring-offset-2" : ""}
-              ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:shadow-md"}
+              ${isDisabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:shadow-md"}
               ${isLightColor ? "border border-gray-300" : ""}
             `}
             style={{ backgroundColor: hexColor }}
             title={color}
             aria-label={`Select ${color} color`}
+            aria-disabled={isDisabled}
             aria-pressed={isSelected}
           >
             {/* Checkmark for selected color */}

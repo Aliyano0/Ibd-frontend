@@ -333,6 +333,24 @@ export default function ProductDetailClient({ product, related }: Props) {
                 product={product}
                 quantity={quantity}
                 variantId={selectedVariant?.id}
+                variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
+                variantStock={selectedVariant?.stockQuantity}
+                variantLabel={selectedVariant ? (() => {
+                  // Build variant label from attributes
+                  try {
+                    const attrs = typeof selectedVariant.attributes === 'string'
+                      ? JSON.parse(selectedVariant.attributes)
+                      : selectedVariant.attributes;
+                    if (attrs && typeof attrs === 'object' && Object.keys(attrs).length > 0) {
+                      return Object.entries(attrs)
+                        .map(([key, value]) => `${key}: ${value}`)
+                        .join(', ');
+                    }
+                  } catch (e) {
+                    console.error('Failed to parse variant attributes:', e);
+                  }
+                  return selectedVariant.name || undefined;
+                })() : undefined}
               />
               <WishListButton type="productDetails" product={product} />
             </div>

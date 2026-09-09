@@ -290,6 +290,7 @@ export interface CartItem {
   variant?: ProductVariant | null;
   quantity: number;
   price?: number;
+  effectivePrice?: number;
   subtotal?: number;
   itemTotal?: number;
   createdAt?: string;
@@ -373,6 +374,8 @@ export interface OrderItem {
   variantId?: string | null;
   productName: string;
   sku: string;
+  variantName?: string | null;
+  variantAttributes?: Record<string, string> | null;
   quantity: number;
   unitPrice: string | number;
   totalPrice: string | number;

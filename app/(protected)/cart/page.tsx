@@ -481,6 +481,9 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           <Link href={`/product/${item.slug}`} target="_blank">
             <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
           </Link>
+          {item.variantLabel && (
+            <p className="font-jaldi text-xs text-gray-500 mt-0.5">{item.variantLabel}</p>
+          )}
           <p className="font-jaldi font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
@@ -513,6 +516,9 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
             <Link href={`/product/${item.slug}`} target="_blank">
               <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
             </Link>
+            {item.variantLabel && (
+              <p className="font-jaldi text-xs text-gray-500 mt-0.5 truncate">{item.variantLabel}</p>
+            )}
           </div>
         </div>
 

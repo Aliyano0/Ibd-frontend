@@ -68,6 +68,11 @@ export const OrderSummary = memo(function OrderSummary({
                 <p className="font-jaldi text-xs text-gray-500 truncate">
                   {item.category}
                 </p>
+                {item.variantLabel && (
+                  <p className="font-jaldi text-xs text-gray-600 truncate mt-0.5">
+                    {item.variantLabel}
+                  </p>
+                )}
                 <div className="flex items-center justify-between mt-1">
                   <span className="font-jaldi text-xs text-gray-500">Qty: {item.quantity}</span>
                   <span className="font-jaldi text-sm font-bold text-ibd-navy">

@@ -13,6 +13,8 @@ export interface CartItem {
   category: string;
   quantity: number;
   cartItemId?: string; // Backend cart item ID for authenticated users
+  variantId?: string; // Selected variant ID (undefined for base product)
+  variantLabel?: string; // Human-readable variant info, e.g. "Color: Red"
 }
 
 // export interface WishlistItem {
@@ -30,8 +32,8 @@ interface CartStore {
   isHydrated: boolean;
 
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  removeItem: (id: string, variantId?: string) => void;
+  updateQuantity: (id: string, quantity: number, variantId?: string) => void;
   clearCart: () => void;
   setHydrated: () => void;
 
@@ -62,11 +64,17 @@ export const useCartStore = create<CartStore>()(
 
       addItem: (item, quantity = 1) => {
         set((state) => {
-          const existing = state.items.find((i) => i.id === item.id);
+          // A cart line is identified by (product id, variant id) so different
+          // variants of the same product stay on separate lines
+          const existing = state.items.find(
+            (i) => i.id === item.id && (i.variantId ?? undefined) === (item.variantId ?? undefined)
+          );
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i
+                i.id === item.id && (i.variantId ?? undefined) === (item.variantId ?? undefined)
+                  ? { ...i, quantity: i.quantity + quantity }
+                  : i
               ),
             };
           }
@@ -74,19 +82,23 @@ export const useCartStore = create<CartStore>()(
         });
       },
 
-      removeItem: (id) =>
+      removeItem: (id, variantId) =>
         set((state) => ({
-          items: state.items.filter((i) => i.id !== id),
+          items: state.items.filter(
+            (i) => !(i.id === id && (variantId === undefined || i.variantId === variantId))
+          ),
         })),
 
-      updateQuantity: (id, quantity) => {
+      updateQuantity: (id, quantity, variantId) => {
         if (quantity < 1) {
-          get().removeItem(id);
+          get().removeItem(id, variantId);
           return;
         }
         set((state) => ({
           items: state.items.map((i) =>
-            i.id === id ? { ...i, quantity } : i
+            i.id === id && (variantId === undefined || i.variantId === variantId)
+              ? { ...i, quantity }
+              : i
           ),
         }));
       },

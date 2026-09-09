@@ -8,6 +8,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import type { Product, ProductVariant } from "@/types/api";
 import { getProductVariants } from "@/app/actions/variants";
+import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import ColorSwatchSelector from "./ColorSwatchSelector";
 import SizeTileSelector from "./SizeTileSelector";
 import StockIndicator from "./StockIndicator";
@@ -54,6 +55,9 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   );
   const [mounted, setMounted] = useState(false);
 
+  // Cache of each variant's images (fetched lazily on selection)
+  const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
+
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -83,6 +87,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   useEffect(() => {
     if (isOpen) {
       setQuantity(1);
+      setVariantImagesMap({});
       setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
       fetchVariants();
     }
@@ -197,8 +202,82 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
     }
   }, [selectedAttributes, variants, product.id]);
 
+  // Image synchronization: switch the main image to the selected variant's image
+  // (falls back to the product image if the variant has none / fails to load)
+  useEffect(() => {
+    if (!selectedVariant) {
+      setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
+      return;
+    }
+
+    // Prefer the product image when no variant images exist yet
+    const variantImages = variantImagesMap[selectedVariant.id];
+
+    if (variantImages && variantImages.length > 0) {
+      const first = variantImages[0];
+      if (first?.url) setCurrentImage(first.url);
+      return;
+    }
+
+    // Lazy fetch variant images on first selection
+    const variantId = selectedVariant.id;
+    getVariantImages(variantId)
+      .then((response) => {
+        const images = response.data ?? [];
+        // Cache so we don't re-fetch on every toggle
+        setVariantImagesMap((prev) => ({ ...prev, [variantId]: images }));
+        if (images.length > 0 && images[0]?.url) {
+          setCurrentImage(images[0].url);
+        } else {
+          setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
+        }
+      })
+      .catch(() => {
+        setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
+      });
+  }, [selectedVariant, variantImagesMap, product.id, product.images]);
+
   const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
   const currentPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+
+  // For each attribute, the set of values that have NO in-stock variant
+  // matching the currently-selected attributes (combination-based disabling).
+  const disabledCombos = useMemo<Record<string, Set<string>>>(() => {
+    const disabled: Record<string, Set<string>> = {};
+    const activeVariants = variants.filter((v) => v.isActive !== false);
+
+    // Map the plural display keys back to the singular attribute names stored on variants
+    const attrKeyFor = (displayKey: string): string => {
+      if (displayKey === 'colors') return 'color';
+      if (displayKey === 'sizes') return 'size';
+      return displayKey;
+    };
+
+    Object.entries(availableAttributes).forEach(([displayKey, values]) => {
+      const attrKey = attrKeyFor(displayKey);
+
+      values.forEach((value) => {
+        // A value is unavailable if no in-stock variant matches the current
+        // selection AND this value for this attribute
+        const hasAvailable = activeVariants.some((variant) => {
+          if (variant.stockQuantity <= 0) return false;
+          const attrs = parseAttributes(variant.attributes);
+          if (attrs[attrKey] !== value) return false;
+          // All other selected attributes must also match
+          return Object.entries(selectedAttributes).every(
+            ([k, v]) => k === attrKey || attrs[k] === v
+          );
+        });
+
+        if (!hasAvailable) {
+          if (!disabled[attrKey]) disabled[attrKey] = new Set();
+          disabled[attrKey].add(value);
+        }
+      });
+    });
+
+    return disabled;
+  }, [availableAttributes, variants, selectedAttributes]);
 
   const handleAttributeChange = (key: string, value: string) => {
     setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
@@ -347,6 +426,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         selectedColor={selectedAttributes.color || ""}
                         onColorSelect={(color) => handleAttributeChange("color", color)}
                         disabled={currentStock === 0}
+                        disabledValues={Array.from(disabledCombos.color || [])}
                       />
                     </div>
                   )}
@@ -362,6 +442,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         selectedSize={selectedAttributes.size || ""}
                         onSizeSelect={(size) => handleAttributeChange("size", size)}
                         disabled={currentStock === 0}
+                        disabledValues={Array.from(disabledCombos.size || [])}
                       />
                     </div>
                   )}
@@ -380,19 +461,25 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                             </span>
                           </label>
                           <div className="flex flex-wrap gap-2">
-                            {values.map((value) => (
-                              <button
-                                key={value}
-                                onClick={() => handleAttributeChange(key, value)}
-                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                                  selectedAttributes[key] === value
-                                    ? "bg-ibd-navy text-white"
-                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                                }`}
-                              >
-                                {value}
-                              </button>
-                            ))}
+                            {values.map((value) => {
+                              const isDisabledCombination = disabledCombos[key]?.has(value);
+                              return (
+                                <button
+                                  key={value}
+                                  onClick={() => !isDisabledCombination && handleAttributeChange(key, value)}
+                                  disabled={isDisabledCombination}
+                                  className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                                    selectedAttributes[key] === value
+                                      ? "bg-ibd-navy text-white"
+                                      : isDisabledCombination
+                                      ? "bg-gray-100 text-gray-300 opacity-40 cursor-not-allowed"
+                                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                  }`}
+                                >
+                                  {value}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       );
@@ -439,6 +526,16 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         variantId={selectedVariant?.id}
                         variantPrice={selectedVariant ? currentPrice : undefined}
                         variantStock={selectedVariant ? selectedVariant.stockQuantity : undefined}
+                        variantLabel={selectedVariant ? (() => {
+                          // Build variant label from attributes
+                          const attrs = parseAttributes(selectedVariant.attributes);
+                          if (Object.keys(attrs).length > 0) {
+                            return Object.entries(attrs)
+                              .map(([key, value]) => `${key}: ${value}`)
+                              .join(', ');
+                          }
+                          return selectedVariant.name || undefined;
+                        })() : undefined}
                       />
                     </div>
                     <Link

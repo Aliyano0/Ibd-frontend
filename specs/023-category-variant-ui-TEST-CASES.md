@@ -2,8 +2,8 @@
 
 **Spec:** `023-category-variant-ui.md`  
 **Created:** 2026-09-04  
-**Updated:** 2026-09-08  
-**Status:** ✅ COMPLETED
+**Updated:** 2026-09-09  
+**Status:** 🔄 Phase 2 FEATURES IMPLEMENTED — TESTS TO BE WRITTEN
 
 ---
 
@@ -24,7 +24,10 @@
 | Keyboard Accessibility | 15+ | ✅ PASS | `audits/accessibility-keyboard-navigation.md` |
 | Screen Reader Support | 15+ | ✅ PASS | `audits/accessibility-screen-reader.md` |
 | Color Contrast | Manual | ⚠️ VERIFY | `audits/accessibility-color-contrast.md` |
-| **TOTAL** | **340+** | **🔄 IN PROGRESS** | **10 test files + 3 audits** |
+| Combo Disabled States (Phase 2) | 20+ | 🔄 PENDING | `tests/components/product/VisualSelectors.test.tsx` |
+| Quick View Image Sync (Phase 2) | 15+ | 🔄 PENDING | `tests/components/product/QuickViewModal.test.tsx` |
+| Admin Phase 2 Wiring (Wizard/Grid/Preview/DragDrop) | 25+ | 🔄 PENDING | `tests/components/admin/*.test.tsx` |
+| **TOTAL** | **400+** | **🔄 IN PROGRESS** | **13 test files + 3 audits** |
 
 **Test Coverage:** Comprehensive  
 **Test Framework:** Vitest + React Testing Library  
@@ -1008,11 +1011,11 @@ The category and variant UI system has comprehensive test coverage and excellent
 
 ---
 
-## 15. Phase 2 - Quick View Modal Tests (NEW - 2026-09-08)
+## 15. Phase 2 - Quick View Modal & Visual Selector Tests (NEW - 2026-09-08)
 
 **Components:** ColorSwatchSelector, SizeTileSelector, StockIndicator, QuickViewModal  
-**Total Test Cases:** 80+  
-**Status:** ⏳ PENDING IMPLEMENTATION
+**Total Test Cases:** 80+ (plus §15.8–15.10 added 2026-09-09)  
+**Status:** 🔄 FEATURES IMPLEMENTED 2026-09-08/09 — TESTS PENDING
 
 ### 15.1 ColorSwatchSelector Component Tests
 
@@ -1305,3 +1308,51 @@ The category and variant UI system has comprehensive test coverage and excellent
 **Reviewed By:** Frontend Testing Team  
 **Accessibility Auditor:** WCAG 2.1 Compliance Team  
 **Approved By:** Technical Lead
+---
+
+### 15.8 Combination-Based Disabled States Tests (NEW - 2026-09-09)
+
+**Feature:** Attribute values with no in-stock variant matching the current selection are disabled (`disabledValues` prop on ColorSwatchSelector / SizeTileSelector; `disabledCombos` computed in QuickViewModal)
+
+#### ColorSwatchSelector — disabledValues
+- [ ] TC-COMBO-001: Swatch listed in `disabledValues` renders with opacity-40
+- [ ] TC-COMBO-002: Swatch listed in `disabledValues` has cursor-not-allowed
+- [ ] TC-COMBO-003: Clicking an unavailable swatch does NOT call onColorSelect
+- [ ] TC-COMBO-004: aria-disabled="true" set on unavailable swatch
+- [ ] TC-COMBO-005: Unavailable swatch has no hover scale animation
+- [ ] TC-COMBO-006: Available swatches remain interactive alongside unavailable ones
+- [ ] TC-COMBO-007: Selected + available swatch still shows ring + checkmark
+
+#### SizeTileSelector — disabledValues
+- [ ] TC-COMBO-008: Size tile in `disabledValues` renders disabled (opacity-40)
+- [ ] TC-COMBO-009: Clicking unavailable size does NOT call onSizeSelect
+- [ ] TC-COMBO-010: aria-disabled="true" set on unavailable tile
+- [ ] TC-COMBO-011: Available size tiles remain clickable
+
+#### QuickViewModal — disabledCombos resolution
+- [ ] TC-COMBO-012: Red swatch disabled when no in-stock variant has color=Red
+- [ ] TC-COMBO-013: With size=Large selected, a color with no matching Large+color variant is disabled
+- [ ] TC-COMBO-014: Changing size re-evaluates which colors become available
+- [ ] TC-COMBO-015: Out-of-stock variants (stockQuantity=0) ignored when computing availability
+- [ ] TC-COMBO-016: Inactive variants (isActive=false) ignored when computing availability
+- [ ] TC-COMBO-017: Global stock=0 disables ALL swatches/tiles (existing behavior preserved)
+- [ ] TC-COMBO-018: Generic "other attribute" buttons (binding type, material) disabled for unavailable values
+- [ ] TC-COMBO-019: Disabled generic buttons are greyed (text-gray-300 + opacity-40 + cursor-not-allowed)
+- [ ] TC-COMBO-020: Selected attribute's value never disabled even when its variant sells out
+
+---
+
+### 15.9 Image Synchronization Tests (NEW - 2026-09-09)
+
+**Feature:** Selecting a variant in QuickViewModal loads and shows that variant's first image, with fallback to the product image.
+
+- [ ] TC-IMG-001: Modal opens showing the product's first image by default
+- [ ] TC-IMG-002: Selecting a variant fetches getVariantImages(variantId)
+- [ ] TC-IMG-003: Main image updates to variant's first image after fetch
+- [ ] TC-IMG-004: Variant image request is cached (no refetch on re-selecting same variant)
+- [ ] TC-IMG-005: Variant with no images falls back to product first image
+- [ ] TC-IMG-006: Failed getVariantImages call falls back to product image (no error thrown)
+- [ ] TC-IMG-007: Switching between two variants switches images back and forth
+- [ ] TC-IMG-008: Closing and reopening modal resets image cache and shows product image
+- [ ] TC-IMG-009: `alt` text uses product name/alt when no variant image
+- [ ] TC-IMG-010: Placeholder product image used when product has no images either

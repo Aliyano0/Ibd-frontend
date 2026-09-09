@@ -1,8 +1,8 @@
 # 023 - Category & Product Variant UI Implementation
 
-**Status:** In Progress (Phase 1 - 80% Complete)  
+**Status:** Phase 2 Features Complete (2026-09-09) — Unit Tests / QA Pending  
 **Created:** 2026-09-04  
-**Last Updated:** 2026-09-05  
+**Last Updated:** 2026-09-09  
 **Frontend Branch:** `023-category-variant-ui`  
 **Backend Branch:** `016-category-variant-management`  
 **Related Specs:** Backend spec `016-category-variant-management.md`
@@ -68,6 +68,33 @@ All functional requirements for Phase 1 are implemented:
 - Integration tests for CRUD flows
 - Accessibility audit
 
+## Recent Updates (2026-09-09)
+
+### ✅ Audit Remediation — Phase 2 Components Wired
+An audit of the branch found 4 Phase 2 components built but orphaned (not imported anywhere). All are now wired into admin pages:
+
+1. **BulkVariantWizard** → `app/admin/products/[id]/page.tsx` — "⚡ Bulk Generate" button opens the 4-step wizard; `onGenerate` calls `bulkCreateVariants(productId, variants)`, shows a success message, and refetches the product
+2. **VisualImageGrid** → replaced `ProductImageUpload` on the product edit page — multi-upload (`uploadProductImages`, FormData field `images`), delete (`deleteProductImage`), drag-to-reorder
+   - *Note:* drag-reorder persists only locally; a backend product-image reorder endpoint does not exist yet
+3. **VariantImagePreview** → variant list rows in `VariantManagement` — per-variant images fetched in parallel (`getVariantImages`), lightbox with keyboard navigation; stays in sync during edits
+4. **CategoryTreeWithDragDrop** → `app/admin/categories/page.tsx` — new **Edit ⇄ Reorder** mode toggle; reorder calls `reorderCategories([{ id, displayOrder }])`
+
+### ✅ Customer-Facing Phase 2 Features Completed
+
+1. **Image synchronization with variant selection** — Quick View modal now swaps the main image to the selected variant's image via `getVariantImages(variantId)` (lazy-fetched once, cached per-variant in `variantImagesMap`, falls back to the product image when a variant has none). Product detail dropdown deferred (quick view is the primary selector UI).
+2. **Disabled states for unavailable combinations** — new `disabledValues` prop on `ColorSwatchSelector`/`SizeTileSelector`; Quick View modal computes `disabledCombos` (attribute values with no in-stock variant matching the current selection) and applies it to color swatches, size tiles, and generic attribute buttons.
+
+### ✅ Spec Scope Change
+- **Variant comparison table** removed from Phase 2 scope → moved to §16 Future Enhancements (decision: not required for launch)
+
+### ✅ Bug Fixes (this branch)
+- `proxy.ts`: SEO redirects no longer apply to server actions (POST + `Next-Action` header) or RSC requests — fixed "An unexpected response was received from the server" on `/products?category=...`; redirects now emit `%20` instead of `+`
+- `hooks/useProductFilters.ts`: category URL params match case-insensitively by name or slug
+- `components/Buttons.tsx`: removed undefined `isOutOfStock` reference → `!product.inStock`
+- `components/product/QuickViewModal.tsx`: `object-contain` images + padding, responsive layout, full-width Add to Cart (flex wrapper)
+- Checkout: `OrderSuccess` now shows the real shipping-method delivery estimate + order total (snapshot captured pre-submit)
+
+---
 ---
 
 ## 1. Overview
@@ -113,12 +140,12 @@ This specification covers the complete frontend UI implementation for category m
 - Variant image preview and management
 
 **Customer Facing:**
-- Visual variant selectors (color swatches, size tiles)
-- Image synchronization with variant selection
-- Stock indicators ("Only 3 left")
-- Disabled states for unavailable combinations
-- Quick view modal for variants
-- Smart defaults and session memory
+- Visual variant selectors (color swatches, size tiles) ✅
+- Image synchronization with variant selection ✅ (2026-09-09)
+- Stock indicators ("Only 3 left") ✅
+- Disabled states for unavailable combinations ✅ (2026-09-09)
+- Quick view modal for variants ✅
+- Smart defaults and session memory ✅
 
 ---
 
@@ -1156,11 +1183,19 @@ describe('ColorSwatchSelector', () => {
 #### Customer Facing
 - [x] Create ColorSwatchSelector component (2026-09-08)
 - [x] Create SizeTileSelector component (2026-09-08)
-- [x] Implement image synchronization (2026-09-08 - infrastructure ready, awaits backend variant images)
+- [x] Implement image synchronization (2026-09-09 - QuickViewModal swaps main image via getVariantImages, cached, product-image fallback)
 - [x] Add StockIndicator component (2026-09-08)
 - [x] Add Quick View modal (2026-09-08 - replaces Quick Add button)
 - [x] Implement smart defaults (2026-09-08 - prioritizes in-stock, default variants)
 - [x] Add session memory for variant preferences (2026-09-08 - localStorage)
+- [x] Add disabled states for unavailable combinations (2026-09-09 - disabledValues prop on selectors + disabledCombos in QuickViewModal)
+
+#### Admin Panel — Phase 2 Wired Up (audit remediation 2026-09-09)
+- [x] Wire BulkVariantWizard into product edit page (2026-09-09 - "⚡ Bulk Generate" button)
+- [x] Wire VisualImageGrid into product edit page (2026-09-09 - replaces ProductImageUpload)
+- [x] Wire VariantImagePreview into variant list rows (2026-09-09 - per-variant image lightbox)
+- [x] Wire CategoryTreeWithDragDrop into categories page (2026-09-09 - Edit/Reorder toggle + reorderCategories)
+- [ ] Persist product-image drag-reorder (backend endpoint not yet available)
 
 #### Polish
 - [x] Add loading skeletons (2026-09-08 - 10 skeleton variants for all components)

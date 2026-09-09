@@ -171,7 +171,31 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       if (response.success) {
         setSuccess(editingVariant ? "Variant updated" : "Variant created");
         handleCloseModal();
-        fetchVariants();
+
+        if (response.data && !editingVariant) {
+          // Optimistic append of the newly created variant so the list updates
+          // immediately without waiting for a backend re-fetch (prevents the
+          // "requires a reload to show new variants" symptom)
+          const createdVariant = response.data;
+          setVariants((prev) => [...prev, createdVariant]);
+          // Kick off image fetch for the new variant in the background
+          getVariantImages(createdVariant.id)
+            .then((imgRes) => {
+              if (imgRes.success && imgRes.data) {
+                setVariantImagesMap((prev) => ({ ...prev, [createdVariant.id]: imgRes.data! }));
+              }
+            })
+            .catch(() => {});
+        } else if (response.data) {
+          // Optimistic update for edited variants
+          const updatedVariant = response.data;
+          setVariants((prev) =>
+            prev.map((v) => (v.id === updatedVariant.id ? updatedVariant : v))
+          );
+        } else {
+          fetchVariants();
+        }
+
         onSuccess?.();
         setTimeout(() => setSuccess(""), 3000);
       } else {
