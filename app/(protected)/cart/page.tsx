@@ -11,6 +11,7 @@ import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
 import { FreeShippingProgress } from "@/app/(protected)/checkout/components/FreeShippingProgress";
 import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
+import { toast } from "sonner";
 
 // ─── Animation variants ───────────────────────────────────────
 const listItem = {
@@ -435,10 +436,13 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
         await removeFromCartAPI(item.cartItemId);
       } catch (error) {
         console.error('[Cart] Failed to remove item from backend:', error);
+        toast.error('Failed to remove item. Please try again.');
+        return;
       }
     }
     // Update local store
     removeItem(item.id);
+    toast.success('Item removed from cart');
   };
 
   const handleUpdateQuantity = async (newQuantity: number) => {
@@ -453,6 +457,8 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
         await updateCartItem(item.cartItemId, { quantity: newQuantity });
       } catch (error) {
         console.error('[Cart] Failed to update quantity in backend:', error);
+        toast.error('Failed to update quantity. Please try again.');
+        return;
       }
     }
     // Update local store

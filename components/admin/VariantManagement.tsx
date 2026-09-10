@@ -6,6 +6,7 @@ import { getProductVariants, createVariant, updateVariant, deleteVariant, setDef
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import { VariantImageUpload } from "./VariantImageUpload";
 import VariantImagePreview from "./VariantImagePreview";
+import { toast } from "sonner";
 
 interface VariantManagementProps {
   productId: string;
@@ -173,7 +174,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       }
 
       if (response.success) {
-        setSuccess(editingVariant ? "Variant updated" : "Variant created");
+        toast.success(editingVariant ? "Variant updated successfully" : "Variant created successfully");
         handleCloseModal();
 
         if (response.data && !editingVariant) {
@@ -201,12 +202,11 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         }
 
         onSuccess?.();
-        setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(response.message || "Failed to save variant");
+        toast.error(response.message || "Failed to save variant");
       }
     } catch (err: any) {
-      setError(err.message || "An error occurred");
+      toast.error(err.message || "An error occurred");
     } finally {
       setModalLoading(false);
     }
@@ -219,15 +219,14 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       const response = await deleteVariant(variantId);
 
       if (response.success) {
-        setSuccess("Variant deleted");
+        toast.success("Variant deleted successfully");
         fetchVariants();
         onSuccess?.();
-        setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(response.message || "Failed to delete variant");
+        toast.error(response.message || "Failed to delete variant");
       }
     } catch (err: any) {
-      setError(err.message || "An error occurred");
+      toast.error(err.message || "An error occurred");
     }
   };
 
@@ -236,14 +235,13 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       const response = await setDefaultVariant(productId, variantId);
 
       if (response.success) {
-        setSuccess("Default variant updated");
+        toast.success("Default variant updated successfully");
         fetchVariants();
-        setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(response.message || "Failed to set default variant");
+        toast.error(response.message || "Failed to set default variant");
       }
     } catch (err: any) {
-      setError(err.message || "An error occurred");
+      toast.error(err.message || "An error occurred");
     }
   };
 

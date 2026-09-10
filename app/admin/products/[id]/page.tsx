@@ -10,6 +10,7 @@ import BulkVariantWizard from '@/components/admin/BulkVariantWizard';
 import VisualImageGrid from '@/components/admin/VisualImageGrid';
 import CategorySelector from '@/components/admin/CategorySelector';
 import type { Product, Category } from '@/types/api';
+import { toast } from 'sonner';
 
 interface CategoryWithChildren extends Category {
   children?: CategoryWithChildren[];
@@ -128,7 +129,7 @@ export default function AdminProductEditPage() {
 
     if (response.success) {
       const count = response.data?.count ?? variants.length;
-      setSuccess(`Created ${count} variant${count === 1 ? '' : 's'} successfully`);
+      toast.success(`Created ${count} variant${count === 1 ? '' : 's'} successfully`);
       await refetchProduct();
     } else {
       // Throwing lets the wizard show the error and stay open
@@ -144,7 +145,7 @@ export default function AdminProductEditPage() {
     const response = await uploadProductImages(productId, formData);
     if (response.success) {
       await refetchProduct();
-      setSuccess('Images uploaded successfully');
+      toast.success('Images uploaded successfully');
     } else {
       throw new Error(response.message || 'Failed to upload images');
     }
@@ -154,7 +155,7 @@ export default function AdminProductEditPage() {
     const response = await deleteProductImage(productId, imageId);
     if (response.success) {
       await refetchProduct();
-      setSuccess('Image deleted');
+      toast.success('Image deleted successfully');
     } else {
       throw new Error(response.message || 'Failed to delete image');
     }
@@ -187,10 +188,10 @@ export default function AdminProductEditPage() {
         throw new Error(result.message || 'Failed to update product');
       }
 
-      setSuccess('Product updated successfully');
+      toast.success('Product updated successfully');
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update product');
+      toast.error(err instanceof Error ? err.message : 'Failed to update product');
     } finally {
       setSaving(false);
     }
