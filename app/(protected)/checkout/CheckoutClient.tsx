@@ -27,7 +27,7 @@ import { ReviewStep } from './components/ReviewStep';
 import { OrderSummary } from './components/OrderSummary';
 import { OrderSuccess } from './components/OrderSuccess';
 import { GuestAccountCreation } from './components/GuestAccountCreation';
-import Toast from '@/components/Toast';
+import { toast } from 'sonner';
 import type { CheckoutStep } from './types';
 
 export default function CheckoutClient() {
@@ -40,9 +40,6 @@ export default function CheckoutClient() {
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
   const [csrfSignature, setCSRFSignature] = useState<string | null>(null);
   const [csrfLoading, setCsrfLoading] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [isValidating, setIsValidating] = useState(false);
   const [showGate, setShowGate] = useState(true);
 
@@ -135,14 +132,6 @@ export default function CheckoutClient() {
     }
   }, [shippingId, formData.shippingMethodId, setShippingMethodId]);
 
-  // Toast helper
-  const triggerToast = (msg: string, type: 'success' | 'error' = 'success') => {
-    setToastMsg(msg);
-    setToastType(type);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2800);
-  };
-
   // Step navigation handlers
   const handleShippingNext = async () => {
     setIsValidating(true);
@@ -168,20 +157,20 @@ export default function CheckoutClient() {
 
     // Prevent guest checkout if CSRF token is still loading
     if (!isAuthenticated && csrfLoading) {
-      triggerToast('Please wait while we prepare your checkout...', 'error');
+      toast.error('Please wait while we prepare your checkout...');
       return;
     }
 
     // Prevent guest checkout if CSRF token failed to load
     if (!isAuthenticated && !csrfToken) {
-      triggerToast('Unable to process guest checkout. Please refresh the page and try again.', 'error');
+      toast.error('Unable to process guest checkout. Please refresh the page and try again.');
       return;
     }
 
     // Final validation
     const isValid = await validateStep('review');
     if (!isValid) {
-      triggerToast('Please fix the errors before submitting', 'error');
+      toast.error('Please fix the errors before submitting');
       return;
     }
 
@@ -343,13 +332,10 @@ export default function CheckoutClient() {
             shippingCost={shippingCost}
             discount={discount}
             total={total}
-            onPromoApplied={() => triggerToast('Promo code applied')}
+            onPromoApplied={() => toast.success('Promo code applied')}
           />
         </div>
       </div>
-
-      {/* Toast Notification */}
-      <Toast message={toastMsg} show={showToast} type={toastType} />
 
       {/* Error Recovery Modal */}
       <ErrorRecoveryModal

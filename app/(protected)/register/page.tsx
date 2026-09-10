@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { registerUser, resendVerificationEmail } from "@/app/actions/auth";
-import Toast from "@/components/Toast";
+import { toast } from 'sonner';
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -34,15 +34,7 @@ export default function RegisterPage() {
   const [submitted, setSubmitted] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-  const [showToast, setShowToast] = useState(false);
-  const [toastMsg, setToastMsg] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-
-  const triggerToast = (msg: string) => {
-    setToastMsg(msg);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2800);
-  };
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -94,7 +86,7 @@ export default function RegisterPage() {
 
       if (result.success) {
         setResendMessage({ type: 'success', text: 'Verification email sent! Please check your inbox.' });
-        triggerToast('Verification email sent successfully!');
+        toast.success('Verification email sent successfully!');
       } else {
         setResendMessage({ type: 'error', text: result.message || 'Failed to send email' });
       }
@@ -159,7 +151,6 @@ export default function RegisterPage() {
             Back to Sign In
           </Link>
         </div>
-        <Toast message={toastMsg} show={showToast} />
       </AuthLayout>
     );
   }
@@ -349,7 +340,6 @@ export default function RegisterPage() {
           </Link>
         </p>
       </form>
-      <Toast message={toastMsg} show={showToast} />
     </AuthLayout>
   );
 }
