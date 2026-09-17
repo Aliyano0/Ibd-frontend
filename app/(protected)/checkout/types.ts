@@ -2,6 +2,8 @@
  * Checkout-specific TypeScript types
  */
 
+import type { PaymentAccount } from '@/types/api';
+
 export type CheckoutStep = 'shipping' | 'payment' | 'review';
 
 export interface ShippingFormData {
@@ -27,6 +29,8 @@ export interface BillingFormData {
 
 export interface PaymentFormData {
   method: 'cod' | 'bank_transfer';
+  /** Selected bank/wallet account — set when method is bank_transfer */
+  account: PaymentAccount | null;
 }
 
 export interface PromoFormData {
@@ -40,6 +44,18 @@ export interface GuestFormData {
   honeypot: string;
 }
 
+/**
+ * Uploaded payment receipt state (spec 039).
+ * `token` is the opaque receiptToken returned by the backend after a
+ * successful pre-upload — never decoded or displayed client-side.
+ */
+export interface ReceiptState {
+  token: string;
+  fileType: string;
+  fileName: string;
+  uploadedAt: string;
+}
+
 export interface CheckoutFormData {
   shipping: ShippingFormData;
   billing: BillingFormData | null;
@@ -48,6 +64,7 @@ export interface CheckoutFormData {
   shippingMethodId: string;
   promo: PromoFormData;
   guest: GuestFormData;
+  receipt: ReceiptState | null;
 }
 
 export interface ShippingFormErrors {
@@ -92,4 +109,6 @@ export interface OrderSubmissionResult {
   orderNumber?: string;
   orderId?: string;
   error?: string;
+  /** True when the backend rejected the receipt token (invalid or expired) */
+  receiptExpired?: boolean;
 }

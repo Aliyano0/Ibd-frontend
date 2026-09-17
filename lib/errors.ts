@@ -61,6 +61,51 @@ export function getErrorMessage(code?: string): string {
 }
 
 /**
+ * Parse a `Retry-After` header (delta-seconds or an HTTP-date) into seconds.
+ * Returns undefined when the header is missing or unparseable.
+ */
+export function parseRetryAfterHeader(value?: string | null): number | undefined {
+  if (!value) return undefined;
+
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds);
+
+  const date = Date.parse(value);
+  if (!Number.isNaN(date)) {
+    const diff = Math.ceil((date - Date.now()) / 1000);
+    return diff > 0 ? diff : 0;
+  }
+
+  return undefined;
+}
+
+/**
+ * Human-readable retry window, e.g. "in 15 minutes", "in about an hour".
+ */
+export function formatRetryWindow(seconds?: number): string {
+  if (seconds === undefined || !Number.isFinite(seconds)) return 'in a few minutes';
+  if (seconds <= 60) return 'in a minute';
+
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return `in ${minutes} minutes`;
+
+  const hours = Math.round(minutes / 60);
+  if (hours <= 1) return 'in about an hour';
+  if (hours < 24) return `in about ${hours} hours`;
+
+  return 'tomorrow';
+}
+
+/**
+ * Friendly 429 message using `error.details.retryAfter` when the backend provides
+ * it (spec 039 — "rate limited (429 shows 'try again in X minutes')").
+ */
+export function getRateLimitMessage(details?: unknown): string {
+  const retryAfter = (details as { retryAfter?: number } | undefined)?.retryAfter;
+  return `Too many attempts — please try again ${formatRetryWindow(retryAfter)}.`;
+}
+
+/**
  * Format API error response for display
  */
 export function formatErrorResponse(error: ErrorResponse): {

@@ -6,7 +6,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { AnimatePresence } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
@@ -15,6 +15,7 @@ import { features } from '@/lib/features';
 import { useCheckoutForm } from './hooks/useCheckoutForm';
 import { useShippingMethods } from './hooks/useShippingMethods';
 import { useOrderSubmission } from './hooks/useOrderSubmission';
+import { useDraftOrder } from './hooks/useDraftOrder';
 import { logger } from './utils/logger';
 import { CheckoutHeader } from './components/CheckoutHeader';
 import { CheckoutGate } from './components/CheckoutGate';
@@ -27,11 +28,14 @@ import { ReviewStep } from './components/ReviewStep';
 import { OrderSummary } from './components/OrderSummary';
 import { OrderSuccess } from './components/OrderSuccess';
 import { GuestAccountCreation } from './components/GuestAccountCreation';
+import { ResumeExpiredBanner, ResumeChangesBanner } from './components/ResumeBanners';
 import { toast } from 'sonner';
 import type { CheckoutStep } from './types';
 
 export default function CheckoutClient() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const resumeToken = searchParams.get('resume');
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, subtotal, isHydrated, promoValidation } = useCartStore();
@@ -55,6 +59,15 @@ export default function CheckoutClient() {
     orderTotal: number;
   } | null>(null);
 
+  // Bank-transfer order just placed — redirecting to the pending-verification
+  // page (auth) or /track-order (guest) instead of the COD success screen
+  const [bankTransferPlaced, setBankTransferPlaced] = useState<{
+    orderId: string;
+    orderNumber: string;
+    account: string | null;
+    total: number;
+  } | null>(null);
+
   // Custom hooks
   const {
     formData,
@@ -65,6 +78,8 @@ export default function CheckoutClient() {
     clearForm,
     isHydrated: formHydrated,
     setShippingMethodId,
+    setReceipt,
+    applyDraftResume,
   } = useCheckoutForm(isAuthenticated);
 
   const {
@@ -84,12 +99,60 @@ export default function CheckoutClient() {
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
   const total = subtotal() + shippingCost - discount;
 
+  // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
+  // payment step onward and restores a saved checkout from ?resume={token}
+  const {
+    resumeStatus,
+    resumeMessage,
+    resumePatch,
+    resumeNotices,
+    dismissNotices,
+  } = useDraftOrder({
+    resumeToken,
+    step,
+    formData,
+    totals: {
+      subtotal: subtotal(),
+      shippingCost,
+      discount,
+      total,
+    },
+    isAuthenticated,
+    csrfToken,
+    csrfSignature,
+    enabled: !orderNumber && !bankTransferPlaced,
+  });
+
+  // Apply the resumed draft to the form (prefill + revalidated totals) and send
+  // the customer straight to the payment step — all checkout data is present
+  useEffect(() => {
+    if (resumeStatus !== 'ready' || !resumePatch) return;
+    applyDraftResume(resumePatch);
+    setStep('payment');
+    if (resumePatch.shippingMethodId) {
+      setShippingId(resumePatch.shippingMethodId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeStatus, resumePatch]);
+
+  // Drop the resume param so a refresh does not re-trigger the restore
+  const clearResumeParam = () => {
+    if (typeof window !== 'undefined' && resumeToken) {
+      router.replace('/checkout');
+    }
+  };
+
   // Redirect if cart is empty (after hydration)
   useEffect(() => {
+    // While a resume link is being restored (or its cart could not be rebuilt),
+    // don't bounce the customer to the cart — the banner is shown instead
+    if (resumeToken && resumeStatus !== 'idle') {
+      return;
+    }
     if (isHydrated && items.length === 0 && !orderNumber) {
       router.push('/cart');
     }
-  }, [isHydrated, items, orderNumber, router]);
+  }, [isHydrated, items, orderNumber, router, resumeToken, resumeStatus]);
 
   // Fetch CSRF token for guest checkout with auto-refresh
   useEffect(() => {
@@ -192,10 +255,45 @@ export default function CheckoutClient() {
     );
 
     if (result.success) {
+      // Bank transfer → pending-verification page (auth) or /track-order (guest)
+      if (formData.payment.method === 'bank_transfer') {
+        const snapshot = {
+          orderId: result.orderId ?? '',
+          orderNumber: result.orderNumber ?? '',
+          account: formData.payment.account,
+          total,
+        };
+        clearForm();
+        setBankTransferPlaced(snapshot);
+
+        if (isAuthenticated && snapshot.orderId) {
+          const params = new URLSearchParams({
+            orderNumber: snapshot.orderNumber,
+            account: snapshot.account ?? '',
+            total: String(snapshot.total),
+          });
+          router.replace(`/orders/${snapshot.orderId}/pending?${params.toString()}`);
+        } else if (snapshot.orderNumber) {
+          router.replace(`/track-order?orderNumber=${encodeURIComponent(snapshot.orderNumber)}`);
+        }
+        logger.info('Bank transfer order placed', { orderNumber: snapshot.orderNumber });
+        return;
+      }
+
       setPlacedOrder(orderSnapshot);
       clearForm();
       logger.info('Order placed successfully', { orderNumber: result.orderNumber });
     } else {
+      // Expired/invalid receipt token — return the customer to the payment step
+      // with receipt state cleared (shipping and other data stay intact)
+      if (result.receiptExpired) {
+        setReceipt(null);
+        setStep('payment');
+        toast.error('Your receipt upload expired — please upload it again');
+        logger.warn('Receipt token rejected at order placement — returned to payment step');
+        return;
+      }
+
       // Show error recovery modal for order failures
       const errorMessage = result.error || 'Order placement failed. Please try again.';
       setModalError(errorMessage);
@@ -207,6 +305,20 @@ export default function CheckoutClient() {
       logger.error('Order submission failed', { error: errorMessage });
     }
   };
+
+  // Show redirect screen for a just-placed bank-transfer order
+  if (bankTransferPlaced) {
+    return (
+      <div className="min-h-screen bg-ibd-cream flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-10 h-10 border-[3px] border-ibd-navy border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="font-jaldi text-sm text-gray-500">
+            Order {bankTransferPlaced.orderNumber} placed — taking you to your order status…
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   // Show success screen
   if (orderNumber) {
@@ -238,6 +350,33 @@ export default function CheckoutClient() {
       <CheckoutHeader step={step} />
 
       <div className="max-w-300 mx-auto px-6 py-10">
+        {/* Abandoned-checkout recovery banners (Spec 039 — Feature 8) */}
+        {resumeStatus === 'expired' && (
+          <ResumeExpiredBanner
+            message={
+              resumeMessage ??
+              'This checkout link has expired (links last 72 hours). Start a fresh checkout to continue.'
+            }
+            onStartFresh={clearResumeParam}
+          />
+        )}
+
+        {resumeStatus === 'empty' && (
+          <ResumeExpiredBanner
+            title="Nothing left to restore"
+            actionLabel="Back to Cart"
+            message={
+              resumeMessage ??
+              'All items in this saved checkout are no longer available. Add new items to your cart to continue.'
+            }
+            onStartFresh={() => router.replace('/cart')}
+          />
+        )}
+
+        {resumeStatus === 'ready' && (
+          <ResumeChangesBanner notices={resumeNotices} onDismiss={dismissNotices} />
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
           {/* Left: Steps */}
           <div>
@@ -304,7 +443,19 @@ export default function CheckoutClient() {
               {step === 'payment' && (
                 <PaymentStep
                   data={formData.payment}
+                  receipt={formData.receipt}
+                  total={total}
                   onChange={(method) => updateField('payment', 'method', method)}
+                  onAccountChange={(account) => updateField('payment', 'account', account)}
+                  onReceiptUpload={(token, meta) =>
+                    setReceipt({
+                      token,
+                      fileType: meta.fileType,
+                      fileName: '',
+                      uploadedAt: new Date().toISOString(),
+                    })
+                  }
+                  onReceiptRemove={() => setReceipt(null)}
                   onBack={() => setStep('shipping')}
                   onNext={handlePaymentNext}
                 />

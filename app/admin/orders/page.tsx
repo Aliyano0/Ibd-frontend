@@ -1,32 +1,107 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { getAllOrders, updateOrderStatus } from "@/app/actions/admin";
+import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus } from "@/app/actions/admin";
 import type { Order, OrderStatus } from "@/types/api";
+import { toast } from "sonner";
 
 export const dynamic = 'force-dynamic';
+
+// ─── Shared helpers (admin orders UI) ─────────────────────────────────
+
+/** Human-readable status labels */
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  PROCESSING: "Processing",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  PAYMENT_REJECTED: "Payment Rejected",
+};
+
+/** Status → badge classes */
+const STATUS_BADGE: Record<string, string> = {
+  PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+  CONFIRMED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  PROCESSING: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  SHIPPED: "bg-blue-50 text-blue-700 border-blue-200",
+  DELIVERED: "bg-green-50 text-green-700 border-green-200",
+  CANCELLED: "bg-red-50 text-red-600 border-red-200",
+  PAYMENT_REJECTED: "bg-red-50 text-red-600 border-red-200",
+};
+
+const PAYMENT_ACCOUNT_LABELS: Record<string, string> = {
+  bank: "Bank Account",
+  easypaisa: "Easypaisa",
+  jazzcash: "JazzCash",
+  nayapay: "Nayapay",
+};
+
+/**
+ * Guest orders have no linked user account — the customer is identified by the
+ * email/phone captured at checkout (spec 027/033/039). Badge marks them at a glance.
+ */
+function GuestBadge() {
+  return (
+    <span className="font-jaldi text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
+      GUEST
+    </span>
+  );
+}
+
+/** Compact relative time for card headers */
+function timeAgo(date: string): string {
+  const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(date).toLocaleDateString("en-US", { dateStyle: "medium" });
+}
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "amount-desc", label: "Amount: high → low" },
+  { value: "amount-asc", label: "Amount: low → high" },
+] as const;
+
+type SortValue = (typeof SORT_OPTIONS)[number]["value"];
+
+/** Statuses shown on the tracking timeline (linear flow) */
+const TIMELINE: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortValue>("newest");
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
   const [updating, setUpdating] = useState(false);
+  /** Shown next to the refresh button so the admin can trust the list */
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  useEffect(() => {
-    async function fetchOrders() {
-      setLoading(true);
+  const fetchOrders = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoading(true);
       setError("");
       try {
-        const response = await getAllOrders(statusFilter === "all" ? undefined : statusFilter as any);
+        const response = await getAllOrders(
+          statusFilter === "all" ? undefined : (statusFilter as any)
+        );
         if (response.success && response.data) {
           setOrders(response.data.orders);
+          setLastUpdated(new Date());
         } else {
           setError(response.message || "Failed to load orders");
           setOrders([]);
@@ -38,24 +113,59 @@ export default function AdminOrdersPage() {
       } finally {
         setLoading(false);
       }
-    }
-    fetchOrders();
-  }, [statusFilter]);
+    },
+    [statusFilter]
+  );
 
-  const statuses = ["all", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+  useEffect(() => {
+    void fetchOrders();
+  }, [fetchOrders]);
 
-  // Filter orders by search query (Order ID or Customer Name)
+  /**
+   * Status changes made in the payment-verification dashboard (or by another
+   * admin) must reach this list without a manual reload — refetch when the
+   * tab is focused again or brought back to the foreground.
+   */
+  useEffect(() => {
+    const refetchIfStale = () => {
+      if (document.visibilityState === "visible") void fetchOrders({ silent: true });
+    };
+    window.addEventListener("focus", refetchIfStale);
+    document.addEventListener("visibilitychange", refetchIfStale);
+    return () => {
+      window.removeEventListener("focus", refetchIfStale);
+      document.removeEventListener("visibilitychange", refetchIfStale);
+    };
+  }, [fetchOrders]);
+
+  const statuses = ["all", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "PAYMENT_REJECTED"];
+
+  // Filter orders by search query (Order number, ID, customer name, or email)
   const filteredOrders = useMemo(() => {
-    if (!searchQuery.trim()) return orders;
+    let result = orders;
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter((order) => {
+        const matchesId = order.id.toLowerCase().includes(query);
+        const matchesNumber = order.orderNumber?.toLowerCase().includes(query);
+        const matchesName = order.user?.fullName?.toLowerCase().includes(query);
+        const matchesEmail = order.user?.email?.toLowerCase().includes(query);
+        return matchesId || matchesNumber || matchesName || matchesEmail;
+      });
+    }
 
-    const query = searchQuery.toLowerCase();
-    return orders.filter((order) => {
-      const matchesId = order.id.toLowerCase().includes(query);
-      const matchesName = order.user?.fullName?.toLowerCase().includes(query);
-      const matchesEmail = order.user?.email?.toLowerCase().includes(query);
-      return matchesId || matchesName || matchesEmail;
-    });
-  }, [orders, searchQuery]);
+    const num = (v: string | number | undefined) => Number(v ?? 0);
+    switch (sortBy) {
+      case "newest":
+        return [...result].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      case "oldest":
+        return [...result].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+      case "amount-desc":
+        return [...result].sort((a, b) => num(b.total) - num(a.total));
+      case "amount-asc":
+        return [...result].sort((a, b) => num(a.total) - num(b.total));
+    }
+  }, [orders, searchQuery, sortBy]);
 
   // Memoize status counts to avoid recalculating on every render
   const statusCounts = useMemo(() => {
@@ -66,6 +176,7 @@ export default function AdminOrdersPage() {
       SHIPPED: orders.filter((o) => o.status === "SHIPPED").length,
       DELIVERED: orders.filter((o) => o.status === "DELIVERED").length,
       CANCELLED: orders.filter((o) => o.status === "CANCELLED").length,
+      PAYMENT_REJECTED: orders.filter((o) => o.status === "PAYMENT_REJECTED").length,
     };
   }, [orders]);
 
@@ -82,29 +193,64 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
-        {/* Search Input */}
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by Order ID, Customer Name, or Email..."
-            className="w-full px-4 py-2.5 pl-10 font-jaldi text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
-          />
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
+        {/* Search + Sort row */}
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by order #, ID, customer name, or email..."
+              className="w-full px-4 py-2.5 pl-10 font-jaldi text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
+            />
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortValue)}
+            className="px-3 py-2.5 rounded-xl font-jaldi text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
+          >
+            {SORT_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => void fetchOrders()}
+            disabled={loading}
+            title={`Refresh${lastUpdated ? ` — last updated ${lastUpdated.toLocaleTimeString("en-US", { timeStyle: "short" })}` : ""}`}
+            aria-label="Refresh orders"
+            className="px-3 py-2.5 rounded-xl font-jaldi text-sm border border-gray-200 bg-white text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40 transition-all disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+          >
+            <svg
+              className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          )}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+              />
+            </svg>
+            Refresh
+          </button>
         </div>
 
         {/* Status Filters */}
@@ -120,10 +266,10 @@ export default function AdminOrdersPage() {
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
-              {status.charAt(0) + status.slice(1).toLowerCase()}
+              {status === "all" ? "All" : STATUS_LABELS[status] ?? status}
               {status !== "all" && (
                 <span className="ml-1.5 opacity-70">
-                  ({statusCounts[status as keyof typeof statusCounts]})
+                  ({statusCounts[status as keyof typeof statusCounts] ?? 0})
                 </span>
               )}
             </button>
@@ -163,40 +309,76 @@ export default function AdminOrdersPage() {
           {filteredOrders.map((order) => (
             <div key={order.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {/* Order Header */}
-              <div className="p-5">
+              <div className="p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   {/* Left: Order Info */}
-                  <div className="flex-1 space-y-2">
-                    <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-jaldi font-bold text-base text-ibd-dark">
-                        Order #{order.id.slice(0, 8)}
+                        #{order.orderNumber || order.id.slice(0, 8)}
                       </h3>
-                      <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
-                        order.status === "DELIVERED"
-                          ? "bg-green-50 text-green-700 border border-green-200"
-                          : order.status === "CANCELLED"
-                          ? "bg-red-50 text-red-600 border border-red-200"
-                          : order.status === "SHIPPED"
-                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                          : "bg-amber-50 text-amber-700 border border-amber-200"
+                      <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${
+                        STATUS_BADGE[order.status] ?? "bg-gray-50 text-gray-600 border-gray-200"
                       }`}>
-                        {order.status}
+                        {STATUS_LABELS[order.status] ?? order.status}
                       </span>
+                      {/* Payment method chip (COD vs Bank Transfer + account) */}
+                      {order.paymentMethod === "BANK_TRANSFER" ? (
+                        <span className="inline-flex items-center gap-1 font-jaldi text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                          </svg>
+                          Bank · {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "—"}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-jaldi text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                          COD
+                        </span>
+                      )}
+                      {/* Payment verification chip for bank-transfer orders */}
+                      {order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus && (
+                        <span
+                          className={`inline-block font-jaldi text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                            order.paymentStatus === "PAID"
+                              ? "text-green-700 bg-green-50 border-green-200"
+                              : order.paymentStatus === "FAILED"
+                              ? "text-red-600 bg-red-50 border-red-200"
+                              : "text-gray-600 bg-gray-50 border-gray-200"
+                          }`}
+                        >
+                          {order.paymentStatus === "PAID"
+                            ? "Verified"
+                            : order.paymentStatus === "FAILED"
+                            ? "Rejected"
+                            : "Unverified"}
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-sm">
-                      <div>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-sm min-w-0">
+                      <div className="min-w-0 truncate">
                         <span className="font-jaldi text-gray-500">Customer: </span>
-                        <span className="font-jaldi font-bold text-ibd-dark">{order.user?.fullName}</span>
+                        <span className="font-jaldi font-bold text-ibd-dark">
+                          {order.user?.fullName ?? order.shippingAddress?.fullName ?? "—"}
+                        </span>
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
-                      <div>
+                      <div className="min-w-0 truncate">
+                        <span className="font-jaldi text-gray-400">
+                          {order.user?.email ??
+                            order.guestEmail ??
+                            "Guest order — no email on file"}
+                        </span>
+                      </div>
+                      <div className="hidden sm:block text-gray-300">•</div>
+                      <div className="shrink-0">
                         <span className="font-jaldi text-gray-500">{order.items.length} items</span>
-                      </div>
-                      <div className="hidden sm:block text-gray-300">•</div>
-                      <div>
-                        <span className="font-jaldi text-gray-500">
-                          {new Date(order.createdAt).toLocaleDateString()}
+                        <span className="font-jaldi text-gray-300"> · </span>
+                        <span
+                          className="font-jaldi text-gray-400"
+                          title={new Date(order.createdAt).toLocaleString()}
+                        >
+                          {timeAgo(order.createdAt)}
                         </span>
                       </div>
                     </div>
@@ -206,7 +388,9 @@ export default function AdminOrdersPage() {
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <p className="font-jaldi text-xs text-gray-500">Total</p>
-                      <p className="font-jacquesShadow text-xl text-ibd-navy">Rs. {order.total}</p>
+                      <p className="font-jacquesShadow text-xl text-ibd-navy">
+                        Rs. {Number(order.total).toLocaleString()}
+                      </p>
                     </div>
                     <button
                       onClick={() => {
@@ -286,12 +470,44 @@ export default function AdminOrdersPage() {
                                 setOrders(orders.map(o =>
                                   o.id === order.id ? { ...o, status: newStatus } : o
                                 ));
+                                toast.success(`Status updated to ${STATUS_LABELS[newStatus] ?? newStatus}`);
+                              } else {
+                                toast.error(response.message || "Could not update the status");
                               }
                             } catch (error) {
                               console.error('Failed to update order status:', error);
+                              toast.error("Could not update the status");
                             } finally {
                               setUpdating(false);
                             }
+                          }}
+                          onSaveNote={async (value) => {
+                            setUpdating(true);
+                            try {
+                              // The status endpoint persists `notes` → Order.adminNotes
+                              const response = await updateOrderStatus(
+                                order.id,
+                                order.status,
+                                value
+                              );
+                              if (response.success) {
+                                setOrders(orders.map(o =>
+                                  o.id === order.id ? { ...o, adminNotes: value } : o
+                                ));
+                                return { success: true };
+                              }
+                              return { success: false, message: response.message };
+                            } catch (error) {
+                              console.error('Failed to save admin note:', error);
+                              return { success: false, message: "Could not save the note" };
+                            } finally {
+                              setUpdating(false);
+                            }
+                          }}
+                          onPaymentStatusUpdate={(paymentStatus) => {
+                            setOrders(orders.map(o =>
+                              o.id === order.id ? { ...o, paymentStatus } : o
+                            ));
                           }}
                         />
                       ) : (
@@ -303,9 +519,96 @@ export default function AdminOrdersPage() {
                           transition={{ duration: 0.2 }}
                           className="p-6 bg-white"
                         >
-                          <p className="font-jaldi text-sm text-gray-500">
-                            Order tracking information will be displayed here.
-                          </p>
+                          {/* Status timeline (linear flow; terminal states shown separately) */}
+                          {order.status === "CANCELLED" || order.status === "PAYMENT_REJECTED" ? (
+                            <div className="p-4 bg-red-50 border border-red-100 rounded-xl">
+                              <p className="font-jaldi font-bold text-sm text-red-700">
+                                {order.status === "CANCELLED"
+                                  ? "Order Cancelled"
+                                  : "Payment Rejected"}
+                              </p>
+                              <p className="font-jaldi text-xs text-red-600 mt-0.5">
+                                {order.cancelReason ??
+                                  order.payment?.rejectedReason ??
+                                  "No reason recorded."}
+                              </p>
+                            </div>
+                          ) : (
+                            <ol className="relative space-y-0">
+                              {TIMELINE.map((status, index) => {
+                                const currentIndex = TIMELINE.indexOf(order.status as OrderStatus);
+                                const done = currentIndex >= index;
+                                const current = currentIndex === index;
+                                const isLast = index === TIMELINE.length - 1;
+                                return (
+                                  <li key={status} className="flex gap-4">
+                                    {/* Rail */}
+                                    <div className="flex flex-col items-center">
+                                      <span
+                                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                          done
+                                            ? "bg-ibd-navy border-ibd-navy"
+                                            : "bg-white border-gray-300"
+                                        }`}
+                                      >
+                                        {done && (
+                                          <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                          </svg>
+                                        )}
+                                      </span>
+                                      {!isLast && (
+                                        <span
+                                          className={`w-0.5 flex-1 min-h-8 ${
+                                            currentIndex > index ? "bg-ibd-navy" : "bg-gray-200"
+                                          }`}
+                                        />
+                                      )}
+                                    </div>
+                                    {/* Label */}
+                                    <div className={isLast ? "pb-0" : "pb-5"}>
+                                      <p
+                                        className={`font-jaldi font-bold text-sm ${
+                                          current
+                                            ? "text-ibd-navy"
+                                            : done
+                                            ? "text-ibd-dark"
+                                            : "text-gray-400"
+                                        }`}
+                                      >
+                                        {STATUS_LABELS[status]}
+                                        {current && (
+                                          <span className="ml-2 font-normal text-xs text-gray-400">
+                                            (current)
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                  </li>
+                                );
+                              })}
+                            </ol>
+                          )}
+
+                          {/* Tracking meta */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                            <div className="bg-gray-50 rounded-xl p-3">
+                              <p className="font-jaldi text-xs text-gray-400">Estimated Delivery</p>
+                              <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                                {order.estimatedDelivery
+                                  ? new Date(order.estimatedDelivery).toLocaleDateString("en-US", {
+                                      dateStyle: "medium",
+                                    })
+                                  : "—"}
+                              </p>
+                            </div>
+                            <div className="bg-gray-50 rounded-xl p-3">
+                              <p className="font-jaldi text-xs text-gray-400">Tracking Number</p>
+                              <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                                {order.trackingNumber || "—"}
+                              </p>
+                            </div>
+                          </div>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -332,10 +635,16 @@ function AdminOrderDetailsTab({
   order,
   updating,
   onStatusUpdate,
+  onSaveNote,
+  onPaymentStatusUpdate,
 }: {
   order: Order;
   updating: boolean;
   onStatusUpdate: (status: OrderStatus) => Promise<void>;
+  /** Persists an admin note onto the order (backend `adminNotes` field) */
+  onSaveNote: (note: string) => Promise<{ success: boolean; message?: string }>;
+  /** Mirrors a manual payment-status change locally after a successful save */
+  onPaymentStatusUpdate: (paymentStatus: 'PAID' | 'REFUNDED') => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(order.status);
@@ -355,12 +664,38 @@ function AdminOrderDetailsTab({
     }
   };
 
-  const handleAddNote = () => {
-    // TODO: Implement note saving to backend
-    console.log("Note added:", note);
-    setNote("");
-    setShowNoteInput(false);
-    alert("Note saved successfully!");
+  const handleAddNote = async () => {
+    const trimmed = note.trim();
+    if (!trimmed) return;
+
+    const response = await onSaveNote(trimmed);
+    if (response.success) {
+      toast.success("Note saved to this order");
+      setNote("");
+      setShowNoteInput(false);
+    } else {
+      toast.error(response.message || "Could not save the note");
+    }
+  };
+
+  const handleMarkPaymentCollected = async () => {
+    if (order.paymentStatus === "PAID") {
+      toast.info("Payment is already marked as collected");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Mark the payment for order ${order.orderNumber ?? order.id} as collected?`
+    );
+    if (!confirmed) return;
+
+    const response = await updateOrderPaymentStatus(order.id, "PAID");
+    if (response.success) {
+      toast.success("Payment marked as collected");
+      onPaymentStatusUpdate("PAID");
+    } else {
+      toast.error(response.message || "Could not update the payment status");
+    }
   };
 
   const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
@@ -407,31 +742,38 @@ function AdminOrderDetailsTab({
           Customer Information
         </h4>
         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-3">
             <span className="font-jaldi text-sm text-gray-500">Name:</span>
-            <span className="font-jaldi font-bold text-sm text-ibd-dark">
-              {order.user?.fullName || "N/A"}
+            <span className="font-jaldi font-bold text-sm text-ibd-dark flex items-center gap-2">
+              {order.user?.fullName || order.shippingAddress?.fullName || "N/A"}
+              {!order.user && <GuestBadge />}
             </span>
           </div>
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-3">
             <span className="font-jaldi text-sm text-gray-500">Email:</span>
             <a
-              href={`mailto:${order.user?.email}`}
-              className="font-jaldi text-sm text-ibd-navy hover:underline"
+              href={`mailto:${order.user?.email || order.guestEmail || ""}`}
+              className="font-jaldi text-sm text-ibd-navy hover:underline truncate"
             >
-              {order.user?.email || "N/A"}
+              {order.user?.email || order.guestEmail || "N/A"}
             </a>
           </div>
-          {order.shippingAddress?.phoneNumber && (
-            <div className="flex justify-between items-center">
+          {(order.shippingAddress?.phoneNumber || order.guestPhone) && (
+            <div className="flex justify-between items-center gap-3">
               <span className="font-jaldi text-sm text-gray-500">Phone:</span>
               <a
-                href={`tel:${order.shippingAddress.phoneNumber}`}
+                href={`tel:${order.shippingAddress?.phoneNumber || order.guestPhone}`}
                 className="font-jaldi text-sm text-ibd-navy hover:underline"
               >
-                {order.shippingAddress.phoneNumber}
+                {order.shippingAddress?.phoneNumber || order.guestPhone}
               </a>
             </div>
+          )}
+          {!order.user && (
+            <p className="font-jaldi text-[11px] text-gray-400 pt-1 border-t border-gray-200">
+              Guest order — no account. Contact the customer by email or phone for any
+              follow-up.
+            </p>
           )}
         </div>
       </div>
@@ -507,15 +849,25 @@ function AdminOrderDetailsTab({
         <div className="space-y-2">
           <div className="flex justify-between font-jaldi text-sm">
             <span className="text-gray-500">Subtotal:</span>
-            <span className="text-ibd-dark">Rs. {subtotal}</span>
+            <span className="text-ibd-dark">
+              Rs. {Number(order.subtotal ?? subtotal).toLocaleString()}
+            </span>
           </div>
           <div className="flex justify-between font-jaldi text-sm">
             <span className="text-gray-500">Shipping Fee:</span>
-            <span className="text-green-600 font-bold">FREE</span>
+            <span className="text-ibd-dark">
+              {Number(order.shippingCost ?? 0) === 0 ? (
+                <span className="text-green-600 font-bold">FREE</span>
+              ) : (
+                `Rs. ${Number(order.shippingCost).toLocaleString()}`
+              )}
+            </span>
           </div>
           <div className="flex justify-between font-jaldi text-base pt-2 border-t border-gray-200">
             <span className="font-bold text-gray-700">Total:</span>
-            <span className="font-jacquesShadow text-xl text-ibd-navy">Rs. {order.total}</span>
+            <span className="font-jacquesShadow text-xl text-ibd-navy">
+              Rs. {Number(order.total).toLocaleString()}
+            </span>
           </div>
         </div>
       </div>
@@ -542,20 +894,55 @@ function AdminOrderDetailsTab({
         </div>
       </div>
 
-      {/* Payment Method - COD */}
-      <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
-        <div className="flex items-start gap-3">
-          <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
-            <p className="font-jaldi text-xs text-amber-700 mt-0.5">
-              Payment will be collected upon delivery
-            </p>
+      {/* Payment Method — rendered per actual method (COD / Bank Transfer) */}
+      {order.paymentMethod === "BANK_TRANSFER" ? (
+        <div className="p-4 bg-ibd-navy/5 border border-ibd-navy/20 rounded-xl">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <svg className="w-5 h-5 text-ibd-navy shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+              </svg>
+              <div className="min-w-0">
+                <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                  Bank Transfer — {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "Unknown account"}
+                </p>
+                <p className="font-jaldi text-xs text-gray-600 mt-0.5">
+                  Payment {order.paymentStatus === "PAID" ? "verified" : order.paymentStatus === "FAILED" ? "rejected" : "awaiting verification"}
+                  {order.payment?.paidAt && ` on ${new Date(order.payment.paidAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
+                </p>
+                {order.payment?.rejectedReason && (
+                  <p className="font-jaldi text-xs text-red-600 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
+                    <span className="font-bold">Rejection reason: </span>
+                    {order.payment.rejectedReason}
+                  </p>
+                )}
+              </div>
+            </div>
+            {order.paymentStatus !== "PAID" && (
+              <Link
+                href="/admin/payment-verification"
+                className="shrink-0 px-3 py-2 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-dark transition-colors whitespace-nowrap"
+              >
+                Verify Payment
+              </Link>
+            )}
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
+              <p className="font-jaldi text-xs text-amber-700 mt-0.5">
+                Payment will be collected upon delivery
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Admin Actions */}
       <div className="space-y-4 pt-4 border-t border-gray-200">
@@ -602,15 +989,30 @@ function AdminOrderDetailsTab({
         {/* Add Note */}
         <div>
           {!showNoteInput ? (
-            <button
-              onClick={() => setShowNoteInput(true)}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl font-jaldi font-bold text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Add Note
-            </button>
+            <div className="space-y-2">
+              {order.adminNotes && (
+                <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl">
+                  <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-amber-700 mb-1">
+                    Admin Note
+                  </p>
+                  <p className="font-jaldi text-sm text-ibd-dark whitespace-pre-wrap">
+                    {order.adminNotes}
+                  </p>
+                </div>
+              )}
+              <button
+                onClick={() => {
+                  setNote(order.adminNotes ?? "");
+                  setShowNoteInput(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl font-jaldi font-bold text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                {order.adminNotes ? "Edit Note" : "Add Note"}
+              </button>
+            </div>
           ) : (
             <div className="space-y-2">
               <textarea
@@ -642,15 +1044,19 @@ function AdminOrderDetailsTab({
           )}
         </div>
 
-        {/* Mark as Paid (for COD) */}
-        <button
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-green-50 border border-green-200 rounded-xl font-jaldi font-bold text-sm text-green-700 hover:bg-green-100 transition-colors"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Mark Payment Collected
-        </button>
+        {/* Mark as Paid (COD orders only — bank transfers verify via the dashboard) */}
+        {order.paymentMethod === "COD" && (
+          <button
+            onClick={handleMarkPaymentCollected}
+            disabled={updating || order.paymentStatus === "PAID"}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-green-50 border border-green-200 rounded-xl font-jaldi font-bold text-sm text-green-700 hover:bg-green-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {order.paymentStatus === "PAID" ? "Payment Collected" : "Mark Payment Collected"}
+          </button>
+        )}
       </div>
     </motion.div>
   );

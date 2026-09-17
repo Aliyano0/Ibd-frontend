@@ -1,15 +1,30 @@
 /**
- * Payment method selection step
+ * Payment method selection step (Spec 039 — Feature 1)
+ *
+ * COD + Bank Transfer (bank account + Easypaisa/JazzCash/Nayapay wallets).
+ * Account details come from the public bank-details endpoint — never hardcoded.
+ * "Continue to Review" is gated until a valid receipt token exists for
+ * Bank Transfer (receipt upload is mandatory before order placement).
  */
 
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import type { PaymentFormData } from '../types';
+import { getPaymentAccounts } from '@/app/actions/payment';
+import type { PaymentAccount, PaymentAccountsResponse } from '@/types/api';
+import { ReceiptUpload } from './ReceiptUpload';
+import type { PaymentFormData, ReceiptState } from '../types';
 
 interface PaymentStepProps {
   data: PaymentFormData;
+  receipt: ReceiptState | null;
+  /** Exact amount the customer must transfer (order total) */
+  total: number;
   onChange: (method: 'cod' | 'bank_transfer') => void;
+  onAccountChange: (account: PaymentAccount) => void;
+  onReceiptUpload: (token: string, meta: { fileType: string }) => void;
+  onReceiptRemove: () => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -22,6 +37,24 @@ const fadeUp = {
 
 const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
 
+// Module-level cache — bank details are static; backend recommends 1h caching
+let bankDetailsCache: { data: PaymentAccountsResponse; fetchedAt: number } | null = null;
+const BANK_DETAILS_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+const ACCOUNT_OPTIONS: Array<{ value: PaymentAccount; label: string; description: string }> = [
+  { value: 'bank', label: 'Bank Account', description: 'Direct bank transfer' },
+  { value: 'easypaisa', label: 'Easypaisa', description: 'Mobile wallet transfer' },
+  { value: 'jazzcash', label: 'JazzCash', description: 'Mobile wallet transfer' },
+  { value: 'nayapay', label: 'Nayapay', description: 'Mobile wallet transfer' },
+];
+
+/** Mask an account number for display: keep the last 4 digits */
+const maskNumber = (value: string): string => {
+  const digits = value.replace(/\s+/g, '');
+  if (digits.length <= 4) return `••••${digits}`;
+  return `••••${digits.slice(-4)}`;
+};
+
 function StepIcon({ d }: { d: string }) {
   return (
     <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -30,7 +63,141 @@ function StepIcon({ d }: { d: string }) {
   );
 }
 
-export function PaymentStep({ data, onChange, onBack, onNext }: PaymentStepProps) {
+/** Copy-to-clipboard button with "Copied!" feedback */
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        // Fallback for older browsers / non-secure contexts
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable — no-op (user can select manually)
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        void handleCopy();
+      }}
+      aria-label={`Copy ${label}`}
+      className={`shrink-0 font-jaldi text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
+        copied
+          ? 'bg-green-100 text-green-700'
+          : 'bg-gray-100 text-gray-600 hover:bg-ibd-navy/10 hover:text-ibd-navy'
+      }`}
+    >
+      {copied ? 'Copied!' : 'Copy'}
+    </button>
+  );
+}
+
+export function PaymentStep({
+  data,
+  receipt,
+  total,
+  onChange,
+  onAccountChange,
+  onReceiptUpload,
+  onReceiptRemove,
+  onBack,
+  onNext,
+}: PaymentStepProps) {
+  const isBankTransfer = data.method === 'bank_transfer';
+
+  const [accounts, setAccounts] = useState<PaymentAccountsResponse | null>(
+    bankDetailsCache?.data ?? null
+  );
+  const [loadingAccounts, setLoadingAccounts] = useState(false);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [honeypot, setHoneypot] = useState('');
+
+  // Guards against double-fetching (StrictMode double-invoke, dep re-runs)
+  const fetchRequestedRef = useRef(false);
+
+  // Load account details from the public endpoint (cached 1h module-level).
+  // The ref guard ensures only ONE fetch ever fires (StrictMode double-invoke
+  // safe). There is deliberately NO `cancelled` flag: StrictMode's cleanup
+  // would orphan the only in-flight fetch and its response would be discarded,
+  // leaving the account list permanently empty. Applying the response even
+  // after cleanup is safe — React ignores state updates on unmounted components.
+  useEffect(() => {
+    if (!isBankTransfer) return;
+    if (accounts || fetchRequestedRef.current) return;
+
+    if (bankDetailsCache && Date.now() - bankDetailsCache.fetchedAt < BANK_DETAILS_TTL_MS) {
+      setAccounts(bankDetailsCache.data);
+      return;
+    }
+
+    fetchRequestedRef.current = true;
+    setLoadingAccounts(true);
+    setAccountsError(null);
+
+    getPaymentAccounts()
+      .then((response) => {
+        setLoadingAccounts(false);
+        if (response.success && response.data) {
+          setAccounts(response.data);
+          bankDetailsCache = { data: response.data, fetchedAt: Date.now() };
+        } else {
+          setAccountsError(response.message || 'Could not load payment accounts. Please try again.');
+        }
+      })
+      .catch(() => {
+        setLoadingAccounts(false);
+        setAccountsError('Network error. Please try again.');
+      });
+  }, [isBankTransfer, accounts]);
+
+  const retryFetchAccounts = () => {
+    bankDetailsCache = null;
+    fetchRequestedRef.current = false;
+    setAccounts(null);
+    setAccountsError(null);
+  };
+
+  /** Resolve the display number for the selected account */
+  const getAccountNumber = (account: PaymentAccount): string | null => {
+    if (!accounts) return null;
+    if (account === 'bank') return accounts.bank.accountNumber || null;
+    return accounts.wallets[account] || null;
+  };
+
+  /** Account cards to render — only accounts the backend has configured */
+  const configuredAccounts = accounts
+    ? ACCOUNT_OPTIONS.filter(
+        (option) =>
+          option.value === 'bank'
+            ? !!accounts.bank.accountNumber
+            : !!accounts.wallets[option.value]
+      )
+    : [];
+
+  const toggleReveal = (key: string) =>
+    setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  // Gate: bank transfer requires an account selection AND an uploaded receipt
+  const canContinue =
+    data.method === 'cod' || (!!data.account && !!getAccountNumber(data.account) && !!receipt?.token);
+
   return (
     <motion.div
       key="payment"
@@ -76,22 +243,34 @@ export function PaymentStep({ data, onChange, onBack, onNext }: PaymentStepProps
             </div>
           </label>
 
-          {/* Bank Transfer (Coming Soon) */}
+          {/* Bank Transfer — active (Spec 039) */}
           <label
-            className="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-100 opacity-60 cursor-not-allowed"
+            onClick={() => onChange('bank_transfer')}
+            className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+              isBankTransfer
+                ? 'border-ibd-navy bg-ibd-navy/5'
+                : 'border-gray-100 hover:border-gray-200'
+            }`}
           >
-            <div className="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0 mt-0.5">
-              {/* Empty radio button */}
+            <div
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+                isBankTransfer ? 'border-ibd-navy' : 'border-gray-300'
+              }`}
+            >
+              {isBankTransfer && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-jaldi font-bold text-sm text-gray-600">Bank Transfer</span>
-                <span className="font-jaldi text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                  Coming Soon
+                <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                  Bank Transfer (Bank / Mobile Wallet)
+                </span>
+                <span className="font-jaldi text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                  Available
                 </span>
               </div>
-              <p className="font-jaldi text-xs text-gray-400">
-                Direct bank transfer payment option will be available soon
+              <p className="font-jaldi text-xs text-gray-500">
+                Transfer to our bank account or a mobile wallet, upload the receipt, and we&apos;ll
+                verify your payment within 24 hours
               </p>
             </div>
           </label>
@@ -126,6 +305,251 @@ export function PaymentStep({ data, onChange, onBack, onNext }: PaymentStepProps
             </div>
           </motion.div>
         )}
+
+        {/* Bank Transfer panel — expands when selected */}
+        {isBankTransfer && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="overflow-hidden"
+          >
+            <div className="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Left: Account Selection + Details */}
+              <div>
+                <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+                  Select Account
+                </h3>
+
+                {loadingAccounts && !accounts && (
+                  <div className="space-y-2">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="h-14 bg-gray-100 rounded-xl animate-pulse" />
+                    ))}
+                  </div>
+                )}
+
+                {accountsError && (
+                  <div className="p-3 bg-red-50 border border-red-100 rounded-xl mb-3" role="alert">
+                    <p className="font-jaldi text-xs text-red-600">{accountsError}</p>
+                    <button
+                      type="button"
+                      onClick={retryFetchAccounts}
+                      className="font-jaldi text-xs font-bold text-ibd-navy underline mt-1"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                {accounts && configuredAccounts.length === 0 && (
+                  <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl mb-3" role="alert">
+                    <p className="font-jaldi text-xs text-amber-700">
+                      No payment accounts are configured yet. Please try again later or contact
+                      support.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={retryFetchAccounts}
+                      className="font-jaldi text-xs font-bold text-ibd-navy underline mt-1"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                {accounts && (
+                  <>
+                    <div className="space-y-2 mb-4">
+                      {configuredAccounts.map((option) => {
+                        const number = getAccountNumber(option.value);
+                        const selected = data.account === option.value;
+                        return (
+                          <label
+                            key={option.value}
+                            onClick={() => onAccountChange(option.value)}
+                            className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                              selected
+                                ? 'border-ibd-navy bg-ibd-navy/5'
+                                : 'border-gray-100 hover:border-gray-200'
+                            }`}
+                          >
+                            <div
+                              className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                                selected ? 'border-ibd-navy' : 'border-gray-300'
+                              }`}
+                            >
+                              {selected && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-jaldi font-bold text-sm text-ibd-dark">{option.label}</p>
+                              <p className="font-jaldi text-xs text-gray-400 truncate">
+                                {number
+                                  ? revealed[option.value]
+                                    ? number
+                                    : maskNumber(number)
+                                  : option.description}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {/* Selected Account Details */}
+                    {data.account && getAccountNumber(data.account) ? (
+                      <div className="p-4 bg-ibd-cream/50 rounded-xl border border-gray-100">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                            Account Details
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(data.account!)}
+                            className="font-jaldi text-xs font-bold text-ibd-navy hover:text-ibd-dark"
+                          >
+                            {revealed[data.account] ? 'Hide' : 'Reveal'}
+                          </button>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {data.account === 'bank' && (
+                            <>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-jaldi text-xs text-gray-400">Bank</p>
+                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    {accounts.bank.name}
+                                  </p>
+                                </div>
+                                <CopyButton value={accounts.bank.name} label="bank name" />
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-jaldi text-xs text-gray-400">Account Title</p>
+                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    {accounts.bank.title}
+                                  </p>
+                                </div>
+                                <CopyButton value={accounts.bank.title} label="account title" />
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-jaldi text-xs text-gray-400">Account Number</p>
+                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    {revealed[data.account]
+                                      ? accounts.bank.accountNumber
+                                      : maskNumber(accounts.bank.accountNumber)}
+                                  </p>
+                                </div>
+                                <CopyButton value={accounts.bank.accountNumber} label="account number" />
+                              </div>
+                              {accounts.bank.branch && (
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="font-jaldi text-xs text-gray-400">Branch</p>
+                                    <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                      {accounts.bank.branch}
+                                    </p>
+                                  </div>
+                                  <CopyButton value={accounts.bank.branch} label="branch" />
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {data.account !== 'bank' && (
+                            <>
+                              {/* Wallet holder title — same account holder as the bank account */}
+                              {accounts.bank.title && (
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="font-jaldi text-xs text-gray-400">Account Title</p>
+                                    <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                      {accounts.bank.title}
+                                    </p>
+                                  </div>
+                                  <CopyButton value={accounts.bank.title} label="account title" />
+                                </div>
+                              )}
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-jaldi text-xs text-gray-400">Wallet Number</p>
+                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    {revealed[data.account]
+                                      ? accounts.wallets[data.account]
+                                      : maskNumber(accounts.wallets[data.account] ?? '')}
+                                  </p>
+                                </div>
+                                <CopyButton
+                                  value={accounts.wallets[data.account] ?? ''}
+                                  label="wallet number"
+                                />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="font-jaldi text-xs text-gray-400">
+                        Select an account above to see the transfer details.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {/* Right: Amount + Receipt Upload */}
+              <div>
+                {/* Amount to transfer — the exact amount the customer must transfer */}
+                <div className="p-4 bg-ibd-navy rounded-xl text-white mb-4">
+                  <p className="font-jaldi text-xs uppercase tracking-widest text-white/60 mb-1">
+                    Amount to Transfer
+                  </p>
+                  <p className="font-jacquesShadow text-2xl md:text-3xl">Rs. {total.toLocaleString()}</p>
+                  <p className="font-jaldi text-xs text-white/60 mt-1">
+                    Transfer this exact amount to the selected account
+                  </p>
+                </div>
+
+                {/* Honeypot (Spec 039 — hidden field, included with submissions) */}
+                <input
+                  type="text"
+                  name="_honeypot"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="sr-only"
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+
+                {/* Receipt upload — gated until an account is selected so the
+                    customer always knows where to send the money first */}
+                {!data.account || !getAccountNumber(data.account) ? (
+                  <div className="p-6 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl text-center">
+                    <svg className="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M6.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                      Select an account first
+                    </p>
+                    <p className="font-jaldi text-xs text-gray-400 mt-1">
+                      Pick a bank account or mobile wallet on the left to see the
+                      transfer details. Once you&apos;ve made the transfer, upload
+                      your receipt here.
+                    </p>
+                  </div>
+                ) : (
+                  <ReceiptUpload
+                    receiptToken={receipt?.token ?? null}
+                    onUploadSuccess={onReceiptUpload}
+                    onRemove={onReceiptRemove}
+                    uploading={false}
+                  />
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
       </div>
 
       {/* Navigation Buttons */}
@@ -144,7 +568,12 @@ export function PaymentStep({ data, onChange, onBack, onNext }: PaymentStepProps
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onNext}
-          className="px-8 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all flex items-center gap-2"
+          disabled={!canContinue}
+          className={`px-8 py-3 font-jaldi font-bold text-sm rounded-xl transition-all flex items-center gap-2 ${
+            canContinue
+              ? 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
+              : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+          }`}
         >
           Review Order
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -152,6 +581,13 @@ export function PaymentStep({ data, onChange, onBack, onNext }: PaymentStepProps
           </svg>
         </motion.button>
       </div>
+
+      {/* Gate hint — bank transfer requires an uploaded receipt */}
+      {isBankTransfer && !canContinue && (
+        <p className="font-jaldi text-xs text-gray-400 text-center -mt-2">
+          Upload your transfer receipt above to continue to review.
+        </p>
+      )}
     </motion.div>
   );
 }

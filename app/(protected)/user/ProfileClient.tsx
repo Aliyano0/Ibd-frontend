@@ -1,18 +1,35 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import { useLogout } from "@/hooks/useLogout";
 import { getOrders } from "@/app/actions/orders";
+import { getReceiptThumbnail } from "@/app/actions/payment";
+import { toast } from "sonner";
+import { ReceiptReUploadModal } from "./ReceiptReUploadModal";
 import type { Order } from "@/types/api";
 
 // ── Tab type ───────────────────────────────────────────────────
 type Tab = "profile" | "orders" | "wishlist" | "settings";
+
+/**
+ * Each section has its own route so the URL always reflects what is on screen
+ * (deep-linkable, refresh-safe, back/forward works). `/user/orders` is also the
+ * target of the backend's pending/approved/rejected payment emails for
+ * registered users (spec 023/039) — it must exist as a real route.
+ */
+const TAB_PATHS: Record<Tab, string> = {
+  profile:  "/user",
+  orders:   "/user/orders",
+  wishlist: "/user/wishlist",
+  settings: "/user/settings",
+};
 
 const USER_TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "profile",  label: "Profile",   icon: "M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" },
@@ -37,6 +54,29 @@ const STATUS_LABELS: Record<string, string> = {
   DELIVERED:  "Delivered",
   CANCELLED:  "Cancelled",
   REFUNDED:   "Refunded",
+  PAYMENT_REJECTED: "Payment Rejected",
+};
+
+/**
+ * Status badge for an order (Spec 039 — Feature 6).
+ * Bank-transfer PENDING orders show the orange "Payment Verification Pending"
+ * badge; rejected payments show the red "Payment Rejected" badge.
+ */
+const getStatusBadge = (order: Order): { label: string; cls: string } => {
+  if (order.status === "PENDING" && order.paymentMethod === "BANK_TRANSFER") {
+    return {
+      label: "Payment Verification Pending",
+      cls: "bg-orange-50 text-orange-700 border-orange-200",
+    };
+  }
+  if (order.status === "PAYMENT_REJECTED") {
+    return {
+      label: "Payment Rejected",
+      cls: "bg-red-50 text-red-700 border-red-200",
+    };
+  }
+  const label = STATUS_LABELS[order.status] ?? order.status;
+  return { label, cls: STATUS_STYLES[label] || "bg-gray-50 text-gray-700 border-gray-200" };
 };
 
 const fadeUp = {
@@ -50,9 +90,22 @@ const labelCls = "block font-jaldi font-bold text-xs uppercase tracking-widest t
 
 // ─────────────────────────────────────────────────────────────
 export default function ProfileClient() {
-  const [activeTab, setActiveTab] = useState<Tab>("profile");
+  const pathname = usePathname();
+
+  // The URL is the single source of truth for which section is shown, so
+  // refreshing or following a deep link (e.g. a payment email → /user/orders)
+  // lands on the right section instead of always resetting to the profile tab.
+  const activeTab: Tab = useMemo(() => {
+    if (pathname?.startsWith(TAB_PATHS.orders)) return "orders";
+    if (pathname?.startsWith(TAB_PATHS.wishlist)) return "wishlist";
+    if (pathname?.startsWith(TAB_PATHS.settings)) return "settings";
+    return "profile";
+  }, [pathname]);
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  // Bumped by the Orders tab after a receipt re-upload to refetch statuses
+  const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
   const { profile, inventory } = useUserStore();
   const { wishlist } = useCartStore();
 
@@ -71,7 +124,7 @@ export default function ProfileClient() {
       }
     }
     fetchOrders();
-  }, []);
+  }, [ordersRefreshKey]);
 
   // Show loading state if profile is not loaded yet
   if (!profile) {
@@ -93,7 +146,19 @@ export default function ProfileClient() {
           <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-white">Profile</span>
+            {activeTab === "profile" ? (
+              <span className="text-white">Profile</span>
+            ) : (
+              <>
+                <Link href={TAB_PATHS.profile} className="hover:text-white transition-colors">
+                  Profile
+                </Link>
+                <span>/</span>
+                <span className="text-white">
+                  {USER_TABS.find((t) => t.id === activeTab)?.label}
+                </span>
+              </>
+            )}
           </nav>
           <div className="flex items-center gap-4">
             <div className="relative w-14 h-14 rounded-full overflow-hidden ring-2 ring-white/30 shrink-0">
@@ -119,9 +184,10 @@ export default function ProfileClient() {
           <aside className="w-full lg:w-56 shrink-0">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {USER_TABS.map((tab) => (
-                <button
+                <Link
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  href={TAB_PATHS[tab.id]}
+                  aria-current={activeTab === tab.id ? "page" : undefined}
                   className={`w-full flex items-center gap-3 px-5 py-3.5 font-jaldi text-sm font-bold transition-all duration-200 border-b border-gray-50 last:border-0 ${
                     activeTab === tab.id
                       ? "bg-ibd-navy text-white"
@@ -142,7 +208,7 @@ export default function ProfileClient() {
                       {orders.length}
                     </span>
                   )}
-                </button>
+                </Link>
               ))}
             </div>
           </aside>
@@ -152,7 +218,7 @@ export default function ProfileClient() {
             <AnimatePresence mode="wait">
               <motion.div key={activeTab} variants={fadeUp} initial="hidden" animate="visible" exit="hidden">
                 {activeTab === "profile"  && <ProfileTab profile={profile} orders={orders} />}
-                {activeTab === "orders"   && <OrdersTab orders={orders} ordersLoading={ordersLoading} />}
+                {activeTab === "orders"   && <OrdersTab orders={orders} ordersLoading={ordersLoading} onRefreshOrders={() => setOrdersRefreshKey((k) => k + 1)} />}
                 {activeTab === "wishlist" && <WishlistTab />}
                 {activeTab === "settings" && <SettingsTab profile={profile} />}
               </motion.div>
@@ -215,7 +281,17 @@ function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[]
       {/* Recent orders preview */}
       {orders.length > 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">Recent Orders</h3>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark">
+              Recent Orders
+            </h3>
+            <Link
+              href={TAB_PATHS.orders}
+              className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+            >
+              View All Orders →
+            </Link>
+          </div>
           <div className="space-y-3">
             {orders.slice(0, 2).map((order) => (
               <div key={order.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
@@ -223,8 +299,8 @@ function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[]
                   <p className="font-jaldi font-bold text-sm text-ibd-dark">{order.orderNumber}</p>
                   <p className="font-jaldi text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()} · Rs. {order.total}</p>
                 </div>
-                <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${STATUS_STYLES[STATUS_LABELS[order.status]] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
-                  {STATUS_LABELS[order.status]}
+                <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
+                  {getStatusBadge(order).label}
                 </span>
               </div>
             ))}
@@ -236,9 +312,11 @@ function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[]
 }
 
 // ─── Orders Tab ───────────────────────────────────────────────
-function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: boolean }) {
+function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]; ordersLoading: boolean; onRefreshOrders?: () => void }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
+  // Receipt re-upload modal (Spec 039 — PAYMENT_REJECTED recovery)
+  const [reUploadOrderId, setReUploadOrderId] = useState<string | null>(null);
 
   if (ordersLoading) {
     return (
@@ -280,8 +358,8 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
                 <p className="font-jaldi text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${STATUS_STYLES[STATUS_LABELS[order.status]] || 'bg-gray-50 text-gray-700 border-gray-200'}`}>
-                  {STATUS_LABELS[order.status] ?? order.status}
+                <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
+                  {getStatusBadge(order).label}
                 </span>
                 <button
                   onClick={() => {
@@ -330,6 +408,38 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
                 transition={{ duration: 0.28, ease: "easeInOut" as const }}
                 className="overflow-hidden border-t border-gray-100"
               >
+                {/* Rejected payment — recovery actions (Spec 039) */}
+                {order.status === "PAYMENT_REJECTED" && (
+                  <div className="px-5 py-4 bg-red-50/60 border-b border-red-100">
+                    <div className="flex items-start gap-2.5 mb-3">
+                      <svg className="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                      </svg>
+                      <div>
+                        <p className="font-jaldi font-bold text-sm text-red-800">Payment Rejected</p>
+                        <p className="font-jaldi text-xs text-red-700 mt-0.5">
+                          {order.payment?.rejectedReason ??
+                            "Your payment receipt could not be verified. Please upload a new receipt and our team will verify it again."}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <button
+                        onClick={() => setReUploadOrderId(order.id)}
+                        className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                      >
+                        Upload New Receipt
+                      </button>
+                      <a
+                        href="mailto:support@ibd.com?subject=Payment%20Rejection%20Help"
+                        className="flex-1 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 font-jaldi font-bold text-xs rounded-xl hover:bg-gray-50 transition-all text-center"
+                      >
+                        Contact Support
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 {/* Tabs */}
                 <div className="flex border-b border-gray-100 bg-gray-50/50">
                   <button
@@ -375,6 +485,17 @@ function OrdersTab({ orders, ordersLoading }: { orders: Order[]; ordersLoading: 
           </AnimatePresence>
         </div>
       ))}
+
+      {/* Receipt re-upload modal (Spec 039 — PAYMENT_REJECTED recovery) */}
+      <ReceiptReUploadModal
+        orderId={reUploadOrderId ?? ""}
+        open={!!reUploadOrderId}
+        onClose={() => setReUploadOrderId(null)}
+        onSuccess={() => {
+          toast.success("Receipt uploaded — your order is back in the verification queue");
+          onRefreshOrders?.();
+        }}
+      />
     </div>
   );
 }
@@ -630,15 +751,19 @@ function OrderDetailsTab({ order }: { order: Order }) {
       {/* Payment Method */}
       <div>
         <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Payment Method</h4>
-        <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-          <svg className="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-          </svg>
-          <div>
-            <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
-            <p className="font-jaldi text-xs text-amber-700 mt-0.5">Payment will be collected upon delivery</p>
+        {order.paymentMethod === "BANK_TRANSFER" ? (
+          <BankTransferPaymentSection order={order} />
+        ) : (
+          <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+            <svg className="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+            </svg>
+            <div>
+              <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
+              <p className="font-jaldi text-xs text-amber-700 mt-0.5">Payment will be collected upon delivery</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Order Notes */}
@@ -736,6 +861,127 @@ const STAGE_ICONS: Record<TrackingStage, string> = {
   DELIVERED:  "M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
 };
  
+/**
+ * Bank-transfer payment section (Spec 039 — Feature 6).
+ * Account used · verification status · rejection reason (if any) ·
+ * receipt thumbnail. The thumbnail is fetched through the authenticated
+ * GET /api/orders/:orderId/receipt/thumbnail route — the backend checks
+ * ownership and returns a short-TTL signed URL that is never cached
+ * client-side. COD orders keep the existing COD block untouched.
+ */
+const ACCOUNT_LABELS: Record<string, string> = {
+  bank: "Bank Account",
+  easypaisa: "Easypaisa",
+  jazzcash: "JazzCash",
+  nayapay: "Nayapay",
+};
+
+function BankTransferPaymentSection({ order }: { order: Order }) {
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [resourceType, setResourceType] = useState<"image" | "raw">("image");
+  const [accountUsed, setAccountUsed] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(true);
+  const [receiptAvailable, setReceiptAvailable] = useState(false);
+
+  // Fetch a fresh short-TTL signed URL every time (never cache client-side)
+  useEffect(() => {
+    let cancelled = false;
+    setReceiptLoading(true);
+    setReceiptAvailable(false);
+
+    getReceiptThumbnail(order.id).then((response) => {
+      if (cancelled) return;
+      setReceiptLoading(false);
+      if (response.success && response.data) {
+        setReceiptUrl(response.data.receiptUrl);
+        setResourceType(response.data.resourceType);
+        setAccountUsed(response.data.accountUsed);
+        setReceiptAvailable(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [order.id]);
+
+  // Verification status derived from the order status
+  const verification =
+    order.status === "PENDING"
+      ? { label: "Verification Pending", cls: "bg-orange-50 text-orange-700 border-orange-200" }
+      : order.status === "PAYMENT_REJECTED"
+      ? { label: "Payment Rejected", cls: "bg-red-50 text-red-700 border-red-200" }
+      : { label: "Payment Verified", cls: "bg-green-50 text-green-700 border-green-200" };
+
+  // Rejection reason (if any) — present when the backend includes Payment data
+  const rejectedReason = (
+    order as Order & { payment?: { rejectedReason?: string } }
+  ).payment?.rejectedReason;
+
+  return (
+    <div className="p-4 bg-blue-50/60 border border-blue-100 rounded-xl">
+      <div className="flex items-center gap-3 mb-3">
+        <svg className="w-5 h-5 text-ibd-navy shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+        </svg>
+        <div className="flex-1">
+          <p className="font-jaldi font-bold text-sm text-ibd-dark">Bank Transfer</p>
+          <p className="font-jaldi text-xs text-gray-500 mt-0.5">
+            via {ACCOUNT_LABELS[accountUsed ?? ""] ?? "Bank / Mobile Wallet"}
+          </p>
+        </div>
+        <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border shrink-0 ${verification.cls}`}>
+          {verification.label}
+        </span>
+      </div>
+
+      {/* Rejection reason (if any) */}
+      {order.status === "PAYMENT_REJECTED" && rejectedReason && (
+        <p className="font-jaldi text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-3">
+          Reason: {rejectedReason}
+        </p>
+      )}
+
+      {/* Receipt thumbnail — customers see only their own receipt */}
+      {receiptLoading && (
+        <div className="flex items-center gap-2 font-jaldi text-xs text-gray-400">
+          <div className="w-3.5 h-3.5 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
+          Loading receipt…
+        </div>
+      )}
+      {!receiptLoading && receiptAvailable && receiptUrl && (
+        resourceType === "image" ? (
+          <div className="mt-1">
+            <p className="font-jaldi text-xs uppercase tracking-widest text-gray-400 mb-1.5">Receipt</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={receiptUrl}
+              alt="Payment receipt"
+              className="w-28 h-28 object-cover rounded-lg border border-gray-200 cursor-zoom-in"
+              onClick={() => window.open(receiptUrl, "_blank", "noopener")}
+            />
+          </div>
+        ) : (
+          <a
+            href={receiptUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-jaldi text-xs font-bold text-ibd-navy hover:underline mt-1"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            View Receipt (PDF)
+          </a>
+        )
+      )}
+      {!receiptLoading && !receiptAvailable && (
+        <p className="font-jaldi text-xs text-gray-400 mt-1">Receipt preview unavailable</p>
+      )}
+    </div>
+  );
+}
+
 // Maps each OrderStatus to which stage index is active (0-based)
 const STATUS_TO_STAGE_INDEX: Record<string, number> = {
   PENDING:    0,

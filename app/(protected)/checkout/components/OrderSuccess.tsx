@@ -143,7 +143,7 @@ export function OrderSuccess({
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             {isAuthenticated ? (
               <Link
-                href="/user?tab=orders"
+                href="/user/orders"
                 className="px-6 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
               >
                 View My Orders

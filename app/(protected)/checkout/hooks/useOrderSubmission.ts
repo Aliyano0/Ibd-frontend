@@ -134,6 +134,11 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
                 country: 'Pakistan',
               },
           paymentMethod: formData.payment.method.toUpperCase() as 'COD' | 'BANK_TRANSFER',
+          // Bank transfer requires the pre-uploaded receipt token + selected account
+          ...(formData.payment.method === 'bank_transfer' && {
+            paymentAccountSelected: formData.payment.account ?? undefined,
+            receiptToken: formData.receipt?.token,
+          }),
           notes: '',
           sameAsShipping: !formData.useSeparateBilling,
           _honeypot: formData.guest.honeypot,
@@ -192,7 +197,18 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           const errorMsg = getErrorMessage(response.error?.code, response.message);
           setError(errorMsg);
 
-          return { success: false };
+          // Receipt token rejected (invalid/expired) — the customer must
+          // re-upload. CheckoutClient uses this flag to send the customer back
+          // to the payment step with receipt state cleared (shipping data intact).
+          const isReceiptTokenError =
+            response.error?.code === 'RECEIPT_TOKEN_INVALID' ||
+            /receipt token/i.test(response.message || '');
+
+          return {
+            success: false,
+            error: errorMsg,
+            ...(isReceiptTokenError && { receiptExpired: true }),
+          };
         }
       } catch (err: any) {
         logger.error('Order submission error', { error: err.message });

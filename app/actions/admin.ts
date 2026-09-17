@@ -281,6 +281,35 @@ export async function updateOrderStatus(
   }
 }
 
+/**
+ * Update order payment status manually (admin only).
+ * Used to mark COD payment as collected on delivery — bank-transfer payments
+ * are verified through the payment verification flow instead (spec 023).
+ * PUT /admin/orders/:orderId/payment-status
+ */
+export async function updateOrderPaymentStatus(
+  orderId: string,
+  paymentStatus: 'PAID' | 'REFUNDED'
+): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>(`/admin/orders/${orderId}/payment-status`, {
+      method: 'PUT',
+      requireAuth: true,
+      body: JSON.stringify({ paymentStatus }),
+    });
+
+    return response;
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
 // ─── Product Management ────────────────────────────────────────────────
 
 /**

@@ -107,6 +107,11 @@ export const paymentMethodSchema = z.enum(['COD', 'BANK_TRANSFER'], {
 });
 
 /**
+ * Bank/Wallet Account Schema (spec 023/039)
+ */
+export const paymentAccountSchema = z.enum(['bank', 'easypaisa', 'jazzcash', 'nayapay']);
+
+/**
  * Create Order Schema
  */
 export const createOrderSchema = z.object({
@@ -119,6 +124,10 @@ export const createOrderSchema = z.object({
 
   // Payment
   paymentMethod: paymentMethodSchema,
+
+  // Bank transfer fields (Spec 023/039)
+  paymentAccountSelected: paymentAccountSchema.optional(),
+  receiptToken: z.string().optional(),
 
   // Shipping method
   shippingMethodId: z.string().min(1, 'Please select a shipping method'),
@@ -144,7 +153,26 @@ export const createOrderSchema = z.object({
 
   // Bot detection
   _honeypot: z.string().max(0, 'Invalid submission').optional(),
-});
+})
+  // Bank transfer orders must carry an account selection and a pre-uploaded receipt token
+  .superRefine((data, ctx) => {
+    if (data.paymentMethod === 'BANK_TRANSFER') {
+      if (!data.paymentAccountSelected) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['paymentAccountSelected'],
+          message: 'Bank transfer requires selecting an account (bank, easypaisa, jazzcash, nayapay)',
+        });
+      }
+      if (!data.receiptToken) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['receiptToken'],
+          message: 'Bank transfer requires an uploaded payment receipt',
+        });
+      }
+    }
+  });
 
 // ═══════════════════════════════════════════════════════════════
 // TypeScript Types
@@ -152,6 +180,7 @@ export const createOrderSchema = z.object({
 
 export type ShippingAddress = z.infer<typeof shippingAddressSchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type PaymentAccount = z.infer<typeof paymentAccountSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 
 // ═══════════════════════════════════════════════════════════════

@@ -13,6 +13,9 @@ import type {
   CheckoutErrors,
   CheckoutStep,
   ShippingFormData,
+  BillingFormData,
+  PaymentFormData,
+  ReceiptState,
 } from '../types';
 
 const INITIAL_FORM_DATA: CheckoutFormData = {
@@ -30,6 +33,7 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
   useSeparateBilling: false,
   payment: {
     method: 'cod',
+    account: null,
   },
   shippingMethodId: '',
   promo: {
@@ -41,6 +45,7 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
     password: '',
     honeypot: '',
   },
+  receipt: null,
 };
 
 export function useCheckoutForm(isAuthenticated: boolean) {
@@ -174,6 +179,41 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     []
   );
 
+  // Restore a resumed draft (Spec 039 — Feature 8).
+  // Prefills shipping/billing/payment/shipping method from the draft. The
+  // receipt is deliberately NOT restored — a fresh receipt is always required.
+  const applyDraftResume = useCallback(
+    (patch: {
+      shipping: Partial<ShippingFormData>;
+      billing: BillingFormData | null;
+      useSeparateBilling: boolean;
+      payment: PaymentFormData;
+      shippingMethodId: string | null;
+    }) => {
+      setFormData((prev) => {
+        const shipping = { ...prev.shipping, ...patch.shipping };
+        const email = shipping.email;
+        return {
+          ...prev,
+          shipping,
+          // Draft addresses carry no email (OrderAddress has no email field), so
+          // billing reuses the shipping email collected in this session
+          billing: patch.billing ? { ...patch.billing, email: patch.billing.email || email } : prev.billing,
+          useSeparateBilling: patch.useSeparateBilling,
+          payment: patch.payment,
+          shippingMethodId: patch.shippingMethodId ?? prev.shippingMethodId,
+          // Never restore guest credentials
+          guest: { ...prev.guest, password: '', honeypot: '' },
+          // Receipt state is never restored — a fresh receipt is required
+          receipt: null,
+        };
+      });
+      setErrors({});
+      logger.info('Checkout form restored from draft');
+    },
+    []
+  );
+
   // Validate specific step
   const validateStep = useCallback(
     async (step: CheckoutStep): Promise<boolean> => {
@@ -197,7 +237,19 @@ export function useCheckoutForm(isAuthenticated: boolean) {
 
         case 'payment':
           // COD doesn't need validation currently
-          // Future: Add validation for bank transfer
+          // Bank transfer requires an account selection + uploaded receipt (Spec 039)
+          if (formData.payment.method === 'bank_transfer') {
+            const paymentErrors: Record<string, string> = {};
+            if (!formData.payment.account) {
+              paymentErrors.account = 'Please select a bank account or mobile wallet';
+            }
+            if (!formData.receipt?.token) {
+              paymentErrors.receipt = 'Please upload your payment receipt before continuing';
+            }
+            if (Object.keys(paymentErrors).length > 0) {
+              stepErrors.payment = paymentErrors;
+            }
+          }
           break;
 
         case 'review':
@@ -246,6 +298,14 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     }));
   }, []);
 
+  // Set receipt state (uploaded token) — Spec 039
+  const setReceipt = useCallback((receipt: ReceiptState | null) => {
+    setFormData((prev) => ({
+      ...prev,
+      receipt,
+    }));
+  }, []);
+
   return {
     formData,
     errors,
@@ -255,5 +315,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     clearForm,
     isHydrated,
     setShippingMethodId,
+    setReceipt,
+    applyDraftResume,
   };
 }

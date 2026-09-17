@@ -1,0 +1,504 @@
+﻿/**
+ * Draft order hook (Spec 039 - Feature 8: Abandoned Checkout Recovery)
+ *
+ * Saving:
+ *  - When the customer reaches the payment step (all checkout data is complete)
+ *    the draft is saved/updated via POST /api/orders/draft - debounced 3s after
+ *    any payment-step change.
+ *  - On `beforeunload` / visibility change the latest payload is flushed with
+ *    `navigator.sendBeacon('/api/checkout/draft')` (same-origin route handler -
+ *    server action, so CSRF cookies are forwarded for guests).
+ *
+ * Resuming (/checkout?resume={token}):
+ *  - GET /api/orders/draft/:token - prefill payload + server revalidated totals
+ *    + change report. 404/410 - "link expired" state for the banner.
+ *  - The cart is rebuilt so it mirrors the revalidated snapshot exactly
+ *    (out-of-stock items removed, changed prices/quantities updated).
+ *  - Receipt upload state is NEVER restored - a fresh receipt is required
+ *    after resume (token validity - 24h).
+ */
+
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCartStore, type CartItem } from '@/store/useCartStore';
+import { saveDraftOrder, resumeDraftOrder } from '@/app/actions/draftOrders';
+import { getProductById } from '@/app/actions/products';
+import { removeFromCart } from '@/app/actions/cart';
+import { validatePromoCode } from '@/app/actions/promoCode';
+import { normalizePhone } from '@/lib/validators/checkout';
+import { logger } from '../utils/logger';
+import type { CheckoutFormData, CheckoutStep, ShippingFormData, BillingFormData } from '../types';
+import type {
+  CreateDraftOrderData,
+  DraftResumeResponse,
+  OrderAddress,
+  Product,
+} from '@/types/api';
+
+/** How long the payment step must be idle before the draft is saved */
+const DRAFT_DEBOUNCE_MS = 3000;
+
+export type ResumeStatus = 'idle' | 'loading' | 'ready' | 'expired' | 'empty';
+
+/** Human-readable notice rendered in the resume banner */
+export interface ResumeNotice {
+  kind: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping';
+  message: string;
+}
+
+/** Form patch the customer's checkout applies after a successful resume */
+export interface ResumeFormPatch {
+  shipping: Partial<ShippingFormData>;
+  billing: BillingFormData | null;
+  useSeparateBilling: boolean;
+  payment: {
+    method: 'cod' | 'bank_transfer';
+    account: CheckoutFormData['payment']['account'];
+  };
+  shippingMethodId: string | null;
+}
+
+interface DraftTotals {
+  subtotal: number;
+  shippingCost: number;
+  discount: number;
+  total: number;
+}
+
+interface UseDraftOrderParams {
+  /** `?resume=` value from the URL (null when starting fresh) */
+  resumeToken: string | null;
+  step: CheckoutStep;
+  formData: CheckoutFormData;
+  totals: DraftTotals;
+  isAuthenticated: boolean;
+  /** Guest CSRF token/signature (forwarded to the draft endpoint) */
+  csrfToken: string | null;
+  csrfSignature: string | null;
+  /** False once the order is placed / while redirecting */
+  enabled: boolean;
+}
+
+export function useDraftOrder({
+  resumeToken,
+  step,
+  formData,
+  totals,
+  isAuthenticated,
+  csrfToken,
+  csrfSignature,
+  enabled,
+}: UseDraftOrderParams) {
+  const [resumeStatus, setResumeStatus] = useState<ResumeStatus>(resumeToken ? 'loading' : 'idle');
+  const [resumeMessage, setResumeMessage] = useState<string | null>(null);
+  const [resumePatch, setResumePatch] = useState<ResumeFormPatch | null>(null);
+  const [resumeNotices, setResumeNotices] = useState<ResumeNotice[]>([]);
+
+  // Latest payload / enabled flag for the unload listeners (registered once)
+  const payloadRef = useRef<CreateDraftOrderData | null>(null);
+  const enabledRef = useRef(enabled);
+  const csrfRef = useRef<{ token: string | null; signature: string | null }>({
+    token: csrfToken,
+    signature: csrfSignature,
+  });
+  const savedSignatureRef = useRef<string | null>(null);
+
+  enabledRef.current = enabled;
+  csrfRef.current = { token: csrfToken, signature: csrfSignature };
+
+  // --- Payload ----------------------------------------------------------
+
+  const payload = enabled
+    ? buildDraftPayload(
+        formData,
+        totals,
+        useCartStore.getState().items,
+        isAuthenticated,
+        useCartStore.getState().promoValidation?.valid
+          ? useCartStore.getState().promoValidation?.code ?? null
+          : null
+      )
+    : null;
+  payloadRef.current = payload;
+
+  // --- Resume -----------------------------------------------------------
+
+  const resume = useCallback(async (token: string) => {
+    setResumeStatus('loading');
+    setResumeMessage(null);
+
+    const response = await resumeDraftOrder(token);
+
+    if (!response.success || !response.data) {
+      setResumeStatus(response.expired ? 'expired' : 'empty');
+      setResumeMessage(response.message ?? 'We could not restore this checkout.');
+      return;
+    }
+
+    const draft = response.data;
+    const { notices } = await reconcileCart(draft);
+
+    // Promo code is re-validated against the rebuilt cart so the summary,
+    // discount and submission all use the same current values
+    const cart = useCartStore.getState();
+    const promoCode = draft.draftOrder.promoCode;
+    if (promoCode) {
+      const revalidatedPromo = await validatePromoCode({ code: promoCode, subtotal: cart.subtotal() });
+      if (revalidatedPromo.success && revalidatedPromo.data?.valid) {
+        cart.setPromoValidation(revalidatedPromo.data);
+      } else {
+        cart.clearPromoValidation();
+      }
+    } else {
+      cart.clearPromoValidation();
+    }
+
+    setResumeNotices(collectNotices(draft, notices));
+    setResumePatch({
+      shipping: addressToShippingForm(draft.draftOrder.shippingAddress),
+      billing: draft.draftOrder.billingAddress
+        ? (addressToBillingForm(draft.draftOrder.billingAddress) as BillingFormData)
+        : null,
+      payment: {
+        method: draft.draftOrder.paymentMethod === 'BANK_TRANSFER' ? 'bank_transfer' : 'cod',
+        account: draft.draftOrder.paymentAccountSelected,
+      },
+      useSeparateBilling: addressesDiffer(
+        draft.draftOrder.shippingAddress,
+        draft.draftOrder.billingAddress
+      ),
+      shippingMethodId: draft.draftOrder.shippingMethodId,
+    });
+
+    if (draft.revalidated.items.length === 0) {
+      // Every item went out of stock - nothing left to restore
+      setResumeStatus('empty');
+      setResumeMessage('All items in this checkout are no longer available.');
+      return;
+    }
+
+    setResumeStatus('ready');
+    logger.info('Draft checkout resumed', { items: draft.revalidated.items.length });
+  }, []);
+
+  useEffect(() => {
+    if (resumeToken) {
+      void resume(resumeToken);
+    }
+  }, [resumeToken, resume]);
+
+  // --- Debounced save (payment step onward) -----------------------------
+
+  // `signature` captures the exact payload contents for change detection
+  const signature = payload ? JSON.stringify(payload) : null;
+
+  useEffect(() => {
+    if (!enabled || !payload || !signature) return;
+    if (step !== 'payment' && step !== 'review') return;
+    // Skip when nothing changed since the last successful save
+    if (signature === savedSignatureRef.current) return;
+
+    const timer = setTimeout(async () => {
+      const result = await saveDraftOrder(payload, csrfToken, csrfSignature);
+      if (result.success) {
+        savedSignatureRef.current = signature;
+        logger.debug('Checkout draft saved');
+      } else {
+        logger.warn('Checkout draft save failed', { message: result.message });
+      }
+    }, DRAFT_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [enabled, payload, signature, step, csrfToken, csrfSignature]);
+
+  // --- Flush on unload / tab hidden (sendBeacon) ------------------------
+
+  useEffect(() => {
+    const flush = () => {
+      const body = payloadRef.current;
+      if (!body || !enabledRef.current) return;
+      if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
+
+      const blob = new Blob(
+        [
+          JSON.stringify({
+            ...body,
+            // sendBeacon cannot set headers — forward the guest CSRF pair in the
+            // body so the route handler can attach it (guests need it)
+            _csrfToken: csrfRef.current.token,
+            _csrfSignature: csrfRef.current.signature,
+          }),
+        ],
+        { type: 'application/json' }
+      );
+      const queued = navigator.sendBeacon('/api/checkout/draft', blob);
+      if (queued) {
+        logger.debug('Checkout draft flushed on exit');
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('beforeunload', flush);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  const dismissNotices = useCallback(() => setResumeNotices([]), []);
+
+  return {
+    resumeStatus,
+    resumeMessage,
+    resumePatch,
+    resumeNotices,
+    dismissNotices,
+  };
+}
+
+// --- Payload builder ----------------------------------------------------
+
+/**
+ * Build the draft payload sent to POST /api/orders/draft. Guests include the
+ * guest email captured on the shipping step (identity for the draft upsert).
+ * Returns null when there is nothing meaningful to save yet.
+ */
+function buildDraftPayload(
+  formData: CheckoutFormData,
+  totals: DraftTotals,
+  cartItems: CartItem[],
+  isAuthenticated: boolean,
+  promoCode: string | null
+): CreateDraftOrderData | null {
+  if (cartItems.length === 0) return null;
+  if (!formData.shipping.fullName || !formData.shipping.address) return null;
+
+  const shippingAddress = toOrderAddress(formData.shipping);
+  const billingAddress =
+    formData.useSeparateBilling && formData.billing
+      ? toOrderAddress(formData.billing)
+      : shippingAddress;
+
+  return {
+    ...(!isAuthenticated && formData.shipping.email
+      ? { guestEmail: formData.shipping.email }
+      : {}),
+    shippingAddress,
+    billingAddress,
+    sameAsShipping: !formData.useSeparateBilling,
+    items: cartItems.map((item) => ({
+      productId: item.id,
+      ...(item.variantId ? { variantId: item.variantId } : {}),
+      quantity: item.quantity,
+    })),
+    paymentMethod: formData.payment.method === 'bank_transfer' ? 'BANK_TRANSFER' : 'COD',
+    ...(formData.payment.method === 'bank_transfer' && formData.payment.account
+      ? { paymentAccountSelected: formData.payment.account }
+      : {}),
+    subtotal: totals.subtotal,
+    shippingCost: totals.shippingCost,
+    discountAmount: totals.discount,
+    total: totals.total,
+    ...(promoCode ? { promoCode } : {}),
+    ...(formData.shippingMethodId ? { shippingMethodId: formData.shippingMethodId } : {}),
+    _honeypot: formData.guest.honeypot,
+  };
+}
+
+// --- Cart reconciliation (resume) ---------------------------------------
+
+/**
+ * Rebuild the local cart from the server's revalidated snapshot so it mirrors
+ * exactly what the server will bill: out-of-stock/unavailable lines are dropped
+ * and revalidated prices/quantities are applied. For authenticated customers
+ * the matching DB cart lines are removed as well (order placement for auth users
+ * reads the DB cart), using the existing cart actions.
+ */
+async function reconcileCart(
+  draft: DraftResumeResponse
+): Promise<{ notices: ResumeNotice[] }> {
+  const notices: ResumeNotice[] = [];
+  const cart = useCartStore.getState();
+  const previous = cart.items;
+
+  const productCache = new Map<string, Product | null>();
+  const rebuilt: CartItem[] = [];
+  const removedIds: string[] = [];
+
+  for (const item of draft.revalidated.items) {
+    const existing = previous.find(
+      (line) => line.id === item.productId && (line.variantId ?? null) === item.variantId
+    );
+
+    if (!item.available) {
+      notices.push({
+        kind: 'stock',
+        message: `${item.name} is now out of stock - it has been removed.`,
+      });
+      if (existing?.cartItemId) removedIds.push(existing.cartItemId);
+      continue;
+    }
+
+    let product = productCache.get(item.productId);
+    if (product === undefined) {
+      const response = await getProductById(item.productId);
+      product = response.success && response.data ? response.data : null;
+      productCache.set(item.productId, product);
+    }
+
+    if (!product) {
+      // Snapshot item no longer resolves - drop it defensively
+      notices.push({
+        kind: 'unavailable',
+        message: `${item.name} is no longer available - it has been removed.`,
+      });
+      if (existing?.cartItemId) removedIds.push(existing.cartItemId);
+      continue;
+    }
+
+    const variant = item.variantId
+      ? product.variants.find((v) => v.id === item.variantId)
+      : undefined;
+
+    // Price change detection against the customer's last seen price
+    if (existing && existing.priceValue !== item.unitPrice) {
+      notices.push({
+        kind: 'price',
+        message: `Price updated: ${item.name} is now Rs. ${item.unitPrice.toLocaleString()}.`,
+      });
+    }
+
+    rebuilt.push({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: `Rs. ${item.unitPrice.toLocaleString()}`,
+      priceValue: item.unitPrice,
+      image: product.images?.[0]?.url ?? '',
+      category: product.categories?.[0]?.category?.name ?? '',
+      quantity: item.quantity,
+      ...(existing?.cartItemId ? { cartItemId: existing.cartItemId } : {}),
+      ...(variant ? { variantId: variant.id, variantLabel: variant.name } : {}),
+    });
+  }
+
+  // Drop DB cart lines that no longer survive revalidation (auth users only -
+  // the server cart is what authenticated order placement reads)
+  for (const cartItemId of removedIds) {
+    const response = await removeFromCart(cartItemId);
+    if (!response.success) {
+      logger.warn('Failed to remove cart line while resuming checkout', {
+        cartItemId,
+        message: response.message,
+      });
+    }
+  }
+
+  // Replace local cart contents. `clearCart` also drops a stale promo
+  // validation, which the resume flow re-applies immediately afterwards.
+  cart.clearCart();
+  for (const line of rebuilt) {
+    useCartStore.getState().addItem(line, line.quantity);
+  }
+
+  return { notices };
+}
+
+/** Merge backend change-report entries with client-derived notices */
+function collectNotices(
+  draft: DraftResumeResponse,
+  clientNotices: ResumeNotice[]
+): ResumeNotice[] {
+  const notices = [...clientNotices];
+
+  for (const change of draft.changes) {
+    switch (change.type) {
+      case 'unavailable':
+        notices.push({
+          kind: 'unavailable',
+          message: 'An item is no longer available and was removed.',
+        });
+        break;
+      case 'stock':
+        notices.push({ kind: 'stock', message: 'An item is now out of stock and was removed.' });
+        break;
+      case 'promo':
+        notices.push({
+          kind: 'promo',
+          message: change.message ?? 'Your promo code is no longer valid.',
+        });
+        break;
+      case 'shipping':
+        notices.push({
+          kind: 'shipping',
+          message: change.message ?? 'Your shipping method is no longer available - pick another.',
+        });
+        break;
+      case 'price':
+        notices.push({ kind: 'price', message: change.message ?? 'Product prices have changed.' });
+        break;
+    }
+  }
+
+  // De-duplicate identical messages (backend report + client derived)
+  const seen = new Set<string>();
+  return notices.filter((notice) => {
+    if (seen.has(notice.message)) return false;
+    seen.add(notice.message);
+    return true;
+  });
+}
+
+function toOrderAddress(address: ShippingFormData | BillingFormData): OrderAddress {
+  return {
+    fullName: address.fullName,
+    phoneNumber: normalizePhone(address.phone),
+    addressLine1: address.address,
+    addressLine2: '',
+    city: address.city,
+    state: address.province,
+    postalCode: address.postalCode,
+    country: 'Pakistan',
+  };
+}
+
+function addressToShippingForm(address: OrderAddress): Partial<ShippingFormData> {
+  return {
+    fullName: address.fullName,
+    phone: address.phoneNumber,
+    address: address.addressLine1,
+    city: address.city,
+    province: address.state,
+    postalCode: address.postalCode,
+  };
+}
+
+function addressToBillingForm(address: OrderAddress): BillingFormData {
+  return {
+    fullName: address.fullName,
+    email: '',
+    phone: address.phoneNumber,
+    address: address.addressLine1,
+    city: address.city,
+    province: address.state,
+    postalCode: address.postalCode,
+  };
+}
+
+function addressesDiffer(shipping: OrderAddress, billing: OrderAddress | null): boolean {
+  if (!billing) return false;
+  return (
+    shipping.fullName !== billing.fullName ||
+    shipping.phoneNumber !== billing.phoneNumber ||
+    shipping.addressLine1 !== billing.addressLine1 ||
+    shipping.city !== billing.city ||
+    shipping.state !== billing.state ||
+    shipping.postalCode !== billing.postalCode
+  );
+}

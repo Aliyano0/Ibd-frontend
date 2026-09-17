@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { getErrorMessage, parseRetryAfterHeader } from '@/lib/errors';
 import type { ApiResponse, ApiClientError as ApiClientErrorType } from '@/types/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
@@ -69,14 +70,41 @@ export async function apiClient<T>(
       headers: requestHeaders,
     });
 
-    const data = await response.json();
+    // Parse defensively: error bodies are not guaranteed to be JSON (a rate
+    // limiter or a proxy may reply with text/html). Reading the body as text
+    // first prevents a SyntaxError that would otherwise be misreported below as
+    // a network error, and keeps raw parser text out of the UI.
+    const rawBody = await response.text();
+    let data: any = null;
+    if (rawBody) {
+      try {
+        data = JSON.parse(rawBody);
+      } catch {
+        data = null;
+      }
+    }
 
     if (!response.ok) {
+      const isRateLimited = response.status === 429;
+
+      const retryAfter = isRateLimited
+        ? parseRetryAfterHeader(response.headers.get('retry-after')) ??
+          data?.error?.details?.retryAfter
+        : undefined;
+
       throw new ApiClientError(
         response.status,
-        data.error?.code || 'UNKNOWN_ERROR',
-        data.message || 'An error occurred',
-        data.error?.details
+        data?.error?.code || (isRateLimited ? 'RATE_LIMIT_EXCEEDED' : 'UNKNOWN_ERROR'),
+        data?.message || getErrorMessage(isRateLimited ? 'RATE_LIMIT_EXCEEDED' : undefined),
+        data?.error?.details ?? (retryAfter !== undefined ? { retryAfter } : undefined)
+      );
+    }
+
+    if (!data) {
+      throw new ApiClientError(
+        response.status,
+        'INVALID_RESPONSE',
+        'The server returned an unexpected response. Please try again.'
       );
     }
 

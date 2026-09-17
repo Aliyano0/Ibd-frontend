@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { trackGuestOrder } from '@/app/actions/orders';
+import { ReceiptReUploadModal } from '@/app/(protected)/user/ReceiptReUploadModal';
 import type { Order } from '@/types/api';
 
 export default function TrackOrderPage() {
@@ -13,6 +14,15 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Receipt re-upload for rejected bank-transfer payments (Spec 039 — Feature 5)
+  const [reUploadOpen, setReUploadOpen] = useState(false);
+
+  // Prefill the order number from /track-order?orderNumber={n}
+  // (checkout redirects guests here after a bank-transfer order is placed)
+  useEffect(() => {
+    const prefill = new URLSearchParams(window.location.search).get('orderNumber');
+    if (prefill) setOrderNumber(prefill);
+  }, []);
 
   const handleTrack = async () => {
     setLoading(true);
@@ -39,12 +49,28 @@ export default function TrackOrderPage() {
         return 'bg-green-500';
       case 'CANCELLED':
       case 'REFUNDED':
+      case 'PAYMENT_REJECTED':
         return 'bg-red-500';
       case 'SHIPPED':
         return 'bg-blue-500';
       default:
         return 'bg-yellow-500';
     }
+  };
+
+  /**
+   * Bank-transfer-aware status badge (Spec 039 — Feature 5):
+   * PENDING bank-transfer orders → "Payment Verification Pending",
+   * rejected payments → "Payment Rejected".
+   */
+  const getStatusLabel = (o: Order) => {
+    if (o.status === 'PENDING' && o.paymentMethod === 'BANK_TRANSFER') {
+      return 'Payment Verification Pending';
+    }
+    if (o.status === 'PAYMENT_REJECTED') {
+      return 'Payment Rejected';
+    }
+    return o.status.replace('_', ' ');
   };
 
   const formatDate = (date: string | Date) => {
@@ -157,9 +183,44 @@ export default function TrackOrderPage() {
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`} />
                 <span className="font-jaldi font-bold text-sm uppercase tracking-wide">
-                  {order.status.replace('_', ' ')}
+                  {getStatusLabel(order)}
                 </span>
               </div>
+
+              {/* Pending bank-transfer verification notice */}
+              {order.status === 'PENDING' && order.paymentMethod === 'BANK_TRANSFER' && (
+                <div className="flex items-start gap-2.5 p-3.5 bg-orange-50 border border-orange-100 rounded-xl mb-3">
+                  <svg className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="font-jaldi text-xs text-orange-800">
+                    Your transfer receipt is being verified — usually within 24 hours. You&apos;ll get
+                    an email as soon as your payment is confirmed.
+                  </p>
+                </div>
+              )}
+
+              {/* Rejected payment — recovery (Spec 039 — Feature 5) */}
+              {order.status === 'PAYMENT_REJECTED' && (
+                <div className="p-3.5 bg-red-50 border border-red-100 rounded-xl mb-3">
+                  <div className="flex items-start gap-2.5 mb-3">
+                    <svg className="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                    <p className="font-jaldi text-xs text-red-700">
+                      Your payment receipt could not be verified. Please upload a new receipt and our
+                      team will verify it again.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setReUploadOpen(true)}
+                    className="w-full px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                  >
+                    Upload New Receipt
+                  </button>
+                </div>
+              )}
+
               {order.trackingNumber && (
                 <p className="font-jaldi text-sm text-gray-600 mb-2">
                   Tracking Number: <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
@@ -244,6 +305,20 @@ export default function TrackOrderPage() {
               Track Another Order
             </button>
           </motion.div>
+        )}
+
+        {/* Receipt re-upload modal — re-tracks the order after success (Spec 039) */}
+        {order && (
+          <ReceiptReUploadModal
+            orderId={order.id}
+            guestEmail={email}
+            open={reUploadOpen}
+            onClose={() => setReUploadOpen(false)}
+            onSuccess={() => {
+              // Status returns to PENDING — re-track with the verified identity
+              void handleTrack();
+            }}
+          />
         )}
       </div>
     </div>

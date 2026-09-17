@@ -331,9 +331,10 @@ export type OrderStatus =
   | 'SHIPPED'
   | 'DELIVERED'
   | 'CANCELLED'
-  | 'REFUNDED';
+  | 'REFUNDED'
+  | 'PAYMENT_REJECTED';
 
-export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'ONLINE';
+export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'PAYFAST_ONLINE';
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 
@@ -352,7 +353,7 @@ export interface Order {
   shippingCost?: string | number;
   total: string | number;
   notes?: string;
-  adminNotes?: string;
+  adminNotes?: string | null;
   trackingNumber?: string;
   estimatedDelivery?: string;
   deliveredAt?: string;
@@ -360,11 +361,25 @@ export interface Order {
   cancelReason?: string;
   createdAt: string;
   updatedAt: string;
+  // Guest checkout fields (null for registered-user orders)
+  guestEmail?: string | null;
+  guestPhone?: string | null;
   user?: {
     id: string;
     email: string;
     fullName: string;
     phoneNumber: string | null;
+  };
+  // Bank transfer payment details (spec 023/039)
+  payment?: {
+    id: string;
+    accountUsed?: string | null;
+    receiptPublicId?: string | null;
+    verifiedAt?: string | null;
+    verifiedBy?: string | null;
+    rejectedReason?: string | null;
+    paidAt?: string | null;
+    createdAt: string;
   };
 }
 
@@ -421,6 +436,10 @@ export interface CreateOrderData {
   promoCode?: string;
   shippingMethodId?: string;
   expectedTotal?: number;
+
+  // Bank transfer payment (spec 023/039) — required when paymentMethod is BANK_TRANSFER
+  paymentAccountSelected?: PaymentAccount;
+  receiptToken?: string;
 }
 
 export interface OrderFilters extends PaginationParams {
@@ -431,6 +450,184 @@ export interface OrderFilters extends PaginationParams {
   userId?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+}
+
+// ─── Bank Transfer Payment Types (Spec 023/039) ────────────────────────
+
+/** Wallet/bank account selectable at checkout */
+export type PaymentAccount = 'bank' | 'easypaisa' | 'jazzcash' | 'nayapay';
+
+export interface PaymentAccountsResponse {
+  bank: {
+    name: string;
+    title: string;
+    accountNumber: string;
+    branch: string;
+  };
+  wallets: {
+    easypaisa: string;
+    jazzcash: string;
+    nayapay: string;
+  };
+}
+
+/** Response of POST /api/payment/receipts (pre-upload) */
+export interface ReceiptUploadResponse {
+  receiptToken: string;
+  fileType: string;
+  expiresAt: string;
+}
+
+/** Response of POST /api/orders/:orderId/receipt (re-upload after rejection) */
+export interface ReceiptReUploadResponse {
+  orderId: string;
+  status: OrderStatus;
+}
+
+/** Response of GET /api/orders/:orderId/receipt/thumbnail */
+export interface ReceiptThumbnailResponse {
+  receiptUrl: string;
+  resourceType: 'image' | 'raw';
+  accountUsed: PaymentAccount | null;
+  uploadedAt: string;
+}
+
+// ─── Draft Order Types (Spec 023/039) ──────────────────────────────────
+
+export interface DraftOrderItem {
+  productId: string;
+  variantId?: string;
+  quantity: number;
+}
+
+export interface CreateDraftOrderData {
+  guestEmail?: string;
+  shippingAddress: OrderAddress;
+  billingAddress: OrderAddress;
+  sameAsShipping?: boolean;
+  items: DraftOrderItem[];
+  paymentMethod: 'COD' | 'BANK_TRANSFER';
+  paymentAccountSelected?: PaymentAccount;
+  subtotal: number;
+  shippingCost?: number;
+  discountAmount?: number;
+  total: number;
+  promoCode?: string;
+  shippingMethodId?: string;
+  _honeypot?: string;
+}
+
+export interface DraftOrderSaveResponse {
+  draftOrderId: string;
+  resumeToken: string;
+  expiresAt: string;
+}
+
+export interface ResumedDraftItem {
+  productId: string;
+  variantId: string | null;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  available: boolean;
+}
+
+export interface DraftResumeChange {
+  type: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping';
+  productId?: string;
+  variantId?: string;
+  available?: boolean;
+  old?: number;
+  new?: number;
+  message?: string;
+}
+
+export interface DraftResumeResponse {
+  draftOrder: {
+    id: string;
+    shippingAddress: OrderAddress;
+    billingAddress: OrderAddress;
+    items: DraftOrderItem[];
+    paymentMethod: 'COD' | 'BANK_TRANSFER';
+    paymentAccountSelected: PaymentAccount | null;
+    promoCode: string | null;
+    shippingMethodId: string | null;
+    createdAt: string;
+    expiresAt: string;
+  };
+  revalidated: {
+    items: ResumedDraftItem[];
+    subtotal: number;
+    shippingCost: number;
+    discountAmount: number;
+    total: number;
+  };
+  changes: DraftResumeChange[];
+}
+
+// ─── Admin Payment Verification Types (Spec 023/039) ───────────────────
+
+export interface PendingVerificationOrder {
+  id: string;
+  orderNumber: string;
+  customer: {
+    id: string | null;
+    fullName: string;
+    email: string | null;
+    isGuest: boolean;
+  };
+  total: number;
+  paymentAccountUsed: string | null;
+  receiptUrl: string | null;
+  receiptUploadedAt: string | null;
+  createdAt: string;
+  items: Array<{
+    productName: string;
+    variantName: string | null;
+    quantity: number;
+    price: number;
+  }>;
+}
+
+export interface PendingVerificationResponse {
+  orders: PendingVerificationOrder[];
+  pagination: PaginationMeta;
+}
+
+export interface VerifyPaymentResult {
+  orderId: string;
+  status: OrderStatus;
+  verifiedAt: string;
+}
+
+export interface VerificationHistoryEntry {
+  paymentId: string;
+  orderId: string;
+  orderNumber: string;
+  customer: {
+    id: string | null;
+    fullName: string;
+    email: string | null;
+    isGuest: boolean;
+  };
+  amount: number;
+  status: 'approved' | 'rejected';
+  rejectedReason: string | null;
+  receiptUrl: string | null;
+  verifiedBy: string | null;
+  verifiedAt: string | null;
+}
+
+export interface VerificationHistoryResponse {
+  history: VerificationHistoryEntry[];
+  pagination: PaginationMeta;
+}
+
+export interface VerificationHistoryFilters extends PaginationParams {
+  status?: 'all' | 'approved' | 'rejected';
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 // ─── Promo Code Types ──────────────────────────────────────────────────

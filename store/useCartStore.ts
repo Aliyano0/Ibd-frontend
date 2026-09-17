@@ -36,6 +36,11 @@ interface CartStore {
   updateQuantity: (id: string, quantity: number, variantId?: string) => void;
   clearCart: () => void;
   setHydrated: () => void;
+  /**
+   * Replace every cart line at once (Spec 039 — draft resume).
+   * Used to mirror the server-revalidated snapshot exactly.
+   */
+  setCartItems: (items: CartItem[]) => void;
 
   totalItems: () => number;
   subtotal: () => number;
@@ -104,6 +109,8 @@ export const useCartStore = create<CartStore>()(
       },
 
       clearCart: () => set({ items: [], promoValidation: null }),
+
+      setCartItems: (items) => set({ items }),
 
       setHydrated: () => set({ isHydrated: true }),
 
