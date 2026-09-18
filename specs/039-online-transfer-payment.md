@@ -422,6 +422,26 @@ Backend spec 023 v2 endpoints (all defined there). No new frontend packages — 
 
 ---
 
+## Production deployment gate (BLOCKING)
+
+The backend's Prisma **migration-history repair** has been applied to the development
+database only — production is still drifted. Two conditions must both hold before this
+frontend branch merges to production:
+
+1. The spec 039 / 040 test cases have **passed** on the tested build, and
+2. the backend's production repair + `prisma migrate deploy` has completed
+   (`npx prisma migrate resolve --applied 0_baseline`, delete the 7 stale
+   `_prisma_migrations` rows, then `migrate deploy`).
+
+Canonical procedure and verification queries: **backend spec 040 §12**; the backend
+gate repeat lives in **spec 023** ("Production deployment — migration history gate").
+
+This frontend branch must not merge ahead of that repair, because the account-area work
+(spec 040) depends on endpoints and a `wishlist_items` migration that the same
+`migrate deploy` run applies.
+
+---
+
 ## Sign-off
 
 - [x] Aligned with backend spec 023 v2 (enums, endpoints, two-phase receipt, draft resume contract)
@@ -431,3 +451,4 @@ Backend spec 023 v2 endpoints (all defined there). No new frontend packages — 
 - [x] All new pages responsive
 - [ ] Product Owner Approval
 - [ ] UI/UX Review Completed
+- [ ] **Backend production migration repair completed** (see the gate above) — required before merging to production

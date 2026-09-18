@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus } from "@/app/actions/admin";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Order, OrderStatus } from "@/types/api";
 import { toast } from "sonner";
 
@@ -345,8 +346,13 @@ export default function AdminOrdersPage() {
                           COD
                         </span>
                       )}
-                      {/* Payment verification chip for bank-transfer orders */}
-                      {order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus && (
+                      {/* Payment status chip. Bank transfers show the verification
+                          state (Verified / Rejected / Unverified); a COD order only
+                          gets a chip once the cash is collected, so the list shows
+                          at a glance which COD orders are settled. */}
+                      {(order.paymentMethod === "BANK_TRANSFER"
+                        ? order.paymentStatus
+                        : order.paymentStatus === "PAID") && (
                         <span
                           className={`inline-block font-jaldi text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                             order.paymentStatus === "PAID"
@@ -357,7 +363,9 @@ export default function AdminOrdersPage() {
                           }`}
                         >
                           {order.paymentStatus === "PAID"
-                            ? "Verified"
+                            ? order.paymentMethod === "BANK_TRANSFER"
+                              ? "Verified"
+                              : "Payment Collected"
                             : order.paymentStatus === "FAILED"
                             ? "Rejected"
                             : "Unverified"}
@@ -516,7 +524,18 @@ export default function AdminOrdersPage() {
                           }}
                           onPaymentStatusUpdate={(paymentStatus) => {
                             setOrders(orders.map(o =>
-                              o.id === order.id ? { ...o, paymentStatus } : o
+                              o.id === order.id
+                                ? {
+                                    ...o,
+                                    paymentStatus,
+                                    // Mirror the backend stamp so the collected
+                                    // date renders without waiting for a refetch
+                                    paymentCollectedAt:
+                                      paymentStatus === "PAID"
+                                        ? o.paymentCollectedAt ?? new Date().toISOString()
+                                        : o.paymentCollectedAt,
+                                  }
+                                : o
                             ));
                           }}
                           onPaymentRejected={(reason) => {
@@ -683,6 +702,7 @@ function AdminOrderDetailsTab({
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
+  const [confirmCollect, setConfirmCollect] = useState(false);
 
   /**
    * A bank transfer awaiting verification also offers PAYMENT_REJECTED. That chip
@@ -767,18 +787,15 @@ function AdminOrderDetailsTab({
   const handleMarkPaymentCollected = async () => {
     if (order.paymentStatus === "PAID") {
       toast.info("Payment is already marked as collected");
+      setConfirmCollect(false);
       return;
     }
-
-    const confirmed = window.confirm(
-      `Mark the payment for order ${order.orderNumber ?? order.id} as collected?`
-    );
-    if (!confirmed) return;
 
     const response = await updateOrderPaymentStatus(order.id, "PAID");
     if (response.success) {
       toast.success("Payment marked as collected");
       onPaymentStatusUpdate("PAID");
+      setConfirmCollect(false);
     } else {
       toast.error(response.message || "Could not update the payment status");
     }
@@ -1014,6 +1031,24 @@ function AdminOrderDetailsTab({
             )}
           </div>
         </div>
+      ) : order.paymentStatus === "PAID" ? (
+        /* Collected COD — the "collect on delivery" notice must not linger */
+        <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-green-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p className="font-jaldi font-bold text-sm text-green-700">Cash on Delivery (COD)</p>
+              <p className="font-jaldi text-xs text-green-700 mt-0.5">
+                Payment collected
+                {order.paymentCollectedAt
+                  ? ` on ${new Date(order.paymentCollectedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+        </div>
       ) : (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
           <div className="flex items-start gap-3">
@@ -1206,19 +1241,41 @@ function AdminOrderDetailsTab({
           )}
         </div>
 
-        {/* Mark as Paid (COD orders only — bank transfers verify via the dashboard) */}
+        {/* Mark as Paid (COD orders only — bank transfers verify via the dashboard).
+            Neutral while uncollected so it never reads as already done; becomes a
+            green state indicator once the cash has been collected. */}
         {order.paymentMethod === "COD" && (
           <button
-            onClick={handleMarkPaymentCollected}
+            onClick={() => setConfirmCollect(true)}
             disabled={updating || order.paymentStatus === "PAID"}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-green-50 border border-green-200 rounded-xl font-jaldi font-bold text-sm text-green-700 hover:bg-green-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm transition-colors disabled:cursor-not-allowed ${
+              order.paymentStatus === "PAID"
+                ? "bg-green-50 border border-green-200 text-green-700 disabled:opacity-100"
+                : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            }`}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              {order.paymentStatus === "PAID" ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              )}
             </svg>
             {order.paymentStatus === "PAID" ? "Payment Collected" : "Mark Payment Collected"}
           </button>
         )}
+
+        {/* Collect confirmation — shared modal (replaced window.confirm) */}
+        <ConfirmDialog
+          open={confirmCollect}
+          title="Mark Payment Collected"
+          message={`Mark the payment for order ${order.orderNumber ?? order.id} as collected? This records the cash payment as received.`}
+          confirmLabel="Mark Collected"
+          tone="green"
+          busy={updating}
+          onConfirm={handleMarkPaymentCollected}
+          onCancel={() => setConfirmCollect(false)}
+        />
       </div>
     </motion.div>
   );

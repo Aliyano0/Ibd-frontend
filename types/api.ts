@@ -345,6 +345,12 @@ export interface Order {
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  /**
+   * When a COD payment was marked collected (admin audit trail). COD orders have
+   * no `payment` relation, so this is their paid-at timestamp; bank transfers use
+   * `payment.paidAt` instead.
+   */
+  paymentCollectedAt?: string | null;
   items: OrderItem[];
   shippingAddress: OrderAddress;
   billingAddress: OrderAddress;
