@@ -65,8 +65,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
         images: product.images?.[0]?.url ? [`${product.images[0].url}`] : [],
       }));
-
-    console.log(`[Sitemap] Successfully loaded ${products.length} products (${productPages.length} active)`);
   } catch (error) {
     console.error('[Sitemap ERROR] Failed to fetch products:', error);
     // Continue with empty product pages - at least static pages will be in sitemap
@@ -94,8 +92,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'daily' as const,
         priority: 0.8,
       }));
-
-    console.log(`[Sitemap] Successfully loaded ${categories.length} categories (${categoryPages.length} active)`);
   } catch (error) {
     console.error('[Sitemap ERROR] Failed to fetch categories:', error);
     // Continue with empty category pages - at least static pages will be in sitemap

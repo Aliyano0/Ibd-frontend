@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus } from "@/app/actions/admin";
+import { verifyOrderPayment } from "@/app/actions/adminPayment";
+import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
 import type { Order, OrderStatus } from "@/types/api";
 import { toast } from "sonner";
 
@@ -20,18 +22,26 @@ const STATUS_LABELS: Record<string, string> = {
   SHIPPED: "Shipped",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
   PAYMENT_REJECTED: "Payment Rejected",
 };
 
-/** Status → badge classes */
+/**
+ * Status → badge classes.
+ *
+ * Every foreground/background pair must clear WCAG AA — 4.5:1, since the badges
+ * are 12px bold (normal text, spec 039 · TC-088). `red-600` on `red-50` only
+ * reaches 4.36:1, so red badges and red panels use `red-700` (5.88:1).
+ */
 const STATUS_BADGE: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-700 border-amber-200",
   CONFIRMED: "bg-emerald-50 text-emerald-700 border-emerald-200",
   PROCESSING: "bg-indigo-50 text-indigo-700 border-indigo-200",
   SHIPPED: "bg-blue-50 text-blue-700 border-blue-200",
   DELIVERED: "bg-green-50 text-green-700 border-green-200",
-  CANCELLED: "bg-red-50 text-red-600 border-red-200",
-  PAYMENT_REJECTED: "bg-red-50 text-red-600 border-red-200",
+  CANCELLED: "bg-red-50 text-red-700 border-red-200",
+  REFUNDED: "bg-orange-50 text-orange-700 border-orange-200",
+  PAYMENT_REJECTED: "bg-red-50 text-red-700 border-red-200",
 };
 
 const PAYMENT_ACCOUNT_LABELS: Record<string, string> = {
@@ -286,7 +296,7 @@ export default function AdminOrdersPage() {
             </svg>
             <div>
               <p className="font-jaldi font-bold text-sm text-red-700">Error Loading Orders</p>
-              <p className="font-jaldi text-xs sm:text-sm text-red-600 mt-0.5">{error}</p>
+              <p className="font-jaldi text-xs sm:text-sm text-red-700 mt-0.5">{error}</p>
             </div>
           </div>
         </div>
@@ -342,7 +352,7 @@ export default function AdminOrdersPage() {
                             order.paymentStatus === "PAID"
                               ? "text-green-700 bg-green-50 border-green-200"
                               : order.paymentStatus === "FAILED"
-                              ? "text-red-600 bg-red-50 border-red-200"
+                              ? "text-red-700 bg-red-50 border-red-200"
                               : "text-gray-600 bg-gray-50 border-gray-200"
                           }`}
                         >
@@ -509,6 +519,23 @@ export default function AdminOrdersPage() {
                               o.id === order.id ? { ...o, paymentStatus } : o
                             ));
                           }}
+                          onPaymentRejected={(reason) => {
+                            // Local mirror of a successful rejection: the row moves
+                            // to PAYMENT_REJECTED with the reason the admin chose,
+                            // so both tables render it without a refetch.
+                            setOrders(orders.map(o =>
+                              o.id === order.id
+                                ? {
+                                    ...o,
+                                    status: "PAYMENT_REJECTED",
+                                    paymentStatus: "FAILED",
+                                    payment: o.payment
+                                      ? { ...o.payment, rejectedReason: reason }
+                                      : o.payment,
+                                  }
+                                : o
+                            ));
+                          }}
                         />
                       ) : (
                         <motion.div
@@ -527,7 +554,7 @@ export default function AdminOrdersPage() {
                                   ? "Order Cancelled"
                                   : "Payment Rejected"}
                               </p>
-                              <p className="font-jaldi text-xs text-red-600 mt-0.5">
+                              <p className="font-jaldi text-xs text-red-700 mt-0.5">
                                 {order.cancelReason ??
                                   order.payment?.rejectedReason ??
                                   "No reason recorded."}
@@ -637,6 +664,7 @@ function AdminOrderDetailsTab({
   onStatusUpdate,
   onSaveNote,
   onPaymentStatusUpdate,
+  onPaymentRejected,
 }: {
   order: Order;
   updating: boolean;
@@ -645,12 +673,35 @@ function AdminOrderDetailsTab({
   onSaveNote: (note: string) => Promise<{ success: boolean; message?: string }>;
   /** Mirrors a manual payment-status change locally after a successful save */
   onPaymentStatusUpdate: (paymentStatus: 'PAID' | 'REFUNDED') => void;
+  /** Mirrors a rejected bank-transfer payment (new status + reason) locally */
+  onPaymentRejected: (reason: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(order.status);
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [note, setNote] = useState("");
-  const statuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejecting, setRejecting] = useState(false);
+
+  /**
+   * A bank transfer awaiting verification also offers PAYMENT_REJECTED. That chip
+   * opens the reason dialog and submits through the verification endpoint — a
+   * plain status change would skip the Payment record and the customer's
+   * rejection email (spec 023/039 · TC-038/TC-039). Every other chip is a normal
+   * selection.
+   */
+  const canRejectPayment =
+    order.paymentMethod === "BANK_TRANSFER" && order.status === "PENDING";
+  const statuses: OrderStatus[] = [
+    "PENDING",
+    "CONFIRMED",
+    "PROCESSING",
+    "SHIPPED",
+    "DELIVERED",
+    "CANCELLED",
+    ...(canRejectPayment ? (["PAYMENT_REJECTED"] as OrderStatus[]) : []),
+  ];
 
   const copyOrderId = () => {
     navigator.clipboard.writeText(order.id);
@@ -661,6 +712,41 @@ function AdminOrderDetailsTab({
   const handleUpdateStatus = async () => {
     if (selectedStatus !== order.status) {
       await onStatusUpdate(selectedStatus);
+    }
+  };
+
+  /**
+   * Reject a bank-transfer payment with a reason. Deliberately routed through the
+   * verification endpoint (not the status endpoint) so the reason is stored on
+   * the Payment record — visible in both order tables — and the customer's
+   * "Payment Rejected" email carries it (spec 039 · TC-038/TC-039).
+   */
+  const handleRejectPayment = async () => {
+    const reason = rejectReason.trim();
+    if (!reason) return;
+
+    setRejecting(true);
+    try {
+      const response = await verifyOrderPayment(order.id, {
+        approved: false,
+        rejectionReason: reason,
+      });
+
+      if (response.success) {
+        toast.success(
+          `Payment rejected for #${order.orderNumber ?? order.id} — customer notified`
+        );
+        setRejectOpen(false);
+        setRejectReason("");
+        onPaymentRejected(reason);
+      } else {
+        toast.error(response.message || "Could not reject the payment");
+      }
+    } catch (error) {
+      console.error("Failed to reject payment:", error);
+      toast.error("Could not reject the payment");
+    } finally {
+      setRejecting(false);
     }
   };
 
@@ -911,7 +997,7 @@ function AdminOrderDetailsTab({
                   {order.payment?.paidAt && ` on ${new Date(order.payment.paidAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
                 </p>
                 {order.payment?.rejectedReason && (
-                  <p className="font-jaldi text-xs text-red-600 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
+                  <p className="font-jaldi text-xs text-red-700 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
                     <span className="font-bold">Rejection reason: </span>
                     {order.payment.rejectedReason}
                   </p>
@@ -957,8 +1043,15 @@ function AdminOrderDetailsTab({
             {statuses.map((status) => (
               <button
                 key={status}
-                onClick={() => setSelectedStatus(status)}
-                disabled={updating}
+                onClick={() => {
+                  // Rejecting is an action, not a selection — open the reason dialog
+                  if (status === "PAYMENT_REJECTED") {
+                    setRejectOpen(true);
+                    return;
+                  }
+                  setSelectedStatus(status);
+                }}
+                disabled={updating || rejecting}
                 className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-all disabled:opacity-50 ${
                   selectedStatus === status
                     ? status === "DELIVERED"
@@ -968,6 +1061,8 @@ function AdminOrderDetailsTab({
                       : status === "SHIPPED"
                       ? "bg-blue-500 text-white"
                       : "bg-amber-500 text-white"
+                    : status === "PAYMENT_REJECTED"
+                    ? "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
                     : "bg-gray-200 text-gray-600 hover:bg-gray-300"
                 }`}
               >
@@ -975,14 +1070,81 @@ function AdminOrderDetailsTab({
               </button>
             ))}
           </div>
-          {selectedStatus !== order.status && (
-            <button
-              onClick={handleUpdateStatus}
-              disabled={updating}
-              className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
-            >
-              {updating ? "Updating..." : "Update Status"}
-            </button>
+          {rejectOpen ? (
+            <div className="p-3 bg-red-50/60 border border-red-200 rounded-xl space-y-3">
+              <div>
+                <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-red-700">
+                  Reject Payment
+                </p>
+                <p className="font-jaldi text-xs text-gray-600 mt-1">
+                  The customer is emailed this reason with a link to upload a new receipt.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {REJECT_QUICK_REASONS.map((quick) => (
+                  <button
+                    key={quick}
+                    type="button"
+                    onClick={() => setRejectReason(quick)}
+                    disabled={rejecting}
+                    className={`px-3 py-1.5 rounded-full font-jaldi text-xs font-bold border transition-all disabled:opacity-50 ${
+                      rejectReason === quick
+                        ? "bg-ibd-navy text-white border-ibd-navy"
+                        : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    {quick}
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                rows={3}
+                maxLength={300}
+                placeholder="Reason (or write a custom one)…"
+                disabled={rejecting}
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 font-jaldi text-sm text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all resize-none disabled:opacity-50"
+              />
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRejectOpen(false);
+                    setRejectReason("");
+                  }}
+                  disabled={rejecting}
+                  className="flex-1 px-4 py-2 bg-white border border-gray-300 text-gray-700 font-jaldi font-bold text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRejectPayment}
+                  disabled={rejecting || rejectReason.trim().length === 0}
+                  className={`flex-1 px-4 py-2 font-jaldi font-bold text-sm rounded-lg transition-colors ${
+                    rejectReason.trim().length > 0 && !rejecting
+                      ? "bg-red-600 text-white hover:bg-red-700"
+                      : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  }`}
+                >
+                  {rejecting ? "Rejecting..." : "Reject Payment"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            selectedStatus !== order.status && (
+              <button
+                onClick={handleUpdateStatus}
+                disabled={updating}
+                className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
+              >
+                {updating ? "Updating..." : "Update Status"}
+              </button>
+            )
           )}
         </div>
 

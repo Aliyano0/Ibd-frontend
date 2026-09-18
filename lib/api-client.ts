@@ -52,11 +52,6 @@ export async function apiClient<T>(
     }
 
     if (session?.accessToken) {
-      // Debug: Log token details before sending
-      console.log('[API Client] Sending request to:', endpoint);
-      console.log('[API Client] Token (first 20 chars):', session.accessToken.substring(0, 20) + '...');
-      console.log('[API Client] Full URL:', `${API_URL}${endpoint}`);
-
       requestHeaders['Authorization'] = `Bearer ${session.accessToken}`;
     } else {
       console.error('[API Client] No access token in session');

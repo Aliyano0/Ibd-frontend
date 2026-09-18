@@ -28,17 +28,7 @@ export async function placeOrder(
     if (isGuestCheckout && csrfToken && csrfSignature) {
       headers['X-XSRF-TOKEN'] = csrfToken;
       headers['X-XSRF-SIGNATURE'] = csrfSignature;
-      console.log('[Orders] Adding CSRF token and signature to headers for guest checkout');
-    } else if (isGuestCheckout && (!csrfToken || !csrfSignature)) {
-      console.error('[Orders] Guest checkout attempted without CSRF token or signature!');
     }
-
-    console.log('[Orders] Placing order', {
-      isGuestCheckout,
-      hasCSRFToken: !!csrfToken,
-      hasCSRFSignature: !!csrfSignature,
-      headers: Object.keys(headers)
-    });
 
     const response = await apiClient<Order>('/orders', {
       method: 'POST',
@@ -155,40 +145,6 @@ export async function downloadInvoice(orderId: string): Promise<{ success: boole
     return {
       success: false,
       error: error.message || 'Failed to get invoice URL',
-    };
-  }
-}
-
-/**
- * Upload payment proof for an order
- */
-export async function uploadPaymentProof(
-  orderId: string,
-  file: FormData
-): Promise<ApiResponse<{ message: string }>> {
-  try {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-
-    // This would need special handling for file upload
-    // Typically done from client-side with fetch
-    const response = await fetch(`${API_URL}/orders/${orderId}/payment-proof`, {
-      method: 'POST',
-      body: file,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to upload payment proof');
-    }
-
-    return data;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
     };
   }
 }

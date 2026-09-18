@@ -103,6 +103,10 @@ export function useDraftOrder({
     signature: csrfSignature,
   });
   const savedSignatureRef = useRef<string | null>(null);
+  // Signature already handed to the sendBeacon flush below — repeated tab
+  // switches would otherwise re-save an unchanged draft and burn the draft rate
+  // limit for nothing (spec 039 · TC-044/TC-045).
+  const flushedSignatureRef = useRef<string | null>(null);
 
   enabledRef.current = enabled;
   csrfRef.current = { token: csrfToken, signature: csrfSignature };
@@ -220,6 +224,13 @@ export function useDraftOrder({
       if (!body || !enabledRef.current) return;
       if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
 
+      // Nothing new since the last persisted (debounced) save or beacon — skip,
+      // so switching tabs does not spend a draft save on an unchanged payload.
+      const signature = JSON.stringify(body);
+      if (signature === savedSignatureRef.current || signature === flushedSignatureRef.current) {
+        return;
+      }
+
       const blob = new Blob(
         [
           JSON.stringify({
@@ -234,6 +245,7 @@ export function useDraftOrder({
       );
       const queued = navigator.sendBeacon('/api/checkout/draft', blob);
       if (queued) {
+        flushedSignatureRef.current = signature;
         logger.debug('Checkout draft flushed on exit');
       }
     };

@@ -3,7 +3,7 @@
 **Spec**: [039-online-transfer-payment.md](./039-online-transfer-payment.md) (v2)
 **Backend spec**: [ibd-backend/specs/023-online-transfer-payment-api.md](../../ibd-backend/specs/023-online-transfer-payment-api.md) (v2 — implemented)
 **Started**: 2026-09-15
-**Last updated**: 2026-09-17 (All phases complete; admin stubs closed; `/user/orders` route added; admin lists auto-refresh after verification; order-delivered email added (exactly-once, all payment methods); receipt upload gated behind account selection; receipt error headings error-aware; 429 errors friendly; global API rate limiter applied; builds verified for both apps)
+**Last updated**: 2026-09-18 (Test-run follow-ups fixed: status-badge contrast now clears WCAG AA on both order UIs, the rejection reason now reaches both order UIs *and* the email, admin/orders gained the quick-select reject dialog, and the draft-save 429 no longer blocks real checkouts — builds verified for both apps)
 
 ---
 
@@ -12,6 +12,87 @@
 ---
 
 ## Bugfix log
+
+### 2026-09-18 — Test-run follow-ups: status-badge contrast, reject reason, draft rate limit
+Three failures reported from the spec-039 test run. All three were reproduced in
+code and fixed.
+
+**1. TC-088 — status badges failed WCAG AA ("some statuses' colours aren't working")**
+- Measured with Tailwind **v4**'s real `oklch` palette (the v3 hex values give
+  different ratios). `red-600` on `red-50` is **4.36:1** — below the 4.5:1 required
+  for the badges' 12px-bold text. Affected the admin `CANCELLED` and
+  `PAYMENT_REJECTED` badges, the admin "Rejected" payment chip, both admin rejection
+  panels, the load-error banner, and the user-side password/delete/avatar error
+  texts → all moved to `red-700` (**5.88:1**).
+- The user-side **Cancelled** panel body (`red-500`, **3.50:1**) and the **Refunded**
+  panel (`orange-600` body **3.38:1**, `orange-500` icon **2.73:1** — below even the
+  3:1 non-text floor) moved to `red-700` / `orange-700`.
+- Second, separate defect: `ProfileClient.STATUS_STYLES` only mapped
+  Delivered/Shipped/Processing/Cancelled, so **`CONFIRMED` and `PENDING` fell through
+  to the grey fallback** — TC-088's "green Confirmed / orange Pending" could not
+  render at all. Added `Pending` (amber) + `Confirmed` (emerald) and aligned
+  `Processing` to indigo so a status looks identical on both surfaces.
+- `REFUNDED` had no entry on either surface either (grey badge + raw `REFUNDED`
+  label on admin/orders, since `STATUS_LABELS` lacked it) → added to both label and
+  badge maps. **All 8 `OrderStatus` values are now covered on both surfaces, so no
+  status can silently fall through to grey.**
+- Re-audit after the change: **0 failures across 13 badge/panel pairs.**
+
+**2. TC-038 / TC-039 — rejection reason missing from both order UIs and the email**
+- **It could never display**: `getUserOrders`, `getAllOrders` and `getOrderById` never
+  `include`d the `payment` relation, so `order.payment?.rejectedReason` was always
+  `undefined` on every order list/detail payload. Added a scoped
+  `ORDER_PAYMENT_SELECT` (id, accountUsed, paymentStatus, rejectedReason, verifiedAt,
+  paidAt). `receiptPublicId` is deliberately excluded — receipts are still served only
+  through the signed thumbnail endpoint. This also fixes the admin `Bank · —` account
+  chip and the never-rendering `paidAt`.
+- **The email always sent the generic fallback**: `verifyPayment` passed
+  `order.payment` — the row loaded *before* the transaction — to
+  `sendPaymentRejectedEmail`, so `rejectedReason` was always the pre-update value
+  (null on a first rejection, or after a re-upload reset it). It now passes
+  `updatedPayment` from inside the transaction, so the customer's email carries the
+  reason the admin actually picked.
+- **admin/orders now offers the reject flow too**: bank transfers awaiting
+  verification show a `PAYMENT_REJECTED` chip that opens a reason dialog with the same
+  four quick-selects, submitting through `verifyOrderPayment` (not the status
+  endpoint, which would skip the Payment record and the email) and mirroring the new
+  status + reason locally. The quick-select list moved to
+  `app/admin/payment-verification/rejectReasons.ts` so the verification dashboard's
+  receipt viewer and the orders table share one source of truth.
+
+**3. TC-044 / TC-045 — draft saves failing to save (429)**
+- `draftOrderLimiter` was **5/hour per IP**, counted *successful* requests, and had no
+  authenticated-user exemption — while being mounted **before** `optionalAuthenticate`,
+  so a `req.user`-based skip could never work (the same flaw spec 024 Phase 0B flags
+  for `guestOrderCreationLimiter`). Raised to **30/hour**, added
+  `skip: (req) => !!req.user`, and reordered the route to
+  `optionalCsrfProtection → optionalAuthenticate → draftOrderLimiter`.
+- `useDraftOrder` debounces saves, but its `beforeunload` / `visibilitychange`
+  `sendBeacon` flush had no dedupe — every tab switch spent a draft save. The flush
+  now skips payloads already persisted (or already beaconed).
+- The captured 429 returned `contentLength: 50`, which is exactly the *old plain-text*
+  message sent as `text/html`; the current build returns a **149-byte JSON** envelope
+  with `retry-after`. So **that log came from a build predating the JSON 429
+  envelope** — a rebuild + restart is required before re-testing (both apps have since
+  been rebuilt).
+
+**Verification (WSL)**
+- Backend `tsc --noEmit` → exit 0 · Backend `npm run build` → exit 0
+- Frontend `npx tsc --noEmit` → exit 0 · Frontend `npm run build` → exit 0
+  (`Compiled successfully`, full route table intact)
+- Contrast re-audit → 0 failures / 13 pairs (temp audit script deleted after the run)
+- Confirmed `verifyOrderPayment` forwards `rejectionReason` end-to-end
+
+**Re-test these**: TC-027, TC-038, TC-039, TC-044, TC-045, TC-088.
+
+**Recorded, not changed — TC-012 wording**: the test expects *"Too many uploads. Please
+try again in a few minutes."*, while the UI renders the real window
+(**"Too many attempts — please try again in about an hour."**, from
+`getRateLimitMessage()` + `retryAfter`). The spec itself
+(`039-online-transfer-payment.md:139`) only requires *"429 shows 'try again in X
+minutes'"*, which the dynamic message satisfies. The receipt limiter's window is
+1 hour, so a "few minutes" expectation would mean changing the limiter itself
+(10/hour → e.g. 10/15 min) — a security/abuse decision left open.
 
 ### 2026-09-17 — Receipt error heading made error-aware + global API rate limiter applied
 Two follow-ups requested after the 429 unreadability fix.

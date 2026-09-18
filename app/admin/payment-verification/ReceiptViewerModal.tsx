@@ -16,6 +16,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import type { PendingVerificationOrder } from '@/types/api';
+import { REJECT_QUICK_REASONS } from './rejectReasons';
 
 const ACCOUNT_LABELS: Record<string, string> = {
   bank: 'Bank Account',
@@ -23,13 +24,6 @@ const ACCOUNT_LABELS: Record<string, string> = {
   jazzcash: 'JazzCash',
   nayapay: 'Nayapay',
 };
-
-const QUICK_REASONS = [
-  'Incorrect amount',
-  'Receipt not clear',
-  'Wrong account',
-  'Transaction not found',
-] as const;
 
 interface ReceiptViewerModalProps {
   order: PendingVerificationOrder;
@@ -373,7 +367,7 @@ export function ReceiptViewerModal({
               </p>
 
               <div className="flex flex-wrap gap-2 mb-3">
-                {QUICK_REASONS.map((quick) => (
+                {REJECT_QUICK_REASONS.map((quick) => (
                   <button
                     key={quick}
                     type="button"

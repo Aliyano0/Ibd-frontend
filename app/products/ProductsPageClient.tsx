@@ -79,7 +79,6 @@ export default function ProductsPageClient() {
         // Retry logic
         if (retryCount < maxRetries) {
           retryCount++;
-          console.log(`Retrying... Attempt ${retryCount} of ${maxRetries}`);
           setTimeout(fetchCategories, 1000 * retryCount); // Exponential backoff
         } else {
           setCategoriesError(error.message || 'Failed to load categories. Please refresh the page.');
@@ -480,12 +479,12 @@ function FilterSidebar({
           {hasChildren ? (
             <button
               onClick={() => toggleExpand(cat.id)}
-              className="flex-shrink-0 w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+              className="shrink-0 w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
             >
               <ChevronIcon className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
             </button>
           ) : (
-            <div className="w-4 flex-shrink-0" />
+            <div className="w-4 shrink-0" />
           )}
 
           {/* Checkbox */}

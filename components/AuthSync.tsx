@@ -166,8 +166,6 @@ export function AuthSync() {
         // Sync items that need backend update (merged or local-only)
         const itemsNeedingSync = mergedItems.filter(item => item.needsBackendSync);
         if (itemsNeedingSync.length > 0) {
-          console.log('[AuthSync] Syncing merged cart to backend:', itemsNeedingSync.length, 'items');
-
           // Import cart actions dynamically
           const { addToCart, updateCartItem } = await import('@/app/actions/cart');
 

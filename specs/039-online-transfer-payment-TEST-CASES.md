@@ -201,10 +201,20 @@
 2. Observe 429 response
 
 **Expected**:
-- ✅ Error message: "Too many uploads. Please try again in a few minutes."
+- ✅ Friendly 429 message showing the real retry window (per spec 039: "429 shows
+  \"try again in X minutes\""), rendered from `error.details.retryAfter` — for the
+  1-hour receipt window: "Too many attempts — please try again in about an hour."
+  (spec 023 fixes the receipt limit at 10/IP/hour, so the earlier
+  "in a few minutes" wording was inconsistent with the limiter's actual window)
+- ✅ Body is the standard JSON error envelope (`RATE_LIMIT_EXCEEDED` +
+  `details.retryAfter`), not raw text (never sent as `text/html`)
 - ✅ Retry option available after cooldown
+- ✅ The CAUTION from the first run ("rate limiting not triggered on other
+  operations") was a stale backend build — the running `dist/` predated the JSON
+  429 envelope; rebuild + restart resolves it
 
-**Status**: [ ] Pass [X] Fail CAUTION:("The Rate limiting is also not getting triggered on other operations as well.")
+**Status**: [ ] Pass [ ] Fail — *re-test after backend rebuild; expectation text
+corrected 2026-09-18 to match spec 023's documented 10/IP/hour receipt window*
 
 ---
 

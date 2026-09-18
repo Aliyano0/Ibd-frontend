@@ -398,14 +398,6 @@ export async function uploadProductImages(
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
     const endpoint = `${API_URL}/admin/products/${productId}/images`;
 
-    console.log('[uploadProductImages] Uploading to:', endpoint);
-    console.log('[uploadProductImages] FormData entries:', Array.from(formData.entries()).map(([key, value]) => ({
-      key,
-      type: value instanceof File ? 'File' : typeof value,
-      name: value instanceof File ? value.name : undefined,
-      size: value instanceof File ? value.size : undefined,
-    })));
-
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -414,9 +406,6 @@ export async function uploadProductImages(
       body: formData,
       // Note: Don't set Content-Type header for FormData, browser will set it with boundary
     });
-
-    console.log('[uploadProductImages] Response status:', response.status);
-    console.log('[uploadProductImages] Response headers:', Object.fromEntries(response.headers.entries()));
 
     let data;
     const contentType = response.headers.get('content-type');
@@ -433,7 +422,6 @@ export async function uploadProductImages(
       throw new Error(data.message || `Failed to upload images (${response.status})`);
     }
 
-    console.log('[uploadProductImages] Upload successful:', data);
     return data;
   } catch (error: any) {
     console.error('[uploadProductImages] Error caught:', error);
