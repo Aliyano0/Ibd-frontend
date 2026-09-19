@@ -3,6 +3,7 @@ import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
 import { useCartStore } from "@/store/useCartStore";
 import { addToCart } from "@/app/actions/cart";
+import { addWishlistItem, removeWishlistItem } from "@/app/actions/user";
 import { checkStock } from "@/app/actions/products";
 import { withCartRetry } from "@/lib/retry";
 import { HeartIcon } from "./SVGs";
@@ -245,6 +246,7 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
 
 export const WishListButton = memo(function WishListButton({ product, type }: { product: Product, type: "grid" | "list" | "productDetails" | "profileWishlist" }) {
   const { addToWishlist, removeFromWishlist, wishlist } = useCartStore();
+  const { data: session } = useSession();
   const [wishlisted, setWishlisted] = useState(false);
 
   // Check if product is in wishlist on mount and when wishlist changes
@@ -261,10 +263,19 @@ export const WishListButton = memo(function WishListButton({ product, type }: { 
       removeFromWishlist(product.id);
       setWishlisted(false)
       toast.success("Removed from wishlist");
+      // Signed-in customers are server-backed (Spec 040 §7); guests stay local.
+      // Fire-and-forget: the optimistic local update is the UX, and a failure
+      // simply re-syncs on the next login.
+      if (session?.user && product.id) {
+        void removeWishlistItem(product.id).catch(() => {});
+      }
     } else {
       setWishlisted(true);
       addToWishlist(product);
       toast.success("Added to wishlist");
+      if (session?.user && product.id) {
+        void addWishlistItem(product.id).catch(() => {});
+      }
     }
   };
 

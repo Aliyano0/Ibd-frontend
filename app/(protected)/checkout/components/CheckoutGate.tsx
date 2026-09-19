@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { motion } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
+import { sendDraftLink } from '@/app/actions/draftOrders';
 
 interface CheckoutGateProps {
   onGuestSelected: () => void;
@@ -19,6 +20,13 @@ interface CheckoutGateProps {
 export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
   const { items, subtotal } = useCartStore();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  // "Email me my saved checkout" (Spec 040 §7) — lets a returning guest pull up a
+  // saved checkout without waiting for the automatic reminder. The response is
+  // deliberately generic, so it is shown as-is whether or not a draft was found.
+  const [linkEmail, setLinkEmail] = useState('');
+  const [linkSending, setLinkSending] = useState(false);
+  const [linkMessage, setLinkMessage] = useState('');
 
   const handleLogin = async () => {
     setIsLoggingIn(true);
@@ -48,6 +56,29 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
     }
 
     onGuestSelected();
+  };
+
+  const handleSendLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (linkSending) return;
+
+    const email = linkEmail.trim();
+    if (!email) return;
+
+    setLinkSending(true);
+    setLinkMessage('');
+
+    try {
+      const response = await sendDraftLink(email);
+      setLinkMessage(
+        response.message ||
+          "If a saved checkout exists for that address, we've emailed you a link."
+      );
+    } catch {
+      setLinkMessage("If a saved checkout exists for that address, we've emailed you a link.");
+    } finally {
+      setLinkSending(false);
+    }
   };
 
   return (
@@ -182,6 +213,39 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
               Continue as Guest
             </button>
           </motion.div>
+        </div>
+
+        {/* Saved checkout — "email me my link" (Spec 040 §7) */}
+        <div className="mt-8 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <p className="font-jaldi font-bold text-sm text-ibd-dark">
+            Saved a checkout earlier?
+          </p>
+          <p className="font-jaldi text-xs text-gray-500 mt-1 mb-3">
+            Enter the email you used and we&apos;ll send you a link to pick up where you left off.
+          </p>
+
+          <form onSubmit={handleSendLink} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="email"
+              value={linkEmail}
+              onChange={(e) => setLinkEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+              disabled={linkSending}
+              className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all disabled:opacity-50"
+            />
+            <button
+              type="submit"
+              disabled={linkSending || linkEmail.trim().length === 0}
+              className="px-5 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              {linkSending ? 'Sending…' : 'Email Me My Link'}
+            </button>
+          </form>
+
+          {linkMessage && (
+            <p className="font-jaldi text-xs text-gray-600 mt-3">{linkMessage}</p>
+          )}
         </div>
 
         {/* Security Badge */}

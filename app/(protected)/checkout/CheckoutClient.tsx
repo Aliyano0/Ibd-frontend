@@ -196,7 +196,7 @@ export default function CheckoutClient() {
   }, [shippingId, formData.shippingMethodId, setShippingMethodId]);
 
   // Step navigation handlers
-  const handleShippingNext = async () => {
+  const handleShippingNext = async (): Promise<boolean> => {
     setIsValidating(true);
     const isValid = await validateStep('shipping');
     setIsValidating(false);
@@ -205,6 +205,9 @@ export default function CheckoutClient() {
       setStep('payment');
       logger.info('Moved to payment step');
     }
+
+    // Reported back to ShippingStep so it only persists a validated address
+    return isValid;
   };
 
   const handlePaymentNext = async () => {

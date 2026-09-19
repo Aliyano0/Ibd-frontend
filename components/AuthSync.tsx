@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { getCart } from "@/app/actions/cart";
+import { getWishlist, mergeWishlist } from "@/app/actions/user";
+import type { Product } from "@/types/api";
 
 /**
  * AuthSync - High-performance authentication state synchronization
@@ -21,7 +23,14 @@ import { getCart } from "@/app/actions/cart";
 export function AuthSync() {
   const { data: session, status } = useSession();
   const { login, logout, updateFromApiUser, setHydrated } = useUserStore();
-  const { items: localItems, clearCart, addItem } = useCartStore();
+  const {
+    items: localItems,
+    clearCart,
+    addItem,
+    wishlist: localWishlist,
+    clearWishlist,
+    addToWishlist,
+  } = useCartStore();
 
   useEffect(() => {
     // Mark as hydrated once NextAuth status is known (happens immediately)
@@ -48,10 +57,51 @@ export function AuthSync() {
 
       // Sync backend cart to frontend for authenticated users
       syncBackendCart();
+
+      // Merge the guest's local wishlist into the account, then adopt the server
+      // list as the source of truth (Spec 040 §7)
+      void syncWishlist();
     } else if (status === "unauthenticated") {
       logout();
+      // A signed-out browser must not keep the previous user's wishlist
+      clearWishlist();
     }
   }, [session, status, login, logout, updateFromApiUser, setHydrated]);
+
+  /**
+   * Wishlist merge on login (Spec 040 §7): the guest's locally-stored list is
+   * pushed to the account first (idempotent, skips unknown/inactive products),
+   * then the server list is adopted as the source of truth. On failure the local
+   * list is left untouched, so nothing is lost.
+   */
+  const syncWishlist = async () => {
+    try {
+      const localIds = localWishlist.map((item) => item.id);
+
+      if (localIds.length > 0) {
+        await mergeWishlist(localIds);
+      }
+
+      const response = await getWishlist();
+      if (response.success && response.data) {
+        clearWishlist();
+        response.data.items.forEach((item) => {
+          // The wishlist consumers (WishListButton, AddToCartButton) only use
+          // id/name/slug/price/image, so this partial projection is sufficient.
+          addToWishlist({
+            id: item.productId,
+            name: item.name,
+            slug: item.slug,
+            price: `Rs. ${item.price}`,
+            priceValue: item.price,
+            image: item.image ?? "/placeholder-product.svg",
+          } as unknown as Product);
+        });
+      }
+    } catch (error) {
+      console.error("[AuthSync] Wishlist sync failed:", error);
+    }
+  };
 
   const syncBackendCart = async () => {
     try {

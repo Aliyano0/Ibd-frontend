@@ -87,3 +87,29 @@ export async function resumeDraftOrder(
     };
   }
 }
+
+/**
+ * Ask the backend to email a fresh resume link for a guest's saved checkout
+ * (Spec 040 §7).
+ *
+ * The backend answers the same generic message whether or not a draft exists, so
+ * this cannot be used to test which addresses have an active saved checkout —
+ * callers must present that response as-is rather than as a success/failure.
+ */
+export async function sendDraftLink(email: string): Promise<ApiResponse<null>> {
+  try {
+    return await apiClient<null>('/orders/draft/send-link', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: null,
+    };
+  }
+}
+

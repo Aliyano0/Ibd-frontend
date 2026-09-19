@@ -4,9 +4,12 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { checkEmailAvailability } from '@/app/actions/auth';
+import { getUserAddresses, addAddress } from '@/app/actions/user';
+import { toast } from 'sonner';
+import type { Address } from '@/types/api';
 import type { ShippingFormData, ShippingFormErrors, BillingFormData, BillingFormErrors } from '../types';
 
 interface ShippingStepProps {
@@ -17,7 +20,12 @@ interface ShippingStepProps {
   honeypot: string;
   setHoneypot: (value: string) => void;
   onChange: (field: keyof ShippingFormData, value: any) => void;
-  onNext: () => void;
+  /**
+   * Advance to the payment step. Returns whether validation passed (the parent
+   * owns validation), so this step can persist a new address only for data that
+   * actually validated instead of optimistically writing it first.
+   */
+  onNext: () => void | Promise<boolean | void>;
   isValidating?: boolean;
   // Billing address props
   useSeparateBilling: boolean;
@@ -113,6 +121,80 @@ export function ShippingStep({
   const [emailCheckError, setEmailCheckError] = useState<string>('');
   const [checkingEmail, setCheckingEmail] = useState(false);
 
+  // ── Saved addresses (Spec 040 §8) ──────────────────────────────
+  // Authenticated customers pick from their address book instead of retyping.
+  // Selecting a card copies its fields into the existing form state — no schema
+  // change is involved (the order still stores an address snapshot).
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [addressesLoading, setAddressesLoading] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let cancelled = false;
+    setAddressesLoading(true);
+
+    void (async () => {
+      try {
+        const response = await getUserAddresses();
+        if (cancelled) return;
+        if (response.success && response.data) {
+          setAddresses(response.data);
+          // Preselect the default address so the common case needs no clicks
+          const preferred = response.data.find((a) => a.isDefault);
+          if (preferred) applySavedAddress(preferred);
+        }
+      } catch {
+        // Silent: a missing address book must never block checkout
+      } finally {
+        if (!cancelled) setAddressesLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
+  const applySavedAddress = (address: Address) => {
+    setSelectedAddressId(address.id);
+    onChange('fullName', address.fullName);
+    onChange('phone', address.phoneNumber);
+    onChange('address', address.addressLine1);
+    onChange('city', address.city);
+    onChange('province', address.state);
+    onChange('postalCode', address.postalCode);
+  };
+
+  /**
+   * Continue to the next step. Honours the existing "save this address" checkbox:
+   * a manually-typed address is written to the book, while a selected saved address
+   * is skipped so it isn't duplicated. `onNext` runs first and reports validation,
+   * so nothing is persisted from an invalid form.
+   */
+  const handleContinue = async () => {
+    const validationResult = await onNext();
+
+    // Only an explicit `false` means the parent rejected the step
+    if (validationResult === false) return;
+
+    if (isAuthenticated && data.saveAddress && !selectedAddressId) {
+      const response = await addAddress({
+        fullName: data.fullName,
+        phoneNumber: data.phone,
+        addressLine1: data.address,
+        city: data.city,
+        state: data.province,
+        postalCode: data.postalCode,
+        country: 'Pakistan',
+      });
+      // Best-effort: a rejected save must never block checkout
+      if (response.success) toast.success('Address saved to your address book');
+    }
+  };
+
   const handleEmailBlur = async () => {
     // Only check if guest wants to create account and email is provided
     if (!isAuthenticated && guestCreateAccount && data.email && !errors.email) {
@@ -142,6 +224,63 @@ export function ShippingStep({
           <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
           Delivery Address
         </h2>
+
+        {/* Saved addresses (Spec 040 §8) — authenticated customers only */}
+        {isAuthenticated && (addressesLoading || addresses.length > 0) && (
+          <div className="mb-5">
+            <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+              Saved addresses
+            </p>
+
+            {addressesLoading ? (
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-ibd-navy border-t-transparent" />
+                <p className="font-jaldi text-xs text-gray-500">Loading your addresses…</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {addresses.map((address) => (
+                  <button
+                    key={address.id}
+                    type="button"
+                    onClick={() => applySavedAddress(address)}
+                    className={`text-left p-3 rounded-xl border-2 transition-all ${
+                      selectedAddressId === address.id
+                        ? 'border-ibd-navy bg-ibd-navy/5'
+                        : 'border-gray-200 hover:border-ibd-navy/40'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                        {address.fullName}
+                      </span>
+                      {address.isDefault && (
+                        <span className="font-jaldi text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-1.5 py-0.5 rounded-full">
+                          Default
+                        </span>
+                      )}
+                    </span>
+                    <span className="block font-jaldi text-xs text-gray-500 mt-0.5">
+                      {address.addressLine1}, {address.city}
+                    </span>
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedAddressId(null)}
+                  className={`text-left p-3 rounded-xl border-2 border-dashed transition-all ${
+                    selectedAddressId === null
+                      ? 'border-ibd-navy text-ibd-navy'
+                      : 'border-gray-300 text-gray-500 hover:border-ibd-navy/40'
+                  }`}
+                >
+                  <span className="font-jaldi font-bold text-sm">Use a different address</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Full Name" error={errors.fullName} id="fullName">
@@ -409,7 +548,7 @@ export function ShippingStep({
       <div className="flex justify-end">
         <motion.button
           whileTap={{ scale: 0.97 }}
-          onClick={onNext}
+          onClick={handleContinue}
           disabled={isValidating}
           className="px-8 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all disabled:opacity-70 flex items-center gap-2"
         >
