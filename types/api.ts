@@ -84,7 +84,8 @@ export interface Address {
   id: string;
   userId: string;
   fullName: string;
-  phone: string;
+  /** Matches the backend field name (Address.phoneNumber in the Prisma schema) */
+  phoneNumber: string;
   addressLine1: string;
   addressLine2?: string;
   city: string;
@@ -98,7 +99,8 @@ export interface Address {
 
 export interface CreateAddressData {
   fullName: string;
-  phone: string;
+  /** Matches the backend validator (createAddressSchema.phoneNumber) */
+  phoneNumber: string;
   addressLine1: string;
   addressLine2?: string;
   city: string;

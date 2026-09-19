@@ -971,7 +971,7 @@ corrected 2026-09-18 to match spec 023's documented 10/IP/hour receipt window*
 - ✅ Receipt viewer modal sized appropriately
 - ✅ Keyboard shortcuts work
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -1015,7 +1015,7 @@ corrected 2026-09-18 to match spec 023's documented 10/IP/hour receipt window*
 - ✅ Approval email received
 - ✅ Status: PAYMENT_REJECTED → PENDING → CONFIRMED
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 

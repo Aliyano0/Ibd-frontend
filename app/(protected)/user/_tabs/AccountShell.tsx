@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
@@ -11,12 +11,25 @@ import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import { useLogout } from "@/hooks/useLogout";
 import { getOrders } from "@/app/actions/orders";
 import { getReceiptThumbnail } from "@/app/actions/payment";
+import {
+  getUserAddresses,
+  addAddress,
+  updateAddress,
+  deleteAddress,
+  updateUserProfile,
+  getMyDraft,
+  resumeMyDraft,
+  discardMyDraft,
+} from "@/app/actions/user";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import type { ActiveDraftSummary } from "@/types/api";
 import { toast } from "sonner";
-import { ReceiptReUploadModal } from "./ReceiptReUploadModal";
+import AddressesTab from './AddressesTab';
+import { ReceiptReUploadModal } from '../ReceiptReUploadModal';
 import type { Order } from "@/types/api";
 
 // ── Tab type ───────────────────────────────────────────────────
-type Tab = "profile" | "orders" | "wishlist" | "settings";
+type Tab = "overview" | "orders" | "addresses" | "wishlist" | "settings";
 
 /**
  * Each section has its own route so the URL always reflects what is on screen
@@ -25,14 +38,16 @@ type Tab = "profile" | "orders" | "wishlist" | "settings";
  * registered users (spec 023/039) — it must exist as a real route.
  */
 const TAB_PATHS: Record<Tab, string> = {
-  profile:  "/user",
-  orders:   "/user/orders",
-  wishlist: "/user/wishlist",
-  settings: "/user/settings",
+  overview:  "/user",
+  orders:    "/user/orders",
+  addresses: "/user/addresses",
+  wishlist:  "/user/wishlist",
+  settings:  "/user/settings",
 };
 
 const USER_TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "profile",  label: "Profile",   icon: "M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" },
+  { id: "overview", label: "Overview",  icon: "M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" },
+  { id: "addresses", label: "Addresses",  icon: "M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 008.9 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 8.9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c0 .66.31 1.28.83 1.66", },
   { id: "orders",   label: "Orders",    icon: "M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" },
   { id: "wishlist", label: "Wishlist",  icon: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" },
   { id: "settings", label: "Settings",  icon: "M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z M15 12a3 3 0 11-6 0 3 3 0 016 0z" },
@@ -107,10 +122,13 @@ export default function ProfileClient() {
   // refreshing or following a deep link (e.g. a payment email → /user/orders)
   // lands on the right section instead of always resetting to the profile tab.
   const activeTab: Tab = useMemo(() => {
+    // Order matters: /user/addresses must be tested before /user, since it also
+    // starts with the Overview path.
     if (pathname?.startsWith(TAB_PATHS.orders)) return "orders";
+    if (pathname?.startsWith(TAB_PATHS.addresses)) return "addresses";
     if (pathname?.startsWith(TAB_PATHS.wishlist)) return "wishlist";
     if (pathname?.startsWith(TAB_PATHS.settings)) return "settings";
-    return "profile";
+    return "overview";
   }, [pathname]);
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -118,7 +136,78 @@ export default function ProfileClient() {
   // Bumped by the Orders tab after a receipt re-upload to refetch statuses
   const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
   const { profile, inventory } = useUserStore();
-  const { wishlist } = useCartStore();
+  const { wishlist, items: cartItems } = useCartStore();
+  const router = useRouter();
+
+  // ── Draft checkout (Spec 040) ──────────────────────────────────
+  // Fetched once for the whole shell: the sidebar pill needs it on every tab and
+  // the Overview card reuses the same state instead of double-fetching.
+  const [draft, setDraft] = useState<ActiveDraftSummary | null>(null);
+  const [draftLoading, setDraftLoading] = useState(true);
+  const [draftBusy, setDraftBusy] = useState(false);
+
+  const refreshDraft = useCallback(async () => {
+    try {
+      const response = await getMyDraft();
+      setDraft(response.success ? (response.data ?? null) : null);
+    } catch {
+      setDraft(null);
+    } finally {
+      setDraftLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshDraft();
+  }, [refreshDraft]);
+
+  // Resume mints a fresh token (invalidating the emailed link) and hands the
+  // checkout the rebuild. The cart is replaced by the draft snapshot, so confirm
+  // first when the customer already has items in it.
+  const [confirmResume, setConfirmResume] = useState(false);
+
+  const performResume = useCallback(async () => {
+    setDraftBusy(true);
+    try {
+      const response = await resumeMyDraft();
+      if (response.success && response.data) {
+        router.push(`/checkout?resume=${encodeURIComponent(response.data.resumeToken)}`);
+        return;
+      }
+      toast.error(response.message || "Could not resume your checkout");
+    } catch {
+      toast.error("Could not resume your checkout");
+    } finally {
+      setDraftBusy(false);
+    }
+  }, [draftBusy, router]);
+
+  const handleResumeDraft = useCallback(() => {
+    if (draftBusy) return;
+    if (cartItems.length > 0) {
+      setConfirmResume(true);
+      return;
+    }
+    void performResume();
+  }, [cartItems.length, draftBusy, performResume]);
+
+  const handleDiscardDraft = useCallback(async () => {
+    if (draftBusy) return;
+    setDraftBusy(true);
+    try {
+      const response = await discardMyDraft();
+      if (response.success) {
+        setDraft(null);
+        toast.success("Saved checkout discarded");
+      } else {
+        toast.error(response.message || "Could not discard your saved checkout");
+      }
+    } catch {
+      toast.error("Could not discard your saved checkout");
+    } finally {
+      setDraftBusy(false);
+    }
+  }, [draftBusy]);
 
   // Fetch user orders from API
   useEffect(() => {
@@ -157,12 +246,12 @@ export default function ProfileClient() {
           <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
-            {activeTab === "profile" ? (
-              <span className="text-white">Profile</span>
+            {activeTab === "overview" ? (
+              <span className="text-white">Overview</span>
             ) : (
               <>
-                <Link href={TAB_PATHS.profile} className="hover:text-white transition-colors">
-                  Profile
+                <Link href={TAB_PATHS.overview} className="hover:text-white transition-colors">
+                  Overview
                 </Link>
                 <span>/</span>
                 <span className="text-white">
@@ -192,7 +281,25 @@ export default function ProfileClient() {
         <div className="flex flex-col lg:flex-row gap-6">
 
           {/* ── Sidebar tabs ── */}
-          <aside className="w-full lg:w-56 shrink-0">
+          <aside className="w-full lg:w-56 shrink-0 space-y-4">
+            {/* Saved checkout pill (Spec 040) — visible from every tab */}
+            {draft && !draftLoading && (
+              <Link
+                href={TAB_PATHS.overview}
+                className="block bg-ibd-navy rounded-2xl p-4 text-white hover:bg-ibd-dark transition-colors"
+              >
+                <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-white/60">
+                  Saved checkout
+                </p>
+                <p className="font-jaldi font-bold text-sm mt-1">
+                  Resume checkout · {draft.itemCount} item{draft.itemCount !== 1 ? "s" : ""}
+                </p>
+                <p className="font-jaldi text-xs text-white/60 mt-0.5">
+                  Rs. {Number(draft.total).toLocaleString()} · expires{" "}
+                  {new Date(draft.expiresAt).toLocaleDateString()}
+                </p>
+              </Link>
+            )}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {USER_TABS.map((tab) => (
                 <Link
@@ -228,7 +335,8 @@ export default function ProfileClient() {
           <main className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div key={activeTab} variants={fadeUp} initial="hidden" animate="visible" exit="hidden">
-                {activeTab === "profile"  && <ProfileTab profile={profile} orders={orders} />}
+                {activeTab === "overview"  && <ProfileTab profile={profile} orders={orders} draft={draft} draftLoading={draftLoading} draftBusy={draftBusy} onResume={handleResumeDraft} onDiscard={handleDiscardDraft} />}
+                {activeTab === "addresses" && <AddressesTab />}
                 {activeTab === "orders"   && <OrdersTab orders={orders} ordersLoading={ordersLoading} onRefreshOrders={() => setOrdersRefreshKey((k) => k + 1)} />}
                 {activeTab === "wishlist" && <WishlistTab />}
                 {activeTab === "settings" && <SettingsTab profile={profile} />}
@@ -237,12 +345,43 @@ export default function ProfileClient() {
           </main>
         </div>
       </div>
+
+      {/* Resume replaces the cart — confirm before swapping (Spec 040) */}
+      <ConfirmDialog
+        open={confirmResume}
+        title="Resume saved checkout"
+        message="Resuming replaces the items currently in your cart with your saved checkout. Continue?"
+        confirmLabel="Resume"
+        tone="navy"
+        busy={draftBusy}
+        onConfirm={() => {
+          setConfirmResume(false);
+          void performResume();
+        }}
+        onCancel={() => setConfirmResume(false)}
+      />
     </div>
   );
 }
 
-// ─── Profile Tab ──────────────────────────────────────────────
-function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[] }) {
+// ─── Overview Tab (Spec 040 — was the Profile tab) ────────────
+function ProfileTab({
+  profile,
+  orders,
+  draft,
+  draftLoading,
+  draftBusy,
+  onResume,
+  onDiscard,
+}: {
+  profile: UserProfile;
+  orders: Order[];
+  draft: ActiveDraftSummary | null;
+  draftLoading: boolean;
+  draftBusy: boolean;
+  onResume: () => void;
+  onDiscard: () => void;
+}) {
   const { items, wishlist } = useCartStore();
 
   const stats = [
@@ -254,6 +393,78 @@ function ProfileTab({ profile, orders }: { profile: UserProfile; orders: Order[]
 
   return (
     <div className="space-y-6">
+      {/* Saved checkout — the abandoned-checkout recovery card (Spec 040) */}
+      {draftLoading ? (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-3">
+          <div className="animate-spin rounded-full h-4 w-4 border-2 border-ibd-navy border-t-transparent" />
+          <p className="font-jaldi text-xs text-gray-500">Checking for a saved checkout…</p>
+        </div>
+      ) : draft ? (
+        <div className="bg-ibd-navy rounded-2xl p-5 text-white">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-white/60">
+                Continue your checkout
+              </p>
+              <p className="font-jaldi font-bold text-base mt-1">
+                {draft.itemCount} item{draft.itemCount !== 1 ? "s" : ""} · Rs.{" "}
+                {Number(draft.total).toLocaleString()}
+              </p>
+              <p className="font-jaldi text-xs text-white/60 mt-0.5">
+                Saved {new Date(draft.updatedAt).toLocaleDateString()} · expires{" "}
+                {new Date(draft.expiresAt).toLocaleDateString()}
+              </p>
+            </div>
+            <div className="flex -space-x-2">
+              {draft.items.slice(0, 3).map((item) => (
+                <div
+                  key={item.productId}
+                  className={`relative w-9 h-9 rounded-lg overflow-hidden border-2 border-ibd-navy bg-white ${
+                    item.unavailable ? "opacity-40" : ""
+                  }`}
+                >
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.name ?? "Product"}
+                      fill
+                      className="object-cover"
+                      sizes="36px"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="font-jaldi text-[9px] text-gray-400">N/A</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {draft.items.length > 3 && (
+                <div className="w-9 h-9 rounded-lg overflow-hidden border-2 border-ibd-navy bg-white/20 flex items-center justify-center">
+                  <span className="font-jaldi text-[10px] font-bold">+{draft.items.length - 3}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2 mt-4">
+            <button
+              onClick={onResume}
+              disabled={draftBusy}
+              className="flex-1 px-4 py-2.5 bg-white text-ibd-navy font-jaldi font-bold text-sm rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-50"
+            >
+              {draftBusy ? "Preparing…" : "Resume checkout"}
+            </button>
+            <button
+              onClick={onDiscard}
+              disabled={draftBusy}
+              className="px-4 py-2.5 bg-transparent border border-white/30 text-white/80 font-jaldi font-bold text-sm rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {stats.map((s) => (
@@ -1197,7 +1408,8 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
   const { updateProfile } = useUserStore();
   const logout = useLogout();
   const [saved, setSaved] = useState(false);
-  const [avatarError, setAvatarError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const [form, setForm] = useState(profile);
 
@@ -1222,11 +1434,37 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
     setForm(profile);
   }, [profile]);
 
-  const handleSave = (e: React.SubmitEvent<HTMLFormElement>) => {
+  // Persist to the backend via PUT /users/profile (Spec 040). The zustand store
+  // alone does not survive a reload, which is why profile edits used to vanish.
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    updateProfile(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setSaving(true);
+
+    try {
+      const response = await updateUserProfile({
+        fullName: form.name,
+        phoneNumber: form.phone,
+      });
+
+      if (response.success && response.data) {
+        // Mirror the server's values into the store so the banner/avatar stay in
+        // sync without a refetch
+        updateProfile({
+          ...form,
+          name: response.data.fullName,
+          phone: response.data.phoneNumber ?? form.phone,
+        });
+        setSaved(true);
+        toast.success('Profile updated');
+        setTimeout(() => setSaved(false), 2500);
+      } else {
+        toast.error(response.message || 'Could not update your profile');
+      }
+    } catch {
+      toast.error('Could not update your profile');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -1361,7 +1599,7 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
           </div>
 
           <div className="flex items-center gap-3 pt-2">
-            <button type="submit" className="btn-primary">Save Changes</button>
+            <button type="submit" className="btn-primary" disabled={saving}>Save Changes</button>
             <AnimatePresence>
               {saved && (
                 <motion.span

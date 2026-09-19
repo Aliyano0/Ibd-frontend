@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProfileClient from "../ProfileClient";
+import AccountShell from "../_tabs/AccountShell";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -16,5 +16,5 @@ export const metadata: Metadata = {
  * emails link registered customers to (spec 023), so it must stay stable.
  */
 export default function UserOrdersPage() {
-  return <ProfileClient />;
+  return <AccountShell />;
 }
