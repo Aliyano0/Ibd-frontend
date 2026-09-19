@@ -840,3 +840,56 @@ export class ApiClientError extends Error {
     this.name = 'ApiClientError';
   }
 }
+
+// ─────────────────────────────────────────────────────────────
+// Account area — draft recovery & wishlist (Spec 040)
+// ─────────────────────────────────────────────────────────────
+
+/** Item inside an active draft summary (BE spec 040 §3.1) */
+export interface ActiveDraftItem {
+  productId: string;
+  variantId: string | null;
+  quantity: number;
+  /** null when the product was deleted or deactivated since the draft was saved */
+  name: string | null;
+  slug: string | null;
+  image: string | null;
+  unavailable: boolean;
+}
+
+export interface ActiveDraftSummary {
+  draftOrderId: string;
+  /** Snapshot count — may exceed `items.length` */
+  itemCount: number;
+  total: number;
+  paymentMethod: PaymentMethod;
+  expiresAt: string;
+  updatedAt: string;
+  items: ActiveDraftItem[];
+}
+
+export interface DraftResumeResult {
+  resumeToken: string;
+  expiresAt: string;
+  itemCount: number;
+  total: number;
+}
+
+/**
+ * Server-side wishlist item, joined with current product data. Available only to
+ * authenticated customers — guests keep their wishlist in localStorage.
+ */
+export interface WishlistProductItem {
+  id: string;
+  productId: string;
+  addedAt: string;
+  name: string;
+  slug: string;
+  price: number;
+  originalPrice: number | null;
+  image: string | null;
+  stockQuantity: number;
+  hasVariants: boolean;
+  /** False when the product was deactivated after being saved */
+  available: boolean;
+}
