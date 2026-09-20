@@ -81,7 +81,10 @@ looking for it.
 
 **Other Overview content**: latest order card (status pill → Orders tab), quick stats
 (orders count, wishlist count — the phantom `inventory` stat is removed), and a
-"profile incomplete" nudge (e.g. missing phone number → Settings).
+"profile incomplete" nudge (e.g. missing phone number → Settings). The profile
+card's **City** and **Address** rows (added 2026-09-21) are display-only, sourced
+from the address book's default entry (fallback: first saved) — the profile API
+has no address/city fields, so they show "—" when nothing is saved.
 
 ## 4. Orders tab
 
@@ -115,6 +118,12 @@ CRUD cards over the activated `/users/addresses*` endpoints
 - Password unchanged — `/auth/change-password` (OAuth-aware + reuse prevention).
   `updatePassword()` from `app/actions/user.ts` stays unused and is documented as
   reserved (see BE 040 §6).
+- **Delivery address (added 2026-09-21) — display-only.** The profile API has no
+  address/city fields, so Settings shows the address book's default entry
+  (recipient, phone, lines, **city**, state/postal, country) read-only, with a
+  "Manage addresses" link to `/user/addresses` and an empty-state CTA when none
+  is saved. No inputs here by design — an editable city/address field could
+  never persist.
 - **Avatar untouched**, per decision.
 - Danger zone (delete account) unchanged.
 

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
 import type { NavLink } from "@/types";
+import { useUserStore } from "@/store/userStore";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -26,6 +27,9 @@ export default function MobileMenu({
   isLoggedIn,
   isLoading
 }: MobileMenuProps) {
+  // The store's profile is API-backed, so a renamed account is reflected here
+  // without waiting for the JWT (and its `name` claim) to be reissued.
+  const profile = useUserStore((state) => state.profile);
   const isNavActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href) && href !== "/";
 
@@ -129,7 +133,7 @@ export default function MobileMenu({
                   <ProfileIcon fill="#1a1a2e" />
                   <div className="flex-1 min-w-0">
                     <p className="font-jacques font-bold text-sm text-ibd-dark truncate">
-                      {session?.user?.name || session?.user?.email || 'My Profile'}
+                      {profile?.name || session?.user?.name || session?.user?.email || 'My Profile'}
                     </p>
                     <p className="font-jaldi text-xs text-gray-500">View profile</p>
                   </div>

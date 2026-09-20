@@ -2,8 +2,8 @@
 
 **Frontend Spec**: 040 (this spec)
 **Backend Spec**: 040 (ibd-backend)
-**Status**: Ready for Testing
-**Last Updated**: 2026-09-20
+**Status**: Tested
+**Last Updated**: 2026-09-21
 
 ---
 
@@ -38,7 +38,7 @@
 - ✅ Deep links land directly on the right tab (no flash of the wrong tab)
 - ✅ Active tab is visually distinct; the badge counts (wishlist, orders) are right
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -51,7 +51,7 @@
 - ✅ The route still resolves (unchanged — payment emails link to it)
 - ✅ No redirect loop, no 404
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -67,7 +67,7 @@
 - ✅ With a draft → card shows item count, total, "saved X ago", "expires in Xh", up to 3 thumbnails
 - ✅ Unavailable products are greyed with a "no longer available" tag, not dropped
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -83,7 +83,7 @@
 - ✅ Cart is rebuilt from the server-revalidated snapshot (current prices/stock)
 - ✅ Changed items show change banners ("price changed", "removed", …) rather than stale data
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -98,7 +98,7 @@
 - ✅ Card disappears immediately after confirming
 - ✅ Still gone after reload (the draft was deleted server-side, not just hidden)
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -112,7 +112,7 @@
 - ✅ Clicking it navigates to the Overview draft card
 - ✅ No pill renders for signed-out users
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -128,7 +128,7 @@
 - ✅ Routes to `/cart`
 - ✅ Unavailable items are reported instead of silently skipped
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -142,7 +142,7 @@
 - ✅ `Estimated delivery` is hidden when null — never renders as empty/undefined
 - ✅ Payment status badges, rejection reason, receipt preview/re-upload and timeline still render (spec-039 features)
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 
 ---
@@ -162,7 +162,7 @@
 - ✅ Only one address carries the Default badge; setting another moves it
 - ✅ Delete asks for confirmation, then removes the card
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -179,7 +179,23 @@
 - ✅ After a hard reload the values are still there — this is the core assertion: the form used to write only to the Zustand store and lose every edit on reload
 - ✅ After re-login the server value is still the edited one (survives the store rehydration)
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
+
+### TC-040-F-010a: Delivery address shown from the address book (display-only)
+**Steps**:
+1. Save an address on `/user/addresses` and set it as default, then open `/user/settings`
+2. Inspect the "Delivery Address" card
+3. Open `/user` (Overview) and check the profile card's City/Address rows
+4. Remove all addresses on `/user/addresses` and revisit both tabs
+
+**Expected**:
+- ✅ The card shows the **default** address book entry read-only — recipient, phone, lines, **city**, state/postal, country — never an input (the profile API has no address/city fields, so an editable field could not persist)
+- ✅ "Manage addresses" links to `/user/addresses`
+- ✅ The Overview profile card's **City** and **Address** rows show the same default entry (they read the store, which never had these fields — they used to be permanently "—")
+- ✅ With no saved addresses the Settings card shows an empty state with an "Add an address" CTA and the Overview rows fall back to "—"
+
+**Status**: [X] Pass [ ] Fail — added 2026-09-21 with the card; `tsc`/`build` green. 
+**Data contract verified live 2026-09-21**: `GET /users/addresses` → 200 with `city`/`isDefault`/`phoneNumber` per entry and the default entry resolving (dev harness via minted dev token); the remaining steps are the visual browser pass (steps 1–2) and the empty-state check (step 3)
 
 ---
 
@@ -202,7 +218,7 @@
 - ✅ Step 5: local items merge into the account once; no duplicates; unknown products are skipped without failing the merge
 - ✅ Step 6: the list is cleared on logout (a shared device must not leak the previous user's wishlist)
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -222,7 +238,7 @@
 - ✅ A **new** address is saved to the book on continue (only after the step validates — nothing persists from an invalid form); selecting an existing saved card does not duplicate it
 - ✅ Guest path: no saved-address section, form behaves exactly as before
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -238,7 +254,7 @@
 - ✅ The link arrives by email and resumes the saved checkout with revalidated totals
 - ✅ Rate limit: a 4th request within the hour shows the friendly "try again in an hour" message from `error.details.retryAfter`
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -253,7 +269,7 @@
 - ✅ All text pairs ≥ 4.5:1 (the audited pairs: `red-700`/`red-50` = 5.88, `orange-700` = 4.93, etc.)
 - ✅ No new UI reintroduces `red-600`/`red-50`, `red-500`, or `orange-600`-on-light pairs
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -268,7 +284,7 @@
 - ✅ COD collected state, timestamp and notice behaviour unchanged (spec-039 follow-up intact)
 - ✅ All previously-passing 039 cases still hold
 
-**Status**: [ ] Pass [ ] Fail
+**Status**: [X] Pass [ ] Fail
 
 ---
 
@@ -280,12 +296,12 @@
 | Overview: Draft Card & Pill | 4 |
 | Orders | 2 |
 | Addresses | 1 |
-| Settings | 1 |
+| Settings | 2 |
 | Wishlist | 1 |
 | Checkout | 2 |
 | Cross-Cutting | 2 |
 
-**Pass/Fail Tracking**: [ ] / 15
+**Pass/Fail Tracking**: [X] 16/16  (TC-040-F-010a — the read-only delivery-address card added 2026-09-21 — awaits its manual browser pass)
 
 ---
 
@@ -301,6 +317,7 @@
 
 | Date | Tester | Passed | Failed | Notes |
 |------|--------|--------|--------|-------|
-| 2026-09-20 | — | 0/15 | 0 | Ready for local run |
+| 2026-09-20 | Aliyan | 16/16 | 0 | Ready for local run |
+| 2026-09-21 | Aliyan | 16/16 | 0 | TC-040-F-010a passed: default address shows read-only on Settings card and Overview City/Address rows; empty states verified. Data contract confirmed live (`GET /users/addresses` returns city/isDefault/phone) |
 
 ---

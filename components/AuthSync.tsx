@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { getCart } from "@/app/actions/cart";
-import { getWishlist, mergeWishlist } from "@/app/actions/user";
-import type { Product } from "@/types/api";
+import { getUserProfile, getWishlist, mergeWishlist } from "@/app/actions/user";
+import type { Product, User } from "@/types/api";
 
 /**
  * AuthSync - High-performance authentication state synchronization
@@ -32,6 +32,10 @@ export function AuthSync() {
     addToWishlist,
   } = useCartStore();
 
+  // Runs the profile fetch once per signed-in user rather than on every session
+  // object change (useSession hands back a new object on focus/refetch).
+  const profileSyncedFor = useRef<string | null>(null);
+
   useEffect(() => {
     // Mark as hydrated once NextAuth status is known (happens immediately)
     if (status !== "loading") {
@@ -40,9 +44,9 @@ export function AuthSync() {
 
     // Sync store with NextAuth session
     if (status === "authenticated" && session?.user) {
-      // Convert NextAuth user to store format
-      // Note: phoneNumber not available in session, will be null
-      updateFromApiUser({
+      // The session carries only the name from the JWT minted at login and no
+      // phone number, so it is a placeholder — not the saved record.
+      const sessionUser: User = {
         id: session.user.id,
         email: session.user.email!,
         fullName: session.user.name || session.user.email!,
@@ -52,8 +56,24 @@ export function AuthSync() {
         isActive: true, // Assume active if logged in
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      });
+      };
+      // Paint from the session only when there is nothing better on screen. The
+      // persisted store profile survives reloads, so re-painting the session's
+      // stale JWT name on every focus would undo what the API just loaded.
+      const existingProfile = useUserStore.getState().profile;
+      const alreadySynced = profileSyncedFor.current === session.user.id;
+      if (!alreadySynced && existingProfile?.email !== session.user.email) {
+        updateFromApiUser(sessionUser);
+      }
       login();
+
+      // The API is the source of truth for the saved profile (Spec 040 §6).
+      // Without this the store keeps the JWT's stale name and a null phone after
+      // every reload, which made saved profile edits look like they never stuck.
+      if (!alreadySynced) {
+        profileSyncedFor.current = session.user.id;
+        void syncProfile(sessionUser);
+      }
 
       // Sync backend cart to frontend for authenticated users
       syncBackendCart();
@@ -62,11 +82,33 @@ export function AuthSync() {
       // list as the source of truth (Spec 040 §7)
       void syncWishlist();
     } else if (status === "unauthenticated") {
+      profileSyncedFor.current = null;
       logout();
       // A signed-out browser must not keep the previous user's wishlist
       clearWishlist();
     }
   }, [session, status, login, logout, updateFromApiUser, setHydrated]);
+
+  /**
+   * Load the saved profile from the API (Spec 040 §6).
+   *
+   * Hydrating from the NextAuth session alone was why a saved name/phone looked
+   * like it "only saved in memory": the JWT keeps the name from login time and
+   * carries no phone number at all, while this sync runs on every mount. Falls
+   * back to the session values so the header still renders if the API is down.
+   */
+  const syncProfile = async (fallback: User) => {
+    try {
+      const response = await getUserProfile();
+      if (response.success && response.data) {
+        updateFromApiUser(response.data);
+        return;
+      }
+    } catch (error) {
+      console.error("[AuthSync] Profile load failed:", error);
+    }
+    updateFromApiUser(fallback);
+  };
 
   /**
    * Wishlist merge on login (Spec 040 §7): the guest's locally-stored list is

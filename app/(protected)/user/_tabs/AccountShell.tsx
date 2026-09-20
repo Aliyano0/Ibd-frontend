@@ -23,7 +23,7 @@ import {
   discardMyDraft,
 } from "@/app/actions/user";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import type { ActiveDraftSummary } from "@/types/api";
+import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
 import AddressesTab from './AddressesTab';
 import { ReceiptReUploadModal } from '../ReceiptReUploadModal';
@@ -113,6 +113,10 @@ const fadeUp = {
 
 // ── Shared input style ─────────────────────────────────────────
 const inputCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white";
+// Read-only variant: same metrics as inputCls so the row still lines up, but muted
+// and clearly non-interactive. Kept separate rather than overriding inputCls so the
+// background/text colour can't lose a Tailwind class-precedence fight.
+const readOnlyCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-gray-500 bg-gray-100 cursor-not-allowed focus:outline-none";
 const labelCls = "block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
 
 // ─────────────────────────────────────────────────────────────
@@ -161,6 +165,35 @@ export default function ProfileClient() {
   useEffect(() => {
     void refreshDraft();
   }, [refreshDraft]);
+
+  // ── Delivery address (Spec 040 §3/§5/§6) ──
+  // Fetched once for the whole shell: the Overview profile card and the Settings
+  // "Delivery Address" card both show the default entry without double-fetching.
+  // The profile API has no address/city fields, so the address book is the source.
+  const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
+  const [addressesLoading, setAddressesLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    getUserAddresses()
+      .then((response) => {
+        if (!cancelled && response.success && response.data) {
+          setSavedAddresses(response.data);
+        }
+      })
+      .catch(() => {
+        /* addresses are optional — cards just fall back to their empty states */
+      })
+      .finally(() => {
+        if (!cancelled) setAddressesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Checkout preselects the default entry; fall back to the first saved one.
+  const defaultAddress = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0] ?? null;
 
   // Resume mints a fresh token (invalidating the emailed link) and hands the
   // checkout the rebuild. The cart is replaced by the draft snapshot, so confirm
@@ -336,11 +369,11 @@ export default function ProfileClient() {
           <main className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div key={activeTab} variants={fadeUp} initial="hidden" animate="visible" exit="hidden">
-                {activeTab === "overview"  && <ProfileTab profile={profile} orders={orders} draft={draft} draftLoading={draftLoading} draftBusy={draftBusy} onResume={handleResumeDraft} onDiscard={handleDiscardDraft} />}
+                {activeTab === "overview"  && <ProfileTab profile={profile} defaultAddress={defaultAddress} orders={orders} draft={draft} draftLoading={draftLoading} draftBusy={draftBusy} onResume={handleResumeDraft} onDiscard={handleDiscardDraft} />}
                 {activeTab === "addresses" && <AddressesTab />}
                 {activeTab === "orders"   && <OrdersTab orders={orders} ordersLoading={ordersLoading} onRefreshOrders={() => setOrdersRefreshKey((k) => k + 1)} />}
                 {activeTab === "wishlist" && <WishlistTab />}
-                {activeTab === "settings" && <SettingsTab profile={profile} />}
+                {activeTab === "settings" && <SettingsTab profile={profile} defaultAddress={defaultAddress} addressesLoading={addressesLoading} />}
               </motion.div>
             </AnimatePresence>
           </main>
@@ -368,6 +401,7 @@ export default function ProfileClient() {
 // ─── Overview Tab (Spec 040 — was the Profile tab) ────────────
 function ProfileTab({
   profile,
+  defaultAddress,
   orders,
   draft,
   draftLoading,
@@ -376,6 +410,7 @@ function ProfileTab({
   onDiscard,
 }: {
   profile: UserProfile;
+  defaultAddress: Address | null;
   orders: Order[];
   draft: ActiveDraftSummary | null;
   draftLoading: boolean;
@@ -490,8 +525,10 @@ function ProfileTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
             { label: "Phone",   value: profile.phone },
-            { label: "City",    value: profile.city },
-            { label: "Address", value: profile.address },
+            // City/Address come from the address book's default entry, not the
+            // profile API — which has no such fields (these rows used to be "—").
+            { label: "City",    value: defaultAddress?.city ?? "" },
+            { label: "Address", value: defaultAddress ? [defaultAddress.addressLine1, defaultAddress.addressLine2].filter(Boolean).join(", ") : "" },
           ].map(({ label, value }) => (
             <div key={label} className={label === "Address" ? "sm:col-span-2" : ""}>
               <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-0.5">{label}</p>
@@ -1419,7 +1456,15 @@ function WishlistTab() {
 }
 
 // ─── Settings Tab ─────────────────────────────────────────────
-function SettingsTab({ profile }: { profile: UserProfile }) {
+function SettingsTab({
+  profile,
+  defaultAddress,
+  addressesLoading,
+}: {
+  profile: UserProfile;
+  defaultAddress: Address | null;
+  addressesLoading: boolean;
+}) {
   const { updateProfile } = useUserStore();
   const logout = useLogout();
   const [saved, setSaved] = useState(false);
@@ -1597,19 +1642,23 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
             </div>
             <div>
               <label className={labelCls}>Email</label>
-              <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} placeholder="you@example.com" />
+              {/* The API's PUT /users/profile accepts only fullName and phoneNumber,
+                  and email is the sign-in identity — so it is shown, not editable.
+                  An editable field here silently discarded every change. */}
+              <input
+                type="email"
+                value={form.email}
+                readOnly
+                aria-readonly="true"
+                className={readOnlyCls}
+              />
+              <p className="font-jaldi text-xs text-gray-400 mt-1">
+                Your email is your sign-in ID and can&apos;t be changed here.
+              </p>
             </div>
             <div>
               <label className={labelCls}>Phone</label>
               <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} placeholder="+92 300 000 0000" />
-            </div>
-            <div>
-              <label className={labelCls}>City</label>
-              <input type="text" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inputCls} placeholder="Karachi" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={labelCls}>Address</label>
-              <input type="text" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputCls} placeholder="Street address" />
             </div>
           </div>
 
@@ -1632,6 +1681,60 @@ function SettingsTab({ profile }: { profile: UserProfile }) {
             </AnimatePresence>
           </div>
         </form>
+      </div>
+
+      {/* Delivery address — read-only, from the address book (Spec 040 §5/§6).
+          The profile API has no address/city fields, so instead of inputs that
+          could never persist, the default saved address is shown here and is
+          managed on /user/addresses. */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark">Delivery Address</h3>
+          <Link
+            href="/user/addresses"
+            className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+          >
+            Manage addresses
+          </Link>
+        </div>
+
+        {addressesLoading ? (
+          <p className="font-jaldi text-sm text-gray-500">Loading your saved address…</p>
+        ) : defaultAddress ? (
+          <div className="p-4 bg-ibd-cream/30 rounded-xl border border-gray-100">
+            <div className="flex items-center gap-2 mb-1">
+              <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                {defaultAddress.fullName}
+              </p>
+              {defaultAddress.isDefault && (
+                <span className="font-jaldi text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-2 py-0.5 rounded-full shrink-0">
+                  Default
+                </span>
+              )}
+            </div>
+            <div className="space-y-0.5 font-jaldi text-sm text-gray-600">
+              <p>{defaultAddress.addressLine1}</p>
+              {defaultAddress.addressLine2 && <p>{defaultAddress.addressLine2}</p>}
+              <p>
+                {defaultAddress.city}, {defaultAddress.state} {defaultAddress.postalCode}
+              </p>
+              <p>{defaultAddress.country}</p>
+              <p className="pt-1 text-gray-500">{defaultAddress.phoneNumber}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <p className="font-jaldi text-sm text-gray-500">
+              No saved address yet — add one to check out faster next time.
+            </p>
+            <Link
+              href="/user/addresses"
+              className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+            >
+              Add an address
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Change password */}
