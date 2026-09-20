@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
+import { useSession } from "next-auth/react";
 import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
@@ -1353,6 +1354,8 @@ function OrderTracking({ order }: { order: Order }) {
 // ─── Wishlist Tab ─────────────────────────────────────────────
 function WishlistTab() {
   const { wishlist, addItem } = useCartStore();
+  const { data: session } = useSession();
+  const isGuest = !session?.user;
 
   if (wishlist.length === 0) {
     return (
@@ -1361,11 +1364,17 @@ function WishlistTab() {
         <h3 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide mb-2">Your wishlist is empty</h3>
         <p className="font-jaldi text-sm text-gray-500 mb-6">Save items you love to find them later.</p>
         <Link href="/products" className="btn-primary">Explore Products</Link>
+        {isGuest && (
+          <p className="font-jaldi text-xs text-gray-400 mt-6">
+            Saved on this device — <Link href="/login" className="underline hover:text-ibd-navy">sign in</Link> to keep your wishlist across devices.
+          </p>
+        )}
       </div>
     );
   }
 
   return (
+    <div>
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <AnimatePresence>
         {wishlist.map((item) => (
@@ -1399,6 +1408,12 @@ function WishlistTab() {
           </motion.div>
         ))}
       </AnimatePresence>
+    </div>
+    {isGuest && (
+      <p className="font-jaldi text-xs text-gray-400 mt-4 text-center">
+        Saved on this device — <Link href="/login" className="underline hover:text-ibd-navy">sign in</Link> to keep your wishlist across devices.
+      </p>
+    )}
     </div>
   );
 }

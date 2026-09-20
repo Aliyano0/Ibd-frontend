@@ -61,7 +61,7 @@ action (kept, documented as reserved).
 ## 3. Overview tab + sidebar pill
 
 **Draft card — "Continue your checkout"** (only when signed in *and* an active draft
-exists; `GET /users/me/draft` → `204` hides it):
+exists; `GET /users/me/draft` → `200` with `data: null` hides it):
 
 - Summary: item count, total, "saved X ago", "expires in Xh" countdown, up to 3
   product thumbnails (unavailable items greyed with a "no longer available" tag).
@@ -184,11 +184,14 @@ CRUD cards over the activated `/users/addresses*` endpoints
 
 ## 13. Test cases
 
+> Runnable, step-by-step version with Pass/Fail tracking:
+> **`specs/040-account-area-ui-TEST-CASES.md`**. The table below stays as the concise reference.
+
 | ID | Test | Expected |
 |---|---|---|
 | TC-040-F-001 | IA | 5 tabs render; deep links (`/user/addresses`, …) land on the right tab |
 | TC-040-F-002 | Stable URL | `/user/orders` still resolves to the orders tab (payment-email links) |
-| TC-040-F-003 | Draft card | hidden with no draft (`204`); shows count/total/age/expiry/thumbnails when present |
+| TC-040-F-003 | Draft card | hidden with no draft (`200`, `data: null`); shows count/total/age/expiry/thumbnails when present |
 | TC-040-F-004 | Resume | navigates to `/checkout?resume=…`; cart rebuilt with revalidated totals + change banners |
 | TC-040-F-005 | Discard | card and pill disappear |
 | TC-040-F-006 | Pill | visible on every tab while a draft exists; hidden for guests; navigates to Overview |

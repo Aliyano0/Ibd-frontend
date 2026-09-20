@@ -95,6 +95,16 @@ export function AuthSync() {
             price: `Rs. ${item.price}`,
             priceValue: item.price,
             image: item.image ?? "/placeholder-product.svg",
+            // Wishlist cards render `images[0].url`, so the hydrated projection must
+            // carry the array shape too — otherwise every server-backed item shows
+            // the placeholder image (the flat `image` field is not read anywhere).
+            images: [
+              {
+                id: item.productId,
+                productId: item.productId,
+                url: item.image ?? "/placeholder-product.svg",
+              },
+            ],
           } as unknown as Product);
         });
       }
