@@ -79,8 +79,12 @@ export function useProductFilters(categories: Category[]) {
     // Only include non-default filters
     if (debouncedSearch) params.search = debouncedSearch;
 
-    if (filters.categories.length > 0) {
+    if (filters.categories.length === 1) {
       params.categoryId = filters.categories[0];
+    } else if (filters.categories.length > 1) {
+      // Backend accepts comma-separated IDs with OR semantics; each ID
+      // expands to include its subcategories server-side
+      params.categoryIds = filters.categories.join(',');
     }
 
     // Price range: only send if different from default (use debounced value)

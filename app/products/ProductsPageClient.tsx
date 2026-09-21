@@ -467,6 +467,34 @@ function FilterSidebar({
     });
   };
 
+  // Auto-expand any selected category that has subcategories so they become
+  // visible immediately. Covers both selecting a parent category checkbox and
+  // landing on the page via /products?category=<parent category>.
+  // Note: expansion is never auto-reverted on deselect to avoid content jumping.
+  useEffect(() => {
+    if (categories.length === 0 || filters.categories.length === 0) return;
+
+    const selected = new Set(filters.categories);
+    setExpandedCategories(prev => {
+      let changed = false;
+      const next = new Set(prev);
+
+      const walk = (cats: CategoryWithChildren[]) => {
+        for (const cat of cats) {
+          const hasChildren = cat.children && cat.children.length > 0;
+          if (hasChildren && selected.has(cat.id) && !next.has(cat.id)) {
+            next.add(cat.id);
+            changed = true;
+          }
+          if (hasChildren) walk(cat.children!);
+        }
+      };
+      walk(categories);
+
+      return changed ? next : prev;
+    });
+  }, [filters.categories, categories]);
+
   const renderCategory = (cat: CategoryWithChildren, depth = 0) => {
     const hasChildren = cat.children && cat.children.length > 0;
     const isExpanded = expandedCategories.has(cat.id);

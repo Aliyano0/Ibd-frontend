@@ -217,6 +217,7 @@ export interface Category {
 export interface ProductFilters extends PaginationParams {
   search?: string;
   categoryId?: string;
+  categoryIds?: string; // Comma-separated category IDs (backend expands parents to their subcategories)
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
