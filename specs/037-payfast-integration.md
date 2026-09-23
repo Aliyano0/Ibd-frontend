@@ -1,5 +1,10 @@
 # 037 - PayFast Payment Gateway Integration (Frontend)
 
+> ⛔ **SUPERSEDED — DO NOT IMPLEMENT.**
+> PayFast was never implemented. The payment gateway decision changed to **XPay (by PostEX / XStak)**, which replaces this spec entirely.
+> **→ See `041-xpay-payment-gateway.md`** (rev 2.2 — embedded XPay Element checkout, XPay Web SDK v5 usage, frontend audit fixes F1–F3, definitive-vs-indeterminate outcome handling, `actionRequired` state, CSP/iframe hardening).
+> Retained for historical context only: the card form, OTP verification modal, bank dropdown, payment tabs and **return-page/redirect polling** described below are **deleted from scope** — XPay Element renders the payment fields inside our checkout and handles 3DS/OTP itself, so we build no card-entry UI and there is **no redirect and no return page**.
+
 ## Overview
 Frontend implementation for PayFast Pakistan payment gateway integration. Provides a secure, user-friendly interface for card, bank account, and wallet payments with OTP verification.
 
