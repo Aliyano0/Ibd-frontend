@@ -13,7 +13,13 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
+    // Audit F1 (spec 041 §7.1): an SVG can carry inline script, so routing untrusted
+    // SVG through the image optimizer is a stored-XSS-class risk. That matters far
+    // more now that a payment element is embedded on /checkout — an XSS foothold on
+    // the payment page is exactly what an attacker wants.
+    // Product/category imagery is Cloudinary-hosted raster; inline icon SVGs live in
+    // JSX and public/ files are served directly, so neither path uses the optimizer.
+    dangerouslyAllowSVG: false,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
