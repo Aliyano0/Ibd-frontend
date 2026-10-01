@@ -86,7 +86,7 @@ export default function PrivacyPolicyPage() {
                     <li><strong>Personal Identification:</strong> Full name, email address, phone number</li>
                     <li><strong>Account Credentials:</strong> Username, password (encrypted)</li>
                     <li><strong>Delivery Information:</strong> Shipping address, billing address</li>
-                    <li><strong>Payment Information:</strong> Payment method preferences (we do not store complete card details)</li>
+                    <li><strong>Payment Information:</strong> the payment method you choose and the outcome of the payment (status, amount, gateway reference). We do <strong>not</strong> collect, receive or store card numbers, expiry dates or CVV — see Section 2.4</li>
                     <li><strong>Order Details:</strong> Products purchased, order history</li>
                     <li><strong>Communications:</strong> Messages you send to us, product reviews</li>
                   </ul>
@@ -105,10 +105,38 @@ export default function PrivacyPolicyPage() {
                 <Subsection title="2.3 Information from Third Parties">
                   <p>We may receive information from:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li><strong>Payment Processors:</strong> Transaction status and payment verification</li>
+                    <li><strong>Payment Processors:</strong> from <strong>XPay by PostEX</strong>, the result of your payment, its transaction reference and whether it passed fraud screening (see Section 2.4)</li>
                     <li><strong>Delivery Services:</strong> Delivery status and tracking information</li>
                     <li><strong>Social Media:</strong> If you choose to log in via Google OAuth</li>
                   </ul>
+                </Subsection>
+
+                <Subsection title="2.4 Payment Data and XPay (Our Payment Gateway)">
+                  <p>
+                    Online payments on our store are processed by <strong>XPay by PostEX</strong>, a PCI-DSS certified payment gateway operating in Pakistan and used by many of the country&apos;s leading online brands. When you choose to pay online:
+                  </p>
+                  <ul className="list-disc list-inside space-y-2 ml-4">
+                    <li>
+                      <strong>You enter your details into XPay&apos;s fields, not ours.</strong> The card and wallet fields are served by XPay into our checkout page inside a secure, isolated frame, so what you type there is transmitted <strong>directly to XPay</strong> and does not pass through our servers or our code.
+                    </li>
+                    <li>
+                      <strong>We never hold cardholder data.</strong> We do not receive, process, store or have access to your card number, expiry date, CVV, OTP or wallet credentials. There is no card data in our database to be exposed.
+                    </li>
+                    <li>
+                      <strong>What we do store</strong> is the payment record we need to run the store and support you: which order it belongs to, the amount and currency, whether the payment succeeded, failed or is still pending, the time it happened, and the gateway&apos;s reference for the transaction.
+                    </li>
+                    <li>
+                      <strong>Authentication and fraud screening</strong> are performed by XPay and your bank: where your bank requires it they run a <strong>3-D Secure</strong> verification step, and XPay uses its XShield fraud engine, which may evaluate technical signals such as IP address, device or card fingerprint, email, phone number and card BIN. Those checks are carried out by them, under their own privacy policy.
+                    </li>
+                    <li>
+                      <strong>Refunds</strong> are raised against the original transaction through XPay, which is why we never need your card details again (see the Terms &amp; Conditions, Section 7.5).
+                    </li>
+                  </ul>
+                  <p className="mt-3">
+                    For details of XPay&apos;s own data handling, certification and protections, see{' '}
+                    <a href="https://xpay.postexglobal.com/" target="_blank" rel="noopener noreferrer" className="text-ibd-navy underline">xpay.postexglobal.com</a>{' '}
+                    and PostEX&apos;s published privacy policy. If you have a question about a payment on our store, you can always contact us first — see Section 11.
+                  </p>
                 </Subsection>
               </Section>
 
@@ -189,7 +217,11 @@ export default function PrivacyPolicyPage() {
                   <p>We use the following third-party services:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
                     <li><strong>Cloudinary:</strong> For image hosting and optimization</li>
+                    <li><strong>XPay by PostEX:</strong> while you are on the payment step, the payment frame is served by XPay and may set its own cookies or local storage that it needs to process and secure the transaction, under XPay&apos;s own policies (Section 2.4)</li>
                   </ul>
+                  <p className="mt-3">
+                    We do not load third-party advertising or behavioural-tracking scripts on the checkout page. The checkout path is deliberately kept free of them so that nothing of ours can observe what you type into the payment fields.
+                  </p>
                 </Subsection>
               </Section>
 
@@ -204,7 +236,7 @@ export default function PrivacyPolicyPage() {
                 <Subsection title="5.2 Service Providers">
                   <p>We share information with trusted third-party service providers who assist us in:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li><strong>Payment Processing:</strong> XPay by PostEX Pakistan (PCI-DSS certified with advanced fraud protection)</li>
+                    <li><strong>Payment Processing:</strong> <strong>XPay by PostEX</strong> — a PCI-DSS certified gateway with EMV-standard tokenization, 3-D Secure authentication and XShield fraud protection. Online payments are processed through it, and the cardholder data it collects never reaches us (Section 2.4)</li>
                     <li><strong>Email Services:</strong> For sending transactional emails</li>
                     <li><strong>Delivery Services:</strong> To ship your orders</li>
                     <li><strong>Cloud Hosting:</strong> For secure data storage</li>
@@ -241,6 +273,7 @@ export default function PrivacyPolicyPage() {
                     <li><strong>Access Controls:</strong> Limited access to personal data on a need-to-know basis</li>
                     <li><strong>Regular Security Audits:</strong> Ongoing monitoring and testing</li>
                     <li><strong>Cloudflare WAF:</strong> Web Application Firewall for DDoS protection</li>
+                    <li><strong>No cardholder data in our systems:</strong> card and wallet details are collected inside XPay&apos;s PCI-DSS certified payment frame, so our databases and logs contain only the payment result and the gateway&apos;s reference (Section 2.4)</li>
                   </ul>
                 </Subsection>
 

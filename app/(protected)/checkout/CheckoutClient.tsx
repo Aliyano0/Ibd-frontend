@@ -10,8 +10,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { AnimatePresence } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
-import { fetchCSRFToken } from '@/lib/csrf';
+import { getCSRFTokenPair } from '@/app/actions/csrf';
+import { purgeLegacyCsrfSignature } from '@/lib/csrf';
+import { getXpayConfig } from '@/app/actions/payment';
 import { features } from '@/lib/features';
+import type { XpayConfigResponse } from '@/types/api';
 import { useCheckoutForm } from './hooks/useCheckoutForm';
 import { useShippingMethods } from './hooks/useShippingMethods';
 import { useOrderSubmission } from './hooks/useOrderSubmission';
@@ -25,6 +28,7 @@ import { ShippingMethodSelect } from './components/ShippingMethodSelect';
 import { FreeShippingProgress } from './components/FreeShippingProgress';
 import { PaymentStep } from './components/PaymentStep';
 import { ReviewStep } from './components/ReviewStep';
+import { XPayPaymentPanel } from './components/XPayPaymentPanel';
 import { OrderSummary } from './components/OrderSummary';
 import { OrderSuccess } from './components/OrderSuccess';
 import { GuestAccountCreation } from './components/GuestAccountCreation';
@@ -38,7 +42,7 @@ export default function CheckoutClient() {
   const resumeToken = searchParams.get('resume');
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
-  const { items, subtotal, isHydrated, promoValidation } = useCartStore();
+  const { items, subtotal, isHydrated, promoValidation, clearCart } = useCartStore();
 
   const [step, setStep] = useState<CheckoutStep>('shipping');
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
@@ -82,6 +86,27 @@ export default function CheckoutClient() {
     applyDraftResume,
   } = useCheckoutForm(isAuthenticated);
 
+  /**
+   * XPay publishable configuration (spec 041 §5.3), resolved once per checkout render.
+   *
+   * `null` means "we could not confirm the gateway is usable", which fails safe: the
+   * online option is hidden rather than shown and then broken (§8.2).
+   */
+  const [xpayConfig, setXpayConfig] = useState<XpayConfigResponse | null>(null);
+
+  /**
+   * Order awaiting embedded payment (spec 041 §2.1).
+   *
+   * Non-null means the order exists in `PENDING` and the panel is showing. The order is
+   * already created, so there is nothing left to submit on this page — the customer's
+   * next action is inside the XPay element.
+   */
+  const [xpayOrder, setXpayOrder] = useState<{
+    orderId: string;
+    orderNumber: string;
+    total: number;
+  } | null>(null);
+
   const {
     methods: shippingMethods,
     selectedMethod,
@@ -93,7 +118,13 @@ export default function CheckoutClient() {
     error: shippingMethodsError,
   } = useShippingMethods(subtotal());
 
-  const { submitOrder, isSubmitting, orderNumber, error: submitError } = useOrderSubmission(csrfToken, csrfSignature);
+  const {
+    submitOrder,
+    isSubmitting,
+    orderNumber,
+    error: submitError,
+    markOrderComplete,
+  } = useOrderSubmission(csrfToken, csrfSignature);
 
   // Derived values - get discount from cart store's promo validation
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
@@ -154,12 +185,47 @@ export default function CheckoutClient() {
     }
   }, [isHydrated, items, orderNumber, router, resumeToken, resumeStatus]);
 
-  // Fetch CSRF token for guest checkout with auto-refresh
+  /**
+   * Resolve XPay availability once per checkout render (spec 041 §5.3, §8.2).
+   *
+   * The option is only offered when this call succeeds *and* the gateway is enabled
+   * with the breaker closed. The SDK script itself is loaded lazily by the panel
+   * (§4.1), so this request is the only XPay-related work on the checkout page.
+   */
+  useEffect(() => {
+    let cancelled = false;
+
+    getXpayConfig()
+      .then((response) => {
+        if (cancelled) return;
+        setXpayConfig(response.success && response.data ? response.data : null);
+      })
+      .catch(() => {
+        if (!cancelled) setXpayConfig(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Remove a harvestable CSRF signature left in sessionStorage by the pre-041 build
+  // (audit F3 §7.3). Runs for every visitor, not just guests, and is idempotent.
+  useEffect(() => {
+    purgeLegacyCsrfSignature();
+  }, []);
+
+  // Fetch CSRF token for guest checkout with auto-refresh.
+  //
+  // Server-side on purpose: the storefront no longer calls the backend from the browser at all,
+  // so checkout needs no CORS allowance on the API host (see lib/csrf.ts for why the browser
+  // fetch had to go). The pair is still held in memory and handed to the order/payment server
+  // actions as an argument, which is what F3 required.
   useEffect(() => {
     if (!isAuthenticated && isHydrated) {
       // Initial fetch
       setCsrfLoading(true);
-      fetchCSRFToken().then((result) => {
+      getCSRFTokenPair().then((result) => {
         if (result) {
           setCSRFToken(result.token);
           setCSRFSignature(result.signature);
@@ -172,7 +238,7 @@ export default function CheckoutClient() {
 
       // Auto-refresh every 50 minutes (before 60-minute expiry)
       const refreshInterval = setInterval(() => {
-        fetchCSRFToken().then((result) => {
+        getCSRFTokenPair().then((result) => {
           if (result) {
             setCSRFToken(result.token);
             setCSRFSignature(result.signature);
@@ -283,6 +349,22 @@ export default function CheckoutClient() {
         return;
       }
 
+      // Embedded online payment (spec 041 §2.1): the order exists but is unpaid, so a
+      // success screen here would tell the customer they had paid. Open the payment
+      // panel instead, and keep both the cart and the form data (§6.5, §8.4) — neither
+      // may be lost if the payment fails and the customer falls back to COD.
+      if (result.needsPayment && result.orderId && result.orderNumber) {
+        setXpayOrder({
+          orderId: result.orderId,
+          orderNumber: result.orderNumber,
+          total: orderSnapshot.orderTotal,
+        });
+        logger.info('XPay order created — awaiting embedded payment', {
+          orderNumber: result.orderNumber,
+        });
+        return;
+      }
+
       setPlacedOrder(orderSnapshot);
       clearForm();
       logger.info('Order placed successfully', { orderNumber: result.orderNumber });
@@ -346,6 +428,91 @@ export default function CheckoutClient() {
 
   if (shouldShowGate) {
     return <CheckoutGate onGuestSelected={() => setShowGate(false)} />;
+  }
+
+  /**
+   * The backend confirmed PAID (spec 041 §6.5) — only now may the cart be cleared.
+   *
+   * The cart and the saved draft were deliberately kept while the order existed but was
+   * unpaid, so a failed payment never costs the customer their basket or their address.
+   * The delivery snapshot is built *before* clearing, while the shipping selection and
+   * the cart total are still live.
+   */
+  const handleXPayPaid = () => {
+    const paid = xpayOrder;
+    const snapshot = {
+      shippingName: selectedMethod?.name ?? null,
+      deliveryEstimate: selectedMethod?.duration ?? null,
+      orderTotal: paid?.total ?? total,
+    };
+
+    clearCart();
+    clearForm();
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('checkout-form');
+    }
+
+    setPlacedOrder(snapshot);
+    setXpayOrder(null);
+    if (paid?.orderNumber) {
+      markOrderComplete(paid.orderNumber);
+    }
+    logger.info('XPay payment confirmed — checkout complete', { orderNumber: paid?.orderNumber });
+  };
+
+  /**
+   * Escape hatch from the payment panel (spec 041 §2.2, §8.4).
+   *
+   * The unpaid XPay order is left behind as `PENDING` — nothing here cancels it, because
+   * the customer may still pay it from their orders page, and the backend's sweeps close
+   * whatever is abandoned. Cart, address and receipt are all untouched, so switching
+   * costs one tap and no re-typing.
+   */
+  const handleSwitchFromXPay = (method: 'cod' | 'bank_transfer') => {
+    setXpayOrder(null);
+    updateField('payment', 'method', method);
+    setStep('payment');
+    logger.info('Switched off XPay', { method });
+  };
+
+  /**
+   * Embedded payment for an order that already exists (spec 041 §2.1).
+   *
+   * Rendered instead of the step flow: the order fixes the amount and the contents, so
+   * there is nothing left to submit here, and showing the editable steps would invite
+   * edits that the placed order cannot honour. The summary stays visible so the amount
+   * being paid is never out of sight.
+   */
+  if (xpayOrder) {
+    return (
+      <div className="min-h-screen bg-ibd-cream">
+        <CheckoutHeader step="payment" />
+
+        <div className="max-w-300 mx-auto px-6 py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
+            <XPayPaymentPanel
+              config={xpayConfig}
+              orderId={xpayOrder.orderId}
+              orderNumber={xpayOrder.orderNumber}
+              total={xpayOrder.total}
+              customerName={formData.shipping.fullName}
+              guestEmail={isAuthenticated ? undefined : formData.shipping.email}
+              csrfToken={csrfToken}
+              csrfSignature={csrfSignature}
+              onPaid={handleXPayPaid}
+              onSwitchMethod={handleSwitchFromXPay}
+            />
+
+            <OrderSummary
+              shippingCost={shippingCost}
+              discount={discount}
+              total={total}
+              onPromoApplied={() => toast.success('Promo code applied')}
+            />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -448,6 +615,8 @@ export default function CheckoutClient() {
                   data={formData.payment}
                   receipt={formData.receipt}
                   total={total}
+                  showXpay={!!xpayConfig?.enabled}
+                  gatewayUnavailable={!!xpayConfig?.unavailable}
                   onChange={(method) => updateField('payment', 'method', method)}
                   onAccountChange={(account) => updateField('payment', 'account', account)}
                   onReceiptUpload={(token, meta) =>

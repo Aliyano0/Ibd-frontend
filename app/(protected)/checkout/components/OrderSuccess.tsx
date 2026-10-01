@@ -174,9 +174,19 @@ export function OrderSuccess({
         >
           <p className="font-jaldi text-sm text-gray-600">
             Need help?{' '}
-            <Link href="/contact" className="text-ibd-navy hover:underline">
+            {/* Was href="/contact", which does not exist — every order-confirmation page
+                404'd on it (Next's RSC prefetch surfaced it as
+                `GET /contact?_rsc=… 404` during the FE-12 run). There is no /contact
+                route in this app; support is reached the same way the footer does it,
+                so this now uses that exact link and opens in a new tab. */}
+            <a
+              href="https://wa.me/923332359864"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ibd-navy hover:underline"
+            >
               Contact our support team
-            </Link>
+            </a>
           </p>
         </motion.div>
       </div>

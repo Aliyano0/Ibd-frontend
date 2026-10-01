@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from '@/auth';
+import { CONTENT_SECURITY_POLICY, cspHeaderName } from '@/lib/csp';
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
@@ -79,6 +80,12 @@ async function proxy(request: NextRequest) {
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  // Content-Security-Policy (spec 041 §7.4 / §7.8) — the last item of the XPay hardening.
+  // Report-only by default: the policy cannot block the payment element until a full staging run
+  // (M1 + a 3DS2 M2) has been watched with zero violations. Set CSP_ENFORCE=true to send the
+  // enforcing header. The directives and the two deliberate omissions are documented in lib/csp.ts.
+  response.headers.set(cspHeaderName(process.env.CSP_ENFORCE === 'true'), CONTENT_SECURITY_POLICY);
 
   return response;
 }

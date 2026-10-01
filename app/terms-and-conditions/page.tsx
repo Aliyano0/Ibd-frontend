@@ -150,10 +150,13 @@ export default function TermsAndConditionsPage() {
                 <Subsection title="5.2 Payment Methods">
                   <p>We accept the following payment methods:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
+                    <li><strong>Pay Online — Cards and JazzCash:</strong> Debit/credit cards (Visa, Mastercard) and JazzCash mobile wallet, processed by <strong>XPay by PostEX</strong> — Pakistan&apos;s PCI-DSS certified payment gateway, with EMV-standard tokenization, 3-D Secure authentication and XShield fraud protection</li>
                     <li><strong>Cash on Delivery (COD):</strong> Pay in cash when your order is delivered</li>
-                    <li><strong>Bank Transfer:</strong> Direct bank deposit to our designated account</li>
-                    <li><strong>XPay by PostEX (Coming Soon):</strong> Secure online payment gateway with PCI-DSS certification, tokenization, and XShield fraud protection</li>
+                    <li><strong>Bank Transfer:</strong> Direct bank deposit to our designated account, with your deposit receipt uploaded at checkout</li>
                   </ul>
+                  <p className="mt-3">
+                    Online payment happens <strong>without leaving our checkout</strong>. The card and wallet fields you see are served by XPay directly into the page in a secure, isolated frame, and everything you type there is transmitted straight to XPay — never to our servers. See Section 5.4 for what we store.
+                  </p>
                 </Subsection>
 
                 <Subsection title="5.3 Order Confirmation">
@@ -164,7 +167,24 @@ export default function TermsAndConditionsPage() {
 
                 <Subsection title="5.4 Payment Security">
                   <p>
-                    We take payment security seriously. All online payment transactions (when available) are processed through secure, encrypted connections. We do not store complete credit card information on our servers.
+                    <strong>Your card details never reach us.</strong> When you pay online, the card number, expiry date and CVV are entered into payment fields that <strong>XPay by PostEX</strong> serves into the page inside a secure, isolated frame. They are encrypted in your browser and sent directly to XPay. We do not receive, see, process or store them at any point, and no card data is written to our database.
+                  </p>
+                  <p className="mt-3">
+                    What we keep is the <strong>result</strong> of the payment and nothing more: the order it belongs to, the amount and currency, whether it succeeded or failed, the time it happened, and the gateway&apos;s reference for that transaction. That is what lets us confirm your order and, if needed, issue a refund against the same payment. We never store a full card number, expiry date or CVV, and we do not need them to process a refund.
+                  </p>
+                  <p className="mt-3">The protections that apply to your payment are XPay&apos;s own, and they are built for this market:</p>
+                  <ul className="list-disc list-inside space-y-1 ml-4">
+                    <li><strong>PCI-DSS certified gateway:</strong> XPay is certified for handling cardholder data to global payment-security standards.</li>
+                    <li><strong>Tokenization:</strong> card details are replaced by secure tokens built on PCI-DSS and EMV tokenization standards — as XPay puts it, card details never touch the merchant&apos;s servers.</li>
+                    <li><strong>3-D Secure authentication:</strong> where your bank requires it, you complete your bank&apos;s verification step (for example an OTP) before the payment is approved.</li>
+                    <li><strong>XShield fraud protection:</strong> transactions are screened in real time using signals such as email, phone, card BIN, IP and device/card fingerprint, and suspicious attempts are flagged or blocked.</li>
+                    <li><strong>Encrypted transport:</strong> the entire checkout, including the payment frame, is served over HTTPS/TLS.</li>
+                  </ul>
+                  <p className="mt-3">
+                    XPay is operated by PostEX and is used by many of Pakistan&apos;s leading online brands. You can read more about the gateway at <a href="https://xpay.postexglobal.com/" target="_blank" rel="noopener noreferrer" className="text-ibd-navy underline">xpay.postexglobal.com</a>.
+                  </p>
+                  <p className="mt-3">
+                    <strong>Please note:</strong> we will never ask you for your card number, expiry date, CVV, OTP or banking password by phone, email, SMS or WhatsApp. If anyone contacts you asking for those details (or claiming a refund requires them), it is a fraud attempt — do not share them, and report it to us using the contact details in Section 14.
                   </p>
                 </Subsection>
 
@@ -254,6 +274,9 @@ export default function TermsAndConditionsPage() {
                 <Subsection title="7.5 Refund Policy">
                   <p>
                     Once we receive and inspect your returned product, we will notify you of the approval or rejection of your refund. If approved, refunds will be processed within <strong>7-10 business days</strong> to your original payment method or as store credit, at your preference.
+                  </p>
+                  <p className="mt-3">
+                    For orders paid online, the refund is issued back through <strong>XPay</strong> to the same card or wallet you paid with — we do not need your card details to do this, because the refund is raised against the original transaction. Bank posting times are outside our control, so it can take a few additional days for the amount to appear on your statement.
                   </p>
                 </Subsection>
 
@@ -371,6 +394,9 @@ export default function TermsAndConditionsPage() {
                   <p>
                     We implement appropriate technical and organizational measures to protect your personal data against unauthorized access, alteration, disclosure, or destruction.
                   </p>
+                  <p className="mt-3">
+                    <strong>Cardholder data is out of scope for us by design.</strong> Online card and wallet details are collected by XPay inside its own secure frame — they are never entered into, transmitted through, or stored by our systems (Section 5.4). Our payment records hold only the payment result and the gateway&apos;s reference, so a compromise of our database cannot expose a card number, expiry date or CVV.
+                  </p>
                 </Subsection>
 
                 <Subsection title="11.3 Compliance">
@@ -382,6 +408,9 @@ export default function TermsAndConditionsPage() {
                 <Subsection title="11.4 Third-Party Services">
                   <p>
                     We may use third-party service providers (payment processors, delivery services) who may have access to your personal information. These providers are bound by confidentiality obligations and are not permitted to use your information for any other purpose.
+                  </p>
+                  <p className="mt-3">
+                    Our online payment processor is <strong>XPay by PostEX</strong>. In that role XPay receives the payment details you enter and the technical information needed to authenticate and screen the transaction, under its own published privacy policy and its PCI-DSS obligations; the only payment data we receive back is the outcome described in Section 5.4.
                   </p>
                 </Subsection>
               </Section>

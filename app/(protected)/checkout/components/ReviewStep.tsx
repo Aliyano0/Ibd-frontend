@@ -161,8 +161,18 @@ export function ReviewStep({
           </button>
         </div>
         <p className="font-jaldi text-sm text-gray-700">
-          {payment.method === 'cod' ? 'Cash on Delivery' : 'Bank Transfer'}
+          {payment.method === 'cod'
+            ? 'Cash on Delivery'
+            : payment.method === 'bank_transfer'
+              ? 'Bank Transfer'
+              : 'Pay Online (Card / Wallet)'}
         </p>
+        {payment.method === 'xpay' && (
+          <p className="font-jaldi text-xs text-gray-500 mt-1.5">
+            You&apos;ll enter your card or wallet details on the next step — you won&apos;t leave
+            this page.
+          </p>
+        )}
       </div>
 
       {/* Guest Account Creation */}
@@ -211,11 +221,11 @@ export function ReviewStep({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              Placing Order...
+              {payment.method === 'xpay' ? 'Creating order…' : 'Placing Order...'}
             </>
           ) : (
             <>
-              Place Order
+              {payment.method === 'xpay' ? 'Continue to Payment' : 'Place Order'}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"

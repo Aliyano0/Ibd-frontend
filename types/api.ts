@@ -12,6 +12,16 @@ export interface ApiResponse<T = any> {
   error?: {
     code?: string;
     details?: any;
+    /**
+     * Support correlation id (spec 041 §5.2c / D2), rendered as
+     * "Reference: req_…" in the payment failure view.
+     *
+     * Optional because it is only present when the backend supplies one: the
+     * error body is `{ code, details }`, and the request id lives on the server as
+     * `req.id`. The payment actions therefore also read an `X-Request-Id`
+     * response header when one is echoed, so the contract works either way.
+     */
+    reference?: string;
   };
 }
 
@@ -337,9 +347,139 @@ export type OrderStatus =
   | 'REFUNDED'
   | 'PAYMENT_REJECTED';
 
-export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'PAYFAST_ONLINE';
+/**
+ * Payment methods accepted by the backend (`prisma/schema.prisma` enum
+ * `PaymentMethod`). `PAYFAST_ONLINE` was **renamed in place** to `XPAY_ONLINE`
+ * (spec 041 §4.1) — PayFast was never implemented, so keeping the old value here
+ * would leave a dead member that no backend can ever return.
+ */
+export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'XPAY_ONLINE';
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+
+// ─── XPay Embedded Gateway Types (Spec 041) ────────────────────────────
+
+/**
+ * SDK-side method values — the backend's method registry `sdkValue`
+ * (backend §2.7 / G3), **not** our API surface.
+ *
+ * The union is kept complete even though the MVP only offers `card` +
+ * `jazzcash`: the backend decides what may be offered (a method needs
+ * `enabled && integrationMode === 'embedded'`), so enabling another one later is
+ * a backend config change rather than a frontend release.
+ */
+export type XpayMethod =
+  | 'card'
+  | 'jazzcash'
+  | 'easypaisa'
+  | 'googlepay'
+  | 'bnpl'
+  | 'rtp'
+  | 'dqr';
+
+/**
+ * Payment codes the panel branches on. Mirrors the backend `ERROR_CODES` payment
+ * block (spec 041 §12.1) so a `switch` over them is exhaustiveness-checked: a
+ * backend code we forgot to handle is a compile error, not a silent
+ * "unexpected error" toast.
+ *
+ * The granular provider codes exist because a bad API key, a signing bug and a
+ * gateway outage need three different runbooks (backend G1) — the UI keeps them
+ * distinct for logging while the customer still sees one curated message (§8.3b).
+ */
+export type XpayFailureCode =
+  // Gateway availability
+  | 'PAYMENT_GATEWAY_DISABLED'
+  | 'PAYMENT_GATEWAY_UNAVAILABLE'
+  | 'PAYMENT_GATEWAY_ERROR'
+  | 'PAYMENT_GATEWAY_MISCONFIGURED'
+  | 'PAYMENT_ENVIRONMENT_MISMATCH'
+  // Order / flow
+  | 'ORDER_NOT_PAYABLE'
+  | 'ALREADY_PAID'
+  | 'INVALID_PAYMENT_METHOD'
+  | 'UNSUPPORTED_PAYMENT_METHOD'
+  | 'ATTEMPT_LIMIT_REACHED'
+  | 'INTENT_IN_PROGRESS'
+  | 'INDETERMINATE_OUTCOME'
+  | 'AMOUNT_MISMATCH'
+  // Granular provider errors (G1)
+  | 'INVALID_AUTHENTICATION'
+  | 'INVALID_SIGNATURE'
+  | 'INVALID_REQUEST'
+  | 'PROVIDER_METHOD_NOT_ENABLED'
+  | 'INVALID_PAYMENT_INTENT'
+  | 'PROVIDER_RESPONSE_MALFORMED'
+  | 'PROVIDER_TIMEOUT'
+  | 'NETWORK_ERROR'
+  | 'INTERNAL_PAYMENT_ERROR'
+  | 'AMOUNT_REJECTED_BY_PROVIDER';
+
+/**
+ * `GET /payments/xpay/config` — publishable client configuration.
+ *
+ * Every field here is publishable by design; no gateway secret exists in this
+ * shape. `unavailable` mirrors the backend circuit breaker so the checkout can
+ * **hide** the online option during an outage instead of letting a shopper fill
+ * in a form that cannot succeed.
+ */
+export interface XpayConfigResponse {
+  enabled: boolean;
+  /** Breaker OPEN — treat as "temporarily unavailable" */
+  unavailable: boolean;
+  publishableKey: string;
+  accountId: string;
+  sdkUrl: string;
+  mode: 'test' | 'live';
+  /** SDK values (`XpayMethod`-compatible) this deployment may offer */
+  methods: string[];
+  currency: 'PKR';
+}
+
+/**
+ * `POST /payments/xpay/intent` (backend `XPayCreateIntentResult`).
+ *
+ * `clientSecret` / `encryptionKey` are the only credentials that may cross to the
+ * browser. They live in React memory for the lifetime of one attempt and are
+ * never logged or written to storage (spec 041 §7.5).
+ */
+export interface XpayIntentResponse {
+  paymentIntentId: string;
+  clientSecret: string;
+  encryptionKey: string;
+  piStatus: string;
+  paymentMethod: string;
+  amount: number;
+  currency: string;
+  /** 1-based attempt number for this order */
+  attempt: number;
+}
+
+/**
+ * Result of `GET /payments/xpay/:paymentIntentId/status` **and**
+ * `GET /payments/xpay/order/:orderId/status`.
+ *
+ * Both endpoints return the same view by construction on the backend
+ * (`buildStatusView`), so they share one type here rather than two that could
+ * drift. `paymentStatus` is the order's real state; `piStatus` is the provider's
+ * and is informational.
+ */
+export interface XpayStatusResponse {
+  orderId: string;
+  orderNumber: string;
+  orderStatus: string;
+  paymentStatus: PaymentStatus;
+  piStatus: string | null;
+  paidAt: string | null;
+  failureCode: string | null;
+  failureMessage: string | null;
+  attempts: number;
+  /** A non-terminal provider attempt exists → "still confirming", never a failure */
+  hasLiveAttempt: boolean;
+  /** A new intent is both allowed and likely to succeed → offer "Try again" (A5/C1) */
+  canRetry: boolean;
+  attemptsRemaining: number;
+}
 
 export interface Order {
   id: string;

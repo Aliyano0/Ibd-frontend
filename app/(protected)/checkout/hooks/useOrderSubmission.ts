@@ -14,6 +14,28 @@ import { logger } from '../utils/logger';
 import type { CheckoutFormData, OrderSubmissionResult } from '../types';
 import type { CreateOrderData } from '@/types/api';
 
+/**
+ * UI payment method → the value `POST /orders` validates (spec 041 §5.4).
+ *
+ * Explicit on purpose. The value used to be derived with
+ * `formData.payment.method.toUpperCase()`, which mapped the UI's `'xpay'` to
+ * `'XPAY'` — not a member of the backend enum
+ * (`COD | BANK_TRANSFER | XPAY_ONLINE`, see `ibd-backend/src/validators/order.validator.ts`),
+ * so every "Pay Online" checkout died with a generic `Validation failed` before the
+ * payment panel could ever open. The `as 'COD' | 'BANK_TRANSFER' | 'XPAY_ONLINE'` cast
+ * that sat on top of the expression is why `tsc` stayed quiet, so the two vocabularies
+ * are kept in lockstep by annotation instead: adding a UI method without mapping it
+ * here is a compile error, and a typo cannot be cast away.
+ */
+const API_PAYMENT_METHOD: Record<
+  CheckoutFormData['payment']['method'],
+  CreateOrderData['paymentMethod']
+> = {
+  cod: 'COD',
+  bank_transfer: 'BANK_TRANSFER',
+  xpay: 'XPAY_ONLINE',
+};
+
 export function useOrderSubmission(csrfToken: string | null, csrfSignature: string | null) {
   const router = useRouter();
   const { data: session } = useSession();
@@ -43,6 +65,11 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         setIsSubmitting(false);
         return { success: false };
       }
+
+      // Embedded online payment (spec 041). The order is created first and the
+      // customer pays on the same page, so "order placed" is NOT "done" for xpay —
+      // that distinction drives both the cart rule below and `needsPayment`.
+      const isXpay = formData.payment.method === 'xpay';
 
       try {
         // Guest checkout requires CSRF token
@@ -133,7 +160,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
                 postalCode: formData.shipping.postalCode,
                 country: 'Pakistan',
               },
-          paymentMethod: formData.payment.method.toUpperCase() as 'COD' | 'BANK_TRANSFER',
+          paymentMethod: API_PAYMENT_METHOD[formData.payment.method],
           // Bank transfer requires the pre-uploaded receipt token + selected account
           ...(formData.payment.method === 'bank_transfer' && {
             paymentAccountSelected: formData.payment.account ?? undefined,
@@ -175,11 +202,33 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             orderNumber: response.data.orderNumber,
           });
 
-          setOrderNumber(response.data.orderNumber);
-          clearCart();
+          // For `xpay` this is deliberately NOT set (spec 041 §3.1). The order exists but
+          // is unpaid, and `orderNumber` is what drives the success screen — setting it
+          // here would congratulate the customer before they had paid. `CheckoutClient`
+          // opens the payment panel instead and calls `markOrderComplete` once the
+          // backend reports `PAID`.
+          if (!isXpay) {
+            setOrderNumber(response.data.orderNumber);
+          }
 
-          // Clear form persistence
-          if (typeof window !== 'undefined') {
+          // Cart-clearing rules are explicit (spec 041 §6.5):
+          //
+          //  - xpay → KEEP the local cart. "Order created but not paid" is a normal
+          //    intermediate state here, and emptying the basket at that point makes
+          //    recovery hostile: a declined card would force the customer to re-add
+          //    everything before they could retry or switch to COD.
+          //  - every other method keeps today's behaviour, because those orders are
+          //    ones the customer is definitely going to pay.
+          //
+          // The cart is cleared later, by whoever observes PAID.
+          if (!isXpay) {
+            clearCart();
+          }
+
+          // Same reasoning for the persisted form: an embedded payment happens on
+          // this page, so a refresh mid-payment must not discard the address the
+          // customer already entered (§8.4).
+          if (!isXpay && typeof window !== 'undefined') {
             localStorage.removeItem('checkout-form');
           }
 
@@ -187,6 +236,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             success: true,
             orderNumber: response.data.orderNumber,
             orderId: response.data.id,
+            // The caller opens the payment panel instead of a success screen
+            ...(isXpay && { needsPayment: true }),
           };
         } else {
           logger.error('Order placement failed', {
@@ -218,14 +269,26 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         setIsSubmitting(false);
       }
     },
-    [items, subtotal, isAuthenticated, csrfToken, clearCart]
+    [items, subtotal, isAuthenticated, csrfToken, csrfSignature, clearCart]
   );
+
+  /**
+   * Complete a placed order so `CheckoutClient` shows the success screen.
+   *
+   * Exposed because an embedded online payment must not do this at submission time: the
+   * order exists long before it is paid, and only the caller that observes `PAID` knows
+   * the success screen has become truthful (spec 041 §3.1, §6.5).
+   */
+  const markOrderComplete = useCallback((placedOrderNumber: string) => {
+    setOrderNumber(placedOrderNumber);
+  }, []);
 
   return {
     submitOrder,
     isSubmitting,
     orderNumber,
     error,
+    markOrderComplete,
   };
 }
 

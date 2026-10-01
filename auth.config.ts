@@ -68,6 +68,20 @@ const loginSchema = z.object({
 });
 
 export default {
+  // Trust the incoming Host / X-Forwarded-Host when building callback and redirect URLs.
+  //
+  // Without this, next-auth v5 throws `UntrustedHost` the moment it cannot confirm the
+  // host itself, and it CANNOT confirm it in production here: the only URL it had to
+  // check against was `NEXTAUTH_URL`, the v4 variable name, which v5 does not read
+  // (v5 uses AUTH_URL). With no AUTH_URL and no trustHost, every session-touching route
+  // in production fails. `next dev` masked this because next-auth trusts the host
+  // automatically when NODE_ENV !== "production" — the classic "works on dev, dies on
+  // start" signature. Setting it in code rather than an env var means it also holds on
+  // Vercel, where AUTH_URL is deployment-specific and easy to leave unset.
+  //
+  // Safe to trust: the request is served by our own Next.js server, and this only
+  // affects how NextAuth derives its own callback URLs.
+  trustHost: true,
   providers: [
     Credentials({
       id: "credentials",

@@ -69,7 +69,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://iqbalbookdepot.com'),
   title: {
-    default: 'Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan',
+    default: 'Premium Stationery & Office Supplies in Pakistan',
     template: '%s | Iqbal Book Depot',
   },
   description:

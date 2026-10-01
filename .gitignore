@@ -12,8 +12,9 @@
 
 # testing
 /coverage
-/tests
-vitest.config.ts
+# FE-X1 (fixed 2026-09-29): `/tests` and `vitest.config.ts` used to be ignored, so all 110 spec-041
+# frontend cases existed only on the machine that ran them — every green run was unreproducible from a
+# clone. Both are tracked now; add new suites to git like any other source file.
 
 # next.js
 /.next/
@@ -34,6 +35,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but NOT the template. `.env*` also matches `.env.example`, which left the one file
+# that documents the required production variables untracked and therefore uncommitted —
+# so a fresh clone (or a Vercel deploy from CI) had no record of which env vars the app
+# needs. Negation must come after the pattern it overrides.
+!.env.example
 
 # vercel
 .vercel

@@ -14,6 +14,7 @@ import { motion } from 'motion/react';
 import { getPaymentAccounts } from '@/app/actions/payment';
 import type { PaymentAccount, PaymentAccountsResponse } from '@/types/api';
 import { ReceiptUpload } from './ReceiptUpload';
+import { XPAY_MESSAGES } from '../utils/xpayMessages';
 import type { PaymentFormData, ReceiptState } from '../types';
 
 interface PaymentStepProps {
@@ -21,12 +22,22 @@ interface PaymentStepProps {
   receipt: ReceiptState | null;
   /** Exact amount the customer must transfer (order total) */
   total: number;
-  onChange: (method: 'cod' | 'bank_transfer') => void;
+  onChange: (method: 'cod' | 'bank_transfer' | 'xpay') => void;
   onAccountChange: (account: PaymentAccount) => void;
   onReceiptUpload: (token: string, meta: { fileType: string }) => void;
   onReceiptRemove: () => void;
   onBack: () => void;
   onNext: () => void;
+  /**
+   * Whether to offer the embedded online option at all (spec 041 §8.2).
+   *
+   * The parent owns this because it comes from `getXpayConfig`, which fails safe:
+   * `enabled: false` or a failed config call hides the option entirely, so
+   * checkout never depends on that endpoint being up.
+   */
+  showXpay?: boolean;
+  /** Breaker OPEN — render the option visible but **disabled**, with the reason (§8.2) */
+  gatewayUnavailable?: boolean;
 }
 
 const fadeUp = {
@@ -40,6 +51,15 @@ const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
 // Module-level cache — bank details are static; backend recommends 1h caching
 let bankDetailsCache: { data: PaymentAccountsResponse; fetchedAt: number } | null = null;
 const BANK_DETAILS_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+/**
+ * Id of the "why is Pay Online greyed out" text (spec 041 §9).
+ *
+ * Referenced by the option's radio via `aria-describedby`, so a screen reader announces
+ * the reason when the option is focused — a disabled control with no stated cause is a
+ * dead end for anyone who cannot see the styling (or notice the colour change).
+ */
+const XPAY_UNAVAILABLE_REASON_ID = 'xpay-unavailable-reason';
 
 const ACCOUNT_OPTIONS: Array<{ value: PaymentAccount; label: string; description: string }> = [
   { value: 'bank', label: 'Bank Account', description: 'Direct bank transfer' },
@@ -60,6 +80,44 @@ function StepIcon({ d }: { d: string }) {
     <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
     </svg>
+  );
+}
+
+/**
+ * Card + wallet hint icons for the Pay Online option (spec 041 §2.2 — the option
+ * is labelled with what the customer can pay with). Inline SVG like the rest of
+ * this component: no icon-font and no image request on the payment step.
+ */
+function PaymentIcons() {
+  return (
+    <span className="inline-flex items-center gap-1 text-ibd-navy" aria-hidden="true">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"
+        />
+      </svg>
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9.75M3 12V9.75m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9.75m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3.75"
+        />
+      </svg>
+    </span>
   );
 }
 
@@ -118,8 +176,11 @@ export function PaymentStep({
   onReceiptRemove,
   onBack,
   onNext,
+  showXpay = false,
+  gatewayUnavailable = false,
 }: PaymentStepProps) {
   const isBankTransfer = data.method === 'bank_transfer';
+  const isXpay = data.method === 'xpay';
 
   const [accounts, setAccounts] = useState<PaymentAccountsResponse | null>(
     bankDetailsCache?.data ?? null
@@ -194,9 +255,14 @@ export function PaymentStep({
   const toggleReveal = (key: string) =>
     setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  // Gate: bank transfer requires an account selection AND an uploaded receipt
+  // Gate: bank transfer requires an account selection AND an uploaded receipt.
+  // Online payment has nothing to validate client-side — the element owns its own
+  // validation, and the PaymentIntent is created on the panel's Pay Now click
+  // (spec 041 §2.2), so the customer is always free to continue to review.
   const canContinue =
-    data.method === 'cod' || (!!data.account && !!getAccountNumber(data.account) && !!receipt?.token);
+    data.method === 'cod' ||
+    isXpay ||
+    (!!data.account && !!getAccountNumber(data.account) && !!receipt?.token);
 
   return (
     <motion.div
@@ -213,7 +279,10 @@ export function PaymentStep({
           Payment Method
         </h2>
 
-        <div className="space-y-3">
+        {/* One radiogroup so the three options are announced as a single choice
+            (spec 041 §9); only the online option carries a real radio input today,
+            the other two keep their long-standing click-card behaviour. */}
+        <div className="space-y-3" role="radiogroup" aria-label="Payment method">
           {/* Cash on Delivery */}
           <label
             onClick={() => onChange('cod')}
@@ -274,6 +343,76 @@ export function PaymentStep({
               </p>
             </div>
           </label>
+
+          {/* Pay Online — embedded XPay element (Spec 041 §2.2).
+              Hidden when the gateway is disabled or the config call failed (§8.2),
+              but *disabled rather than hidden* while the breaker is open: the
+              customer should see why the option is gone and switch method, not
+              wonder whether they imagined it.
+
+              A **real** radio input drives the choice (§9): a click-only div leaves
+              keyboard users unable to pick a payment method at all, and announces
+              nothing to a screen reader. It is visually hidden because the card is
+              the skin, and `aria-disabled` (not `disabled`) keeps it focusable so the
+              reason can still be read out via `aria-describedby` (§9). */}
+          {showXpay && (
+            <label
+              className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 ${
+                gatewayUnavailable
+                  ? 'border-gray-100 bg-gray-50 cursor-not-allowed'
+                  : isXpay
+                    ? 'border-ibd-navy bg-ibd-navy/5 cursor-pointer'
+                    : 'border-gray-100 hover:border-gray-200 cursor-pointer'
+              }`}
+            >
+              <input
+                type="radio"
+                name="payment-method"
+                value="xpay"
+                className="sr-only"
+                checked={isXpay}
+                aria-disabled={gatewayUnavailable}
+                aria-describedby={gatewayUnavailable ? XPAY_UNAVAILABLE_REASON_ID : undefined}
+                onChange={() => {
+                  if (!gatewayUnavailable) onChange('xpay');
+                }}
+              />
+              <div
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+                  isXpay ? 'border-ibd-navy' : 'border-gray-300'
+                }`}
+              >
+                {isXpay && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="font-jaldi font-bold text-sm text-ibd-dark flex items-center gap-2">
+                    <PaymentIcons />
+                    Pay Online (Card / Wallet)
+                  </span>
+                  <span
+                    className={`shrink-0 font-jaldi text-xs px-2 py-0.5 rounded-full ${
+                      gatewayUnavailable ? 'text-gray-500 bg-gray-100' : 'text-green-600 bg-green-50'
+                    }`}
+                  >
+                    {gatewayUnavailable ? 'Temporarily unavailable' : 'Recommended'}
+                  </span>
+                </div>
+                <p className="font-jaldi text-xs text-gray-500">
+                  Pay securely by card or wallet — you won&apos;t leave this page.
+                </p>
+                {gatewayUnavailable && (
+                  <p
+                    id={XPAY_UNAVAILABLE_REASON_ID}
+                    className="font-jaldi text-xs text-amber-700 mt-1.5"
+                    role="alert"
+                  >
+                    {XPAY_MESSAGES.GATEWAY_UNAVAILABLE}
+                  </p>
+                )}
+              </div>
+            </label>
+          )}
         </div>
 
         {/* COD Notice */}
@@ -300,6 +439,35 @@ export function PaymentStep({
                 <p className="font-jaldi text-xs text-blue-700">
                   Please keep the exact amount ready. Our delivery partner will collect payment when your
                   order arrives.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Pay Online notice — what happens next, so choosing it is not a leap of faith.
+            Deliberately promises nothing about the card form here: the element only
+            mounts after the order is created, and the customer stays on this page. */}
+        {isXpay && !gatewayUnavailable && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-lg"
+          >
+            <div className="flex items-start gap-2">
+              <svg className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <div>
+                <p className="font-jaldi text-xs font-bold text-blue-900 mb-0.5">Pay Online</p>
+                <p className="font-jaldi text-xs text-blue-700">
+                  Continue to review and we&apos;ll create your order first — you&apos;ll enter
+                  your card or wallet details on the next screen and never leave this page.
+                  Nothing is charged until you confirm.
                 </p>
               </div>
             </div>

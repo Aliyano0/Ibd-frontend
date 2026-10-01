@@ -250,6 +250,52 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      {/* ── Secure Payments ── */}
+      <section className="max-w-300 mx-auto px-6 py-16">
+        <div className="text-center mb-10">
+          <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">Shop With Confidence</p>
+          <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
+            Secure Online Payments
+          </h2>
+          <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8 max-w-4xl mx-auto">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 shrink-0 rounded-xl bg-ibd-navy/10 text-ibd-navy flex items-center justify-center">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+            </div>
+            <div className="font-jaldi text-gray-600 text-sm leading-relaxed space-y-3">
+              <p>
+                Online payments are processed by <strong className="text-ibd-dark">XPay by PostEX</strong>, a
+                PCI-DSS certified payment gateway operating in Pakistan and used by many of the country's leading
+                online brands — with tokenization, 3-D Secure authentication and XShield fraud protection built in.
+              </p>
+              <p>
+                <strong className="text-ibd-dark">Your card details never reach us.</strong> Card and wallet fields
+                are served by XPay directly into our checkout inside its own secure frame, so what you type is sent
+                straight to the gateway. We never receive, process or store your card number, expiry date or CVV —
+                our records hold only the payment result and its transaction reference, which is also all we need to
+                refund you.
+              </p>
+              <p className="text-xs text-gray-500">
+                Read the details in our{' '}
+                <Link href="/terms-and-conditions#orders" className="text-ibd-navy underline">
+                  Terms &amp; Conditions (Section 5)
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy-policy#information-we-collect" className="text-ibd-navy underline">
+                  Privacy Policy (Section 2)
+                </Link>
+                . We will never ask for your card details or OTP by phone, email or WhatsApp.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       {/* ── Team ── */}
       {/* <section className="max-w-300 mx-auto px-6 py-16">

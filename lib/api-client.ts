@@ -87,11 +87,26 @@ export async function apiClient<T>(
           data?.error?.details?.retryAfter
         : undefined;
 
+      // D2 (spec 041 §5.2c): surface a support correlation id so a failed payment
+      // can be quoted in one line. The backend logs `req.id` but does not put it in
+      // the error body yet, so prefer an echoed `X-Request-Id` header and fall back
+      // to a body-supplied value. Kept in `details` rather than a new top-level
+      // field so existing consumers (which read `details.retryAfter` / `details.field`)
+      // are unaffected.
+      const reference =
+        response.headers.get('x-request-id') ?? data?.error?.reference ?? undefined;
+
+      const details =
+        data?.error?.details ??
+        (retryAfter !== undefined ? { retryAfter } : undefined);
+
       throw new ApiClientError(
         response.status,
         data?.error?.code || (isRateLimited ? 'RATE_LIMIT_EXCEEDED' : 'UNKNOWN_ERROR'),
         data?.message || getErrorMessage(isRateLimited ? 'RATE_LIMIT_EXCEEDED' : undefined),
-        data?.error?.details ?? (retryAfter !== undefined ? { retryAfter } : undefined)
+        reference !== undefined
+          ? { ...(details ?? {}), reference }
+          : details
       );
     }
 
