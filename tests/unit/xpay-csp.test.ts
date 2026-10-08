@@ -10,10 +10,12 @@ import {
   IS_PRODUCTION,
   MASTERCARD_3DS_ORIGIN,
   XPAY_API_ORIGINS,
+  XPAY_MODE,
   XPAY_SDK_ORIGIN,
   apiOriginFrom,
   buildCspDirectives,
   cspHeaderName,
+  xpayApiOriginsFor,
 } from '@/lib/csp';
 
 /**
@@ -78,6 +80,12 @@ describe('XPay CSP (spec 041 §7.4)', () => {
     // "the element talks to XPay from inside its iframe" observation. The FE-12 console showed
     // the SDK opening `https://xstak-pay-stg.xstak.com/public/v1/sse?pi_client_secret=…` from
     // our document, so both API origins must be reachable — stage and production.
+    //
+    // The "both" half is now conditional on NEXT_PUBLIC_XPAY_MODE being unset, which is how the
+    // suite runs (no variable in tests/setup). Asserting the *default* rather than a constant is
+    // deliberate: if the variable is ever set in the test environment, this fails loudly instead
+    // of the suite quietly asserting a shape that is no longer the one FE-12 validated.
+    expect(XPAY_MODE).toBeNull();
     expect(XPAY_API_ORIGINS.length).toBe(2);
     expect(connectSrc).toContain('https://xstak-pay.xstak.com');
     expect(connectSrc).toContain('https://xstak-pay-stg.xstak.com');
@@ -92,8 +100,103 @@ describe('XPay CSP (spec 041 §7.4)', () => {
     expect(frameSrc).toContain(XPAY_SDK_ORIGIN);
     expect(MASTERCARD_3DS_ORIGIN).toBe('https://mtf.gateway.mastercard.com');
     expect(frameSrc).toContain(MASTERCARD_3DS_ORIGIN);
-    // The ACS frames our 3DS return/notify URL, which lives on the API host.
-    expect(frameSrc).toContain('https://xstak-pay-stg.xstak.com');
+    // The ACS frames our 3DS return/notify URL, which lives on the API host. Asserted against
+    // whichever origins the active mode allows, so this holds under NEXT_PUBLIC_XPAY_MODE too.
+    for (const origin of XPAY_API_ORIGINS) expect(frameSrc).toContain(origin);
+  });
+
+  /**
+   * `NEXT_PUBLIC_XPAY_MODE` is the switch that drops the staging host at go-live.
+   *
+   * It is a *narrowing* switch with a safe default, and these cases pin both halves of that claim:
+   * an unset or unrecognised value must leave the FE-12-validated pair intact, and a recognised one
+   * must yield exactly one host — never zero (which would block the payment page) and never a
+   * wildcard. `XPAY_MODE` is read once at module load from the ambient env, so these assert the
+   * *default* shape; the narrowed shapes are exercised by building the directives directly below
+   * with an explicit API-origin list, which is the same code path the constant feeds.
+   */
+  describe('NEXT_PUBLIC_XPAY_MODE narrows the XPay origins (go-live switch)', () => {
+    it('defaults to both when unset, which is the shape FE-12 validated', () => {
+      expect(XPAY_MODE).toBeNull();
+      expect(XPAY_API_ORIGINS).toEqual([
+        'https://xstak-pay.xstak.com',
+        'https://xstak-pay-stg.xstak.com',
+      ]);
+    });
+
+    it('keeps the SDK and Mastercard origins regardless of mode — only the API host varies', () => {
+      // Narrowing must not touch the two origins the 3DS2 challenge depends on. Dropping either
+      // would break the challenge, which is the failure §2.2m's discarded reasoning would have caused.
+      // The SDK is allowed in `script-src` and `frame-src`, NOT `connect-src` — the element is a
+      // document we load, and its own API calls leave from inside its own iframe.
+      const policy = buildCspDirectives({
+        apiOrigin: null,
+        xpayOrigins: xpayApiOriginsFor('test'),
+      }).join('; ');
+
+      expect(policy).toContain(`script-src 'self' 'unsafe-inline' ${XPAY_SDK_ORIGIN}`);
+      const frameSrc = policy.match(/frame-src [^;]*/)?.[0] ?? '';
+      expect(frameSrc).toContain(XPAY_SDK_ORIGIN);
+      expect(frameSrc).toContain(MASTERCARD_3DS_ORIGIN);
+    });
+
+    it('never widens to a wildcard or a bare scheme, whatever the mode', () => {
+      const connectSrc = CSP_DIRECTIVES.find((d) => d.startsWith('connect-src')) ?? '';
+      expect(connectSrc).not.toContain('*');
+      expect(connectSrc.split(' ')).not.toContain('https:');
+      // And the enumerated form is what the narrowing relies on: exactly the documented hosts.
+      for (const origin of XPAY_API_ORIGINS) {
+        expect(['https://xstak-pay.xstak.com', 'https://xstak-pay-stg.xstak.com']).toContain(origin);
+      }
+    });
+
+    /**
+     * The narrowed shapes, built through the same function the constant feeds. Without this the
+     * suite would only ever prove the *default*; a go-live deploy sets `live` and would then be
+     * running a configuration no assertion had ever produced.
+     */
+    it('drops the other host from connect-src AND frame-src when narrowed', () => {
+      for (const mode of ['live', 'test'] as const) {
+        const kept = xpayApiOriginsFor(mode)[0]!;
+        // The *full* origin of the other environment: the bare label 'xstak-pay' is a substring of
+        // both hosts, so asserting on it would fail even for the host being kept.
+        const dropped =
+          mode === 'live' ? 'https://xstak-pay-stg.xstak.com' : 'https://xstak-pay.xstak.com';
+
+        const built = buildCspDirectives({ apiOrigin: null, xpayOrigins: [kept] }).join('; ');
+        const connectSrc = built.match(/connect-src [^;]*/)?.[0] ?? '';
+        const frameSrc = built.match(/frame-src [^;]*/)?.[0] ?? '';
+
+        // The kept host is in both directives — dropping it from either breaks the payment page.
+        for (const src of [connectSrc, frameSrc]) {
+          expect(src).toContain(kept);
+          // ...and the *other* environment is genuinely gone, not merely unasserted.
+          expect(src).not.toContain(dropped);
+        }
+      }
+    });
+
+    it('keeps the SDK, ACS and our own origin when narrowed — only the XPay API host moves', () => {
+      // The go-live trim must not be able to remove something the 3DS2 challenge depends on.
+      // That is precisely the failure §2.2m's discarded reasoning would have caused.
+      const built = buildCspDirectives({
+        apiOrigin: 'https://api.example.com',
+        xpayOrigins: xpayApiOriginsFor('live'),
+      }).join('; ');
+
+      expect(built).toContain(XPAY_SDK_ORIGIN);
+      expect(built).toContain(MASTERCARD_3DS_ORIGIN);
+      expect(built).toContain('https://api.example.com');
+      expect(built).not.toContain('https://xstak-pay-stg.xstak.com');
+    });
+
+    it('refuses to narrow to nothing — an empty list would block the payment page outright', () => {
+      // Not hypothetical: a typo'd mode that resolved to an empty allow-list would be a total
+      // checkout outage, which is worse than the extra host the default tolerates.
+      for (const mode of ['live', 'test', null] as const) {
+        expect(xpayApiOriginsFor(mode).length).toBeGreaterThan(0);
+      }
+    });
   });
 
   it("never sends frame-ancestors — it answers 'who may frame us', not 'what we frame' (FE-12)", () => {

@@ -97,15 +97,51 @@ export const XPAY_SDK_ORIGIN = 'https://js.xstak.com';
 /**
  * The XPay **API** origins the browser must be allowed to reach or frame — observations 2 and 3.
  *
- * Both environments are listed because one build serves both, and the API host is *not* derivable
- * from the SDK origin (the SDK is `js.xstak.com` in both; only the API host carries the
- * `-stg` marker). Production base `https://xstak-pay.xstak.com` is from the vendor's Go-Live
- * Guide; the stage base is the host observed in the FE-12 console.
+ * Production base `https://xstak-pay.xstak.com` is from the vendor's Go-Live Guide; the stage
+ * base is the host observed in the FE-12 console. They are **not** derivable from the SDK origin,
+ * because the SDK is `js.xstak.com` in *both* — only the API host carries the `-stg` marker.
+ *
+ * `NEXT_PUBLIC_XPAY_MODE` narrows this to one host when set to `live` or `test`, which is how the
+ * staging host gets dropped at go-live without editing code. **Unset (the default) means both**, and
+ * that default is deliberate and load-bearing:
+ *
+ *  - it is the behaviour FE-12 was validated against, so an unset variable can never turn a
+ *    validated policy into a different one;
+ *  - the SDK decides at runtime which host to call, from inside its own iframe, and that choice
+ *    cannot be read while the response headers are still being written. A `mode` the storefront
+ *    guesses wrong therefore blocks the payment page rather than degrading it.
+ *
+ * So this is a *narrowing* switch with a safe default, never a source of truth. The backend's
+ * `GET /payments/xpay/config` remains authoritative, and it exposes `mode` — the two must agree,
+ * which is the trade-off to weigh before relying on the variable in anger.
  */
-export const XPAY_API_ORIGINS = [
-  'https://xstak-pay.xstak.com',
-  'https://xstak-pay-stg.xstak.com',
-] as const;
+const XPAY_API_ORIGIN_LIVE = 'https://xstak-pay.xstak.com';
+const XPAY_API_ORIGIN_TEST = 'https://xstak-pay-stg.xstak.com';
+
+/** `live` | `test` | null when unset or unrecognised. */
+export const XPAY_MODE: 'live' | 'test' | null = (() => {
+  const raw = (process.env.NEXT_PUBLIC_XPAY_MODE ?? '').trim().toLowerCase();
+  return raw === 'live' || raw === 'test' ? raw : null;
+})();
+
+/** Both documented API origins, in the order the policy lists them. */
+export const ALL_XPAY_API_ORIGINS = [XPAY_API_ORIGIN_LIVE, XPAY_API_ORIGIN_TEST] as const;
+
+/**
+ * The origins a given mode is allowed to use. A function, not only a constant, so the narrowed
+ * shapes are directly testable — the alternative is a switch whose production shape no assertion
+ * has ever produced, which is exactly the configuration a go-live deploy runs.
+ *
+ * Unknown/absent mode yields **both**, never zero: an empty allow-list would block the payment page
+ * outright, which is a worse failure than permitting one extra vendor host.
+ */
+export function xpayApiOriginsFor(mode: 'live' | 'test' | null): readonly string[] {
+  if (mode === 'live') return [XPAY_API_ORIGIN_LIVE];
+  if (mode === 'test') return [XPAY_API_ORIGIN_TEST];
+  return ALL_XPAY_API_ORIGINS;
+}
+
+export const XPAY_API_ORIGINS: readonly string[] = xpayApiOriginsFor(XPAY_MODE);
 
 /**
  * Mastercard's MTF/ACS — the 3-D Secure challenge host, observed framing (and being framed by)
@@ -174,10 +210,20 @@ export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
  * customer is halfway through.
  */
 export function buildCspDirectives(
-  options: { apiOrigin?: string | null; allowUnsafeEval?: boolean } = {},
+  options: {
+    apiOrigin?: string | null;
+    allowUnsafeEval?: boolean;
+    /**
+     * Which XPay API origins to allow. Defaults to the mode-derived set; overridable so the
+     * narrowed `live`/`test` shapes — the ones a go-live deploy actually runs — can be asserted
+     * without mutating the ambient environment.
+     */
+    xpayOrigins?: readonly string[];
+  } = {},
 ): string[] {
   const apiOrigin = options.apiOrigin ?? null;
-  const connectSrc = ["'self'", ...(apiOrigin ? [apiOrigin] : []), ...XPAY_API_ORIGINS];
+  const xpayOrigins = options.xpayOrigins ?? XPAY_API_ORIGINS;
+  const connectSrc = ["'self'", ...(apiOrigin ? [apiOrigin] : []), ...xpayOrigins];
 
   return [
     "default-src 'self'",
@@ -194,7 +240,7 @@ export function buildCspDirectives(
     `connect-src ${connectSrc.join(' ')}`,
     // The element iframe (js.xstak.com), the 3DS challenge (Mastercard MTF/ACS) and the API host
     // that challenge frames back to. No `frame-ancestors` here — observation 4.
-    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${XPAY_API_ORIGINS.join(' ')}`,
+    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${xpayOrigins.join(' ')}`,
     "object-src 'none'",
     "base-uri 'self'",
   ];
