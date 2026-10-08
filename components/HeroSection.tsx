@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import HeroPen from "./HeroPen";
 
 const HERO_BG = "https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/hero-section-optimized.jpg";
+const HERO_BG_TWO = "https://res.cloudinary.com/dcfbribvg/image/upload/v1784558436/ibd/products/gg6mr40kwhtxlgfrdj3k.jpg"
 
 // Carousel slides data
 const SLIDES = [
@@ -17,7 +18,7 @@ const SLIDES = [
   {
     id: 2,
     type: "banner" as const,
-    image: "/homepage/heroImageTwo.jpg",
+    image: HERO_BG_TWO, // Use optimized Cloudinary image
     title: "",
     subtitle: "",
     ctaText: "Shop Now",
