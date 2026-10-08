@@ -101,7 +101,8 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public folder
      * - api routes
+     * - monitoring (Sentry tunnel route, spec 045)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
+    '/((?!_next/static|_next/image|favicon.ico|monitoring|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
   ],
 };
