@@ -40,7 +40,9 @@ const italianno = Italianno({
   subsets: ["latin"],
   variable: "--font-italianno",
   display: "swap",
-  preload: true,
+  // Decorative script used in only a few places; preloading it on every page made the browser warn
+  // that the preloaded file went unused. It still loads on demand where it is used.
+  preload: false,
   fallback: ['cursive'],
   adjustFontFallback: true,
 });
