@@ -150,6 +150,15 @@ export const XPAY_API_ORIGINS: readonly string[] = xpayApiOriginsFor(XPAY_MODE);
  */
 export const MASTERCARD_3DS_ORIGIN = 'https://mtf.gateway.mastercard.com';
 
+/**
+ * Sentry's ingest host for this project's DSN (spec 042), the only origin the browser SDK posts to.
+ *
+ * Exact host, not `*.ingest.de.sentry.io`: the DSN names one, and `connect-src` carries a standing
+ * "no wildcard" invariant (tests/unit/xpay-csp.test.ts). Changing the Sentry project or region means
+ * changing this constant with it.
+ */
+export const SENTRY_INGEST_ORIGIN = 'https://o4512002683437056.ingest.de.sentry.io';
+
 /** Header names: report-only until a full staging run shows zero violations, then enforce. */
 export const CSP_HEADER_REPORT_ONLY = 'Content-Security-Policy-Report-Only';
 export const CSP_HEADER_ENFORCING = 'Content-Security-Policy';
@@ -223,7 +232,12 @@ export function buildCspDirectives(
 ): string[] {
   const apiOrigin = options.apiOrigin ?? null;
   const xpayOrigins = options.xpayOrigins ?? XPAY_API_ORIGINS;
-  const connectSrc = ["'self'", ...(apiOrigin ? [apiOrigin] : []), ...xpayOrigins];
+  const connectSrc = [
+    "'self'",
+    ...(apiOrigin ? [apiOrigin] : []),
+    ...xpayOrigins,
+    SENTRY_INGEST_ORIGIN,
+  ];
 
   return [
     "default-src 'self'",

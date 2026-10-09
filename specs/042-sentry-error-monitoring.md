@@ -9,11 +9,11 @@ Backend metrics/alerts stay in Grafana Cloud; this spec covers the frontend only
 ## What was added
 - `@sentry/nextjs` ^11 (via `npx @sentry/wizard@latest -i nextjs`).
 - `instrumentation-client.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `app/global-error.tsx`.
-- `next.config.ts` wrapped in `withSentryConfig` with `tunnelRoute: "/monitoring"` and source-map upload.
+- `next.config.ts` wrapped in `withSentryConfig` with source-map upload. **No tunnel route** (see Decisions).
 
 ## Decisions
-- **Tunnel route `/monitoring`.** Browser reports go to our own origin, so the enforced CSP (spec 041 §7) needs **no** new `connect-src` host, and ad-blockers do not drop reports.
-- **`proxy.ts` matcher excludes `monitoring`.** Otherwise the auth proxy intercepts the tunnel and client reports fail.
+- **No tunnel route (reversed 2026-10-09).** The wizard's `tunnelRoute: "/monitoring"` made every event log `MaxListenersExceededWarning: 11 close listeners added to [ServerResponse]` under `npm start`. The tunnel was removed; the browser now posts to Sentry directly.
+- **CSP:** `connect-src` gains Sentry's **exact** ingest host (`SENTRY_INGEST_ORIGIN` in `lib/csp.ts`, `https://o4512002683437056.ingest.de.sentry.io`), not a wildcard, preserving the standing "no `*` in connect-src" invariant. Tradeoff: ad-blockers can drop client reports. Changing the Sentry project/region requires changing that constant.
 - **Production only** (`enabled: NODE_ENV === "production"`); `tracesSampleRate` lowered from the wizard's 1 to **0.1**.
 - **No Session Replay, no logs.** Checkout pages hold card/address entry; replay is off by design.
 - Wizard `dataCollection` defaults kept: no user info, no request bodies, no cookies/IP-like headers.

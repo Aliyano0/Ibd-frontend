@@ -9,6 +9,7 @@ import {
   CSP_HEADER_REPORT_ONLY,
   IS_PRODUCTION,
   MASTERCARD_3DS_ORIGIN,
+  SENTRY_INGEST_ORIGIN,
   XPAY_API_ORIGINS,
   XPAY_MODE,
   XPAY_SDK_ORIGIN,
@@ -269,6 +270,14 @@ describe('XPay CSP (spec 041 §7.4)', () => {
     expect(source).toContain('frame-ancestors');
   });
 
+  it('allows Sentry\'s exact ingest host in connect-src, never a wildcard (spec 042)', () => {
+    const connectSrc = directive(CONTENT_SECURITY_POLICY, 'connect-src');
+
+    expect(connectSrc).toContain(SENTRY_INGEST_ORIGIN);
+    expect(connectSrc).toContain('.ingest.de.sentry.io');
+    expect(connectSrc).not.toContain('*');
+  });
+
   it('allows our own API origin in connect-src — the app fetches it from the browser (FE-12, second run)', () => {
     const connectSrc = directive(CONTENT_SECURITY_POLICY, 'connect-src');
     // The violation this case exists for, from the second supervised run:
@@ -314,7 +323,7 @@ describe('XPay CSP (spec 041 §7.4)', () => {
     expect(apiOriginFrom('not a url')).toBeNull();
     // A null origin contributes no token at all — no stray space, no empty entry.
     expect(directive(buildCspDirectives({ apiOrigin: null }).join('; '), 'connect-src')).toBe(
-      `connect-src 'self' ${XPAY_API_ORIGINS.join(' ')}`,
+      `connect-src 'self' ${XPAY_API_ORIGINS.join(' ')} ${SENTRY_INGEST_ORIGIN}`,
     );
   });
 
