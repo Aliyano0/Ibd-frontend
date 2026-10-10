@@ -21,8 +21,8 @@ return(
                   src={HERO_PEN}
                   alt="Featured pen"
                   width={200}
-                  height={180}
-                  className="object-contain"
+                  height={188}
+                  className="object-contain h-auto"
                   style={{ filter: "drop-shadow(0 12px 32px rgba(0,0,0,0.22))" }}
                   priority
                 />  

@@ -16,7 +16,7 @@ interface GuestAccountCreationProps {
 
 const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
 const inputCls = (error?: boolean) =>
-  `w-full px-4 py-2.5 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+  `w-full px-4 py-2.5 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     error
       ? 'border-red-300 focus:ring-red-200 focus:border-red-400'
       : 'border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy'
@@ -48,10 +48,10 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
           )}
         </div>
         <div>
-          <span className="font-jaldi font-bold text-sm text-ibd-dark block">
+          <span className="font-body font-bold text-sm text-ibd-dark block">
             Create an account for faster checkout next time
           </span>
-          <p className="font-jaldi text-xs text-gray-500 mt-1">
+          <p className="font-body text-xs text-gray-500 mt-1">
             Track your orders, save your details, and enjoy exclusive benefits.
           </p>
         </div>
@@ -137,7 +137,7 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                       }`}
                     />
                   </div>
-                  <span className="font-jaldi text-xs text-gray-600 capitalize min-w-[60px]">
+                  <span className="font-body text-xs text-gray-600 capitalize min-w-[60px]">
                     {validation.strength}
                   </span>
                 </div>
@@ -151,7 +151,7 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.05 }}
-                        className="font-jaldi text-xs text-red-500 flex items-center gap-1.5"
+                        className="font-body text-xs text-red-500 flex items-center gap-1.5"
                       >
                         <svg className="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path
@@ -170,7 +170,7 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                   <motion.p
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="font-jaldi text-xs text-green-600 flex items-center gap-1.5"
+                    className="font-body text-xs text-green-600 flex items-center gap-1.5"
                   >
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path

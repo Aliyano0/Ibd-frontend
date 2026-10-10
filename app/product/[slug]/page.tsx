@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     return {
       title: `${product.name} — Buy Online at Best Price`,
-      description: `${product.description.slice(0, 155)}. ${product.inStock ? 'In stock' : 'Out of stock'} • PKR ${price} • Fast delivery across Pakistan • ${category}`,
+      description: `${product.description.slice(0, 155)}. ${product.inStock ? 'In stock' : 'Out of stock'} • PKR ${price} • Delivery across Karachi, nationwide coming soon • ${category}`,
       keywords: [
         product.name,
         category,

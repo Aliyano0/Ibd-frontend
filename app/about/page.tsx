@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LocalBusinessSchema from "@/components/structured-data/LocalBusinessSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import { GOOGLE_REVIEWS } from "@/lib/googleReviews";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -82,11 +83,11 @@ const VALUES = [
   },
 ];
 
+// Only claims the owner can prove (spec 043 H-17): the shop's age and its real Google Maps rating.
 const STATS = [
-  { value: "51+",   label: "Years of trust" },
-  { value: "12K+", label: "Happy customers" },
-  { value: "200+", label: "Products" },
-  { value: "4.9★", label: "Average rating" },
+  { value: "51+", label: "Years of trust" },
+  { value: `${GOOGLE_REVIEWS.rating}★`, label: "Google rating" },
+  { value: String(GOOGLE_REVIEWS.count), label: "Google reviews" },
 ];
 
 const CONTACT = [
@@ -144,15 +145,15 @@ export default function AboutPage() {
       {/* ── Hero Banner ── */}
       <div className="bg-ibd-navy py-14">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 font-jaldi text-xs mb-4">
+          <nav className="flex items-center gap-2 text-white/60 font-body text-xs mb-4">
             <Link href="/" className="hover:text-white transition-colors duration-200">Home</Link>
             <span>/</span>
             <span className="text-white">About Us</span>
           </nav>
-          <h1 className="font-jacquesShadow text-white text-3xl md:text-5xl tracking-widest uppercase mb-3">
+          <h1 className="font-heading text-white text-3xl md:text-5xl mb-3">
             About IBD
           </h1>
-          <p className="font-jaldi text-white/70 text-base max-w-xl leading-relaxed">
+          <p className="font-body text-white/70 text-base max-w-xl leading-relaxed">
             Trusted since 1975. Over 51 years of quality stationery, now available online. Serving generations with premium notebooks, pens, and office supplies.
           </p>
         </div>
@@ -162,11 +163,11 @@ export default function AboutPage() {
       <section className="max-w-300 mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-3 font-bold">Our Story</p>
-            <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide mb-5">
+            <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-3 font-bold">Our Story</p>
+            <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl mb-5">
               51 Years Serving Karachi
             </h2>
-            <div className="space-y-4 font-jaldi text-gray-600 text-base leading-relaxed">
+            <div className="space-y-4 font-body text-gray-600 text-base leading-relaxed">
               <p>
                 Iqbal Book Depot began its journey in 1975 in Landhi 6, Karachi, as a trusted neighborhood stationery shop. For over five decades, we've been the go-to destination for quality notebooks, pens, and office supplies for students, professionals, and businesses across the community.
               </p>
@@ -179,7 +180,7 @@ export default function AboutPage() {
             </div>
             <Link
               href="/products"
-              className="inline-block mt-7 font-jacques text-sm bg-ibd-navy text-white px-7 py-3 rounded-full tracking-wide hover:bg-ibd-dark transition-colors duration-200"
+              className="inline-block mt-7 font-body text-sm bg-ibd-navy text-white px-7 py-3 rounded-full tracking-wide hover:bg-ibd-dark transition-colors duration-200"
             >
               Shop Our Collection
             </Link>
@@ -192,6 +193,7 @@ export default function AboutPage() {
                 src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&h=500&fit=crop"
                 alt="Writing in a notebook"
                 fill
+                loading="eager"
                 className="object-cover"
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
@@ -201,6 +203,7 @@ export default function AboutPage() {
                 src="https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=400&h=500&fit=crop"
                 alt="Stationery flatlay"
                 fill
+                loading="eager"
                 className="object-cover"
                 sizes="(max-width: 768px) 50vw, 25vw"
               />
@@ -212,11 +215,11 @@ export default function AboutPage() {
       {/* ── Stats ── */}
       <section className="bg-ibd-navy py-12">
         <div className="max-w-300 mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div className="grid grid-cols-3 gap-4 md:gap-8 text-center max-w-3xl mx-auto">
             {STATS.map((s) => (
               <div key={s.label}>
-                <p className="font-jacquesShadow text-white text-3xl md:text-4xl mb-1">{s.value}</p>
-                <p className="font-jaldi text-white/60 text-sm uppercase tracking-widest">{s.label}</p>
+                <p className="font-heading text-white text-3xl md:text-4xl mb-1">{s.value}</p>
+                <p className="font-body text-white/60 text-sm uppercase tracking-widest">{s.label}</p>
               </div>
             ))}
           </div>
@@ -227,8 +230,8 @@ export default function AboutPage() {
       <section className="bg-ibd-cream py-16">
         <div className="max-w-300 mx-auto px-6">
           <div className="text-center mb-10">
-            <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">What We Stand For</p>
-            <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
+            <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">What We Stand For</p>
+            <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl">
               Our Values
             </h2>
             <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
@@ -243,8 +246,8 @@ export default function AboutPage() {
                 <div className="w-12 h-12 rounded-xl bg-ibd-navy/10 text-ibd-navy flex items-center justify-center mb-4">
                   {v.icon}
                 </div>
-                <h3 className="font-jaldi font-bold text-ibd-dark text-base mb-2">{v.title}</h3>
-                <p className="font-jaldi text-gray-500 text-sm leading-relaxed">{v.desc}</p>
+                <h3 className="font-body font-bold text-ibd-dark text-base mb-2">{v.title}</h3>
+                <p className="font-body text-gray-500 text-sm leading-relaxed">{v.desc}</p>
               </div>
             ))}
           </div>
@@ -253,8 +256,8 @@ export default function AboutPage() {
       {/* ── Secure Payments ── */}
       <section className="max-w-300 mx-auto px-6 py-16">
         <div className="text-center mb-10">
-          <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">Shop With Confidence</p>
-          <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
+          <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">Shop With Confidence</p>
+          <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl">
             Secure Online Payments
           </h2>
           <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
@@ -267,7 +270,7 @@ export default function AboutPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
             </div>
-            <div className="font-jaldi text-gray-600 text-sm leading-relaxed space-y-3">
+            <div className="font-body text-gray-600 text-sm leading-relaxed space-y-3">
               <p>
                 Online payments are processed by <strong className="text-ibd-dark">XPay by PostEX</strong>, a
                 PCI-DSS certified payment gateway operating in Pakistan and used by many of the country's leading
@@ -300,8 +303,8 @@ export default function AboutPage() {
       {/* ── Team ── */}
       {/* <section className="max-w-300 mx-auto px-6 py-16">
         <div className="text-center mb-10">
-          <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">The People Behind IBD</p>
-          <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
+          <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">The People Behind IBD</p>
+          <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl">
             Meet the Team
           </h2>
           <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
@@ -319,9 +322,9 @@ export default function AboutPage() {
                   sizes="96px"
                 />
               </div>
-              <h3 className="font-jaldi font-bold text-ibd-dark text-base">{member.name}</h3>
-              <p className="font-jaldi text-ibd-navy text-xs uppercase tracking-widest mb-2">{member.role}</p>
-              <p className="font-jaldi text-gray-500 text-sm leading-relaxed">{member.bio}</p>
+              <h3 className="font-body font-bold text-ibd-dark text-base">{member.name}</h3>
+              <p className="font-body text-ibd-navy text-xs uppercase tracking-widest mb-2">{member.role}</p>
+              <p className="font-body text-gray-500 text-sm leading-relaxed">{member.bio}</p>
             </div>
           ))}
         </div>
@@ -331,8 +334,8 @@ export default function AboutPage() {
       <section className="bg-ibd-cream py-16">
         <div className="max-w-300 mx-auto px-6">
           <div className="text-center mb-10">
-            <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">Get in Touch</p>
-            <h2 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide">
+            <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">Get in Touch</p>
+            <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl">
               Contact Us
             </h2>
             <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
@@ -347,8 +350,8 @@ export default function AboutPage() {
                 <div className="w-11 h-11 rounded-xl bg-ibd-navy/10 text-ibd-navy flex items-center justify-center mx-auto mb-3">
                   {c.icon}
                 </div>
-                <p className="font-jaldi font-bold text-ibd-dark text-sm mb-1">{c.label}</p>
-                <p className="font-jaldi text-gray-500 text-sm leading-relaxed whitespace-pre-line">{c.value}</p>
+                <p className="font-body font-bold text-ibd-dark text-sm mb-1">{c.label}</p>
+                <p className="font-body text-gray-500 text-sm leading-relaxed whitespace-pre-line">{c.value}</p>
               </div>
             ))}
           </div>
@@ -356,16 +359,16 @@ export default function AboutPage() {
           {/* CTA */}
           <div className="bg-ibd-navy rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="font-jacquesShadow text-white text-xl md:text-2xl uppercase tracking-wide mb-1">
+              <h3 className="font-heading text-white text-xl md:text-2xl mb-1">
                 Have a custom order in mind?
               </h3>
-              <p className="font-jaldi text-white/70 text-sm">
+              <p className="font-body text-white/70 text-sm">
                 We love working on bespoke notebooks, gift sets, and bulk stationery orders. Let's talk.
               </p>
             </div>
             <Link
               href="mailto:info@iqbalbookdepot.com"
-              className="shrink-0 font-jacques text-sm bg-white text-ibd-navy px-7 py-3 rounded-full tracking-wide hover:bg-ibd-cream transition-colors duration-200 whitespace-nowrap"
+              className="shrink-0 font-body text-sm bg-white text-ibd-navy px-7 py-3 rounded-full tracking-wide hover:bg-ibd-cream transition-colors duration-200 whitespace-nowrap"
             >
               Send us a message
             </Link>

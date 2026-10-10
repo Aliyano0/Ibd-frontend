@@ -64,14 +64,14 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block font-jaldi font-bold text-sm text-gray-700">
+        <label className="block font-body font-bold text-sm text-gray-700">
           Variant Images
         </label>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="text-xs font-jaldi font-bold text-ibd-navy hover:text-ibd-dark disabled:opacity-50"
+          className="text-xs font-body font-bold text-ibd-navy hover:text-ibd-dark disabled:opacity-50"
         >
           {uploading ? "Uploading..." : "+ Add Images"}
         </button>
@@ -87,14 +87,14 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
       />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-2 text-red-600 font-jaldi text-xs">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-2 text-red-600 font-body text-xs">
           {error}
         </div>
       )}
 
       {images.length === 0 ? (
         <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
-          <p className="font-jaldi text-xs text-gray-400">
+          <p className="font-body text-xs text-gray-400">
             No images yet. Add images to showcase this variant.
           </p>
         </div>

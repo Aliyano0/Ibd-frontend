@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
-import { ChevronDown, Edit2, Trash2, Check, X } from "lucide-react";
+import { ChevronDown, Edit2, ImageIcon, Trash2, Check, X } from "lucide-react";
 import type { Category } from "@/types/api";
 
 interface CategoryWithChildren extends Category {
@@ -13,6 +13,8 @@ interface CategoryTreeWithInlineEditProps {
   categories: CategoryWithChildren[];
   onUpdate: (categoryId: string, newName: string) => Promise<void>;
   onDelete: (categoryId: string) => void;
+  /** Opens the photo editor for a category (homepage quick-category tile). */
+  onEditPhoto?: (category: Category) => void;
   loading?: boolean;
 }
 
@@ -20,6 +22,7 @@ export default function CategoryTreeWithInlineEdit({
   categories,
   onUpdate,
   onDelete,
+  onEditPhoto,
   loading = false,
 }: CategoryTreeWithInlineEditProps) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
@@ -193,6 +196,16 @@ export default function CategoryTreeWithInlineEdit({
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
+                {onEditPhoto && (
+                  <button
+                    onClick={() => onEditPhoto(cat)}
+                    className="p-1.5 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
+                    aria-label={cat.imageUrl ? "Change category photo" : "Add category photo"}
+                    title={cat.imageUrl ? "Change photo" : "Add photo"}
+                  >
+                    <ImageIcon className={`w-4 h-4 ${cat.imageUrl ? "text-ibd-navy" : ""}`} />
+                  </button>
+                )}
                 <button
                   onClick={() => onDelete(cat.id)}
                   className="p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 rounded transition-colors"

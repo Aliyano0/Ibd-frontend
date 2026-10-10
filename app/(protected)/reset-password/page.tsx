@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { resetPassword } from "@/app/actions/auth";
 
 const inputCls = (err?: string) =>
-  `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+  `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     err ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
@@ -50,7 +50,7 @@ function ResetPasswordClient() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
           </div>
-          <p className="font-jaldi text-sm text-gray-500">This reset link is invalid or has expired. Please request a new one.</p>
+          <p className="font-body text-sm text-gray-500">This reset link is invalid or has expired. Please request a new one.</p>
           <Link href="/forgot-password" className="inline-block btn-primary">Request New Link</Link>
         </div>
       </AuthLayout>
@@ -103,9 +103,9 @@ function ResetPasswordClient() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           </motion.div>
-          <h2 className="font-jaldi font-bold text-lg text-ibd-dark">Password reset successfully!</h2>
-          <p className="font-jaldi text-sm text-gray-500">You&apos;ll be redirected to the sign in page in a moment.</p>
-          <Link href="/login" className="inline-block font-jaldi font-bold text-sm text-ibd-navy hover:underline">
+          <h2 className="font-body font-bold text-lg text-ibd-dark">Password reset successfully!</h2>
+          <p className="font-body text-sm text-gray-500">You&apos;ll be redirected to the sign in page in a moment.</p>
+          <Link href="/login" className="inline-block font-body font-bold text-sm text-ibd-navy hover:underline">
             Sign In Now
           </Link>
         </div>
@@ -123,13 +123,13 @@ function ResetPasswordClient() {
             <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>
-            <p className="font-jaldi text-sm text-red-700">{apiError}</p>
+            <p className="font-body text-sm text-red-700">{apiError}</p>
           </div>
         )}
 
         {/* New password */}
         <div>
-          <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">New Password</label>
+          <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">New Password</label>
           <div className="relative">
             <input
               type={showPass ? "text" : "password"}
@@ -144,7 +144,7 @@ function ResetPasswordClient() {
               <EyeIcon open={showPass} />
             </button>
           </div>
-          {errors.password && <p className="font-jaldi text-xs text-red-500 mt-1">{errors.password}</p>}
+          {errors.password && <p className="font-body text-xs text-red-500 mt-1">{errors.password}</p>}
 
           {form.password && (
             <div className="mt-2 space-y-1.5">
@@ -163,7 +163,7 @@ function ResetPasswordClient() {
                     <svg className={`w-3 h-3 shrink-0 ${rule.test(form.password) ? "text-green-500" : "text-gray-300"}`} fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    <span className={`font-jaldi text-xs ${rule.test(form.password) ? "text-gray-600" : "text-gray-400"}`}>{rule.label}</span>
+                    <span className={`font-body text-xs ${rule.test(form.password) ? "text-gray-600" : "text-gray-400"}`}>{rule.label}</span>
                   </div>
                 ))}
               </div>
@@ -173,7 +173,7 @@ function ResetPasswordClient() {
 
         {/* Confirm */}
         <div>
-          <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Confirm Password</label>
+          <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Confirm Password</label>
           <div className="relative">
             <input
               type={showConfirm ? "text" : "password"}
@@ -188,14 +188,14 @@ function ResetPasswordClient() {
               <EyeIcon open={showConfirm} />
             </button>
           </div>
-          {errors.confirm && <p className="font-jaldi text-xs text-red-500 mt-1">{errors.confirm}</p>}
+          {errors.confirm && <p className="font-body text-xs text-red-500 mt-1">{errors.confirm}</p>}
         </div>
 
         <motion.button
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={loading}
-          className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {loading
             ? <><SpinnerIcon className="w-4 h-4 animate-spin" /> Updating…</>
@@ -230,9 +230,9 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: st
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <a href="/" className="font-jacquesShadow text-ibd-dark text-4xl tracking-widest inline-block">IBD</a>
-          <h1 className="font-jaldi font-bold text-xl text-ibd-dark mt-2">{title}</h1>
-          {subtitle && <p className="font-jaldi text-sm text-gray-500 mt-1">{subtitle}</p>}
+          <a href="/" className="font-heading text-ibd-dark text-4xl tracking-widest inline-block">IBD</a>
+          <h1 className="font-body font-bold text-xl text-ibd-dark mt-2">{title}</h1>
+          {subtitle && <p className="font-body text-sm text-gray-500 mt-1">{subtitle}</p>}
         </div>
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
           {children}

@@ -62,16 +62,16 @@ export default function AdminProductsPage() {
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
+            <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
               Product Management
             </h1>
-            <p className="font-jaldi text-xs sm:text-sm text-gray-500">
+            <p className="font-body text-xs sm:text-sm text-gray-500">
               Manage your product catalog, inventory, and pricing
             </p>
           </div>
           <button
             onClick={() => window.location.href = '/admin/products/new'}
-            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors w-full sm:w-auto shrink-0"
+            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors w-full sm:w-auto shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -93,14 +93,14 @@ export default function AdminProductsPage() {
               placeholder="Search products..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl font-jaldi text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl font-body text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
             />
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setFilter("all")}
               disabled={loading}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 filter === "all" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -109,7 +109,7 @@ export default function AdminProductsPage() {
             <button
               onClick={() => setFilter("low-stock")}
               disabled={loading}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 filter === "low-stock" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -127,8 +127,8 @@ export default function AdminProductsPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-red-700">Error Loading Products</p>
-              <p className="font-jaldi text-xs sm:text-sm text-red-600 mt-0.5">{error}</p>
+              <p className="font-body font-bold text-sm text-red-700">Error Loading Products</p>
+              <p className="font-body text-xs sm:text-sm text-red-600 mt-0.5">{error}</p>
             </div>
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function AdminProductsPage() {
         {loading ? (
           <div className="p-12 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-jaldi text-sm text-gray-500 mt-3">Loading products...</p>
+            <p className="font-body text-sm text-gray-500 mt-3">Loading products...</p>
           </div>
         ) : (
           <>
@@ -148,7 +148,7 @@ export default function AdminProductsPage() {
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
                     {["Product", "SKU", "Price", "Stock", "Status", "Actions"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
+                      <th key={h} className="px-4 py-3 text-left font-body font-bold text-xs uppercase tracking-widest text-gray-400">
                         {h}
                       </th>
                     ))}
@@ -171,8 +171,8 @@ export default function AdminProductsPage() {
                             )}
                           </div>
                           <div>
-                            <p className="font-jaldi font-bold text-sm text-ibd-dark leading-tight">{product.name}</p>
-                            <p className="font-jaldi text-xs text-gray-400">
+                            <p className="font-body font-bold text-sm text-ibd-dark leading-tight">{product.name}</p>
+                            <p className="font-body text-xs text-gray-400">
                               {product.categories && product.categories.length > 0
                                 ? product.categories.map(pc => pc.category.name).join(', ')
                                 : 'Uncategorized'}
@@ -180,16 +180,16 @@ export default function AdminProductsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{product.sku}</td>
-                      <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</td>
-                      <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{product.stockQuantity}</td>
+                      <td className="px-4 py-3 font-body text-sm text-gray-500">{product.sku}</td>
+                      <td className="px-4 py-3 font-body font-bold text-sm text-ibd-navy">Rs. {product.price}</td>
+                      <td className="px-4 py-3 font-body text-sm text-gray-500">{product.stockQuantity}</td>
                       <td className="px-4 py-3">
                         {!product.isActive ? (
-                          <span className="inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                          <span className="inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
                             Deleted
                           </span>
                         ) : (
-                          <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
+                          <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
                             product.stockQuantity > 0
                               ? "bg-green-50 text-green-700 border border-green-200"
                               : "bg-red-50 text-red-600 border border-red-200"
@@ -202,7 +202,7 @@ export default function AdminProductsPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => window.location.href = `/admin/products/${product.id}`}
-                            className="font-jaldi text-xs text-ibd-navy hover:underline"
+                            className="font-body text-xs text-ibd-navy hover:underline"
                           >
                             Edit
                           </button>
@@ -217,7 +217,7 @@ export default function AdminProductsPage() {
                                 }
                               }
                             }}
-                            className="font-jaldi text-xs text-red-500 hover:underline"
+                            className="font-body text-xs text-red-500 hover:underline"
                           >
                             Delete
                           </button>
@@ -229,12 +229,12 @@ export default function AdminProductsPage() {
               </table>
               {filteredProducts.length === 0 && (
                 <div className="py-12 text-center">
-                  <p className="font-jaldi text-sm text-gray-400">No products found.</p>
+                  <p className="font-body text-sm text-gray-400">No products found.</p>
                 </div>
               )}
             </div>
             <div className="px-4 py-3 border-t border-gray-100">
-              <p className="font-jaldi text-xs text-gray-400">
+              <p className="font-body text-xs text-gray-400">
                 {filteredProducts.length} of {products.length} products
               </p>
             </div>
@@ -247,11 +247,11 @@ export default function AdminProductsPage() {
         {loading ? (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-jaldi text-sm text-gray-500 mt-3">Loading products...</p>
+            <p className="font-body text-sm text-gray-500 mt-3">Loading products...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-            <p className="font-jaldi text-sm text-gray-400">No products found.</p>
+            <p className="font-body text-sm text-gray-400">No products found.</p>
           </div>
         ) : (
           <>
@@ -275,20 +275,20 @@ export default function AdminProductsPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-tight mb-1">{product.name}</h3>
-                    <p className="font-jaldi text-xs text-gray-400 mb-2">
+                    <h3 className="font-body font-bold text-sm text-ibd-dark leading-tight mb-1">{product.name}</h3>
+                    <p className="font-body text-xs text-gray-400 mb-2">
                       {product.categories && product.categories.length > 0
                         ? product.categories.map(pc => pc.category.name).join(', ')
                         : 'Uncategorized'}
                     </p>
                     <div className="flex items-center gap-2">
-                      <span className="font-jaldi font-bold text-sm text-ibd-navy">Rs. {product.price}</span>
+                      <span className="font-body font-bold text-sm text-ibd-navy">Rs. {product.price}</span>
                       {!product.isActive ? (
-                        <span className="inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                        <span className="inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
                           Deleted
                         </span>
                       ) : (
-                        <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
+                        <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
                           product.stockQuantity > 0
                             ? "bg-green-50 text-green-700 border border-green-200"
                             : "bg-red-50 text-red-600 border border-red-200"
@@ -300,7 +300,7 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                  <div className="flex items-center gap-3 text-xs text-gray-500 font-jaldi">
+                  <div className="flex items-center gap-3 text-xs text-gray-500 font-body">
                     <span>SKU: {product.sku}</span>
                     <span>•</span>
                     <span>Qty: {product.stockQuantity}</span>
@@ -308,7 +308,7 @@ export default function AdminProductsPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => window.location.href = `/admin/products/${product.id}`}
-                      className="font-jaldi text-xs text-ibd-navy hover:underline font-bold"
+                      className="font-body text-xs text-ibd-navy hover:underline font-bold"
                     >
                       Edit
                     </button>
@@ -323,7 +323,7 @@ export default function AdminProductsPage() {
                           }
                         }
                       }}
-                      className="font-jaldi text-xs text-red-500 hover:underline font-bold"
+                      className="font-body text-xs text-red-500 hover:underline font-bold"
                     >
                       Delete
                     </button>
@@ -332,7 +332,7 @@ export default function AdminProductsPage() {
               </motion.div>
             ))}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3">
-              <p className="font-jaldi text-xs text-gray-400 text-center">
+              <p className="font-body text-xs text-gray-400 text-center">
                 {filteredProducts.length} of {products.length} products
               </p>
             </div>

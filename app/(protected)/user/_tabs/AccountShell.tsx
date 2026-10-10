@@ -112,12 +112,12 @@ const fadeUp = {
 };
 
 // ── Shared input style ─────────────────────────────────────────
-const inputCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white";
+const inputCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white";
 // Read-only variant: same metrics as inputCls so the row still lines up, but muted
 // and clearly non-interactive. Kept separate rather than overriding inputCls so the
 // background/text colour can't lose a Tailwind class-precedence fight.
-const readOnlyCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-gray-500 bg-gray-100 cursor-not-allowed focus:outline-none";
-const labelCls = "block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
+const readOnlyCls = "w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-gray-500 bg-gray-100 cursor-not-allowed focus:outline-none";
+const labelCls = "block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
 
 // ─────────────────────────────────────────────────────────────
 export default function ProfileClient() {
@@ -266,7 +266,7 @@ export default function ProfileClient() {
       <div className="min-h-screen bg-ibd-cream flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-sm text-gray-500 mt-3">Loading profile...</p>
+          <p className="font-body text-sm text-gray-500 mt-3">Loading profile...</p>
         </div>
       </div>
     );
@@ -277,7 +277,7 @@ export default function ProfileClient() {
       {/* ── Banner ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
+          <nav className="flex items-center gap-2 font-body text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             {activeTab === "overview" ? (
@@ -299,11 +299,11 @@ export default function ProfileClient() {
               <Image src={profile.avatar} alt={profile.name? profile.name: "User Profile Picture."} fill className="object-cover" sizes="56px" />
             </div>
             <div>
-              <h1 className="font-jacquesShadow text-white text-2xl tracking-widest uppercase">{profile.name}</h1>
-              <p className="font-jaldi text-white/60 text-sm">{profile.email}</p>
+              <h1 className="font-heading text-white text-2xl">{profile.name}</h1>
+              <p className="font-body text-white/60 text-sm">{profile.email}</p>
             </div>
             {profile.isAdmin && (
-              <span className="ml-auto font-jaldi font-bold text-xs uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
+              <span className="ml-auto font-body font-bold text-xs uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
                 Admin
               </span>
             )}
@@ -322,13 +322,13 @@ export default function ProfileClient() {
                 href={TAB_PATHS.overview}
                 className="block bg-ibd-navy rounded-2xl p-4 text-white hover:bg-ibd-dark transition-colors"
               >
-                <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-white/60">
+                <p className="font-body font-bold text-xs uppercase tracking-widest text-white/60">
                   Saved checkout
                 </p>
-                <p className="font-jaldi font-bold text-sm mt-1">
+                <p className="font-body font-bold text-sm mt-1">
                   Resume checkout · {draft.itemCount} item{draft.itemCount !== 1 ? "s" : ""}
                 </p>
-                <p className="font-jaldi text-xs text-white/60 mt-0.5">
+                <p className="font-body text-xs text-white/60 mt-0.5">
                   Rs. {Number(draft.total).toLocaleString()} · expires{" "}
                   {new Date(draft.expiresAt).toLocaleDateString()}
                 </p>
@@ -340,7 +340,7 @@ export default function ProfileClient() {
                   key={tab.id}
                   href={TAB_PATHS[tab.id]}
                   aria-current={activeTab === tab.id ? "page" : undefined}
-                  className={`w-full flex items-center gap-3 px-5 py-3.5 font-jaldi text-sm font-bold transition-all duration-200 border-b border-gray-50 last:border-0 ${
+                  className={`w-full flex items-center gap-3 px-5 py-3.5 font-body text-sm font-bold transition-all duration-200 border-b border-gray-50 last:border-0 ${
                     activeTab === tab.id
                       ? "bg-ibd-navy text-white"
                       : "text-gray-600 hover:bg-ibd-cream hover:text-ibd-dark"
@@ -433,20 +433,20 @@ function ProfileTab({
       {draftLoading ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-3">
           <div className="animate-spin rounded-full h-4 w-4 border-2 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-xs text-gray-500">Checking for a saved checkout…</p>
+          <p className="font-body text-xs text-gray-500">Checking for a saved checkout…</p>
         </div>
       ) : draft ? (
         <div className="bg-ibd-navy rounded-2xl p-5 text-white">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-white/60">
+              <p className="font-body font-bold text-xs uppercase tracking-widest text-white/60">
                 Continue your checkout
               </p>
-              <p className="font-jaldi font-bold text-base mt-1">
+              <p className="font-body font-bold text-base mt-1">
                 {draft.itemCount} item{draft.itemCount !== 1 ? "s" : ""} · Rs.{" "}
                 {Number(draft.total).toLocaleString()}
               </p>
-              <p className="font-jaldi text-xs text-white/60 mt-0.5">
+              <p className="font-body text-xs text-white/60 mt-0.5">
                 Saved {new Date(draft.updatedAt).toLocaleDateString()} · expires{" "}
                 {new Date(draft.expiresAt).toLocaleDateString()}
               </p>
@@ -469,14 +469,14 @@ function ProfileTab({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <span className="font-jaldi text-[9px] text-gray-400">N/A</span>
+                      <span className="font-body text-[9px] text-gray-400">N/A</span>
                     </div>
                   )}
                 </div>
               ))}
               {draft.items.length > 3 && (
                 <div className="w-9 h-9 rounded-lg overflow-hidden border-2 border-ibd-navy bg-white/20 flex items-center justify-center">
-                  <span className="font-jaldi text-[10px] font-bold">+{draft.items.length - 3}</span>
+                  <span className="font-body text-[10px] font-bold">+{draft.items.length - 3}</span>
                 </div>
               )}
             </div>
@@ -486,14 +486,14 @@ function ProfileTab({
             <button
               onClick={onResume}
               disabled={draftBusy}
-              className="flex-1 px-4 py-2.5 bg-white text-ibd-navy font-jaldi font-bold text-sm rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 bg-white text-ibd-navy font-body font-bold text-sm rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
               {draftBusy ? "Preparing…" : "Resume checkout"}
             </button>
             <button
               onClick={onDiscard}
               disabled={draftBusy}
-              className="px-4 py-2.5 bg-transparent border border-white/30 text-white/80 font-jaldi font-bold text-sm rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50"
+              className="px-4 py-2.5 bg-transparent border border-white/30 text-white/80 font-body font-bold text-sm rounded-xl hover:bg-white/10 transition-colors disabled:opacity-50"
             >
               Discard
             </button>
@@ -505,8 +505,8 @@ function ProfileTab({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {stats.map((s) => (
           <div key={s.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center">
-            <p className="font-jacquesShadow text-ibd-navy text-3xl">{s.value}</p>
-            <p className="font-jaldi text-xs text-gray-500 uppercase tracking-widest mt-1">{s.label}</p>
+            <p className="font-heading text-ibd-navy text-3xl">{s.value}</p>
+            <p className="font-body text-xs text-gray-500 uppercase tracking-widest mt-1">{s.label}</p>
           </div>
         ))}
       </div>
@@ -518,8 +518,8 @@ function ProfileTab({
             <Image src={profile.avatar} alt={profile.name ? profile.name: "User Profile Picture."}  fill className="object-cover" sizes="64px" />
           </div>
           <div>
-            <h2 className="font-jaldi font-bold text-lg text-ibd-dark">{profile.name}</h2>
-            <p className="font-jaldi text-sm text-gray-500">{profile.email}</p>
+            <h2 className="font-body font-bold text-lg text-ibd-dark">{profile.name}</h2>
+            <p className="font-body text-sm text-gray-500">{profile.email}</p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -531,8 +531,8 @@ function ProfileTab({
             { label: "Address", value: defaultAddress ? [defaultAddress.addressLine1, defaultAddress.addressLine2].filter(Boolean).join(", ") : "" },
           ].map(({ label, value }) => (
             <div key={label} className={label === "Address" ? "sm:col-span-2" : ""}>
-              <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-0.5">{label}</p>
-              <p className="font-jaldi text-sm text-ibd-dark">{value || "—"}</p>
+              <p className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-0.5">{label}</p>
+              <p className="font-body text-sm text-ibd-dark">{value || "—"}</p>
             </div>
           ))}
         </div>
@@ -542,12 +542,12 @@ function ProfileTab({
       {orders.length > 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark">
+            <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark">
               Recent Orders
             </h3>
             <Link
               href={TAB_PATHS.orders}
-              className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+              className="font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
             >
               View All Orders →
             </Link>
@@ -556,10 +556,10 @@ function ProfileTab({
             {orders.slice(0, 2).map((order) => (
               <div key={order.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                 <div>
-                  <p className="font-jaldi font-bold text-sm text-ibd-dark">{order.orderNumber}</p>
-                  <p className="font-jaldi text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()} · Rs. {order.total}</p>
+                  <p className="font-body font-bold text-sm text-ibd-dark">{order.orderNumber}</p>
+                  <p className="font-body text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()} · Rs. {order.total}</p>
                 </div>
-                <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
+                <span className={`font-body font-bold text-xs px-2.5 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
                   {getStatusBadge(order).label}
                 </span>
               </div>
@@ -599,8 +599,8 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
     return (
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-16 text-center">
         <p className="text-4xl mb-3">📦</p>
-        <h3 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide mb-2">No orders yet</h3>
-        <p className="font-jaldi text-sm text-gray-500 mb-6">Start shopping to see your orders here.</p>
+        <h3 className="font-heading text-xl text-ibd-dark mb-2">No orders yet</h3>
+        <p className="font-body text-sm text-gray-500 mb-6">Start shopping to see your orders here.</p>
         <Link href="/products" className="btn-primary">Browse Products</Link>
       </div>
     );
@@ -614,11 +614,11 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
           <div className="p-5">
             <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
               <div>
-                <p className="font-jaldi font-bold text-base text-ibd-dark">{order.orderNumber}</p>
-                <p className="font-jaldi text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()}</p>
+                <p className="font-body font-bold text-base text-ibd-dark">{order.orderNumber}</p>
+                <p className="font-body text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`font-jaldi font-bold text-xs px-3 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
+                <span className={`font-body font-bold text-xs px-3 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
                   {getStatusBadge(order).label}
                 </span>
                 <button
@@ -626,7 +626,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
                     setExpandedId(expandedId === order.id ? null : order.id);
                     if (expandedId !== order.id) setActiveTab("details");
                   }}
-                  className="flex items-center gap-1.5 font-jaldi text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+                  className="flex items-center gap-1.5 font-body text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
                 >
                   {expandedId === order.id ? "Hide Details" : "View Details"}
                   <svg
@@ -642,18 +642,18 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
             <div className="space-y-2 border-t border-gray-50 pt-3">
               {order.items.slice(0, 2).map((item, i) => (
                 <div key={i} className="flex items-center justify-between">
-                  <span className="font-jaldi text-sm text-gray-600">{item.productName} × {item.quantity}</span>
-                  <span className="font-jaldi text-sm font-bold text-ibd-dark">Rs. {item.totalPrice}</span>
+                  <span className="font-body text-sm text-gray-600">{item.productName} × {item.quantity}</span>
+                  <span className="font-body text-sm font-bold text-ibd-dark">Rs. {item.totalPrice}</span>
                 </div>
               ))}
               {order.items.length > 2 && (
-                <p className="font-jaldi text-xs text-gray-400 italic">+{order.items.length - 2} more item{order.items.length - 2 !== 1 ? 's' : ''}</p>
+                <p className="font-body text-xs text-gray-400 italic">+{order.items.length - 2} more item{order.items.length - 2 !== 1 ? 's' : ''}</p>
               )}
             </div>
 
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-              <span className="font-jaldi font-bold text-sm text-gray-500">Total</span>
-              <span className="font-jaldi font-bold text-base text-ibd-navy">Rs. {order.total}</span>
+              <span className="font-body font-bold text-sm text-gray-500">Total</span>
+              <span className="font-body font-bold text-base text-ibd-navy">Rs. {order.total}</span>
             </div>
           </div>
 
@@ -676,8 +676,8 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                       </svg>
                       <div>
-                        <p className="font-jaldi font-bold text-sm text-red-800">Payment Rejected</p>
-                        <p className="font-jaldi text-xs text-red-700 mt-0.5">
+                        <p className="font-body font-bold text-sm text-red-800">Payment Rejected</p>
+                        <p className="font-body text-xs text-red-700 mt-0.5">
                           {order.payment?.rejectedReason ??
                             "Your payment receipt could not be verified. Please upload a new receipt and our team will verify it again."}
                         </p>
@@ -686,13 +686,13 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
                     <div className="flex flex-col sm:flex-row gap-2">
                       <button
                         onClick={() => setReUploadOrderId(order.id)}
-                        className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                        className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
                       >
                         Upload New Receipt
                       </button>
                       <a
                         href="mailto:support@ibd.com?subject=Payment%20Rejection%20Help"
-                        className="flex-1 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 font-jaldi font-bold text-xs rounded-xl hover:bg-gray-50 transition-all text-center"
+                        className="flex-1 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all text-center"
                       >
                         Contact Support
                       </a>
@@ -704,7 +704,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
                 <div className="flex border-b border-gray-100 bg-gray-50/50">
                   <button
                     onClick={() => setActiveTab("details")}
-                    className={`flex-1 px-5 py-3 font-jaldi font-bold text-sm transition-all ${
+                    className={`flex-1 px-5 py-3 font-body font-bold text-sm transition-all ${
                       activeTab === "details"
                         ? "text-ibd-navy border-b-2 border-ibd-navy bg-white"
                         : "text-gray-400 hover:text-gray-600"
@@ -714,7 +714,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
                   </button>
                   <button
                     onClick={() => setActiveTab("tracking")}
-                    className={`flex-1 px-5 py-3 font-jaldi font-bold text-sm transition-all ${
+                    className={`flex-1 px-5 py-3 font-body font-bold text-sm transition-all ${
                       activeTab === "tracking"
                         ? "text-ibd-navy border-b-2 border-ibd-navy bg-white"
                         : "text-gray-400 hover:text-gray-600"
@@ -871,8 +871,8 @@ function OrderDetailsTab({ order }: { order: Order }) {
       {/* Order ID Section */}
       <div className="flex items-center justify-between p-4 bg-ibd-cream/30 rounded-xl border border-gray-100">
         <div>
-          <p className="font-jaldi text-xs text-gray-500 uppercase tracking-widest mb-1">Order ID</p>
-          <p className="font-jaldi font-bold text-lg text-ibd-dark">{order.id}</p>
+          <p className="font-body text-xs text-gray-500 uppercase tracking-widest mb-1">Order ID</p>
+          <p className="font-body font-bold text-lg text-ibd-dark">{order.id}</p>
         </div>
         <button
           onClick={copyOrderId}
@@ -883,14 +883,14 @@ function OrderDetailsTab({ order }: { order: Order }) {
               <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
-              <span className="font-jaldi text-xs text-green-600 font-bold">Copied!</span>
+              <span className="font-body text-xs text-green-600 font-bold">Copied!</span>
             </>
           ) : (
             <>
               <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
               </svg>
-              <span className="font-jaldi text-xs text-gray-600 font-bold">Copy ID</span>
+              <span className="font-body text-xs text-gray-600 font-bold">Copy ID</span>
             </>
           )}
         </button>
@@ -898,18 +898,18 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
       {/* Order Timeline */}
       <div>
-        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Timeline</h4>
+        <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Timeline</h4>
         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
           <div className="flex justify-between items-center">
-            <span className="font-jaldi text-sm text-gray-500">Order Placed:</span>
-            <span className="font-jaldi font-bold text-sm text-ibd-dark">
+            <span className="font-body text-sm text-gray-500">Order Placed:</span>
+            <span className="font-body font-bold text-sm text-ibd-dark">
               {new Date(order.createdAt).toLocaleString()}
             </span>
           </div>
           {order.deliveredAt && (
             <div className="flex justify-between items-center">
-              <span className="font-jaldi text-sm text-gray-500">Delivered:</span>
-              <span className="font-jaldi font-bold text-sm text-green-600">
+              <span className="font-body text-sm text-gray-500">Delivered:</span>
+              <span className="font-body font-bold text-sm text-green-600">
                 {new Date(order.deliveredAt).toLocaleString()}
               </span>
             </div>
@@ -919,7 +919,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
       {/* Order Items */}
       <div>
-        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Items</h4>
+        <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Items</h4>
         <div className="space-y-3">
           {order.items.map((item, idx) => (
             <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
@@ -938,16 +938,16 @@ function OrderDetailsTab({ order }: { order: Order }) {
               <div className="flex-1 min-w-0">
                 <Link
                   href={`/product/${item.productId}`}
-                  className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
+                  className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
                 >
                   {item.productName}
                 </Link>
-                <p className="font-jaldi text-xs text-gray-500 mt-0.5">
+                <p className="font-body text-xs text-gray-500 mt-0.5">
                   Rs. {item.price} × {item.quantity}
                 </p>
                 <Link
                   href={`/product/${item.productId}`}
-                  className="font-jaldi text-xs text-ibd-navy hover:underline mt-1 inline-block"
+                  className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
                 >
                   View Product →
                 </Link>
@@ -955,7 +955,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
               {/* Price */}
               <div className="text-right shrink-0">
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">Rs. {item.totalPrice}</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">Rs. {item.totalPrice}</p>
               </div>
             </div>
           ))}
@@ -964,45 +964,45 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
       {/* Price Breakdown */}
       <div className="border-t border-gray-100 pt-4">
-        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Price Summary</h4>
+        <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Price Summary</h4>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-jaldi text-sm text-gray-600">Subtotal</span>
-            <span className="font-jaldi text-sm text-ibd-dark">Rs. {subtotal}</span>
+            <span className="font-body text-sm text-gray-600">Subtotal</span>
+            <span className="font-body text-sm text-ibd-dark">Rs. {subtotal}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-jaldi text-sm text-gray-600">Shipping Fee</span>
-            <span className="font-jaldi text-sm text-green-600 font-bold">
+            <span className="font-body text-sm text-gray-600">Shipping Fee</span>
+            <span className="font-body text-sm text-green-600 font-bold">
               {shippingFee === 0 ? 'FREE' : `Rs. ${shippingFee}`}
             </span>
           </div>
           {discount > 0 && (
             <div className="flex items-center justify-between">
-              <span className="font-jaldi text-sm text-gray-600">Discount</span>
-              <span className="font-jaldi text-sm text-green-600">- Rs. {discount}</span>
+              <span className="font-body text-sm text-gray-600">Discount</span>
+              <span className="font-body text-sm text-green-600">- Rs. {discount}</span>
             </div>
           )}
           <div className="flex items-center justify-between pt-2 border-t border-gray-200">
-            <span className="font-jaldi font-bold text-base text-ibd-dark">Total</span>
-            <span className="font-jaldi font-bold text-lg text-ibd-navy">Rs. {order.total}</span>
+            <span className="font-body font-bold text-base text-ibd-dark">Total</span>
+            <span className="font-body font-bold text-lg text-ibd-navy">Rs. {order.total}</span>
           </div>
         </div>
       </div>
 
       {/* Shipping Address */}
       <div>
-        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Shipping Address</h4>
+        <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Shipping Address</h4>
         <div className="p-4 bg-gray-50 rounded-xl">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark">{order.shippingAddress.fullName}</p>
-          <p className="font-jaldi text-sm text-gray-600 mt-1">{order.shippingAddress.addressLine1}</p>
+          <p className="font-body font-bold text-sm text-ibd-dark">{order.shippingAddress.fullName}</p>
+          <p className="font-body text-sm text-gray-600 mt-1">{order.shippingAddress.addressLine1}</p>
           {order.shippingAddress.addressLine2 && (
-            <p className="font-jaldi text-sm text-gray-600">{order.shippingAddress.addressLine2}</p>
+            <p className="font-body text-sm text-gray-600">{order.shippingAddress.addressLine2}</p>
           )}
-          <p className="font-jaldi text-sm text-gray-600">
+          <p className="font-body text-sm text-gray-600">
             {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.postalCode}
           </p>
-          <p className="font-jaldi text-sm text-gray-600">{order.shippingAddress.country}</p>
-          <p className="font-jaldi text-sm text-gray-600 mt-2">
+          <p className="font-body text-sm text-gray-600">{order.shippingAddress.country}</p>
+          <p className="font-body text-sm text-gray-600 mt-2">
             <span className="text-gray-400">Phone:</span> {order.shippingAddress.phoneNumber}
           </p>
         </div>
@@ -1010,7 +1010,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
       {/* Payment Method */}
       <div>
-        <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Payment Method</h4>
+        <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Payment Method</h4>
         {order.paymentMethod === "BANK_TRANSFER" ? (
           <BankTransferPaymentSection order={order} />
         ) : (
@@ -1019,8 +1019,8 @@ function OrderDetailsTab({ order }: { order: Order }) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
-              <p className="font-jaldi text-xs text-amber-700 mt-0.5">Payment will be collected upon delivery</p>
+              <p className="font-body font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
+              <p className="font-body text-xs text-amber-700 mt-0.5">Payment will be collected upon delivery</p>
             </div>
           </div>
         )}
@@ -1029,8 +1029,8 @@ function OrderDetailsTab({ order }: { order: Order }) {
       {/* Order Notes */}
       {order.notes && (
         <div>
-          <h4 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Notes</h4>
-          <p className="font-jaldi text-sm text-gray-600 p-4 bg-gray-50 rounded-xl italic">
+          <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">Order Notes</h4>
+          <p className="font-body text-sm text-gray-600 p-4 bg-gray-50 rounded-xl italic">
             "{order.notes}"
           </p>
         </div>
@@ -1042,7 +1042,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
           <button
             onClick={handleCancelOrder}
             disabled={cancelling}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-red-200 text-red-700 font-jaldi font-bold text-sm rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-red-200 text-red-700 font-body font-bold text-sm rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {cancelling ? (
               <>
@@ -1064,7 +1064,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
         <button
           onClick={handleDownloadInvoice}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-ibd-navy text-ibd-navy font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy hover:text-white transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-ibd-navy text-ibd-navy font-body font-bold text-sm rounded-xl hover:bg-ibd-navy hover:text-white transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1075,7 +1075,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
         <button
           onClick={handleReorder}
           disabled={reordering}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {reordering ? (
             <>
@@ -1185,26 +1185,26 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
         </svg>
         <div className="flex-1">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark">Bank Transfer</p>
-          <p className="font-jaldi text-xs text-gray-500 mt-0.5">
+          <p className="font-body font-bold text-sm text-ibd-dark">Bank Transfer</p>
+          <p className="font-body text-xs text-gray-500 mt-0.5">
             via {ACCOUNT_LABELS[accountUsed ?? ""] ?? "Bank / Mobile Wallet"}
           </p>
         </div>
-        <span className={`font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border shrink-0 ${verification.cls}`}>
+        <span className={`font-body font-bold text-xs px-2.5 py-1 rounded-full border shrink-0 ${verification.cls}`}>
           {verification.label}
         </span>
       </div>
 
       {/* Rejection reason (if any) */}
       {order.status === "PAYMENT_REJECTED" && rejectedReason && (
-        <p className="font-jaldi text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-3">
+        <p className="font-body text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-3">
           Reason: {rejectedReason}
         </p>
       )}
 
       {/* Receipt thumbnail — customers see only their own receipt */}
       {receiptLoading && (
-        <div className="flex items-center gap-2 font-jaldi text-xs text-gray-400">
+        <div className="flex items-center gap-2 font-body text-xs text-gray-400">
           <div className="w-3.5 h-3.5 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
           Loading receipt…
         </div>
@@ -1212,7 +1212,7 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
       {!receiptLoading && receiptAvailable && receiptUrl && (
         resourceType === "image" ? (
           <div className="mt-1">
-            <p className="font-jaldi text-xs uppercase tracking-widest text-gray-400 mb-1.5">Receipt</p>
+            <p className="font-body text-xs uppercase tracking-widest text-gray-400 mb-1.5">Receipt</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={receiptUrl}
@@ -1226,7 +1226,7 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
             href={receiptUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-jaldi text-xs font-bold text-ibd-navy hover:underline mt-1"
+            className="inline-flex items-center gap-2 font-body text-xs font-bold text-ibd-navy hover:underline mt-1"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
@@ -1236,7 +1236,7 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
         )
       )}
       {!receiptLoading && !receiptAvailable && (
-        <p className="font-jaldi text-xs text-gray-400 mt-1">Receipt preview unavailable</p>
+        <p className="font-body text-xs text-gray-400 mt-1">Receipt preview unavailable</p>
       )}
     </div>
   );
@@ -1263,8 +1263,8 @@ function OrderTracking({ order }: { order: Order }) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
           <div>
-            <p className="font-jaldi font-bold text-sm text-red-700">Order Cancelled</p>
-            <p className="font-jaldi text-xs text-red-700 mt-0.5">This order was cancelled. Any payment will be refunded within 5–7 business days.</p>
+            <p className="font-body font-bold text-sm text-red-700">Order Cancelled</p>
+            <p className="font-body text-xs text-red-700 mt-0.5">This order was cancelled. Any payment will be refunded within 5–7 business days.</p>
           </div>
         </div>
       </div>
@@ -1280,8 +1280,8 @@ function OrderTracking({ order }: { order: Order }) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
           </svg>
           <div>
-            <p className="font-jaldi font-bold text-sm text-orange-700">Order Refunded</p>
-            <p className="font-jaldi text-xs text-orange-700 mt-0.5">Your refund has been processed. Please allow 5–7 business days to reflect in your account.</p>
+            <p className="font-body font-bold text-sm text-orange-700">Order Refunded</p>
+            <p className="font-body text-xs text-orange-700 mt-0.5">Your refund has been processed. Please allow 5–7 business days to reflect in your account.</p>
           </div>
         </div>
       </div>
@@ -1290,7 +1290,7 @@ function OrderTracking({ order }: { order: Order }) {
  
   return (
     <div className="px-6 pb-6 pt-3 border-t border-gray-100 bg-ibd-cream/40">
-      <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-5">Order Tracking</p>
+      <p className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-5">Order Tracking</p>
  
       {/* Estimated delivery banner */}
       {order.status !== "DELIVERED" && (
@@ -1299,8 +1299,8 @@ function OrderTracking({ order }: { order: Order }) {
             <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
           </svg>
           <div>
-            <p className="font-jaldi text-xs text-gray-400">Estimated Delivery</p>
-            <p className="font-jaldi font-bold text-sm text-ibd-dark">
+            <p className="font-body text-xs text-gray-400">Estimated Delivery</p>
+            <p className="font-body font-bold text-sm text-ibd-dark">
               {order.status === "PENDING" || order.status === "CONFIRMED"
                 ? "Within 7 business days"
                 : order.status === "PROCESSING"
@@ -1361,7 +1361,7 @@ function OrderTracking({ order }: { order: Order }) {
               {/* Stage text */}
               <div className={`pb-6 flex-1 min-w-0 ${isLast ? "pb-0" : ""}`}>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <p className={`font-jaldi font-bold text-sm leading-none ${
+                  <p className={`font-body font-bold text-sm leading-none ${
                     isActive ? "text-ibd-navy" :
                     isDone   ? "text-ibd-dark" :
                                "text-gray-300"
@@ -1369,12 +1369,12 @@ function OrderTracking({ order }: { order: Order }) {
                     {STAGE_LABELS[stage]}
                   </p>
                   {isActive && (
-                    <span className="font-jaldi font-bold text-xs uppercase tracking-widest text-white bg-ibd-navy px-2 py-0.5 rounded-full leading-none">
+                    <span className="font-body font-bold text-xs uppercase tracking-widest text-white bg-ibd-navy px-2 py-0.5 rounded-full leading-none">
                       Current
                     </span>
                   )}
                 </div>
-                <p className={`font-jaldi text-xs mt-1 ${isDone ? "text-gray-400" : isFuture ? "text-gray-200" : "text-gray-400"}`}>
+                <p className={`font-body text-xs mt-1 ${isDone ? "text-gray-400" : isFuture ? "text-gray-200" : "text-gray-400"}`}>
                   {isDone   ? new Date(order.createdAt).toLocaleDateString() :
                    isActive ? "In progress" :
                               "Pending"}
@@ -1398,11 +1398,11 @@ function WishlistTab() {
     return (
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-16 text-center">
         <p className="text-4xl mb-3">🤍</p>
-        <h3 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide mb-2">Your wishlist is empty</h3>
-        <p className="font-jaldi text-sm text-gray-500 mb-6">Save items you love to find them later.</p>
+        <h3 className="font-heading text-xl text-ibd-dark mb-2">Your wishlist is empty</h3>
+        <p className="font-body text-sm text-gray-500 mb-6">Save items you love to find them later.</p>
         <Link href="/products" className="btn-primary">Explore Products</Link>
         {isGuest && (
-          <p className="font-jaldi text-xs text-gray-400 mt-6">
+          <p className="font-body text-xs text-gray-400 mt-6">
             Saved on this device — <Link href="/login" className="underline hover:text-ibd-navy">sign in</Link> to keep your wishlist across devices.
           </p>
         )}
@@ -1427,15 +1427,15 @@ function WishlistTab() {
             </Link>
             <div className="p-4 space-y-3">
               <div>
-                <p className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">
+                <p className="font-body text-xs text-ibd-navy uppercase tracking-widest">
                   {item.categories && item.categories.length > 0
                     ? item.categories[0].category.name
                     : 'Uncategorized'}
                 </p>
                 <Link href={`/product/${item.slug}`}>
-                  <h3 className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
+                  <h3 className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
                 </Link>
-                <p className="font-jaldi font-bold text-ibd-navy text-sm mt-0.5">Rs. {item.price}</p>
+                <p className="font-body font-bold text-ibd-navy text-sm mt-0.5">Rs. {item.price}</p>
               </div>
               <div className="flex gap-2">
                 <AddToCartButton  product={item} type="profileWishlist" />
@@ -1447,7 +1447,7 @@ function WishlistTab() {
       </AnimatePresence>
     </div>
     {isGuest && (
-      <p className="font-jaldi text-xs text-gray-400 mt-4 text-center">
+      <p className="font-body text-xs text-gray-400 mt-4 text-center">
         Saved on this device — <Link href="/login" className="underline hover:text-ibd-navy">sign in</Link> to keep your wishlist across devices.
       </p>
     )}
@@ -1615,7 +1615,7 @@ function SettingsTab({
     <div className="space-y-6">
       {/* Personal info */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Personal Information</h3>
+        <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Personal Information</h3>
         <form onSubmit={handleSave} className="space-y-4">
           {/* Avatar */}
           <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
@@ -1631,7 +1631,7 @@ function SettingsTab({
                 placeholder="https://..."
                 className={inputCls}
               />
-              {avatarError && <p className="font-jaldi text-xs text-red-700 mt-1">{avatarError}</p>}
+              {avatarError && <p className="font-body text-xs text-red-700 mt-1">{avatarError}</p>}
             </div>
           </div>
 
@@ -1652,7 +1652,7 @@ function SettingsTab({
                 aria-readonly="true"
                 className={readOnlyCls}
               />
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Your email is your sign-in ID and can&apos;t be changed here.
               </p>
             </div>
@@ -1670,7 +1670,7 @@ function SettingsTab({
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
-                  className="font-jaldi text-sm text-green-600 flex items-center gap-1.5"
+                  className="font-body text-sm text-green-600 flex items-center gap-1.5"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -1689,30 +1689,30 @@ function SettingsTab({
           managed on /user/addresses. */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div className="flex items-center justify-between gap-4 mb-4">
-          <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark">Delivery Address</h3>
+          <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark">Delivery Address</h3>
           <Link
             href="/user/addresses"
-            className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+            className="font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
           >
             Manage addresses
           </Link>
         </div>
 
         {addressesLoading ? (
-          <p className="font-jaldi text-sm text-gray-500">Loading your saved address…</p>
+          <p className="font-body text-sm text-gray-500">Loading your saved address…</p>
         ) : defaultAddress ? (
           <div className="p-4 bg-ibd-cream/30 rounded-xl border border-gray-100">
             <div className="flex items-center gap-2 mb-1">
-              <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+              <p className="font-body font-bold text-sm text-ibd-dark truncate">
                 {defaultAddress.fullName}
               </p>
               {defaultAddress.isDefault && (
-                <span className="font-jaldi text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-2 py-0.5 rounded-full shrink-0">
+                <span className="font-body text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-2 py-0.5 rounded-full shrink-0">
                   Default
                 </span>
               )}
             </div>
-            <div className="space-y-0.5 font-jaldi text-sm text-gray-600">
+            <div className="space-y-0.5 font-body text-sm text-gray-600">
               <p>{defaultAddress.addressLine1}</p>
               {defaultAddress.addressLine2 && <p>{defaultAddress.addressLine2}</p>}
               <p>
@@ -1724,12 +1724,12 @@ function SettingsTab({
           </div>
         ) : (
           <div className="flex items-center justify-between gap-4 flex-wrap">
-            <p className="font-jaldi text-sm text-gray-500">
+            <p className="font-body text-sm text-gray-500">
               No saved address yet — add one to check out faster next time.
             </p>
             <Link
               href="/user/addresses"
-              className="font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+              className="font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
             >
               Add an address
             </Link>
@@ -1739,7 +1739,7 @@ function SettingsTab({
 
       {/* Change password */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Change Password</h3>
+        <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Change Password</h3>
         <form onSubmit={handlePasswordChange} className="space-y-4 max-w-sm">
           <div>
             <label className={labelCls}>Current Password</label>
@@ -1762,7 +1762,7 @@ function SettingsTab({
               placeholder="••••••••"
               disabled={passwordChanging}
             />
-            <p className="font-jaldi text-xs text-gray-400 mt-1">Must be at least 8 characters</p>
+            <p className="font-body text-xs text-gray-400 mt-1">Must be at least 8 characters</p>
           </div>
           <div>
             <label className={labelCls}>Confirm New Password</label>
@@ -1779,14 +1779,14 @@ function SettingsTab({
           {/* Error Message */}
           {passwordError && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
-              <p className="font-jaldi text-sm text-red-700">{passwordError}</p>
+              <p className="font-body text-sm text-red-700">{passwordError}</p>
             </div>
           )}
 
           {/* Success Message */}
           {passwordSuccess && (
             <div className="p-3 bg-green-50 border border-green-200 rounded-xl">
-              <p className="font-jaldi text-sm text-green-600 flex items-center gap-2">
+              <p className="font-body text-sm text-green-600 flex items-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
@@ -1816,12 +1816,12 @@ function SettingsTab({
 
       {/* Logout */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-2">Sign Out</h3>
-        <p className="font-jaldi text-sm text-gray-500 mb-4">Sign out of your account. You can sign back in anytime.</p>
+        <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-2">Sign Out</h3>
+        <p className="font-body text-sm text-gray-500 mb-4">Sign out of your account. You can sign back in anytime.</p>
         <button
           onClick={handleLogout}
           disabled={loggingOut}
-          className="font-jaldi font-bold text-sm text-ibd-navy border-2 border-ibd-navy px-5 py-2.5 rounded-xl hover:bg-ibd-navy hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="font-body font-bold text-sm text-ibd-navy border-2 border-ibd-navy px-5 py-2.5 rounded-xl hover:bg-ibd-navy hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {loggingOut ? (
             <>
@@ -1843,11 +1843,11 @@ function SettingsTab({
 
       {/* Danger zone */}
       <div className="bg-white rounded-2xl border border-red-100 shadow-sm p-6">
-        <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-red-600 mb-2">Danger Zone</h3>
-        <p className="font-jaldi text-sm text-gray-500 mb-4">Permanently delete your account and all associated data. This action cannot be undone.</p>
+        <h3 className="font-body font-bold text-sm uppercase tracking-widest text-red-600 mb-2">Danger Zone</h3>
+        <p className="font-body text-sm text-gray-500 mb-4">Permanently delete your account and all associated data. This action cannot be undone.</p>
         <button
           onClick={() => setShowDeleteDialog(true)}
-          className="font-jaldi font-bold text-sm text-red-700 border-2 border-red-200 px-5 py-2.5 rounded-xl hover:bg-red-50 transition-colors"
+          className="font-body font-bold text-sm text-red-700 border-2 border-red-200 px-5 py-2.5 rounded-xl hover:bg-red-50 transition-colors"
         >
           Delete Account
         </button>
@@ -1857,8 +1857,8 @@ function SettingsTab({
       {showDeleteDialog && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-            <h3 className="font-jaldi font-bold text-lg text-gray-900 mb-2">Delete Account</h3>
-            <p className="font-jaldi text-sm text-gray-600 mb-6">
+            <h3 className="font-body font-bold text-lg text-gray-900 mb-2">Delete Account</h3>
+            <p className="font-body text-sm text-gray-600 mb-6">
               This will permanently delete your account and all associated data. This action cannot be undone.
               {profile.googleId ? '' : ' Please enter your password to confirm.'}
             </p>
@@ -1883,7 +1883,7 @@ function SettingsTab({
               {/* Error Message */}
               {deleteError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
-                  <p className="font-jaldi text-sm text-red-700">{deleteError}</p>
+                  <p className="font-body text-sm text-red-700">{deleteError}</p>
                 </div>
               )}
 
@@ -1897,14 +1897,14 @@ function SettingsTab({
                     setDeleteError('');
                   }}
                   disabled={deleting}
-                  className="flex-1 font-jaldi font-bold text-sm text-gray-700 border-2 border-gray-200 px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 font-body font-bold text-sm text-gray-700 border-2 border-gray-200 px-5 py-2.5 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={deleting}
-                  className="flex-1 font-jaldi font-bold text-sm text-white bg-red-600 px-5 py-2.5 rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 font-body font-bold text-sm text-white bg-red-600 px-5 py-2.5 rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {deleting ? (
                     <>

@@ -86,12 +86,12 @@ export default function TrackOrderPage() {
       {/* Header */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60 mb-4">
+          <nav className="flex items-center gap-2 font-body text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             <span className="text-white">Track Order</span>
           </nav>
-          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
+          <h1 className="font-heading text-white text-3xl md:text-4xl">
             Track Your Order
           </h1>
         </div>
@@ -104,13 +104,13 @@ export default function TrackOrderPage() {
             animate={{ opacity: 1, y: 0 }}
             className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100"
           >
-            <p className="font-jaldi text-gray-600 mb-6">
+            <p className="font-body text-gray-600 mb-6">
               Enter your email and order number to track your order status.
             </p>
 
             <div className="space-y-4">
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
                   Email Address
                 </label>
                 <input
@@ -118,12 +118,12 @@ export default function TrackOrderPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-jaldi focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-body focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
                 />
               </div>
 
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
                   Order Number
                 </label>
                 <input
@@ -131,7 +131,7 @@ export default function TrackOrderPage() {
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
                   placeholder="e.g., clxyz123abc"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-jaldi focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-body focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
                 />
               </div>
 
@@ -146,7 +146,7 @@ export default function TrackOrderPage() {
                     <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
-                    <p className="font-jaldi text-sm text-red-700">{error}</p>
+                    <p className="font-body text-sm text-red-700">{error}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -177,12 +177,12 @@ export default function TrackOrderPage() {
           >
             {/* Order Status */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-              <h2 className="font-jaldi font-bold text-lg text-ibd-dark mb-4">
+              <h2 className="font-body font-bold text-lg text-ibd-dark mb-4">
                 Order #{order.orderNumber}
               </h2>
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`} />
-                <span className="font-jaldi font-bold text-sm uppercase tracking-wide">
+                <span className="font-body font-bold text-sm uppercase tracking-wide">
                   {getStatusLabel(order)}
                 </span>
               </div>
@@ -193,7 +193,7 @@ export default function TrackOrderPage() {
                   <svg className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <p className="font-jaldi text-xs text-orange-800">
+                  <p className="font-body text-xs text-orange-800">
                     Your transfer receipt is being verified — usually within 24 hours. You&apos;ll get
                     an email as soon as your payment is confirmed.
                   </p>
@@ -207,14 +207,14 @@ export default function TrackOrderPage() {
                     <svg className="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
-                    <p className="font-jaldi text-xs text-red-700">
+                    <p className="font-body text-xs text-red-700">
                       Your payment receipt could not be verified. Please upload a new receipt and our
                       team will verify it again.
                     </p>
                   </div>
                   <button
                     onClick={() => setReUploadOpen(true)}
-                    className="w-full px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                    className="w-full px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
                   >
                     Upload New Receipt
                   </button>
@@ -222,23 +222,23 @@ export default function TrackOrderPage() {
               )}
 
               {order.trackingNumber && (
-                <p className="font-jaldi text-sm text-gray-600 mb-2">
+                <p className="font-body text-sm text-gray-600 mb-2">
                   Tracking Number: <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
                 </p>
               )}
               {order.estimatedDelivery && (
-                <p className="font-jaldi text-sm text-gray-600">
+                <p className="font-body text-sm text-gray-600">
                   Estimated Delivery: <span className="font-bold text-ibd-dark">{formatDate(order.estimatedDelivery)}</span>
                 </p>
               )}
-              <p className="font-jaldi text-sm text-gray-500 mt-2">
+              <p className="font-body text-sm text-gray-500 mt-2">
                 Ordered on {formatDate(order.createdAt)}
               </p>
             </div>
 
             {/* Order Items */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-4">
+              <h3 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-4">
                 Order Items
               </h3>
               <div className="space-y-3">
@@ -256,10 +256,10 @@ export default function TrackOrderPage() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-jaldi font-bold text-sm text-ibd-dark">{item.productName}</p>
-                      <p className="font-jaldi text-xs text-gray-500">Qty: {item.quantity}</p>
+                      <p className="font-body font-bold text-sm text-ibd-dark">{item.productName}</p>
+                      <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
                     </div>
-                    <span className="font-jaldi font-bold text-sm text-ibd-navy">
+                    <span className="font-body font-bold text-sm text-ibd-navy">
                       Rs. {Number(item.totalPrice).toLocaleString()}
                     </span>
                   </div>
@@ -268,8 +268,8 @@ export default function TrackOrderPage() {
 
               {/* Total */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-                <span className="font-jaldi font-bold text-base text-ibd-dark">Total</span>
-                <span className="font-jaldi font-bold text-base text-ibd-dark">
+                <span className="font-body font-bold text-base text-ibd-dark">Total</span>
+                <span className="font-body font-bold text-base text-ibd-dark">
                   Rs. {Number(order.total).toLocaleString()}
                 </span>
               </div>
@@ -278,10 +278,10 @@ export default function TrackOrderPage() {
             {/* Shipping Address */}
             {order.shippingAddress && (
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">
+                <h3 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">
                   Delivery Address
                 </h3>
-                <div className="font-jaldi text-sm text-gray-700 space-y-1">
+                <div className="font-body text-sm text-gray-700 space-y-1">
                   <p className="font-bold text-ibd-dark">{(order.shippingAddress as any).fullName}</p>
                   <p>{(order.shippingAddress as any).addressLine1}</p>
                   {(order.shippingAddress as any).addressLine2 && <p>{(order.shippingAddress as any).addressLine2}</p>}
@@ -297,7 +297,7 @@ export default function TrackOrderPage() {
                 setEmail('');
                 setOrderNumber('');
               }}
-              className="text-ibd-navy hover:underline font-jaldi text-sm flex items-center gap-2"
+              className="text-ibd-navy hover:underline font-body text-sm flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />

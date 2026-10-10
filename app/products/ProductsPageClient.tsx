@@ -35,6 +35,8 @@ export default function ProductsPageClient() {
     page,
     apiParams,
     activeFilterCount,
+    unknownCategory,
+    collectionLabel,
     isSearching,
     updateFilter,
     toggleCategory,
@@ -170,36 +172,46 @@ export default function ProductsPageClient() {
       return activeCategory.name;
     }
 
-    return "All Products";
-  }, [allCategories, filters.categories, filters.search]);
+    return collectionLabel ?? "All Products";
+  }, [allCategories, filters.categories, filters.search, collectionLabel]);
 
   const breadcrumbText = useMemo(() => {
     const activeCategory = allCategories.find(c => filters.categories.includes(c.id));
     if (activeCategory) return activeCategory.name;
     if (filters.search) return "Search";
-    return "Products";
-  }, [allCategories, filters.categories, filters.search]);
+    return collectionLabel ?? "Products";
+  }, [allCategories, filters.categories, filters.search, collectionLabel]);
 
   return (
     <div className="min-h-screen bg-ibd-cream">
       {/* ── Page Header ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 text-xs font-jaldi mb-3">
+          <nav className="flex items-center gap-2 text-white/60 text-xs font-body mb-3">
             <a href="/" className="hover:text-white transition-colors">Home</a>
             <span>/</span>
             <span className="text-white">{breadcrumbText}</span>
           </nav>
-          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
+          <h1 className="font-heading text-white text-3xl md:text-4xl">
             {pageTitle}
           </h1>
-          <p className="font-jaldi text-white/70 mt-1 text-sm">
+          <p className="font-body text-white/70 mt-1 text-sm">
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
         </div>
       </div>
 
       <div className="max-w-300 mx-auto px-6 py-8">
+        {unknownCategory && (
+          <div
+            role="status"
+            className="mb-5 rounded-xl border border-ibd-clay/30 bg-ibd-clay-soft px-4 py-3 text-sm font-body text-ibd-clay-dark"
+          >
+            We couldn&apos;t find a category called &ldquo;{unknownCategory}&rdquo;, so you&apos;re seeing all products.
+            Try the category bar at the top or the filters.
+          </div>
+        )}
+
         {/* ── Top Bar: Search + Sort + View ── */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           {/* Search */}
@@ -210,7 +222,7 @@ export default function ProductsPageClient() {
               placeholder="Search products..."
               value={filters.search}
               onChange={(e) => updateFilter("search", e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-jaldi text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
             />
             {filters.search && (
               <button
@@ -231,7 +243,7 @@ export default function ProductsPageClient() {
           <select
             value={filters.sortBy}
             onChange={(e) => updateFilter("sortBy", e.target.value as SortOption)}
-            className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-jaldi text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all appearance-none cursor-pointer min-w-45"
+            className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all appearance-none cursor-pointer min-w-45"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>Sort by: {o.label}</option>
@@ -241,7 +253,7 @@ export default function ProductsPageClient() {
           {/* Filter toggle (mobile) */}
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-jaldi text-ibd-dark hover:border-ibd-navy transition-all relative"
+            className="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark hover:border-ibd-navy transition-all relative"
           >
             <FilterIcon className="w-4 h-4" />
             Filters
@@ -299,7 +311,7 @@ export default function ProductsPageClient() {
             )}
             <button
               onClick={resetFilters}
-              className="text-xs font-jaldi font-bold text-ibd-navy underline underline-offset-2 hover:text-ibd-dark ml-1"
+              className="text-xs font-body font-bold text-ibd-navy underline underline-offset-2 hover:text-ibd-dark ml-1"
             >
               Clear all
             </button>
@@ -347,8 +359,8 @@ export default function ProductsPageClient() {
                   className="flex flex-col items-center justify-center py-24 text-center"
                 >
                   <span className="text-5xl mb-4">🔍</span>
-                  <h3 className="font-jacquesShadow text-xl text-ibd-dark mb-2">No products found</h3>
-                  <p className="font-jaldi text-gray-500 text-sm mb-6">Try adjusting your filters or search query.</p>
+                  <h3 className="font-heading text-xl text-ibd-dark mb-2">No products found</h3>
+                  <p className="font-body text-gray-500 text-sm mb-6">Try adjusting your filters or search query.</p>
                   <button onClick={resetFilters} className="btn-primary">Clear Filters</button>
                 </motion.div>
               ) : (
@@ -407,7 +419,7 @@ export default function ProductsPageClient() {
               className="fixed left-0 top-0 bottom-0 w-80 max-w-[90vw] bg-white z-50 overflow-y-auto shadow-2xl lg:hidden"
             >
               <div className="flex items-center justify-between p-5 border-b border-gray-100">
-                <span className="font-jacquesShadow text-lg text-ibd-dark uppercase tracking-wide">Filters</span>
+                <span className="font-heading text-lg text-ibd-dark">Filters</span>
                 <button
                   onClick={() => setMobileSidebarOpen(false)}
                   className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -527,7 +539,7 @@ function FilterSidebar({
             >
               {isChecked && <CheckIcon className="w-3 h-3 text-white" />}
             </div>
-            <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark select-none truncate">
+            <span className="font-body text-sm text-gray-600 group-hover:text-ibd-dark select-none truncate">
               {cat.name}
             </span>
           </label>
@@ -547,9 +559,9 @@ function FilterSidebar({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-jacquesShadow text-base text-ibd-dark uppercase tracking-wide">Filters</span>
+        <span className="font-heading text-base text-ibd-dark">Filters</span>
         {activeCount > 0 && (
-          <button onClick={onReset} className="text-xs font-jaldi text-ibd-navy hover:underline">
+          <button onClick={onReset} className="text-xs font-body text-ibd-navy hover:underline">
             Reset all
           </button>
         )}
@@ -566,19 +578,19 @@ function FilterSidebar({
         ) : categoriesError ? (
           <div className="space-y-3">
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="font-jaldi text-xs text-red-600">
+              <p className="font-body text-xs text-red-600">
                 {categoriesError}
               </p>
             </div>
             <button
               onClick={() => window.location.reload()}
-              className="w-full px-3 py-2 bg-ibd-navy text-white rounded-lg font-jaldi text-sm hover:bg-ibd-dark transition-colors"
+              className="w-full px-3 py-2 bg-ibd-navy text-white rounded-lg font-body text-sm hover:bg-ibd-dark transition-colors"
             >
               Retry
             </button>
           </div>
         ) : categories.length === 0 ? (
-          <p className="font-jaldi text-sm text-gray-400 text-center py-2">
+          <p className="font-body text-sm text-gray-400 text-center py-2">
             No categories available
           </p>
         ) : (
@@ -591,7 +603,7 @@ function FilterSidebar({
       {/* Price Range */}
       <FilterBlock title="Price Range">
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs font-jaldi text-gray-500">
+          <div className="flex items-center justify-between text-xs font-body text-gray-500">
             <span>Rs. {filters.priceRange[0]}</span>
             <span>Rs. {filters.priceRange[1]}</span>
           </div>
@@ -658,7 +670,7 @@ function FilterSidebar({
                 {filters.ratings.includes(r) && <CheckIcon className="w-2.5 h-2.5 text-white" />}
               </div>
               <StarRow rating={r} />
-              <span className="font-jaldi text-xs text-gray-400">& up</span>
+              <span className="font-body text-xs text-gray-400">& up</span>
             </label>
           ))}
         </div>
@@ -679,7 +691,7 @@ function FilterSidebar({
               }`}
             />
           </div>
-          <span className="font-jaldi text-sm text-gray-600 group-hover:text-ibd-dark transition-colors">
+          <span className="font-body text-sm text-gray-600 group-hover:text-ibd-dark transition-colors">
             In Stock Only
           </span>
         </label>
@@ -697,7 +709,7 @@ function FilterBlock({ title, children }: { title: string; children: React.React
         onClick={() => setOpen((p) => !p)}
         className="flex items-center justify-between w-full mb-3"
       >
-        <span className="font-jaldi font-bold text-sm text-ibd-dark uppercase tracking-wide">{title}</span>
+        <span className="font-body font-bold text-sm text-ibd-dark uppercase tracking-wide">{title}</span>
         <ChevronIcon className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence initial={false}>
@@ -738,7 +750,7 @@ function Pagination({ page, totalPages, onPageChange }: { page: number; totalPag
         return acc;
       }, []).map((item, i) =>
         item === "..." ? (
-          <span key={`dots-${i}`} className="font-jaldi text-gray-400 px-1">…</span>
+          <span key={`dots-${i}`} className="font-body text-gray-400 px-1">…</span>
         ) : (
           <PaginationBtn
             key={item}
@@ -772,7 +784,7 @@ function PaginationBtn({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`w-9 h-9 rounded-xl font-jaldi text-sm font-bold flex items-center cursor-pointer justify-center transition-all border ${
+      className={`w-9 h-9 rounded-xl font-body text-sm font-bold flex items-center cursor-pointer justify-center transition-all border ${
         active
           ? "bg-ibd-navy text-white border-ibd-navy shadow-md"
           : disabled
@@ -792,7 +804,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      className="inline-flex items-center gap-1.5 bg-ibd-navy/10 text-ibd-navy font-jaldi text-xs font-bold px-3 py-1.5 rounded-full"
+      className="inline-flex items-center gap-1.5 bg-ibd-navy/10 text-ibd-navy font-body text-xs font-bold px-3 py-1.5 rounded-full"
     >
       {label}
       <button onClick={onRemove} className="hover:text-ibd-dark transition-colors">

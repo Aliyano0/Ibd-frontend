@@ -235,18 +235,17 @@ export default function TermsAndConditionsPage() {
               <Section id="returns" title="7. Returns and Refunds">
                 <Subsection title="7.1 Return Policy">
                   <p>
-                    We accept returns within <strong>5 days of delivery</strong> if the product arrives damaged or defective due to packaging issues during transit.
+                    We accept returns within <strong>3 days of delivery</strong>. If the product is unused, undamaged and still in its original packaging, you can return it for any reason. If a product arrives damaged or defective, we accept it back within the same 3 days. The items listed in Section 7.3 cannot be returned.
                   </p>
                 </Subsection>
 
                 <Subsection title="7.2 Conditions for Returns">
                   <p>To be eligible for a return, products must meet the following conditions:</p>
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li>Product must be damaged or defective upon receipt</li>
-                    <li>Damage must be reported within 5 days of delivery</li>
-                    <li>Product must be in its original packaging (where applicable)</li>
-                    <li>Photographic evidence of damage may be required</li>
-                    <li>Products must not have been used or tampered with</li>
+                    <li>The return is requested within 3 days of delivery</li>
+                    <li>The product is unused and in the same condition as delivered, in its original packaging (where applicable)</li>
+                    <li>The product has not been intentionally damaged, altered or tampered with</li>
+                    <li>Photographic evidence may be required for damaged or defective items</li>
                   </ul>
                 </Subsection>
 
@@ -263,7 +262,7 @@ export default function TermsAndConditionsPage() {
                 <Subsection title="7.4 Return Process">
                   <p>To initiate a return:</p>
                   <ol className="list-decimal list-inside space-y-1 ml-4">
-                    <li>Contact our customer support via phone or email</li>
+                    <li>Contact us on WhatsApp, by phone or by email within 3 days of delivery</li>
                     <li>Provide your order number and reason for return</li>
                     <li>Submit photos of damaged product (if applicable)</li>
                     <li>Wait for return authorization</li>
@@ -282,7 +281,7 @@ export default function TermsAndConditionsPage() {
 
                 <Subsection title="7.6 Return Shipping">
                   <p>
-                    For damaged or defective products, we will arrange for product pickup or cover return shipping costs. For returns due to customer preference (where accepted), return shipping costs will be borne by the customer.
+                    For damaged or defective products, we will arrange for product pickup or cover return shipping costs. For returns due to customer preference: if we delivered your order ourselves within Karachi, we do not charge a return delivery fee; if your order was delivered by a third-party courier service, the return shipping cost will be borne by the customer.
                   </p>
                 </Subsection>
               </Section>

@@ -211,6 +211,8 @@ export interface Category {
   parentId?: string;
   order?: number;
   displayOrder?: number;
+  /** Optional photo for the homepage quick-category tiles (backend spec 045 Part B). */
+  imageUrl?: string | null;
   isActive: boolean;
   parent?: Category | null;
   children?: Category[];

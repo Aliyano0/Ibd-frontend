@@ -9,7 +9,7 @@ import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nex
 import { toast } from 'sonner';
 
 const inputCls = (err?: string) =>
-  `w-full px-4 py-3 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+  `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     err ? "border-red-300 focus:ring-red-200" : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
@@ -121,8 +121,8 @@ function LoginForm() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
               <div>
-                <p className="font-jaldi font-bold text-sm text-blue-900">Session Expired</p>
-                <p className="font-jaldi text-xs text-blue-700 mt-0.5">
+                <p className="font-body font-bold text-sm text-blue-900">Session Expired</p>
+                <p className="font-body text-xs text-blue-700 mt-0.5">
                   Your session has expired. Please sign in again to continue.
                 </p>
               </div>
@@ -140,7 +140,7 @@ function LoginForm() {
               <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
-              <p className="font-jaldi text-sm text-red-700">{apiError}</p>
+              <p className="font-body text-sm text-red-700">{apiError}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -159,8 +159,8 @@ function LoginForm() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                 </svg>
                 <div className="flex-1">
-                  <p className="font-jaldi font-bold text-sm text-amber-900">Email Verification Required</p>
-                  <p className="font-jaldi text-xs text-amber-700 mt-1">
+                  <p className="font-body font-bold text-sm text-amber-900">Email Verification Required</p>
+                  <p className="font-body text-xs text-amber-700 mt-1">
                     Please check your email and click the verification link to activate your account.
                   </p>
                 </div>
@@ -170,7 +170,7 @@ function LoginForm() {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`text-sm font-jaldi p-3 rounded-lg ${
+                  className={`text-sm font-body p-3 rounded-lg ${
                     resendMessage.type === 'success'
                       ? 'bg-green-50 text-green-700 border border-green-200'
                       : 'bg-red-50 text-red-700 border border-red-200'
@@ -184,7 +184,7 @@ function LoginForm() {
                 type="button"
                 onClick={handleResendEmail}
                 disabled={resendLoading}
-                className="w-full px-4 py-2 bg-amber-600 text-white font-jaldi font-bold text-sm rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full px-4 py-2 bg-amber-600 text-white font-body font-bold text-sm rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {resendLoading ? (
                   <>
@@ -201,7 +201,7 @@ function LoginForm() {
 
         {/* Email */}
         <div>
-          <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Email</label>
+          <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Email</label>
           <input
             type="email"
             value={form.email}
@@ -210,14 +210,14 @@ function LoginForm() {
             autoComplete="email"
             className={inputCls(errors.email)}
           />
-          {errors.email && <p className="font-jaldi text-xs text-red-500 mt-1">{errors.email}</p>}
+          {errors.email && <p className="font-body text-xs text-red-500 mt-1">{errors.email}</p>}
         </div>
 
         {/* Password */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">Password</label>
-            <Link href="/forgot-password" className="font-jaldi text-xs text-ibd-navy hover:underline">
+            <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500">Password</label>
+            <Link href="/forgot-password" className="font-body text-xs text-ibd-navy hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -241,7 +241,7 @@ function LoginForm() {
               }
             </button>
           </div>
-          {errors.password && <p className="font-jaldi text-xs text-red-500 mt-1">{errors.password}</p>}
+          {errors.password && <p className="font-body text-xs text-red-500 mt-1">{errors.password}</p>}
         </div>
 
         {/* Remember me */}
@@ -258,7 +258,7 @@ function LoginForm() {
               </svg>
             )}
           </div>
-          <span className="font-jaldi text-sm text-gray-600">Remember me</span>
+          <span className="font-body text-sm text-gray-600">Remember me</span>
         </label>
 
         {/* Submit */}
@@ -266,7 +266,7 @@ function LoginForm() {
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={loading}
-          className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {loading
             ? <><SpinnerIcon className="w-4 h-4 animate-spin" /> Signing in…</>
@@ -279,7 +279,7 @@ function LoginForm() {
             <div className="w-full border-t border-gray-200"></div>
           </div>
           <div className="relative bg-white px-4">
-            <span className="font-jaldi text-xs text-gray-400 uppercase tracking-wider">Or continue with</span>
+            <span className="font-body text-xs text-gray-400 uppercase tracking-wider">Or continue with</span>
           </div>
         </div>
 
@@ -287,7 +287,7 @@ function LoginForm() {
         <motion.a
           whileTap={{ scale: 0.98 }}
           href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google/login?returnTo=${encodeURIComponent(callbackUrl)}`}
-          className="w-full bg-white border-2 border-gray-200 text-gray-700 font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors flex items-center justify-center gap-3 group"
+          className="w-full bg-white border-2 border-gray-200 text-gray-700 font-body font-bold text-sm py-3 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors flex items-center justify-center gap-3 group"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -298,14 +298,14 @@ function LoginForm() {
           <span>Sign in with Google</span>
         </motion.a>
 
-        <p className="text-center font-jaldi text-sm text-gray-500">
+        <p className="text-center font-body text-sm text-gray-500">
           Don&apos;t have an account?{" "}
           <Link href="/register" className="text-ibd-navy font-bold hover:underline">
             Create one
           </Link>
         </p>
 
-        <p className="text-center font-jaldi text-sm text-gray-500 mt-2">
+        <p className="text-center font-body text-sm text-gray-500 mt-2">
           Just browsing?{" "}
           <Link href="/cart" className="text-ibd-navy font-bold hover:underline">
             Continue as Guest →
@@ -335,9 +335,9 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: st
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <a href="/" className="font-jacquesShadow text-ibd-dark text-4xl tracking-widest inline-block">IBD</a>
-          <h1 className="font-jaldi font-bold text-xl text-ibd-dark mt-2">{title}</h1>
-          <p className="font-jaldi text-sm text-gray-500 mt-1">{subtitle}</p>
+          <a href="/" className="font-heading text-ibd-dark text-4xl tracking-widest inline-block">IBD</a>
+          <h1 className="font-body font-bold text-xl text-ibd-dark mt-2">{title}</h1>
+          <p className="font-body text-sm text-gray-500 mt-1">{subtitle}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">

@@ -87,13 +87,13 @@ export function XPayFailureView({
             />
           </svg>
           <div className="flex-1">
-            <p className="font-jaldi font-bold text-sm text-red-900 mb-1">
+            <p className="font-body font-bold text-sm text-red-900 mb-1">
               {retryBlocked ? 'Please wait a moment' : 'Payment not completed'}
             </p>
-            <p className="font-jaldi text-sm text-red-700">{message}</p>
+            <p className="font-body text-sm text-red-700">{message}</p>
 
             {orderNumber && (
-              <p className="font-jaldi text-xs text-red-700/80 mt-2">
+              <p className="font-body text-xs text-red-700/80 mt-2">
                 Order <span className="font-bold">{orderNumber}</span> is still saved — you can pay
                 for it from your orders page.
               </p>
@@ -101,14 +101,14 @@ export function XPayFailureView({
 
             {/* D2 — the line that turns an undiagnosable complaint into a lookup. */}
             {reference && (
-              <p className="font-jaldi text-xs text-red-700/70 mt-2">
+              <p className="font-body text-xs text-red-700/70 mt-2">
                 Reference: <span className="font-mono">{reference}</span> — quote this to support.
               </p>
             )}
 
             {/* Machine code in dev only: useful when triaging, meaningless to a shopper. */}
             {process.env.NODE_ENV !== 'production' && (
-              <p className="font-jaldi text-[10px] text-red-700/50 mt-1 font-mono">{failureCode}</p>
+              <p className="font-body text-[10px] text-red-700/50 mt-1 font-mono">{failureCode}</p>
             )}
           </div>
         </div>
@@ -121,7 +121,7 @@ export function XPayFailureView({
             type="button"
             onClick={onRetry}
             disabled={retryBlocked}
-            className={`px-6 py-3 font-jaldi font-bold text-sm rounded-xl transition-all ${
+            className={`px-6 py-3 font-body font-bold text-sm rounded-xl transition-all ${
               retryBlocked
                 ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                 : 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
@@ -135,7 +135,7 @@ export function XPayFailureView({
           {...motionPresets.tap()}
           type="button"
           onClick={onChooseAnother}
-          className="px-6 py-3 bg-gray-100 text-ibd-dark font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all"
+          className="px-6 py-3 bg-gray-100 text-ibd-dark font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all"
         >
           Choose Cash on Delivery or Bank Transfer
         </motion.button>

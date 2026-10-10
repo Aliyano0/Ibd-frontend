@@ -17,7 +17,21 @@ export const features = {
    * Disable: NEXT_PUBLIC_ENABLE_CHECKOUT_GATE=false (default)
    */
   checkoutGate: process.env.NEXT_PUBLIC_ENABLE_CHECKOUT_GATE === 'true',
+
+  /**
+   * Bulk / school-list quote form (spec 043)
+   *
+   * Shows the "Request a quote" buttons and the /bulk-order page. Turn on only after the backend's
+   * `POST /inquiries` endpoint (backend spec 045) is deployed; WhatsApp ordering works either way.
+   *
+   * Enable: NEXT_PUBLIC_ENABLE_QUOTE_FORM=true
+   * Disable: NEXT_PUBLIC_ENABLE_QUOTE_FORM=false (default)
+   */
+  quoteForm: process.env.NEXT_PUBLIC_ENABLE_QUOTE_FORM === 'true',
 } as const;
+
+/** Shorthand for the quote-form flag used by the hero and the homepage bulk band. */
+export const QUOTE_FORM_ENABLED = features.quoteForm;
 
 /**
  * Type-safe feature flag access

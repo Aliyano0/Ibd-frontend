@@ -15,6 +15,7 @@ import SizeTileSelector from "@/components/product/SizeTileSelector";
 import StockIndicator from "@/components/product/StockIndicator";
 
 
+import { badgeColorClass } from "@/lib/badges";
 interface Props {
   product: Product;
   related: Product[];
@@ -66,7 +67,7 @@ function QuantityStepper({
         initial={{ scale: 0.75, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.15 }}
-        className="w-10 text-center font-jaldi font-bold text-ibd-dark text-sm select-none"
+        className="w-10 text-center font-body font-bold text-ibd-dark text-sm select-none"
       >
         {value}
       </motion.span>
@@ -101,26 +102,26 @@ function ReviewCard({ review }: { review: Review }) {
     <div className="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
       <div className="flex items-start gap-3 mb-3">
         <div className="relative w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-gray-100 bg-ibd-navy flex items-center justify-center">
-          <span className="font-jaldi font-bold text-xs text-white">{initials}</span>
+          <span className="font-body font-bold text-xs text-white">{initials}</span>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-jaldi font-bold text-sm text-ibd-dark">{review.user.fullName}</span>
+            <span className="font-body font-bold text-sm text-ibd-dark">{review.user.fullName}</span>
             {review.isVerifiedPurchase && (
-              <span className="inline-flex items-center gap-1 font-jaldi text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 font-body text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
                 Verified
               </span>
             )}
-            <span className="font-jaldi text-xs text-gray-400 ml-auto">{formattedDate}</span>
+            <span className="font-body text-xs text-gray-400 ml-auto">{formattedDate}</span>
           </div>
           <Stars rating={review.rating} size="sm" />
         </div>
       </div>
-      {review.title && <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">{review.title}</p>}
-      {review.comment && <p className="font-jaldi text-sm text-gray-600 leading-relaxed">{review.comment}</p>}
+      {review.title && <p className="font-body font-bold text-sm text-ibd-dark mb-1">{review.title}</p>}
+      {review.comment && <p className="font-body text-sm text-gray-600 leading-relaxed">{review.comment}</p>}
     </div>
   );
 }
@@ -347,7 +348,7 @@ export default function ProductDetailClient({ product, related }: Props) {
       {/* ── Breadcrumb ── */}
       <div className="bg-ibd-cream border-b border-gray-100">
         <div className="max-w-300 mx-auto px-6 py-3">
-          <nav className="flex items-center gap-2 font-jaldi text-xs text-gray-400">
+          <nav className="flex items-center gap-2 font-body text-xs text-gray-400">
             <Link href="/" className="hover:text-ibd-navy transition-colors">Home</Link>
             <span>/</span>
             <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
@@ -392,7 +393,9 @@ export default function ProductDetailClient({ product, related }: Props) {
                     src={allImages[activeImage]}
                     alt={product.name}
                     fill
-                    priority
+                    // Main product photo is the page's LCP element: `priority` is deprecated in Next 16, use eager + high priority.
+                    loading="eager"
+                    fetchPriority="high"
                     className="object-contain"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
@@ -404,18 +407,12 @@ export default function ProductDetailClient({ product, related }: Props) {
                 {product.badges && product.badges.length > 0 && (
                   <>
                     {product.badges.slice(0, 2).map((badge, idx) => {
-                      const badgeColors = {
-                        SALE: 'bg-red-500',
-                        HOT: 'bg-orange-500',
-                        NEW: 'bg-green-500',
-                        LIMITED: 'bg-purple-500'
-                      };
-                      const colorClass = badgeColors[badge as keyof typeof badgeColors] || 'bg-ibd-navy';
+                      const colorClass = badgeColorClass(badge);
 
                       return (
                         <span
                           key={badge}
-                          className={`${colorClass} text-white font-jaldi font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-sm' : 'text-xs'}`}
+                          className={`${colorClass} text-white font-body font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm ${idx === 0 ? 'text-sm' : 'text-xs'}`}
                         >
                           {badge}
                         </span>
@@ -424,7 +421,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   </>
                 )}
                 {!product.inStock && (
-                  <span className="bg-gray-800 text-white font-jaldi font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wide">
+                  <span className="bg-gray-800 text-white font-body font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wide">
                     Out of Stock
                   </span>
                 )}
@@ -435,7 +432,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
                 </svg>
-                <span className="font-jaldi text-xs text-gray-500">Click to zoom</span>
+                <span className="font-body text-xs text-gray-500">Click to zoom</span>
               </div>
             </div>
 
@@ -450,7 +447,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                       activeImage === i ? "border-ibd-navy shadow-md" : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <Image src={img} alt={`${product.name} ${i + 1}`} fill className="object-contain" sizes="64px" />
+                    <Image src={img} alt={`${product.name} ${i + 1}`} fill loading={i === 0 ? "eager" : "lazy"} className="object-contain" sizes="64px" />
                   </button>
                 ))}
               </div>
@@ -468,37 +465,37 @@ export default function ProductDetailClient({ product, related }: Props) {
                     <Link
                       key={pc.category.id}
                       href={`/products?category=${encodeURIComponent(pc.category.name)}`}
-                      className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
+                      className="font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
                     >
                       {pc.category.name}{idx < product.categories.length - 1 && ','}
                     </Link>
                   ))
                 ) : (
-                  <span className="font-jaldi text-xs uppercase tracking-widest text-gray-400 font-bold">
+                  <span className="font-body text-xs uppercase tracking-widest text-gray-400 font-bold">
                     Uncategorized
                   </span>
                 )}
               </div>
-              <span className="font-jaldi text-xs text-gray-400 whitespace-nowrap">SKU: {displaySKU}</span>
+              <span className="font-body text-xs text-gray-400 whitespace-nowrap">SKU: {displaySKU}</span>
             </div>
 
             {/* Name */}
-            <h1 className="font-jacquesShadow text-ibd-dark text-2xl md:text-3xl uppercase tracking-wide leading-snug">
+            <h1 className="font-heading text-ibd-dark text-2xl md:text-3xl leading-snug">
               {product.name}
             </h1>
 
             {/* Rating row */}
             <div className="flex items-center gap-3 flex-wrap">
               <Stars rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(String(product.averageRating || '0'))} size="md" />
-              <span className="font-jaldi font-bold text-sm text-ibd-dark">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</span>
+              <span className="font-body font-bold text-sm text-ibd-dark">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</span>
               <button
                 onClick={() => setTab("reviews")}
-                className="font-jaldi text-sm text-ibd-navy hover:underline"
+                className="font-body text-sm text-ibd-navy hover:underline"
               >
                 {product.totalReviews} reviews
               </button>
               <span className="w-px h-4 bg-gray-200" />
-              <span className={`font-jaldi text-sm font-bold ${displayStock > 0 ? "text-green-600" : "text-red-500"}`}>
+              <span className={`font-body text-sm font-bold ${displayStock > 0 ? "text-green-600" : "text-red-500"}`}>
                 {displayStock > 0
                   ? displayStock <= 10
                     ? `Only ${displayStock} left!`
@@ -509,11 +506,11 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-jacquesShadow text-ibd-navy text-3xl">Rs. {displayPrice}</span>
+              <span className="font-heading text-ibd-navy text-3xl">Rs. {displayPrice}</span>
               {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(displayPrice)) && (
                 <>
-                  <span className="font-jaldi text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
-                  <span className="font-jaldi font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
+                  <span className="font-body text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
+                  <span className="font-body font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
                     {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(displayPrice))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                   </span>
                 </>
@@ -521,7 +518,7 @@ export default function ProductDetailClient({ product, related }: Props) {
             </div>
 
             {/* Short description */}
-            <p className="font-jaldi text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-4">
+            <p className="font-body text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-4">
               {product.description.slice(0, 180)}{product.description.length > 180 ? "…" : ""}
             </p>
 
@@ -656,7 +653,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   <svg className="w-5 h-5 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                   </svg>
-                  <span className="font-jaldi text-xs text-gray-500 uppercase tracking-wide leading-tight">{label}</span>
+                  <span className="font-body text-xs text-gray-500 uppercase tracking-wide leading-tight">{label}</span>
                 </div>
               ))}
             </div>
@@ -670,7 +667,7 @@ export default function ProductDetailClient({ product, related }: Props) {
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`relative px-6 py-4 font-jaldi font-bold text-sm uppercase tracking-widest whitespace-nowrap transition-colors duration-200 ${
+                className={`relative px-6 py-4 font-body font-bold text-sm uppercase tracking-widest whitespace-nowrap transition-colors duration-200 ${
                   tab === t ? "text-ibd-navy" : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -698,7 +695,7 @@ export default function ProductDetailClient({ product, related }: Props) {
               {/* Description tab */}
               {tab === "description" && (
                 <div className="max-w-2xl">
-                  <p className="font-jaldi text-gray-600 text-base leading-relaxed">{product.description}</p>
+                  <p className="font-body text-gray-600 text-base leading-relaxed">{product.description}</p>
                 </div>
               )}
 
@@ -709,8 +706,8 @@ export default function ProductDetailClient({ product, related }: Props) {
                     <tbody>
                       {product.specifications?.map((spec, i) => (
                         <tr key={spec.key} className={i % 2 === 0 ? "bg-ibd-cream" : "bg-white"}>
-                          <td className="font-jaldi font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">{spec.key}</td>
-                          <td className="font-jaldi text-sm text-gray-600 px-4 py-3 rounded-r-lg">{spec.value}</td>
+                          <td className="font-body font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">{spec.key}</td>
+                          <td className="font-body text-sm text-gray-600 px-4 py-3 rounded-r-lg">{spec.value}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -724,14 +721,14 @@ export default function ProductDetailClient({ product, related }: Props) {
                   {/* Rating summary */}
                   <div className="bg-ibd-cream rounded-2xl p-6 h-fit">
                     <div className="text-center mb-5">
-                      <p className="font-jacquesShadow text-ibd-dark text-5xl">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</p>
+                      <p className="font-heading text-ibd-dark text-5xl">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</p>
                       <Stars rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(String(product.averageRating || '0'))} size="lg" />
-                      <p className="font-jaldi text-sm text-gray-500 mt-1">{product.totalReviews} total reviews</p>
+                      <p className="font-body text-sm text-gray-500 mt-1">{product.totalReviews} total reviews</p>
                     </div>
                     <div className="space-y-2">
                       {ratingBreakdown.map(({ star, count, pct }) => (
                         <div key={star} className="flex items-center gap-2.5">
-                          <span className="font-jaldi text-xs text-gray-500 w-4 text-right">{star}</span>
+                          <span className="font-body text-xs text-gray-500 w-4 text-right">{star}</span>
                           <svg className="w-3 h-3 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                           </svg>
@@ -743,7 +740,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                               className="h-full bg-amber-400 rounded-full"
                             />
                           </div>
-                          <span className="font-jaldi text-xs text-gray-400 w-6">{count}</span>
+                          <span className="font-body text-xs text-gray-400 w-6">{count}</span>
                         </div>
                       ))}
                     </div>
@@ -751,7 +748,7 @@ export default function ProductDetailClient({ product, related }: Props) {
 
                   {/* Review list */}
                   <div className="space-y-6">
-                    <p className="font-jaldi text-gray-500 text-sm">No reviews yet. Be the first to review this product.</p>
+                    <p className="font-body text-gray-500 text-sm">No reviews yet. Be the first to review this product.</p>
                   </div>
                 </div>
               )}
@@ -764,12 +761,12 @@ export default function ProductDetailClient({ product, related }: Props) {
           <div className="mt-14 pt-10 border-t border-gray-100">
             <div className="flex items-end justify-between mb-6">
               <div>
-                <p className="font-jaldi text-xs uppercase tracking-widest text-ibd-navy font-bold mb-1">You Might Also Like</p>
-                <h2 className="font-jacquesShadow text-ibd-dark text-xl uppercase tracking-wide">Related Products</h2>
+                <p className="font-body text-xs uppercase tracking-widest text-ibd-navy font-bold mb-1">You Might Also Like</p>
+                <h2 className="font-heading text-ibd-dark text-xl">Related Products</h2>
               </div>
               <Link
                 href={`/products?category=${product.categories && product.categories.length > 0 ? encodeURIComponent(product.categories[0].category.name) : ''}`}
-                className="font-jaldi text-sm text-ibd-navy hover:underline hidden sm:block"
+                className="font-body text-sm text-ibd-navy hover:underline hidden sm:block"
               >
                 View all →
               </Link>

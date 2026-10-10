@@ -8,11 +8,14 @@ import type { ApiResponse, ProductVariant } from '@/types/api';
  * Get all variants for a product
  */
 export async function getProductVariants(
-  productId: string
+  productId: string,
+  options: { admin?: boolean } = {}
 ): Promise<ApiResponse<{ variants: ProductVariant[] }>> {
   try {
+    // Visitors only receive active variants; an admin token (admin screens) also gets inactive ones.
     const response = await apiClient<{ variants: ProductVariant[] }>(
-      `/products/${productId}/variants`
+      `/products/${productId}/variants`,
+      { requireAuth: Boolean(options.admin) }
     );
     return response;
   } catch (error: any) {

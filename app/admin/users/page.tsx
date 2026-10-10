@@ -52,10 +52,10 @@ export default function AdminUsersPage() {
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
+        <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
           User Management
         </h1>
-        <p className="font-jaldi text-xs sm:text-sm text-gray-500">
+        <p className="font-body text-xs sm:text-sm text-gray-500">
           Manage user accounts, roles, and permissions
         </p>
       </div>
@@ -72,14 +72,14 @@ export default function AdminUsersPage() {
               placeholder="Search users..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl font-jaldi text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl font-body text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
             />
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setRoleFilter("all")}
               disabled={loading}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 roleFilter === "all" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -88,7 +88,7 @@ export default function AdminUsersPage() {
             <button
               onClick={() => setRoleFilter("ADMIN")}
               disabled={loading}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 roleFilter === "ADMIN" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -97,7 +97,7 @@ export default function AdminUsersPage() {
             <button
               onClick={() => setRoleFilter("USER")}
               disabled={loading}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 roleFilter === "USER" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -115,8 +115,8 @@ export default function AdminUsersPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-red-700">Error Loading Users</p>
-              <p className="font-jaldi text-xs sm:text-sm text-red-600 mt-0.5">{error}</p>
+              <p className="font-body font-bold text-sm text-red-700">Error Loading Users</p>
+              <p className="font-body text-xs sm:text-sm text-red-600 mt-0.5">{error}</p>
             </div>
           </div>
         </div>
@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
         {loading ? (
           <div className="p-12 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-jaldi text-sm text-gray-500 mt-3">Loading users...</p>
+            <p className="font-body text-sm text-gray-500 mt-3">Loading users...</p>
           </div>
         ) : (
           <>
@@ -136,7 +136,7 @@ export default function AdminUsersPage() {
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
                     {["Name", "Email", "Role", "Status", "Verified", "Joined", "Actions"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
+                      <th key={h} className="px-4 py-3 text-left font-body font-bold text-xs uppercase tracking-widest text-gray-400">
                         {h}
                       </th>
                     ))}
@@ -145,10 +145,10 @@ export default function AdminUsersPage() {
                 <tbody>
                   {filteredUsers.map((user) => (
                     <tr key={user.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                      <td className="px-4 py-3 font-jaldi font-bold text-sm text-ibd-dark">{user.fullName}</td>
-                      <td className="px-4 py-3 font-jaldi text-sm text-gray-500">{user.email}</td>
+                      <td className="px-4 py-3 font-body font-bold text-sm text-ibd-dark">{user.fullName}</td>
+                      <td className="px-4 py-3 font-body text-sm text-gray-500">{user.email}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
+                        <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
                           user.role === "ADMIN"
                             ? "bg-amber-50 text-amber-700 border border-amber-200"
                             : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -157,7 +157,7 @@ export default function AdminUsersPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full ${
+                        <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
                           user.isActive
                             ? "bg-green-50 text-green-700 border border-green-200"
                             : "bg-red-50 text-red-600 border border-red-200"
@@ -172,13 +172,13 @@ export default function AdminUsersPage() {
                           <span className="text-gray-300">✗</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-jaldi text-sm text-gray-500">
+                      <td className="px-4 py-3 font-body text-sm text-gray-500">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-3">
                         <button
                           onClick={() => setSelectedUser(user)}
-                          className="font-jaldi text-xs text-ibd-navy hover:underline"
+                          className="font-body text-xs text-ibd-navy hover:underline"
                         >
                           Edit
                         </button>
@@ -189,12 +189,12 @@ export default function AdminUsersPage() {
               </table>
               {filteredUsers.length === 0 && (
                 <div className="py-12 text-center">
-                  <p className="font-jaldi text-sm text-gray-400">No users found.</p>
+                  <p className="font-body text-sm text-gray-400">No users found.</p>
                 </div>
               )}
             </div>
             <div className="px-4 py-3 border-t border-gray-100">
-              <p className="font-jaldi text-xs text-gray-400">
+              <p className="font-body text-xs text-gray-400">
                 {filteredUsers.length} of {users.length} users
               </p>
             </div>
@@ -207,11 +207,11 @@ export default function AdminUsersPage() {
         {loading ? (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-jaldi text-sm text-gray-500 mt-3">Loading users...</p>
+            <p className="font-body text-sm text-gray-500 mt-3">Loading users...</p>
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-            <p className="font-jaldi text-sm text-gray-400">No users found.</p>
+            <p className="font-body text-sm text-gray-400">No users found.</p>
           </div>
         ) : (
           <>
@@ -224,42 +224,42 @@ export default function AdminUsersPage() {
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1 min-w-0">
-                    <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">{user.fullName}</p>
-                    <p className="font-jaldi text-xs text-gray-400 truncate">{user.email}</p>
+                    <p className="font-body font-bold text-sm text-ibd-dark truncate">{user.fullName}</p>
+                    <p className="font-body text-xs text-gray-400 truncate">{user.email}</p>
                   </div>
                   {user.emailVerified && (
                     <span className="text-green-600 shrink-0 ml-2">✓</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
+                  <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
                     user.role === "ADMIN"
                       ? "bg-amber-50 text-amber-700 border border-amber-200"
                       : "bg-blue-50 text-blue-700 border border-blue-200"
                   }`}>
                     {user.role}
                   </span>
-                  <span className={`inline-block font-jaldi font-bold text-xs px-2 py-0.5 rounded-full ${
+                  <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
                     user.isActive
                       ? "bg-green-50 text-green-700 border border-green-200"
                       : "bg-red-50 text-red-600 border border-red-200"
                   }`}>
                     {user.isActive ? "Active" : "Inactive"}
                   </span>
-                  <span className="font-jaldi text-xs text-gray-400 ml-auto">
+                  <span className="font-body text-xs text-gray-400 ml-auto">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedUser(user)}
-                  className="w-full bg-ibd-navy text-white font-jaldi font-bold text-xs px-4 py-2 rounded-lg hover:bg-ibd-dark transition-colors"
+                  className="w-full bg-ibd-navy text-white font-body font-bold text-xs px-4 py-2 rounded-lg hover:bg-ibd-dark transition-colors"
                 >
                   Edit User
                 </button>
               </motion.div>
             ))}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3">
-              <p className="font-jaldi text-xs text-gray-400 text-center">
+              <p className="font-body text-xs text-gray-400 text-center">
                 {filteredUsers.length} of {users.length} users
               </p>
             </div>
@@ -362,10 +362,10 @@ function EditUserModal({
           {/* Header */}
           <div className="sticky top-0 bg-white border-b border-gray-100 p-4 sm:p-6 flex items-center justify-between z-10">
             <div>
-              <h2 className="font-jacquesShadow text-lg sm:text-xl text-ibd-dark uppercase tracking-wide">
+              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">
                 Edit User
               </h2>
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Manage user role and account status
               </p>
             </div>
@@ -383,15 +383,15 @@ function EditUserModal({
           <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
             {/* User Info */}
             <div className="bg-gray-50 rounded-xl p-3 sm:p-4">
-              <p className="font-jaldi font-bold text-sm text-ibd-dark">{user.fullName}</p>
-              <p className="font-jaldi text-xs text-gray-500 mt-1 break-all">{user.email}</p>
+              <p className="font-body font-bold text-sm text-ibd-dark">{user.fullName}</p>
+              <p className="font-body text-xs text-gray-500 mt-1 break-all">{user.email}</p>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3">
-                <span className="font-jaldi text-xs text-gray-400">Joined:</span>
-                <span className="font-jaldi text-xs text-gray-600">
+                <span className="font-body text-xs text-gray-400">Joined:</span>
+                <span className="font-body text-xs text-gray-600">
                   {new Date(user.createdAt).toLocaleDateString()}
                 </span>
                 {user.emailVerified && (
-                  <span className="inline-flex items-center gap-1 font-jaldi text-xs text-green-600">
+                  <span className="inline-flex items-center gap-1 font-body text-xs text-green-600">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
@@ -403,14 +403,14 @@ function EditUserModal({
 
             {/* Role Selection */}
             <div>
-              <h3 className="font-jaldi font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-400 mb-2 sm:mb-3">
+              <h3 className="font-body font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-400 mb-2 sm:mb-3">
                 User Role
               </h3>
               <div className="flex gap-2 sm:gap-3">
                 <button
                   onClick={() => setSelectedRole("USER")}
                   disabled={updating}
-                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                     selectedRole === "USER"
                       ? "bg-blue-500 text-white border-2 border-blue-600"
                       : "bg-gray-100 text-gray-600 border-2 border-gray-200 hover:border-gray-300"
@@ -426,7 +426,7 @@ function EditUserModal({
                 <button
                   onClick={() => setSelectedRole("ADMIN")}
                   disabled={updating}
-                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                     selectedRole === "ADMIN"
                       ? "bg-amber-500 text-white border-2 border-amber-600"
                       : "bg-gray-100 text-gray-600 border-2 border-gray-200 hover:border-gray-300"
@@ -444,14 +444,14 @@ function EditUserModal({
 
             {/* Status Selection */}
             <div>
-              <h3 className="font-jaldi font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-400 mb-2 sm:mb-3">
+              <h3 className="font-body font-bold text-xs sm:text-sm uppercase tracking-widest text-gray-400 mb-2 sm:mb-3">
                 Account Status
               </h3>
               <div className="flex gap-2 sm:gap-3">
                 <button
                   onClick={() => setSelectedStatus(true)}
                   disabled={updating}
-                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                     selectedStatus
                       ? "bg-green-500 text-white border-2 border-green-600"
                       : "bg-gray-100 text-gray-600 border-2 border-gray-200 hover:border-gray-300"
@@ -467,7 +467,7 @@ function EditUserModal({
                 <button
                   onClick={() => setSelectedStatus(false)}
                   disabled={updating}
-                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                     !selectedStatus
                       ? "bg-red-500 text-white border-2 border-red-600"
                       : "bg-gray-100 text-gray-600 border-2 border-gray-200 hover:border-gray-300"
@@ -488,14 +488,14 @@ function EditUserModal({
               <button
                 onClick={onClose}
                 disabled={updating}
-                className="flex-1 bg-gray-100 text-gray-600 font-jaldi font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-gray-200 transition-colors disabled:opacity-50"
+                className="flex-1 bg-gray-100 text-gray-600 font-body font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-gray-200 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={!hasChanges || updating}
-                className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 bg-ibd-navy text-white font-body font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {updating ? "Saving..." : "Save Changes"}
               </button>

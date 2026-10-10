@@ -83,7 +83,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
       <div className="space-y-4">
         {/* Variant Selection */}
         <div>
-          <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+          <label className="block font-body font-bold text-sm text-gray-700 mb-2">
             Select Variant
           </label>
 
@@ -94,7 +94,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
               const variant = variants.find(v => v.id === e.target.value);
               if (variant) handleVariantSelect(variant);
             }}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
           >
             {variants
               .filter(v => v.isActive)
@@ -121,10 +121,10 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-jaldi font-bold text-base text-ibd-dark">
+                <p className="font-body font-bold text-base text-ibd-dark">
                   Rs. {Number(selectedVariant.price).toFixed(2)}
                 </p>
-                <p className="font-jaldi text-xs text-gray-500">
+                <p className="font-body text-xs text-gray-500">
                   SKU: {selectedVariant.sku}
                 </p>
               </div>
@@ -133,17 +133,17 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
               <div>
                 {selectedVariant.stockQuantity > 0 ? (
                   <div className="text-right">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-jaldi font-bold bg-green-50 text-green-700 border border-green-200">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-body font-bold bg-green-50 text-green-700 border border-green-200">
                       In Stock
                     </span>
                     {selectedVariant.stockQuantity <= 10 && (
-                      <p className="font-jaldi text-xs text-orange-600 mt-1">
+                      <p className="font-body text-xs text-orange-600 mt-1">
                         Only {selectedVariant.stockQuantity} left!
                       </p>
                     )}
                   </div>
                 ) : (
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-jaldi font-bold bg-red-50 text-red-700 border border-red-200">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-body font-bold bg-red-50 text-red-700 border border-red-200">
                     Out of Stock
                   </span>
                 )}
@@ -162,7 +162,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
                       {entries.map(([key, value]) => (
                         <div
                           key={key}
-                          className="inline-flex items-center gap-1.5 text-xs font-jaldi"
+                          className="inline-flex items-center gap-1.5 text-xs font-body"
                         >
                           <span className="text-gray-500 capitalize">{key}:</span>
                           <span className="text-gray-700 font-bold">{String(value)}</span>
@@ -179,7 +179,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
 
         {/* Info Message */}
         {variants.some(v => !v.isActive) && (
-          <p className="font-jaldi text-xs text-gray-400">
+          <p className="font-body text-xs text-gray-400">
             * Some variants may be unavailable
           </p>
         )}

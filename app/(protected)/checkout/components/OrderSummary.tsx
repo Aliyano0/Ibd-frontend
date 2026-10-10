@@ -32,7 +32,7 @@ export const OrderSummary = memo(function OrderSummary({
     <div className="space-y-5">
       {/* Order Summary */}
       <div className={sectionCls}>
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+        <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
           Order Summary
         </h2>
 
@@ -62,20 +62,20 @@ export const OrderSummary = memo(function OrderSummary({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-jaldi text-sm font-bold text-ibd-dark truncate">
+                <h3 className="font-body text-sm font-bold text-ibd-dark truncate">
                   {item.name}
                 </h3>
-                <p className="font-jaldi text-xs text-gray-500 truncate">
+                <p className="font-body text-xs text-gray-500 truncate">
                   {item.category}
                 </p>
                 {item.variantLabel && (
-                  <p className="font-jaldi text-xs text-gray-600 truncate mt-0.5">
+                  <p className="font-body text-xs text-gray-600 truncate mt-0.5">
                     {item.variantLabel}
                   </p>
                 )}
                 <div className="flex items-center justify-between mt-1">
-                  <span className="font-jaldi text-xs text-gray-500">Qty: {item.quantity}</span>
-                  <span className="font-jaldi text-sm font-bold text-ibd-navy">
+                  <span className="font-body text-xs text-gray-500">Qty: {item.quantity}</span>
+                  <span className="font-body text-sm font-bold text-ibd-navy">
                     Rs. {(item.priceValue * item.quantity).toLocaleString()}
                   </span>
                 </div>
@@ -87,7 +87,7 @@ export const OrderSummary = memo(function OrderSummary({
         {/* Edit Cart Link */}
         <Link
           href="/cart"
-          className="font-jaldi text-xs text-ibd-navy hover:underline flex items-center gap-1 mb-5"
+          className="font-body text-xs text-ibd-navy hover:underline flex items-center gap-1 mb-5"
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path
@@ -101,12 +101,12 @@ export const OrderSummary = memo(function OrderSummary({
 
         {/* Price Breakdown */}
         <div className="border-t border-gray-100 pt-4 space-y-2.5">
-          <div className="flex items-center justify-between font-jaldi text-sm">
+          <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Subtotal</span>
             <span className="text-ibd-dark">Rs. {subtotal().toLocaleString()}</span>
           </div>
 
-          <div className="flex items-center justify-between font-jaldi text-sm">
+          <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Shipping</span>
             <span className="text-ibd-dark">
               {shippingCost === 0 ? 'Free' : `Rs. ${shippingCost.toLocaleString()}`}
@@ -114,15 +114,15 @@ export const OrderSummary = memo(function OrderSummary({
           </div>
 
           {discount > 0 && (
-            <div className="flex items-center justify-between font-jaldi text-sm">
+            <div className="flex items-center justify-between font-body text-sm">
               <span className="text-green-600">Discount</span>
               <span className="text-green-600">- Rs. {discount.toLocaleString()}</span>
             </div>
           )}
 
           <div className="border-t border-gray-100 pt-2.5 flex items-center justify-between">
-            <span className="font-jaldi font-bold text-base text-ibd-dark">Total</span>
-            <span className="font-jaldi font-bold text-lg text-ibd-navy">
+            <span className="font-body font-bold text-base text-ibd-dark">Total</span>
+            <span className="font-body font-bold text-lg text-ibd-navy">
               Rs. {total.toLocaleString()}
             </span>
           </div>
@@ -149,10 +149,10 @@ export const OrderSummary = memo(function OrderSummary({
             />
           </svg>
           <div>
-            <p className="font-jaldi text-xs font-bold text-green-900 mb-0.5">
+            <p className="font-body text-xs font-bold text-green-900 mb-0.5">
               Secure Checkout
             </p>
-            <p className="font-jaldi text-xs text-green-700">
+            <p className="font-body text-xs text-green-700">
               Your information is encrypted and secure
             </p>
           </div>

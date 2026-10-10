@@ -56,7 +56,7 @@ export default function AdminProductEditPage() {
       try {
         setCategoriesLoading(true);
         const [productResponse, categoriesResponse] = await Promise.all([
-          getProductById(productId),
+          getProductById(productId, { admin: true }),
           getCategoryTreeView()
         ]);
 
@@ -112,7 +112,7 @@ export default function AdminProductEditPage() {
   // Function to refetch product data
   const refetchProduct = async () => {
     try {
-      const productResponse = await getProductById(productId);
+      const productResponse = await getProductById(productId, { admin: true });
       if (productResponse.success && productResponse.data) {
         setProduct(productResponse.data);
       }
@@ -236,7 +236,7 @@ export default function AdminProductEditPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-sm text-gray-500 mt-3">Loading product...</p>
+          <p className="font-body text-sm text-gray-500 mt-3">Loading product...</p>
         </div>
       </div>
     );
@@ -250,7 +250,7 @@ export default function AdminProductEditPage() {
         </div>
         <button
           onClick={() => router.push('/admin/products')}
-          className="mt-4 px-4 py-2 bg-ibd-navy text-white rounded-lg font-jaldi"
+          className="mt-4 px-4 py-2 bg-ibd-navy text-white rounded-lg font-body"
         >
           Back to Products
         </button>
@@ -264,16 +264,16 @@ export default function AdminProductEditPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide mb-2">
+            <h1 className="font-heading text-2xl text-ibd-dark mb-2">
               Edit Product
             </h1>
-            <p className="font-jaldi text-sm text-gray-500">
+            <p className="font-body text-sm text-gray-500">
               Update product details and manage images
             </p>
           </div>
           <button
             onClick={() => router.push('/admin/products')}
-            className="px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm text-gray-600 hover:bg-gray-50"
+            className="px-4 py-2 border border-gray-200 rounded-lg font-body text-sm text-gray-600 hover:bg-gray-50"
           >
             Back to Products
           </button>
@@ -282,23 +282,23 @@ export default function AdminProductEditPage() {
 
       {/* Success/Error Messages */}
       {success && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-green-600 font-jaldi">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-green-600 font-body">
           {success}
         </div>
       )}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600 font-jaldi">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600 font-body">
           {error}
         </div>
       )}
 
       {/* Product Form */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h2 className="font-jaldi font-bold text-lg mb-4">Product Information</h2>
+        <h2 className="font-body font-bold text-lg mb-4">Product Information</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-jaldi font-bold text-sm mb-2">
+              <label className="block font-body font-bold text-sm mb-2">
                 Product Name *
               </label>
               <input
@@ -306,38 +306,38 @@ export default function AdminProductEditPage() {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-sm mb-2">SKU *</label>
+              <label className="block font-body font-bold text-sm mb-2">SKU *</label>
               <input
                 type="text"
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 required
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-sm mb-2">Price *</label>
+              <label className="block font-body font-bold text-sm mb-2">Price *</label>
               <input
                 type="number"
                 step="0.01"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                 required
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Current selling price
               </p>
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-sm mb-2">
+              <label className="block font-body font-bold text-sm mb-2">
                 Original Price
               </label>
               <input
@@ -345,15 +345,15 @@ export default function AdminProductEditPage() {
                 step="0.01"
                 value={formData.originalPrice}
                 onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Optional: Price before discount
               </p>
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-sm mb-2">
+              <label className="block font-body font-bold text-sm mb-2">
                 Stock Quantity *
               </label>
               <input
@@ -363,13 +363,13 @@ export default function AdminProductEditPage() {
                   setFormData({ ...formData, stockQuantity: e.target.value })
                 }
                 required
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-jaldi font-bold text-sm mb-2">
+            <label className="block font-body font-bold text-sm mb-2">
               Description *
             </label>
             <textarea
@@ -379,12 +379,12 @@ export default function AdminProductEditPage() {
               }
               required
               rows={4}
-              className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+              className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
             />
           </div>
 
           <div>
-            <label className="block font-jaldi font-bold text-sm mb-3">
+            <label className="block font-body font-bold text-sm mb-3">
               Categories * (Select at least one)
             </label>
             <CategorySelector
@@ -398,10 +398,10 @@ export default function AdminProductEditPage() {
 
           {/* Badges */}
           <div>
-            <label className="block font-jaldi font-bold text-sm mb-1">
+            <label className="block font-body font-bold text-sm mb-1">
               Product Badges
             </label>
-            <p className="font-jaldi text-xs text-gray-500 mb-3">
+            <p className="font-body text-xs text-gray-500 mb-3">
               Select up to 2 manual badges (automatic badges will be added based on product data)
             </p>
 
@@ -417,7 +417,7 @@ export default function AdminProductEditPage() {
                   type="button"
                   onClick={() => toggleBadge(badge.value)}
                   disabled={!formData.badges.includes(badge.value) && formData.badges.length >= 2}
-                  className={`p-3 rounded-xl border-2 transition-all font-jaldi text-sm font-bold flex items-center justify-center gap-2 ${
+                  className={`p-3 rounded-xl border-2 transition-all font-body text-sm font-bold flex items-center justify-center gap-2 ${
                     formData.badges.includes(badge.value)
                       ? `${badge.color} text-white border-transparent`
                       : 'border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed'
@@ -430,7 +430,7 @@ export default function AdminProductEditPage() {
             </div>
 
             {formData.badges.length > 0 && (
-              <p className="font-jaldi text-xs text-gray-500 mt-3">
+              <p className="font-body text-xs text-gray-500 mt-3">
                 {formData.badges.length} {formData.badges.length === 1 ? 'badge' : 'badges'} selected
                 {formData.badges.length >= 2 && ' (maximum reached)'}
               </p>
@@ -447,7 +447,7 @@ export default function AdminProductEditPage() {
                 }
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
-              <span className="font-jaldi text-sm">In Stock</span>
+              <span className="font-body text-sm">In Stock</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -459,7 +459,7 @@ export default function AdminProductEditPage() {
                 }
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
-              <span className="font-jaldi text-sm">Active</span>
+              <span className="font-body text-sm">Active</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -471,7 +471,7 @@ export default function AdminProductEditPage() {
                 }
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
-              <span className="font-jaldi text-sm">Featured</span>
+              <span className="font-body text-sm">Featured</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -483,7 +483,7 @@ export default function AdminProductEditPage() {
                 }
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
-              <span className="font-jaldi text-sm">New Arrival</span>
+              <span className="font-body text-sm">New Arrival</span>
             </label>
 
             <label className="flex items-center gap-2">
@@ -495,7 +495,7 @@ export default function AdminProductEditPage() {
                 }
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
-              <span className="font-jaldi text-sm">Locally Manufactured</span>
+              <span className="font-body text-sm">Locally Manufactured</span>
             </label>
           </div>
 
@@ -503,7 +503,7 @@ export default function AdminProductEditPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-jaldi font-bold hover:bg-ibd-navy/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold hover:bg-ibd-navy/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
@@ -513,7 +513,7 @@ export default function AdminProductEditPage() {
 
       {/* Product Images */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <h2 className="font-jaldi font-bold text-lg mb-4">Product Images</h2>
+        <h2 className="font-body font-bold text-lg mb-4">Product Images</h2>
         <VisualImageGrid
           images={(product?.images || []).map((img) => ({
             id: img.id,
@@ -536,11 +536,11 @@ export default function AdminProductEditPage() {
       {/* Product Variants */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-          <h2 className="font-jaldi font-bold text-lg">Product Variants</h2>
+          <h2 className="font-body font-bold text-lg">Product Variants</h2>
           <button
             type="button"
             onClick={() => setIsBulkWizardOpen(true)}
-            className="px-4 py-2 bg-ibd-navy text-white rounded-lg font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors shrink-0"
+            className="px-4 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold text-sm hover:bg-ibd-dark transition-colors shrink-0"
           >
             ⚡ Bulk Generate
           </button>

@@ -37,13 +37,8 @@ export default function LocalBusinessSchema() {
         "closes": "18:00"
       }
     ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "12000",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
+    // No aggregateRating: the owner's own site can't self-serve a LocalBusiness rating (spec 043 H-17).
+    // The real Google rating is shown as visible copy only — see lib/googleReviews.ts.
     "paymentAccepted": "Cash, Credit Card, Debit Card, Bank Transfer",
     "currenciesAccepted": "PKR"
   };

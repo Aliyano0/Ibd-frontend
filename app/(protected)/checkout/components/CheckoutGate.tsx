@@ -91,10 +91,10 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
       >
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="font-jaldi font-bold text-3xl md:text-4xl text-ibd-dark mb-2">
+          <h1 className="font-body font-bold text-3xl md:text-4xl text-ibd-dark mb-2">
             Checkout
           </h1>
-          <p className="font-jaldi text-sm text-gray-600">
+          <p className="font-body text-sm text-gray-600">
             {items.length} {items.length === 1 ? 'item' : 'items'} • Rs. {subtotal().toLocaleString()}
           </p>
         </div>
@@ -116,10 +116,10 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
-              <h2 className="font-jaldi font-bold text-xl text-ibd-dark mb-1">
+              <h2 className="font-body font-bold text-xl text-ibd-dark mb-1">
                 Have an Account?
               </h2>
-              <p className="font-jaldi text-xs text-gray-600">
+              <p className="font-body text-xs text-gray-600">
                 Login for a faster checkout
               </p>
             </div>
@@ -129,7 +129,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   Use saved addresses
                 </span>
               </li>
@@ -137,7 +137,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   Track order history
                 </span>
               </li>
@@ -145,7 +145,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   Faster future checkouts
                 </span>
               </li>
@@ -153,7 +153,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
 
             <button
               disabled={isLoggingIn}
-              className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoggingIn ? 'Redirecting...' : 'Login to Checkout'}
             </button>
@@ -174,10 +174,10 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                     d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h2 className="font-jaldi font-bold text-xl text-ibd-dark mb-1">
+              <h2 className="font-body font-bold text-xl text-ibd-dark mb-1">
                 New Customer?
               </h2>
-              <p className="font-jaldi text-xs text-gray-600">
+              <p className="font-body text-xs text-gray-600">
                 Checkout without an account
               </p>
             </div>
@@ -187,7 +187,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   Quick checkout
                 </span>
               </li>
@@ -195,7 +195,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   No signup required
                 </span>
               </li>
@@ -203,13 +203,13 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
                 <svg className="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span className="font-jaldi text-sm text-gray-700">
+                <span className="font-body text-sm text-gray-700">
                   Create account later
                 </span>
               </li>
             </ul>
 
-            <button className="w-full bg-gray-100 text-ibd-dark font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-gray-200 transition-colors">
+            <button className="w-full bg-gray-100 text-ibd-dark font-body font-bold text-sm py-3 rounded-xl hover:bg-gray-200 transition-colors">
               Continue as Guest
             </button>
           </motion.div>
@@ -217,10 +217,10 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
 
         {/* Saved checkout — "email me my link" (Spec 040 §7) */}
         <div className="mt-8 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark">
+          <p className="font-body font-bold text-sm text-ibd-dark">
             Saved a checkout earlier?
           </p>
-          <p className="font-jaldi text-xs text-gray-500 mt-1 mb-3">
+          <p className="font-body text-xs text-gray-500 mt-1 mb-3">
             Enter the email you used and we&apos;ll send you a link to pick up where you left off.
           </p>
 
@@ -232,19 +232,19 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
               placeholder="you@example.com"
               required
               disabled={linkSending}
-              className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={linkSending || linkEmail.trim().length === 0}
-              className="px-5 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              className="px-5 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
               {linkSending ? 'Sending…' : 'Email Me My Link'}
             </button>
           </form>
 
           {linkMessage && (
-            <p className="font-jaldi text-xs text-gray-600 mt-3">{linkMessage}</p>
+            <p className="font-body text-xs text-gray-600 mt-3">{linkMessage}</p>
           )}
         </div>
 
@@ -255,7 +255,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                 d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
-            <span className="font-jaldi text-xs text-green-800">
+            <span className="font-body text-xs text-green-800">
               Secure checkout • SSL encrypted
             </span>
           </div>

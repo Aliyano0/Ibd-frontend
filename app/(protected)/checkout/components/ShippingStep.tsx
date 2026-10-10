@@ -46,13 +46,13 @@ const PROVINCES = [
 ];
 
 const inputCls = (err?: string) =>
-  `w-full px-4 py-2.5 border rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
+  `w-full px-4 py-2.5 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     err
       ? 'border-red-300 focus:ring-red-200 focus:border-red-400'
       : 'border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy'
   }`;
 
-const labelCls = 'block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
+const labelCls = 'block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
 const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
 
 const fadeUp = {
@@ -79,7 +79,7 @@ function Field({
       <label htmlFor={id} className={labelCls}>{label}</label>
       {children}
       {error && (
-        <p className="font-jaldi text-xs text-red-500 mt-1.5 flex items-center gap-1">
+        <p className="font-body text-xs text-red-500 mt-1.5 flex items-center gap-1">
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
@@ -220,7 +220,7 @@ export function ShippingStep({
       className="space-y-5"
     >
       <div className={sectionCls}>
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
+        <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
           <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
           Delivery Address
         </h2>
@@ -228,14 +228,14 @@ export function ShippingStep({
         {/* Saved addresses (Spec 040 §8) — authenticated customers only */}
         {isAuthenticated && (addressesLoading || addresses.length > 0) && (
           <div className="mb-5">
-            <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+            <p className="font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
               Saved addresses
             </p>
 
             {addressesLoading ? (
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
                 <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-ibd-navy border-t-transparent" />
-                <p className="font-jaldi text-xs text-gray-500">Loading your addresses…</p>
+                <p className="font-body text-xs text-gray-500">Loading your addresses…</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -251,16 +251,16 @@ export function ShippingStep({
                     }`}
                   >
                     <span className="flex items-center gap-2">
-                      <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                      <span className="font-body font-bold text-sm text-ibd-dark">
                         {address.fullName}
                       </span>
                       {address.isDefault && (
-                        <span className="font-jaldi text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-1.5 py-0.5 rounded-full">
+                        <span className="font-body text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-1.5 py-0.5 rounded-full">
                           Default
                         </span>
                       )}
                     </span>
-                    <span className="block font-jaldi text-xs text-gray-500 mt-0.5">
+                    <span className="block font-body text-xs text-gray-500 mt-0.5">
                       {address.addressLine1}, {address.city}
                     </span>
                   </button>
@@ -275,7 +275,7 @@ export function ShippingStep({
                       : 'border-gray-300 text-gray-500 hover:border-ibd-navy/40'
                   }`}
                 >
-                  <span className="font-jaldi font-bold text-sm">Use a different address</span>
+                  <span className="font-body font-bold text-sm">Use a different address</span>
                 </button>
               </div>
             )}
@@ -419,14 +419,14 @@ export function ShippingStep({
                 </svg>
               )}
             </div>
-            <span className="font-jaldi text-sm text-gray-600">Save address to my profile</span>
+            <span className="font-body text-sm text-gray-600">Save address to my profile</span>
           </label>
         )}
       </div>
 
       {/* Billing Address Section */}
       <div className={sectionCls}>
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
+        <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
           <StepIcon d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           Billing Address
         </h2>
@@ -450,7 +450,7 @@ export function ShippingStep({
               </svg>
             )}
           </div>
-          <span className="font-jaldi text-sm text-gray-700">
+          <span className="font-body text-sm text-gray-700">
             Billing address same as shipping
           </span>
         </label>
@@ -550,7 +550,7 @@ export function ShippingStep({
           whileTap={{ scale: 0.97 }}
           onClick={handleContinue}
           disabled={isValidating}
-          className="px-8 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all disabled:opacity-70 flex items-center gap-2"
+          className="px-8 py-3 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all disabled:opacity-70 flex items-center gap-2"
         >
           {isValidating ? (
             <>

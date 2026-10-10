@@ -26,7 +26,11 @@ export async function getProducts(
     });
 
     const endpoint = `/products${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(endpoint);
+    // `includeInactive` (soft-deleted products) is admin-only on the backend, which reads the token
+    // to decide. Send it for that request only; the public storefront stays anonymous and cacheable.
+    const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(endpoint, {
+      requireAuth: Boolean(filters.includeInactive),
+    });
 
     return response;
   } catch (error: any) {
@@ -41,11 +45,17 @@ export async function getProducts(
 }
 
 /**
- * Get a single product by ID
+ * Get a single product by ID.
+ *
+ * A hidden (soft-deleted) product is "not found" for everyone except an admin. Admin screens pass
+ * `{ admin: true }` so the request carries the session token; the storefront stays anonymous.
  */
-export async function getProductById(id: string): Promise<ApiResponse<Product>> {
+export async function getProductById(
+  id: string,
+  options: { admin?: boolean } = {}
+): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient<Product>(`/products/${id}`);
+    const response = await apiClient<Product>(`/products/${id}`, { requireAuth: Boolean(options.admin) });
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -91,10 +101,11 @@ export async function searchProducts(
  * Get featured products
  */
 export async function getFeaturedProducts(
-  limit = 8
+  limit = 8,
+  revalidate?: number
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`);
+    const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -111,10 +122,11 @@ export async function getFeaturedProducts(
  * Get new arrival products
  */
 export async function getNewArrivals(
-  limit = 8
+  limit = 8,
+  revalidate?: number
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`);
+    const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -130,10 +142,11 @@ export async function getNewArrivals(
  * Get Locally Manufactured products
  */
 export async function getLocallyManufactured(
-  limit = 8
+  limit = 8,
+  revalidate?: number
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`);
+    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -180,9 +193,9 @@ export async function getCategories(
 /**
  * Get category tree view (hierarchical structure)
  */
-export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: Category[] }>> {
+export async function getCategoryTreeView(revalidate?: number): Promise<ApiResponse<{ categories: Category[] }>> {
   try {
-    const response = await apiClient<{ categories: Category[] }>('/categories/tree-view');
+    const response = await apiClient<{ categories: Category[] }>('/categories/tree-view', revalidate ? { next: { revalidate } } : undefined);
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);

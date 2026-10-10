@@ -190,10 +190,10 @@ export default function PaymentVerificationPage() {
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
+        <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
           Payment Verification
         </h1>
-        <p className="font-jaldi text-xs sm:text-sm text-gray-500">
+        <p className="font-body text-xs sm:text-sm text-gray-500">
           Verify bank-transfer receipts — approve to confirm the order, reject with a reason to
           request a new receipt
         </p>
@@ -203,7 +203,7 @@ export default function PaymentVerificationPage() {
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 flex gap-2">
         <button
           onClick={() => setTab('pending')}
-          className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all ${
+          className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm transition-all ${
             tab === 'pending' ? 'bg-ibd-navy text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
@@ -211,7 +211,7 @@ export default function PaymentVerificationPage() {
         </button>
         <button
           onClick={() => setTab('history')}
-          className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all ${
+          className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm transition-all ${
             tab === 'history' ? 'bg-ibd-navy text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
@@ -309,7 +309,7 @@ function PendingList({
               key={r.value}
               onClick={() => onTimeRangeChange(r.value)}
               disabled={loading}
-              className={`px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 timeRange === r.value
                   ? 'bg-ibd-navy text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -320,12 +320,12 @@ function PendingList({
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-jaldi text-xs text-gray-400 shrink-0">Sort:</span>
+          <span className="font-body text-xs text-gray-400 shrink-0">Sort:</span>
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as (typeof SORT_OPTIONS)[number]['value'])}
             disabled={loading}
-            className="px-3 py-2 rounded-xl font-jaldi text-xs sm:text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
+            className="px-3 py-2 rounded-xl font-body text-xs sm:text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
           >
             {SORT_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
@@ -339,10 +339,10 @@ function PendingList({
       {/* Error / empty / loading states */}
       {error && (
         <div className="bg-white rounded-2xl border border-red-100 p-6 text-center">
-          <p className="font-jaldi text-sm text-red-600 mb-3">{error}</p>
+          <p className="font-body text-sm text-red-600 mb-3">{error}</p>
           <button
             onClick={() => onPageChange(1)}
-            className="font-jaldi font-bold text-sm text-ibd-navy underline"
+            className="font-body font-bold text-sm text-ibd-navy underline"
           >
             Retry
           </button>
@@ -365,8 +365,8 @@ function PendingList({
           <svg className="w-10 h-10 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">Queue is clear</p>
-          <p className="font-jaldi text-xs text-gray-400">
+          <p className="font-body font-bold text-sm text-ibd-dark mb-1">Queue is clear</p>
+          <p className="font-body text-xs text-gray-400">
             No bank-transfer payments waiting for verification.
           </p>
         </div>
@@ -382,31 +382,31 @@ function PendingList({
             >
               {/* Row 1: order # + amount + time ago */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-                <span className="font-jacquesShadow text-base text-ibd-dark">
+                <span className="font-heading text-base text-ibd-dark">
                   #{order.orderNumber}
                 </span>
-                <span className="font-jaldi font-bold text-sm text-ibd-navy">
+                <span className="font-body font-bold text-sm text-ibd-navy">
                   Rs. {order.total.toLocaleString()}
                 </span>
-                <span className="font-jaldi text-xs text-gray-400 ml-auto">
+                <span className="font-body text-xs text-gray-400 ml-auto">
                   {timeAgo(order.createdAt)}
                 </span>
               </div>
 
               {/* Row 2: customer + account */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-                <span className="font-jaldi font-bold text-xs text-ibd-dark">
+                <span className="font-body font-bold text-xs text-ibd-dark">
                   {order.customer.fullName}
                 </span>
                 {order.customer.isGuest && (
-                  <span className="font-jaldi text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  <span className="font-body text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                     GUEST
                   </span>
                 )}
-                <span className="font-jaldi text-xs text-gray-400 truncate max-w-full sm:max-w-56">
+                <span className="font-body text-xs text-gray-400 truncate max-w-full sm:max-w-56">
                   {order.customer.email ?? '—'}
                 </span>
-                <span className="font-jaldi text-xs text-gray-500 sm:ml-auto">
+                <span className="font-body text-xs text-gray-500 sm:ml-auto">
                   Account:{' '}
                   <span className="font-bold text-ibd-dark">
                     {ACCOUNT_LABELS[order.paymentAccountUsed ?? ''] ?? order.paymentAccountUsed ?? '—'}
@@ -418,19 +418,19 @@ function PendingList({
               <div className="flex flex-col sm:flex-row gap-2">
                 <button
                   onClick={() => onView(order)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 bg-gray-100 text-gray-700 font-jaldi font-bold text-xs rounded-xl hover:bg-gray-200 transition-all text-center"
+                  className="flex-1 sm:flex-none px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-xs rounded-xl hover:bg-gray-200 transition-all text-center"
                 >
                   View Receipt
                 </button>
                 <button
                   onClick={() => onView(order)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 bg-green-600 text-white font-jaldi font-bold text-xs rounded-xl hover:bg-green-700 transition-all text-center"
+                  className="flex-1 sm:flex-none px-4 py-2.5 bg-green-600 text-white font-body font-bold text-xs rounded-xl hover:bg-green-700 transition-all text-center"
                 >
                   ✓ Approve
                 </button>
                 <button
                   onClick={() => onView(order)}
-                  className="flex-1 sm:flex-none px-4 py-2.5 bg-red-600 text-white font-jaldi font-bold text-xs rounded-xl hover:bg-red-700 transition-all text-center"
+                  className="flex-1 sm:flex-none px-4 py-2.5 bg-red-600 text-white font-body font-bold text-xs rounded-xl hover:bg-red-700 transition-all text-center"
                 >
                   ✗ Reject
                 </button>
@@ -446,17 +446,17 @@ function PendingList({
           <button
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1 || loading}
-            className="px-4 py-2 rounded-xl font-jaldi font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
+            className="px-4 py-2 rounded-xl font-body font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
           >
             Previous
           </button>
-          <span className="font-jaldi text-xs text-gray-500">
+          <span className="font-body text-xs text-gray-500">
             Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
           </span>
           <button
             onClick={() => onPageChange(page + 1)}
             disabled={page >= pagination.totalPages || loading}
-            className="px-4 py-2 rounded-xl font-jaldi font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
+            className="px-4 py-2 rounded-xl font-body font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
           >
             Next
           </button>
@@ -503,7 +503,7 @@ function HistoryList({
               key={f.value}
               onClick={() => onStatusChange(f.value)}
               disabled={loading}
-              className={`px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 status === f.value
                   ? 'bg-ibd-navy text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -528,8 +528,8 @@ function HistoryList({
 
       {!loading && entries.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">No verifications yet</p>
-          <p className="font-jaldi text-xs text-gray-400">
+          <p className="font-body font-bold text-sm text-ibd-dark mb-1">No verifications yet</p>
+          <p className="font-body text-xs text-gray-400">
             Approved and rejected payments will appear here.
           </p>
         </div>
@@ -543,11 +543,11 @@ function HistoryList({
               className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-                <span className="font-jacquesShadow text-base text-ibd-dark">
+                <span className="font-heading text-base text-ibd-dark">
                   #{entry.orderNumber}
                 </span>
                 <span
-                  className={`font-jaldi text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`font-body text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                     entry.status === 'approved'
                       ? 'bg-green-50 text-green-700 border-green-200'
                       : 'bg-red-50 text-red-700 border-red-200'
@@ -555,30 +555,30 @@ function HistoryList({
                 >
                   {entry.status === 'approved' ? 'APPROVED' : 'REJECTED'}
                 </span>
-                <span className="font-jaldi font-bold text-sm text-ibd-navy ml-auto">
+                <span className="font-body font-bold text-sm text-ibd-navy ml-auto">
                   Rs. {entry.amount.toLocaleString()}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
-                <span className="font-jaldi font-bold text-xs text-ibd-dark">
+                <span className="font-body font-bold text-xs text-ibd-dark">
                   {entry.customer.fullName}
                 </span>
                 {entry.customer.isGuest && (
-                  <span className="font-jaldi text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  <span className="font-body text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                     GUEST
                   </span>
                 )}
-                <span className="font-jaldi text-xs text-gray-400 truncate max-w-full sm:max-w-56">
+                <span className="font-body text-xs text-gray-400 truncate max-w-full sm:max-w-56">
                   {entry.customer.email ?? '—'}
                 </span>
               </div>
 
               {entry.status === 'rejected' && entry.rejectedReason && (
-                <p className="font-jaldi text-xs text-red-600 mb-2">Reason: {entry.rejectedReason}</p>
+                <p className="font-body text-xs text-red-600 mb-2">Reason: {entry.rejectedReason}</p>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-jaldi text-xs text-gray-400">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-gray-400">
                 <span>
                   Verified:{' '}
                   {entry.verifiedAt
@@ -601,17 +601,17 @@ function HistoryList({
           <button
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1 || loading}
-            className="px-4 py-2 rounded-xl font-jaldi font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
+            className="px-4 py-2 rounded-xl font-body font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
           >
             Previous
           </button>
-          <span className="font-jaldi text-xs text-gray-500">
+          <span className="font-body text-xs text-gray-500">
             Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
           </span>
           <button
             onClick={() => onPageChange(page + 1)}
             disabled={page >= pagination.totalPages || loading}
-            className="px-4 py-2 rounded-xl font-jaldi font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
+            className="px-4 py-2 rounded-xl font-body font-bold text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all disabled:opacity-40"
           >
             Next
           </button>

@@ -84,17 +84,17 @@ export function ConfirmDialog({
       >
         <h3
           id="confirm-dialog-title"
-          className="font-jacquesShadow text-base text-ibd-dark uppercase tracking-wide mb-2"
+          className="font-heading text-base text-ibd-dark mb-2"
         >
           {title}
         </h3>
-        <p className="font-jaldi text-sm text-gray-600 mb-5">{message}</p>
+        <p className="font-body text-sm text-gray-600 mb-5">{message}</p>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+            className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -102,7 +102,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className={`flex-1 px-4 py-2.5 font-jaldi font-bold text-sm rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${
+            className={`flex-1 px-4 py-2.5 font-body font-bold text-sm rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${
               CONFIRM_CLASSES[tone]
             }`}
           >

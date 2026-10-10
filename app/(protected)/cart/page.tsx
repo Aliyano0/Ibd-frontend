@@ -153,15 +153,15 @@ function CartContent() {
       {/* ── Page header ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 font-jaldi text-xs mb-3">
+          <nav className="flex items-center gap-2 text-white/60 font-body text-xs mb-3">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             <span className="text-white">Cart</span>
           </nav>
-          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase">
+          <h1 className="font-heading text-white text-3xl md:text-4xl">
             Your Cart
           </h1>
-          <p className="font-jaldi text-white/70 mt-1 text-sm">
+          <p className="font-body text-white/70 mt-1 text-sm">
             {items.reduce((s, i) => s + i.quantity, 0)} item{items.reduce((s, i) => s + i.quantity, 0) !== 1 ? "s" : ""}
           </p>
         </div>
@@ -177,7 +177,7 @@ function CartContent() {
             {/* Column headers */}
             <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-4 pb-2 border-b border-gray-200">
               {["Product", "Price", "Quantity", "Total", ""].map((h) => (
-                <span key={h} className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">{h}</span>
+                <span key={h} className="font-body font-bold text-xs uppercase tracking-widest text-gray-400">{h}</span>
               ))}
             </div>
 
@@ -192,7 +192,7 @@ function CartContent() {
             <div className="pt-4">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors group"
+                className="inline-flex items-center gap-2 font-body text-sm text-ibd-navy hover:text-ibd-dark transition-colors group"
               >
                 <ArrowLeftIcon className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
                 Continue Shopping
@@ -205,7 +205,7 @@ function CartContent() {
 
             {/* Promo code */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+              <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                 Promo Code
               </h3>
               {promoValidation?.valid ? (
@@ -216,7 +216,7 @@ function CartContent() {
                 >
                   <div className="flex items-center gap-2">
                     <CheckCircleIcon className="w-4 h-4 text-green-500 shrink-0" />
-                    <span className="font-jaldi font-bold text-sm text-green-700">
+                    <span className="font-body font-bold text-sm text-green-700">
                       {promoValidation.code} — {promoValidation.discountType === 'PERCENTAGE'
                         ? `${promoValidation.discountValue}% off`
                         : `Rs. ${promoValidation.discountAmount?.toLocaleString()} off`}
@@ -237,12 +237,12 @@ function CartContent() {
                     onChange={(e) => { setPromoInput(e.target.value); setPromoError(""); }}
                     onKeyDown={(e) => e.key === "Enter" && applyPromo()}
                     placeholder="Enter code"
-                    className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
+                    className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
                   />
                   <button
                     onClick={applyPromo}
                     disabled={promoLoading || !promoInput.trim()}
-                    className="px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {promoLoading ? <SpinnerIcon className="w-4 h-4 animate-spin" /> : "Apply"}
                   </button>
@@ -252,7 +252,7 @@ function CartContent() {
                 <motion.p
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="font-jaldi text-xs text-red-500 mt-2"
+                  className="font-body text-xs text-red-500 mt-2"
                 >
                   {promoError}
                 </motion.p>
@@ -272,15 +272,15 @@ function CartContent() {
 
             {/* Shipping */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+              <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                 Shipping
               </h3>
               {shippingMethodsLoading ? (
-                <div className="text-center py-8 text-gray-400 font-jaldi text-sm">
+                <div className="text-center py-8 text-gray-400 font-body text-sm">
                   Loading shipping options...
                 </div>
               ) : shippingMethods.length === 0 ? (
-                <div className="text-center py-8 text-red-500 font-jaldi text-sm">
+                <div className="text-center py-8 text-red-500 font-body text-sm">
                   No shipping methods available
                 </div>
               ) : (
@@ -322,8 +322,8 @@ function CartContent() {
                         </div>
                         <div className="flex-1 min-w-0" onClick={() => setShippingId(opt.id)}>
                           <div className="flex items-center justify-between">
-                            <span className="font-jaldi font-bold text-sm text-ibd-dark">{opt.name}</span>
-                            <span className={`font-jaldi font-bold text-sm ${isFree ? "text-green-600" : "text-ibd-navy"}`}>
+                            <span className="font-body font-bold text-sm text-ibd-dark">{opt.name}</span>
+                            <span className={`font-body font-bold text-sm ${isFree ? "text-green-600" : "text-ibd-navy"}`}>
                               {isFree ? (
                                 <span className="flex items-center gap-1">
                                   <CheckCircleIcon className="w-3.5 h-3.5" />
@@ -334,12 +334,12 @@ function CartContent() {
                               )}
                             </span>
                           </div>
-                          <span className="font-jaldi text-xs text-gray-400">{opt.duration}</span>
+                          <span className="font-body text-xs text-gray-400">{opt.duration}</span>
 
                           {/* Conditional pricing info */}
                           {hasConditionalPricing && !isFree && (
                             <div className="mt-1.5 px-2.5 py-1.5 bg-blue-50 border border-blue-100 rounded-lg">
-                              <p className="font-jaldi text-xs text-blue-700 leading-relaxed">
+                              <p className="font-body text-xs text-blue-700 leading-relaxed">
                                 Rs. {methodCost.toLocaleString()} below Rs. {freeShippingThreshold!.toLocaleString()}, then <span className="font-bold">FREE</span>
                               </p>
                             </div>
@@ -347,7 +347,7 @@ function CartContent() {
 
                           {hasConditionalPricing && isFree && (
                             <div className="mt-1.5 px-2.5 py-1.5 bg-green-50 border border-green-100 rounded-lg">
-                              <p className="font-jaldi text-xs text-green-700 leading-relaxed">
+                              <p className="font-body text-xs text-green-700 leading-relaxed">
                                 Free shipping unlocked! 🎉
                               </p>
                             </div>
@@ -362,7 +362,7 @@ function CartContent() {
 
             {/* Order summary */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
+              <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
                 Order Summary
               </h3>
               <div className="space-y-3">
@@ -391,12 +391,12 @@ function CartContent() {
               <Link href="/checkout" className="w-full mt-5">
                 <motion.button
                   whileTap={{ scale: 0.98 }}
-                  className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
                   >
                   <LockIcon className="w-4 h-4" />
                   Proceed to Checkout
                 </motion.button>
-                <p className="text-center text-xs text-gray-500 mt-2 font-jaldi">
+                <p className="text-center text-xs text-gray-500 mt-2 font-body">
                   ✓ No account required
                 </p>
               </Link>
@@ -411,7 +411,7 @@ function CartContent() {
                 ].map(({ icon, label }) => (
                   <div key={label} className="flex flex-col items-center gap-1 text-gray-400 min-w-17.5">
                     {icon}
-                    <span className="font-jaldi text-xs uppercase tracking-wide text-center">{label}</span>
+                    <span className="font-body text-xs uppercase tracking-wide text-center">{label}</span>
                   </div>
                 ))}
               </div>
@@ -483,14 +483,14 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           </Link>
         </div>
         <div className="flex-1 min-w-0">
-          <span className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
+          <span className="font-body text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
           <Link href={`/product/${item.slug}`} target="_blank">
-            <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
+            <h3 className="font-body font-bold text-sm text-ibd-dark leading-snug mt-0.5">{item.name}</h3>
           </Link>
           {item.variantLabel && (
-            <p className="font-jaldi text-xs text-gray-500 mt-0.5">{item.variantLabel}</p>
+            <p className="font-body text-xs text-gray-500 mt-0.5">{item.variantLabel}</p>
           )}
-          <p className="font-jaldi font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
+          <p className="font-body font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
               quantity={item.quantity}
@@ -518,18 +518,18 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
             </Link>
           </div>
           <div className="min-w-0">
-            <span className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
+            <span className="font-body text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
             <Link href={`/product/${item.slug}`} target="_blank">
-              <h3 className="font-jaldi font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
+              <h3 className="font-body font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
             </Link>
             {item.variantLabel && (
-              <p className="font-jaldi text-xs text-gray-500 mt-0.5 truncate">{item.variantLabel}</p>
+              <p className="font-body text-xs text-gray-500 mt-0.5 truncate">{item.variantLabel}</p>
             )}
           </div>
         </div>
 
         {/* Price */}
-        <span className="font-jaldi text-sm text-gray-600">{item.price}</span>
+        <span className="font-body text-sm text-gray-600">{item.price}</span>
 
         {/* Quantity */}
         <QuantityStepper
@@ -539,7 +539,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
         />
 
         {/* Total */}
-        <span className="font-jaldi font-bold text-sm text-ibd-navy">
+        <span className="font-body font-bold text-sm text-ibd-navy">
           Rs. {(item.priceValue * item.quantity).toLocaleString()}
         </span>
 
@@ -580,7 +580,7 @@ function QuantityStepper({
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.15 }}
-        className="w-8 text-center font-jaldi font-bold text-sm text-ibd-dark select-none"
+        className="w-8 text-center font-body font-bold text-sm text-ibd-dark select-none"
       >
         {quantity}
       </motion.span>
@@ -609,10 +609,10 @@ function SummaryRow({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : "text-gray-500"}`}>
+      <span className={`font-body text-sm ${bold ? "font-bold text-ibd-dark text-base" : "text-gray-500"}`}>
         {label}
       </span>
-      <span className={`font-jaldi text-sm ${bold ? "font-bold text-ibd-dark text-base" : ""} ${highlight ? "text-green-600 font-bold" : ""}`}>
+      <span className={`font-body text-sm ${bold ? "font-bold text-ibd-dark text-base" : ""} ${highlight ? "text-green-600 font-bold" : ""}`}>
         {value}
       </span>
     </div>
@@ -636,10 +636,10 @@ function EmptyCart() {
       >
         <CartEmptyIcon className="w-12 h-12 text-ibd-navy/40" />
       </motion.div>
-      <h2 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-widest mb-3">
+      <h2 className="font-heading text-2xl text-ibd-dark mb-3">
         Your cart is empty
       </h2>
-      <p className="font-jaldi text-gray-500 text-sm max-w-xs mb-8">
+      <p className="font-body text-gray-500 text-sm max-w-xs mb-8">
         Looks like you haven&apos;t added anything yet. Explore our stationery collection and find something you love.
       </p>
       <Link href="/products" className="btn-primary">

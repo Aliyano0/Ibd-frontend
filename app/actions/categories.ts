@@ -11,6 +11,7 @@ interface Category {
   description?: string;
   parentId?: string | null;
   displayOrder: number;
+  imageUrl?: string | null;
   isActive: boolean;
   children?: Category[];
   _count?: {
@@ -52,6 +53,8 @@ export async function updateCategory(
     parentId?: string | null;
     displayOrder?: number;
     isActive?: boolean;
+    /** Cloudinary URL for the homepage tile; `null` removes the photo. */
+    imageUrl?: string | null;
   }
 ): Promise<ApiResponse<Category>> {
   try {
@@ -106,6 +109,7 @@ export async function createCategory(categoryData: {
   parentId?: string | null;
   displayOrder?: number;
   isActive?: boolean;
+  imageUrl?: string | null;
 }): Promise<ApiResponse<Category>> {
   try {
     const response = await apiClient<Category>("/categories", {

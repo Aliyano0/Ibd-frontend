@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProducts, getCategories } from '@/app/actions/products';
+import { features } from '@/lib/features';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://iqbalbookdepot.com';
@@ -24,6 +25,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.7,
     },
+    { url: `${baseUrl}/shipping-and-returns`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
+    { url: `${baseUrl}/faq`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
+    // The quote form only exists once the owner enables it (spec 043); a 404 must not be listed.
+    ...(features.quoteForm
+      ? [{ url: `${baseUrl}/bulk-order`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.6 }]
+      : []),
     {
       url: `${baseUrl}/terms-and-conditions`,
       lastModified: new Date(),

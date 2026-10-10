@@ -111,11 +111,11 @@ export function ReceiptViewerModal({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-jacquesShadow text-base sm:text-lg text-ibd-dark uppercase tracking-wide truncate">
+            <h2 className="font-heading text-base sm:text-lg text-ibd-dark truncate">
               Receipt Review — #{order.orderNumber}
             </h2>
             {pointerFine && (
-              <p className="font-jaldi text-[11px] text-gray-400 hidden sm:block">
+              <p className="font-body text-[11px] text-gray-400 hidden sm:block">
                 Shortcuts: A = approve · R = reject · Esc = close
               </p>
             )}
@@ -144,7 +144,7 @@ export function ReceiptViewerModal({
           {/* Receipt preview */}
           <div className="lg:flex-1 bg-gray-50 flex items-center justify-center p-4 min-h-60 lg:min-h-0 lg:overflow-auto">
             {!order.receiptUrl ? (
-              <p className="font-jaldi text-sm text-gray-500">No receipt available.</p>
+              <p className="font-body text-sm text-gray-500">No receipt available.</p>
             ) : isPdf ? (
               <div className="text-center">
                 <svg
@@ -160,12 +160,12 @@ export function ReceiptViewerModal({
                     d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
                   />
                 </svg>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark mb-3">PDF receipt</p>
+                <p className="font-body font-bold text-sm text-ibd-dark mb-3">PDF receipt</p>
                 <a
                   href={order.receiptUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block px-5 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                  className="inline-block px-5 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
                 >
                   Open / Download PDF
                 </a>
@@ -184,40 +184,40 @@ export function ReceiptViewerModal({
           <div className="lg:w-80 shrink-0 lg:border-l border-t lg:border-t-0 border-gray-100 p-4 sm:p-5 lg:overflow-y-auto">
             <div className="space-y-4">
               <div>
-                <p className="font-jaldi text-[11px] uppercase tracking-wide text-gray-400 mb-1">
+                <p className="font-body text-[11px] uppercase tracking-wide text-gray-400 mb-1">
                   Order
                 </p>
-                <p className="font-jacquesShadow text-base text-ibd-dark">#{order.orderNumber}</p>
+                <p className="font-heading text-base text-ibd-dark">#{order.orderNumber}</p>
               </div>
 
               <div>
-                <p className="font-jaldi text-[11px] uppercase tracking-wide text-gray-400 mb-1">
+                <p className="font-body text-[11px] uppercase tracking-wide text-gray-400 mb-1">
                   Customer
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                  <span className="font-body font-bold text-sm text-ibd-dark">
                     {order.customer.fullName}
                   </span>
                   {order.customer.isGuest && (
-                    <span className="font-jaldi text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    <span className="font-body text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                       GUEST
                     </span>
                   )}
                 </div>
-                <p className="font-jaldi text-xs text-gray-500 break-all">
+                <p className="font-body text-xs text-gray-500 break-all">
                   {order.customer.email ?? '—'}
                 </p>
               </div>
 
               <div>
-                <p className="font-jaldi text-[11px] uppercase tracking-wide text-gray-400 mb-1">
+                <p className="font-body text-[11px] uppercase tracking-wide text-gray-400 mb-1">
                   Items
                 </p>
                 <ul className="space-y-1">
                   {order.items.map((item, index) => (
                     <li
                       key={`${item.productName}-${index}`}
-                      className="font-jaldi text-xs text-ibd-dark flex justify-between gap-3"
+                      className="font-body text-xs text-ibd-dark flex justify-between gap-3"
                     >
                       <span className="min-w-0 truncate">
                         {item.productName}
@@ -233,19 +233,19 @@ export function ReceiptViewerModal({
 
               <div className="bg-ibd-light/40 rounded-xl p-3 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-jaldi text-xs text-gray-500">Expected amount</span>
-                  <span className="font-jaldi font-bold text-base text-ibd-navy">
+                  <span className="font-body text-xs text-gray-500">Expected amount</span>
+                  <span className="font-body font-bold text-base text-ibd-navy">
                     Rs. {order.total.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-jaldi text-xs text-gray-500">Account used</span>
-                  <span className="font-jaldi font-bold text-xs text-ibd-dark">{accountLabel}</span>
+                  <span className="font-body text-xs text-gray-500">Account used</span>
+                  <span className="font-body font-bold text-xs text-ibd-dark">{accountLabel}</span>
                 </div>
                 {order.receiptUploadedAt && (
                   <div className="flex items-center justify-between">
-                    <span className="font-jaldi text-xs text-gray-500">Uploaded</span>
-                    <span className="font-jaldi text-xs text-ibd-dark">
+                    <span className="font-body text-xs text-gray-500">Uploaded</span>
+                    <span className="font-body text-xs text-ibd-dark">
                       {new Date(order.receiptUploadedAt).toLocaleString('en-US', {
                         dateStyle: 'medium',
                         timeStyle: 'short',
@@ -254,8 +254,8 @@ export function ReceiptViewerModal({
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="font-jaldi text-xs text-gray-500">Placed</span>
-                  <span className="font-jaldi text-xs text-ibd-dark">
+                  <span className="font-body text-xs text-gray-500">Placed</span>
+                  <span className="font-body text-xs text-ibd-dark">
                     {new Date(order.createdAt).toLocaleString('en-US', {
                       dateStyle: 'medium',
                       timeStyle: 'short',
@@ -271,7 +271,7 @@ export function ReceiptViewerModal({
                 type="button"
                 onClick={() => setConfirmApprove(true)}
                 disabled={busy}
-                className="flex-1 px-4 py-2.5 bg-green-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 bg-green-600 text-white font-body font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50"
               >
                 Approve
               </button>
@@ -279,7 +279,7 @@ export function ReceiptViewerModal({
                 type="button"
                 onClick={() => setRejectOpen(true)}
                 disabled={busy}
-                className="flex-1 px-4 py-2.5 bg-red-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-red-700 transition-all disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 bg-red-600 text-white font-body font-bold text-sm rounded-xl hover:bg-red-700 transition-all disabled:opacity-50"
               >
                 Reject
               </button>
@@ -293,7 +293,7 @@ export function ReceiptViewerModal({
             type="button"
             onClick={() => setConfirmApprove(true)}
             disabled={busy}
-            className="flex-1 px-4 py-3 bg-green-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50"
+            className="flex-1 px-4 py-3 bg-green-600 text-white font-body font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50"
           >
             Approve
           </button>
@@ -301,7 +301,7 @@ export function ReceiptViewerModal({
             type="button"
             onClick={() => setRejectOpen(true)}
             disabled={busy}
-            className="flex-1 px-4 py-3 bg-red-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-red-700 transition-all disabled:opacity-50"
+            className="flex-1 px-4 py-3 bg-red-600 text-white font-body font-bold text-sm rounded-xl hover:bg-red-700 transition-all disabled:opacity-50"
           >
             Reject
           </button>
@@ -316,10 +316,10 @@ export function ReceiptViewerModal({
               className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="font-jacquesShadow text-base text-ibd-dark uppercase tracking-wide mb-2">
+              <h3 className="font-heading text-base text-ibd-dark mb-2">
                 Confirm Approval
               </h3>
-              <p className="font-jaldi text-sm text-gray-600 mb-5">
+              <p className="font-body text-sm text-gray-600 mb-5">
                 Confirm approval for Rs. {order.total.toLocaleString()}? The order will be
                 confirmed and the customer notified by email.
               </p>
@@ -328,7 +328,7 @@ export function ReceiptViewerModal({
                   type="button"
                   onClick={() => setConfirmApprove(false)}
                   disabled={busy}
-                  className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -336,7 +336,7 @@ export function ReceiptViewerModal({
                   type="button"
                   onClick={onApprove}
                   disabled={busy}
-                  className="flex-1 px-4 py-2.5 bg-green-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2.5 bg-green-600 text-white font-body font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {busy && (
                     <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -358,10 +358,10 @@ export function ReceiptViewerModal({
               className="bg-white rounded-2xl shadow-xl w-full max-w-md p-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="font-jacquesShadow text-base text-ibd-dark uppercase tracking-wide mb-2">
+              <h3 className="font-heading text-base text-ibd-dark mb-2">
                 Reject Payment
               </h3>
-              <p className="font-jaldi text-xs text-gray-500 mb-4">
+              <p className="font-body text-xs text-gray-500 mb-4">
                 The customer will be emailed this reason along with their receipt and a link to
                 upload a new one.
               </p>
@@ -373,7 +373,7 @@ export function ReceiptViewerModal({
                     type="button"
                     onClick={() => setReason(quick)}
                     disabled={busy}
-                    className={`px-3 py-1.5 rounded-full font-jaldi text-xs font-bold border transition-all disabled:opacity-50 ${
+                    className={`px-3 py-1.5 rounded-full font-body text-xs font-bold border transition-all disabled:opacity-50 ${
                       reason === quick
                         ? 'bg-ibd-navy text-white border-ibd-navy'
                         : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
@@ -391,7 +391,7 @@ export function ReceiptViewerModal({
                 maxLength={300}
                 placeholder="Reason (or write a custom one)…"
                 disabled={busy}
-                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 font-jaldi text-sm text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all resize-none disabled:opacity-50"
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 font-body text-sm text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all resize-none disabled:opacity-50"
               />
 
               <div className="flex gap-3 mt-4">
@@ -399,7 +399,7 @@ export function ReceiptViewerModal({
                   type="button"
                   onClick={() => setRejectOpen(false)}
                   disabled={busy}
-                  className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -407,7 +407,7 @@ export function ReceiptViewerModal({
                   type="button"
                   onClick={() => onReject(reason.trim())}
                   disabled={busy || reason.trim().length === 0}
-                  className={`flex-1 px-4 py-2.5 font-jaldi font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
+                  className={`flex-1 px-4 py-2.5 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                     reason.trim().length > 0 && !busy
                       ? 'bg-red-600 text-white hover:bg-red-700'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'

@@ -1,0 +1,309 @@
+{
+  "slides-desktop": {
+    "slide1": {
+      "heroHeight": 480,
+      "vw": 1440,
+      "h1": "Handmade Notebooks & Every Tool You Need to Bring Ideas to L",
+      "h2": null,
+      "cardRight": 568,
+      "cardWidth": 429,
+      "cardBottom": 416,
+      "buttonsRight": [
+        {
+          "t": "Shop Now",
+          "right": 303,
+          "left": 186
+        },
+        {
+          "t": "Browse Categories",
+          "right": 491,
+          "left": 314
+        }
+      ],
+      "cta": {
+        "text": "Shop Now",
+        "href": "#featured"
+      },
+      "imgAlt": [
+        "Premium stationery and office supplies - Iqbal Book Depot"
+      ]
+    },
+    "slide2": {
+      "heroHeight": 480,
+      "vw": 1440,
+      "h1": null,
+      "h2": null,
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Shop Now",
+        "href": "/products"
+      },
+      "imgAlt": [
+        ""
+      ]
+    },
+    "slide3": {
+      "heroHeight": 480,
+      "vw": 1440,
+      "h1": null,
+      "h2": "New Collection",
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Explore Now",
+        "href": "/products?category=new-arrivals"
+      },
+      "imgAlt": [
+        "New Collection"
+      ]
+    },
+    "slide4": {
+      "heroHeight": 480,
+      "vw": 1440,
+      "h1": null,
+      "h2": "Bulk Orders",
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Contact Us",
+        "href": "/about"
+      },
+      "imgAlt": [
+        "Bulk Orders"
+      ]
+    }
+  },
+  "slides-mobile": {
+    "slide1": {
+      "heroHeight": 480,
+      "vw": 375,
+      "h1": "Handmade Notebooks & Every Tool You Need to Bring Ideas to L",
+      "h2": null,
+      "cardRight": 447,
+      "cardWidth": 426,
+      "cardBottom": 372,
+      "buttonsRight": [
+        {
+          "t": "Shop Now",
+          "right": 182,
+          "left": 65
+        },
+        {
+          "t": "Browse Categories",
+          "right": 370,
+          "left": 193
+        }
+      ],
+      "cta": {
+        "text": "Shop Now",
+        "href": "#featured"
+      },
+      "imgAlt": [
+        "Premium stationery and office supplies - Iqbal Book Depot"
+      ]
+    },
+    "slide2": {
+      "heroHeight": 480,
+      "vw": 375,
+      "h1": null,
+      "h2": null,
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Shop Now",
+        "href": "/products"
+      },
+      "imgAlt": [
+        ""
+      ]
+    },
+    "slide3": {
+      "heroHeight": 480,
+      "vw": 375,
+      "h1": null,
+      "h2": "New Collection",
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Explore Now",
+        "href": "/products?category=new-arrivals"
+      },
+      "imgAlt": [
+        "New Collection"
+      ]
+    },
+    "slide4": {
+      "heroHeight": 480,
+      "vw": 375,
+      "h1": null,
+      "h2": "Bulk Orders",
+      "cardRight": null,
+      "cardWidth": null,
+      "cardBottom": null,
+      "buttonsRight": [],
+      "cta": {
+        "text": "Contact Us",
+        "href": "/about"
+      },
+      "imgAlt": [
+        "Bulk Orders"
+      ]
+    }
+  },
+  "heroCardByWidth": {
+    "320": {
+      "vw": 320,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 127,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "360": {
+      "vw": 360,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 87,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "375": {
+      "vw": 375,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 72,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "390": {
+      "vw": 390,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 57,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "414": {
+      "vw": 414,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 33,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "480": {
+      "vw": 480,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 0,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    },
+    "640": {
+      "vw": 640,
+      "cardLeft": 21,
+      "cardRight": 447,
+      "clippedPx": 0,
+      "cardTopInHero": 108,
+      "cardBottomInHero": 372,
+      "heroH": 480,
+      "btnRights": [
+        182,
+        370
+      ]
+    }
+  },
+  "autoplay-reducedMotion": {
+    "slidesSeenAt5sIntervals": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "pauseButtonPresent": false
+  },
+  "autoplay-touchNoHover": {
+    "slidesSeenAt5sIntervals": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "pauseButtonPresent": false
+  },
+  "keyboardTabStops": [
+    "a \"\" outline:1px",
+    "a \"Home\" outline:1px",
+    "a \"Products\" outline:1px",
+    "a \"About us\" outline:1px",
+    "a \"Orders\" outline:1px",
+    "button \"Search products\" outline:1px",
+    "a \"Shopping Cart\" outline:1px",
+    "a \"Login/Signup\" outline:1px",
+    "a \"Test Notebooks\" outline:1px",
+    "a \"Writing Instruments\" outline:1px",
+    "a \"Office Supplies\" outline:1px",
+    "a \"Notebooks & Registers\" outline:1px",
+    "a \"School Supplies\" outline:1px",
+    "a \"Art Supplies\" outline:1px"
+  ],
+  "skipLink": false,
+  "linkTargets": {
+    "/products?category=new-arrivals": {
+      "h1": "All Products",
+      "cards": 9,
+      "emptyText": false
+    },
+    "/products?category=Pens": {
+      "h1": "Pens",
+      "cards": 1,
+      "emptyText": false
+    },
+    "/products": {
+      "h1": "All Products",
+      "cards": 9,
+      "emptyText": false
+    }
+  }
+}

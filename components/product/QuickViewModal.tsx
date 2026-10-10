@@ -542,7 +542,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                     <Link
                       href={`/product/${product.slug}`}
                       onClick={onClose}
-                      className="block text-center text-sm font-jaldi font-bold text-ibd-navy hover:underline"
+                      className="block text-center text-sm font-body font-bold text-ibd-navy hover:underline"
                     >
                       View Full Details →
                     </Link>

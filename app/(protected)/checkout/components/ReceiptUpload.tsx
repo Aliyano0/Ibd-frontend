@@ -207,7 +207,7 @@ export function ReceiptUpload({
         onChange={(e) => setHoneypot(e.target.value)}
       />
 
-      <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+      <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
         Payment Receipt
       </h3>
 
@@ -249,13 +249,13 @@ export function ReceiptUpload({
             />
           </svg>
           {isUploading ? (
-            <p className="font-jaldi text-sm font-bold text-ibd-navy">Uploading receipt…</p>
+            <p className="font-body text-sm font-bold text-ibd-navy">Uploading receipt…</p>
           ) : (
             <>
-              <p className="font-jaldi text-sm font-bold text-ibd-dark">
+              <p className="font-body text-sm font-bold text-ibd-dark">
                 Drop your receipt here, or <span className="text-ibd-navy underline">browse</span>
               </p>
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 JPEG, PNG, WebP, or PDF · max 5MB
               </p>
             </>
@@ -277,17 +277,17 @@ export function ReceiptUpload({
       {isUploading && fileMeta && (
         <div className="flex items-center gap-3 p-3 bg-blue-50 border border-blue-100 rounded-xl mb-2">
           <div className="w-4 h-4 border-2 border-ibd-navy border-t-transparent rounded-full animate-spin shrink-0" />
-          <p className="font-jaldi text-xs text-blue-800">Uploading {fileMeta.name}…</p>
+          <p className="font-body text-xs text-blue-800">Uploading {fileMeta.name}…</p>
         </div>
       )}
 
       {/* Error states: wrong type / too large / network failure / rate limited */}
       {displayError && (
         <div className="p-3 bg-red-50 border border-red-100 rounded-xl mt-2" role="alert">
-          <p className="font-jaldi text-xs font-bold text-red-700 mb-0.5">
+          <p className="font-body text-xs font-bold text-red-700 mb-0.5">
             {displayError.title}
           </p>
-          <p className="font-jaldi text-xs text-red-600">{displayError.message}</p>
+          <p className="font-body text-xs text-red-600">{displayError.message}</p>
         </div>
       )}
 
@@ -318,8 +318,8 @@ export function ReceiptUpload({
           </div>
 
           <div className="flex-1 min-w-0">
-            <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">{fileMeta.name}</p>
-            <p className="font-jaldi text-xs text-gray-500">
+            <p className="font-body font-bold text-sm text-ibd-dark truncate">{fileMeta.name}</p>
+            <p className="font-body text-xs text-gray-500">
               {formatFileSize(fileMeta.size)}
               {hasToken && <span className="text-green-600 font-bold"> · Receipt Uploaded ✓</span>}
             </p>
@@ -329,14 +329,14 @@ export function ReceiptUpload({
             type="button"
             onClick={handleRemove}
             disabled={isUploading}
-            className="font-jaldi text-xs font-bold text-red-600 hover:text-red-700 disabled:opacity-50 shrink-0"
+            className="font-body text-xs font-bold text-red-600 hover:text-red-700 disabled:opacity-50 shrink-0"
           >
             Remove
           </button>
         </div>
       )}
 
-      <p className="font-jaldi text-xs text-gray-400 mt-2">
+      <p className="font-body text-xs text-gray-400 mt-2">
         Upload a screenshot or PDF of your transfer receipt. Your order can only be placed after the
         receipt is uploaded.
       </p>

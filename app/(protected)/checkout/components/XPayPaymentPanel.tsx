@@ -171,7 +171,7 @@ export function XPayPaymentPanel({
         {/* Header: the amount and order are shown *outside* the element, as the docs
             require — the element only collects details, it does not frame the payment. */}
         <div className="flex items-start justify-between gap-4 mb-5">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
             <svg
               className="w-4 h-4 text-ibd-navy"
               fill="none"
@@ -188,11 +188,11 @@ export function XPayPaymentPanel({
             Pay Online
           </h2>
           <div className="text-right shrink-0">
-            <p className="font-jaldi text-[11px] text-gray-500">Amount to pay</p>
-            <p className="font-jaldi font-bold text-base text-ibd-dark">
+            <p className="font-body text-[11px] text-gray-500">Amount to pay</p>
+            <p className="font-body font-bold text-base text-ibd-dark">
               PKR {total.toLocaleString('en-PK')}
             </p>
-            <p className="font-jaldi text-[11px] text-gray-400">Order {orderNumber}</p>
+            <p className="font-body text-[11px] text-gray-400">Order {orderNumber}</p>
           </div>
         </div>
 
@@ -206,7 +206,7 @@ export function XPayPaymentPanel({
                 disabled={isBusy}
                 aria-pressed={method === option}
                 onClick={() => setMethod(option)}
-                className={`px-4 py-2 font-jaldi font-bold text-xs rounded-lg border-2 transition-all ${
+                className={`px-4 py-2 font-body font-bold text-xs rounded-lg border-2 transition-all ${
                   method === option
                     ? 'border-ibd-navy bg-ibd-navy/5 text-ibd-navy'
                     : 'border-gray-100 text-gray-600 hover:border-gray-200'
@@ -225,7 +225,7 @@ export function XPayPaymentPanel({
           <p
             role="status"
             aria-live="polite"
-            className="mb-4 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 font-jaldi text-xs text-gray-600"
+            className="mb-4 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 font-body text-xs text-gray-600"
           >
             Your last attempt didn&apos;t go through. Check your details — or switch method —
             then press <span className="font-bold">Pay Now</span> to try again.
@@ -240,7 +240,7 @@ export function XPayPaymentPanel({
                 className="min-h-42 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center"
                 aria-live="polite"
               >
-                <p className="font-jaldi text-xs text-gray-400">Loading secure payment form…</p>
+                <p className="font-body text-xs text-gray-400">Loading secure payment form…</p>
               </div>
             ) : (
               <XPayElementMount
@@ -267,7 +267,7 @@ export function XPayPaymentPanel({
               onClick={payNow}
               disabled={isBusy || !elementReady}
               aria-describedby="xpay-pay-hint"
-              className={`w-full px-8 py-3 font-jaldi font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
+              className={`w-full px-8 py-3 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                 isBusy || !elementReady
                   ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   : 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
@@ -282,7 +282,7 @@ export function XPayPaymentPanel({
                 <>Pay Now · PKR {total.toLocaleString('en-PK')}</>
               )}
             </motion.button>
-            <p id="xpay-pay-hint" className="font-jaldi text-xs text-gray-400 mt-2 text-center">
+            <p id="xpay-pay-hint" className="font-body text-xs text-gray-400 mt-2 text-center">
               {elementReady
                 ? 'Your card details are collected by XPay and never reach our servers.'
                 : 'Enter your payment details'}
@@ -298,8 +298,8 @@ export function XPayPaymentPanel({
           <div className="flex items-start gap-3">
             <Spinner />
             <div>
-              <p className="font-jaldi font-bold text-sm text-ibd-dark">Confirming your payment…</p>
-              <p className="font-jaldi text-xs text-gray-500 mt-0.5">
+              <p className="font-body font-bold text-sm text-ibd-dark">Confirming your payment…</p>
+              <p className="font-body text-xs text-gray-500 mt-0.5">
                 This normally takes a few seconds. Please keep this page open.
               </p>
             </div>
@@ -315,12 +315,12 @@ export function XPayPaymentPanel({
           role="status"
           aria-live="polite"
         >
-          <p className="font-jaldi font-bold text-sm text-amber-900 mb-1">One more step needed</p>
-          <p className="font-jaldi text-xs text-amber-800">{actionRequiredCopy(state.method)}</p>
+          <p className="font-body font-bold text-sm text-amber-900 mb-1">One more step needed</p>
+          <p className="font-body text-xs text-amber-800">{actionRequiredCopy(state.method)}</p>
           <button
             type="button"
             onClick={cancelPrompt}
-            className="font-jaldi text-xs font-bold text-ibd-navy underline mt-3"
+            className="font-body text-xs font-bold text-ibd-navy underline mt-3"
           >
             I can&apos;t complete this right now
           </button>
@@ -344,8 +344,8 @@ export function XPayPaymentPanel({
 
       {state.kind === 'pending' && (
         <div className={sectionCls} role="status" aria-live="polite">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark">Still confirming your payment</p>
-          <p className="font-jaldi text-xs text-gray-500 mt-1.5">
+          <p className="font-body font-bold text-sm text-ibd-dark">Still confirming your payment</p>
+          <p className="font-body text-xs text-gray-500 mt-1.5">
             We haven&apos;t had confirmation from your bank yet. You&apos;ll get an email as soon as
             it comes through — please don&apos;t try to pay again, as that could charge you twice.
           </p>
@@ -353,7 +353,7 @@ export function XPayPaymentPanel({
             <button
               type="button"
               onClick={checkAgain}
-              className="px-5 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+              className="px-5 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
             >
               Check again
             </button>
@@ -362,7 +362,7 @@ export function XPayPaymentPanel({
                 isGuest ? `/track-order?orderNumber=${encodeURIComponent(orderNumber)}` : '/orders'
               }
               rel="noopener noreferrer"
-              className="font-jaldi text-xs font-bold text-ibd-navy underline"
+              className="font-body text-xs font-bold text-ibd-navy underline"
             >
               {isGuest ? 'Track this order' : 'View my orders'}
             </a>
@@ -372,11 +372,11 @@ export function XPayPaymentPanel({
 
       {state.kind === 'unavailable' && (
         <div className={`${sectionCls} border-amber-200 bg-amber-50`} role="alert">
-          <p className="font-jaldi font-bold text-sm text-amber-900 mb-1">
+          <p className="font-body font-bold text-sm text-amber-900 mb-1">
             Online payment is temporarily unavailable
           </p>
-          <p className="font-jaldi text-xs text-amber-800">{XPAY_MESSAGES.GATEWAY_UNAVAILABLE}</p>
-          <p className="font-jaldi text-xs text-amber-800/80 mt-1.5">
+          <p className="font-body text-xs text-amber-800">{XPAY_MESSAGES.GATEWAY_UNAVAILABLE}</p>
+          <p className="font-body text-xs text-amber-800/80 mt-1.5">
             Your order is saved as {orderNumber} and nothing has been charged.
           </p>
           <div className="flex flex-wrap items-center gap-3 mt-4">
@@ -384,7 +384,7 @@ export function XPayPaymentPanel({
               <button
                 type="button"
                 onClick={retrySdkLoad}
-                className="px-5 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                className="px-5 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
               >
                 Retry
               </button>
@@ -392,14 +392,14 @@ export function XPayPaymentPanel({
             <button
               type="button"
               onClick={() => onSwitchMethod('cod')}
-              className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-jaldi font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
+              className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
             >
               Use Cash on Delivery
             </button>
             <button
               type="button"
               onClick={() => onSwitchMethod('bank_transfer')}
-              className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-jaldi font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
+              className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
             >
               Use Bank Transfer
             </button>

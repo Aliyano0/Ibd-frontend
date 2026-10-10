@@ -64,24 +64,13 @@ export default function ProductSchema({ product }: ProductSchemaProps) {
         "@type": "MerchantReturnPolicy",
         "applicableCountry": "PK",
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-        "merchantReturnDays": 5,
-        "returnMethod": "https://schema.org/ReturnByMail",
-        "returnFees": "https://schema.org/FreeReturn",
-        "returnPolicySeasonalOverride": {
-          "@type": "MerchantReturnPolicySeasonalOverride",
-          "name": "Damaged Product Returns",
-          "description": "Returns accepted within 5 days for products damaged during shipping"
-        },
+        "merchantReturnDays": 3,
+        // returnMethod / returnFees omitted on purpose: the policy doesn't promise free or mail returns (Terms §7.6)
         "url": "https://iqbalbookdepot.com/terms-and-conditions#returns"
       }
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "12000",
-      "bestRating": "5",
-      "worstRating": "1"
     }
+    // No aggregateRating: products have no verified reviews yet. Add it from real review data only
+    // (spec 043 H-17) — never a hard-coded value.
   };
 
   // Add category if available

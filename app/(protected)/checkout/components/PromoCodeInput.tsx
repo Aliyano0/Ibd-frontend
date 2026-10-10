@@ -40,7 +40,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
 
   return (
     <div className={sectionCls}>
-      <h3 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
+      <h3 className="font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
         Promo Code
       </h3>
 
@@ -66,10 +66,10 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               />
             </svg>
             <div>
-              <p className="font-jaldi text-sm font-bold text-green-900">
+              <p className="font-body text-sm font-bold text-green-900">
                 {appliedPromo.code}
               </p>
-              <p className="font-jaldi text-xs text-green-700">
+              <p className="font-body text-xs text-green-700">
                 {appliedPromo.discountType === 'PERCENTAGE'
                   ? `${appliedPromo.discountValue}% off`
                   : `Rs. ${appliedPromo.discountValue} off`}
@@ -97,13 +97,13 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               onKeyDown={handleKeyDown}
               placeholder="Enter promo code"
               disabled={isValidating}
-              className="flex-1 px-3 py-2 border border-gray-200 rounded-lg font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex-1 px-3 py-2 border border-gray-200 rounded-lg font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             />
             <motion.button
               whileTap={{ scale: 0.97 }}
               onClick={handleApply}
               disabled={!input.trim() || isValidating}
-              className="px-4 py-2 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-lg hover:bg-ibd-navy/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+              className="px-4 py-2 bg-ibd-navy text-white font-body font-bold text-sm rounded-lg hover:bg-ibd-navy/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
             >
               {isValidating ? (
                 <>
@@ -136,7 +136,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="font-jaldi text-xs text-red-500 flex items-center gap-1"
+                className="font-body text-xs text-red-500 flex items-center gap-1"
               >
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                   <path

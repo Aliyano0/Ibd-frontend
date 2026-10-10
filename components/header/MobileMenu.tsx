@@ -90,7 +90,7 @@ export default function MobileMenu({
               <Link
                 key={link.label}
                 href={link.href}
-                className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
+                className={`block font-body text-base py-3 px-4 rounded-xl transition-all duration-200 ${
                   isNavActive(link.href)
                     ? "text-ibd-navy font-bold bg-ibd-cream"
                     : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
@@ -103,15 +103,15 @@ export default function MobileMenu({
 
             {/* Orders link - dynamic based on auth status */}
             <Link
-              href={isLoggedIn ? "/user" : "/track-order"}
-              className={`block font-jacques text-base py-3 px-4 rounded-xl transition-all duration-200 ${
-                isNavActive(isLoggedIn ? "/user" : "/track-order")
+              href={isLoggedIn ? "/user/orders" : "/track-order"}
+              className={`block font-body text-base py-3 px-4 rounded-xl transition-all duration-200 ${
+                isNavActive(isLoggedIn ? "/user/orders" : "/track-order")
                   ? "text-ibd-navy font-bold bg-ibd-cream"
                   : "text-ibd-dark hover:text-ibd-navy hover:bg-gray-50"
               }`}
               onClick={onClose}
             >
-              Orders
+              {isLoggedIn ? "My orders" : "Track order"}
             </Link>
           </nav>
         </div>
@@ -119,7 +119,7 @@ export default function MobileMenu({
         {/* Account Section - Bottom */}
         <div className="px-6 py-6 border-t border-gray-100 shrink-0">
           <div className="flex flex-col gap-3">
-            <p className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">My Account</p>
+            <p className="font-body text-xs text-gray-400 uppercase tracking-widest">My Account</p>
 
             {isLoading ? (
               <div className="w-full h-12 bg-gray-100 rounded-xl animate-pulse" />
@@ -132,10 +132,10 @@ export default function MobileMenu({
                 >
                   <ProfileIcon fill="#1a1a2e" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-jacques font-bold text-sm text-ibd-dark truncate">
+                    <p className="font-body font-bold text-sm text-ibd-dark truncate">
                       {profile?.name || session?.user?.name || session?.user?.email || 'My Profile'}
                     </p>
-                    <p className="font-jaldi text-xs text-gray-500">View profile</p>
+                    <p className="font-body text-xs text-gray-500">View profile</p>
                   </div>
                 </Link>
                 <button
@@ -143,7 +143,7 @@ export default function MobileMenu({
                     onClose();
                     signOut({ callbackUrl: '/' });
                   }}
-                  className="w-full font-jacques text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
+                  className="w-full font-body text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
                 >
                   Logout
                 </button>
@@ -152,7 +152,7 @@ export default function MobileMenu({
               <Link
                 href="/login"
                 onClick={onClose}
-                className="w-full text-center font-jacques text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
+                className="w-full text-center font-body text-sm bg-ibd-navy text-white py-3 rounded-xl hover:bg-ibd-dark transition-all"
               >
                 Login/Signup
               </Link>

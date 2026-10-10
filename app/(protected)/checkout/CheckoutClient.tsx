@@ -397,7 +397,7 @@ export default function CheckoutClient() {
       <div className="min-h-screen bg-ibd-cream flex items-center justify-center">
         <div className="text-center">
           <div className="w-10 h-10 border-[3px] border-ibd-navy border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="font-jaldi text-sm text-gray-500">
+          <p className="font-body text-sm text-gray-500">
             Order {bankTransferPlaced.orderNumber} placed — taking you to your order status…
           </p>
         </div>

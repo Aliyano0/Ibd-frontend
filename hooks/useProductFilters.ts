@@ -5,6 +5,18 @@ import type { Category } from '@/types/api';
 
 const PRICE_MAX = 10000;
 
+/**
+ * Homepage "View all" collections (spec 043): `/products?collection=featured` etc. Each maps to the
+ * backend's own list filters, so the tabs on the homepage lead to the full, filterable list.
+ */
+export type Collection = 'featured' | 'new-arrivals' | 'locally-made';
+
+const COLLECTIONS: Record<Collection, { label: string; params: Record<string, string | boolean> }> = {
+  'featured': { label: 'Featured Products', params: { isFeatured: true } },
+  'new-arrivals': { label: 'New Arrivals', params: { isNewArrival: true, sortBy: 'newest' } },
+  'locally-made': { label: 'Locally Made', params: { locallyManufactured: true } },
+};
+
 const DEFAULT_FILTERS: FilterState = {
   search: '',
   categories: [],
@@ -16,8 +28,13 @@ const DEFAULT_FILTERS: FilterState = {
 
 export function useProductFilters(categories: Category[]) {
   const searchParams = useSearchParams();
+  const collectionParam = searchParams.get('collection');
+  const collection: Collection | null =
+    collectionParam && collectionParam in COLLECTIONS ? (collectionParam as Collection) : null;
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
+  // Set when the URL names a category that doesn't exist, so the page can say so (spec 043 H-15)
+  const [unknownCategory, setUnknownCategory] = useState<string | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [debouncedPriceRange, setDebouncedPriceRange] = useState<[number, number]>([0, PRICE_MAX]);
 
@@ -37,6 +54,9 @@ export function useProductFilters(categories: Category[]) {
         (c) => c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle
       );
       if (foundCat) categoryId = [foundCat.id];
+      setUnknownCategory(foundCat ? null : catName.trim());
+    } else {
+      setUnknownCategory(null);
     }
 
     setFilters((prev) => ({
@@ -103,6 +123,9 @@ export function useProductFilters(categories: Category[]) {
 
     if (filters.inStockOnly) params.inStock = true;
 
+    // A collection applies first, so an explicit sort chosen below still wins over its default
+    if (collection) Object.assign(params, COLLECTIONS[collection].params);
+
     // Map sort option to API format
     const sortMapping: Record<SortOption, string> = {
       featured: 'popular',
@@ -117,7 +140,7 @@ export function useProductFilters(categories: Category[]) {
     }
 
     return params;
-  }, [filters, debouncedSearch, debouncedPriceRange, page]);
+  }, [filters, debouncedSearch, debouncedPriceRange, page, collection]);
 
   // Update single filter value
   const updateFilter = useCallback(
@@ -171,6 +194,8 @@ export function useProductFilters(categories: Category[]) {
     page,
     apiParams,
     activeFilterCount,
+    unknownCategory,
+    collectionLabel: collection ? COLLECTIONS[collection].label : null,
     isSearching: filters.search !== debouncedSearch,
     updateFilter,
     toggleCategory,

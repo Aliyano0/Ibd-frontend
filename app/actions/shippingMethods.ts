@@ -7,10 +7,11 @@ import type { ApiResponse, ShippingMethod } from '@/types/api';
 /**
  * Get active shipping methods (public)
  */
-export async function getShippingMethods(): Promise<ApiResponse<{ shippingMethods: ShippingMethod[] }>> {
+export async function getShippingMethods(revalidate?: number): Promise<ApiResponse<{ shippingMethods: ShippingMethod[] }>> {
   try {
     const response = await apiClient<{ shippingMethods: ShippingMethod[] }>('/shipping-methods', {
       requireAuth: false,
+      ...(revalidate ? { next: { revalidate } } : {}),
     });
 
     return response;

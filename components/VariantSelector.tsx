@@ -71,7 +71,7 @@ export default function VariantSelector({
     <div className={`space-y-4 ${className}`}>
       {attributeGroups.map((group) => (
         <div key={group.name}>
-          <label className="block font-jaldi font-bold text-sm text-ibd-dark mb-2">
+          <label className="block font-body font-bold text-sm text-ibd-dark mb-2">
             {group.name}
             {selectedAttributes[group.name] && (
               <span className="font-normal text-gray-500 ml-2">
@@ -95,7 +95,7 @@ export default function VariantSelector({
                     whileTap={isAvailable ? { scale: 0.95 } : {}}
                     onClick={() => isAvailable && handleAttributeSelect(group.name, value)}
                     disabled={!isAvailable}
-                    className={`px-4 py-2 rounded-xl font-jaldi text-sm font-bold transition-all border-2 ${
+                    className={`px-4 py-2 rounded-xl font-body text-sm font-bold transition-all border-2 ${
                       isSelected
                         ? "border-ibd-navy bg-ibd-navy text-white"
                         : isAvailable
@@ -113,7 +113,7 @@ export default function VariantSelector({
             <select
               value={selectedAttributes[group.name] || ""}
               onChange={(e) => handleAttributeSelect(group.name, e.target.value)}
-              className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+              className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
             >
               <option value="">Select {group.name}</option>
               {group.values.map((value) => {
@@ -162,7 +162,7 @@ export default function VariantSelector({
             )}
           </svg>
           <p
-            className={`font-jaldi text-sm font-bold ${
+            className={`font-body text-sm font-bold ${
               selectedVariant.stockQuantity > 0 ? "text-green-700" : "text-red-700"
             }`}
           >
@@ -177,7 +177,7 @@ export default function VariantSelector({
 
       {/* Selected Variant Info */}
       {selectedVariant && (
-        <div className="text-xs font-jaldi text-gray-500">
+        <div className="text-xs font-body text-gray-500">
           SKU: {selectedVariant.sku}
         </div>
       )}

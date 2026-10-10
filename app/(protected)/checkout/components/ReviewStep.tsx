@@ -77,8 +77,8 @@ export function ReviewStep({
               />
             </svg>
             <div className="flex-1">
-              <p className="font-jaldi font-bold text-sm text-red-900 mb-1">Order Failed</p>
-              <p className="font-jaldi text-sm text-red-700">{error}</p>
+              <p className="font-body font-bold text-sm text-red-900 mb-1">Order Failed</p>
+              <p className="font-body text-sm text-red-700">{error}</p>
             </div>
           </div>
         </motion.div>
@@ -87,18 +87,18 @@ export function ReviewStep({
       {/* Shipping Address */}
       <div className={sectionCls}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
             <StepIcon d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             Shipping Address
           </h2>
           <button
             onClick={onEditShipping}
-            className="font-jaldi text-xs text-ibd-navy hover:underline"
+            className="font-body text-xs text-ibd-navy hover:underline"
           >
             Edit
           </button>
         </div>
-        <div className="space-y-1 font-jaldi text-sm text-gray-700">
+        <div className="space-y-1 font-body text-sm text-gray-700">
           <p className="font-bold text-ibd-dark">{shipping.fullName}</p>
           <p>{shipping.address}</p>
           <p>
@@ -114,18 +114,18 @@ export function ReviewStep({
       {useSeparateBilling && billing && (
         <div className={sectionCls}>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+            <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
               <StepIcon d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
               Billing Address
             </h2>
             <button
               onClick={onEditShipping}
-              className="font-jaldi text-xs text-ibd-navy hover:underline"
+              className="font-body text-xs text-ibd-navy hover:underline"
             >
               Edit
             </button>
           </div>
-          <div className="space-y-1 font-jaldi text-sm text-gray-700">
+          <div className="space-y-1 font-body text-sm text-gray-700">
             <p className="font-bold text-ibd-dark">{billing.fullName}</p>
             <p>{billing.address}</p>
             <p>
@@ -139,28 +139,28 @@ export function ReviewStep({
 
       {/* Shipping Method */}
       <div className={sectionCls}>
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
+        <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4 flex items-center gap-2">
           <StepIcon d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
           Shipping Method
         </h2>
-        <p className="font-jaldi text-sm text-gray-700">{shippingMethodName}</p>
+        <p className="font-body text-sm text-gray-700">{shippingMethodName}</p>
       </div>
 
       {/* Payment Method */}
       <div className={sectionCls}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark flex items-center gap-2">
             <StepIcon d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
             Payment Method
           </h2>
           <button
             onClick={onEditPayment}
-            className="font-jaldi text-xs text-ibd-navy hover:underline"
+            className="font-body text-xs text-ibd-navy hover:underline"
           >
             Edit
           </button>
         </div>
-        <p className="font-jaldi text-sm text-gray-700">
+        <p className="font-body text-sm text-gray-700">
           {payment.method === 'cod'
             ? 'Cash on Delivery'
             : payment.method === 'bank_transfer'
@@ -168,7 +168,7 @@ export function ReviewStep({
               : 'Pay Online (Card / Wallet)'}
         </p>
         {payment.method === 'xpay' && (
-          <p className="font-jaldi text-xs text-gray-500 mt-1.5">
+          <p className="font-body text-xs text-gray-500 mt-1.5">
             You&apos;ll enter your card or wallet details on the next step — you won&apos;t leave
             this page.
           </p>
@@ -186,7 +186,7 @@ export function ReviewStep({
                 d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <p className="font-jaldi text-sm font-bold">Account will be created with this order</p>
+            <p className="font-body text-sm font-bold">Account will be created with this order</p>
           </div>
         </div>
       )}
@@ -197,7 +197,7 @@ export function ReviewStep({
           whileTap={{ scale: 0.97 }}
           onClick={onBack}
           disabled={isSubmitting}
-          className="px-6 py-3 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50 flex items-center gap-2"
+          className="px-6 py-3 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50 flex items-center gap-2"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -209,7 +209,7 @@ export function ReviewStep({
           whileTap={{ scale: 0.97 }}
           onClick={onSubmit}
           disabled={isSubmitting}
-          className="px-8 py-3 bg-green-600 text-white font-jaldi font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-70 flex items-center gap-2"
+          className="px-8 py-3 bg-green-600 text-white font-body font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-70 flex items-center gap-2"
         >
           {isSubmitting ? (
             <>

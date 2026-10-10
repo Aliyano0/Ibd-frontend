@@ -28,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
   const categoryDescription = params.category
     ? `Browse our ${params.category} collection. Quality stationery and office supplies in Pakistan.`
-    : 'Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Fast delivery nationwide.';
+    : 'Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Delivering across Karachi, nationwide delivery coming soon.';
 
   return {
     title: categoryTitle,

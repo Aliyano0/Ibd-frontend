@@ -155,7 +155,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         void handleCopy();
       }}
       aria-label={`Copy ${label}`}
-      className={`shrink-0 font-jaldi text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
+      className={`shrink-0 font-body text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
         copied
           ? 'bg-green-100 text-green-700'
           : 'bg-gray-100 text-gray-600 hover:bg-ibd-navy/10 hover:text-ibd-navy'
@@ -274,7 +274,7 @@ export function PaymentStep({
       className="space-y-5"
     >
       <div className={sectionCls}>
-        <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
+        <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5 flex items-center gap-2">
           <StepIcon d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
           Payment Method
         </h2>
@@ -301,12 +301,12 @@ export function PaymentStep({
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-jaldi font-bold text-sm text-ibd-dark">Cash on Delivery</span>
-                <span className="font-jaldi text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                <span className="font-body font-bold text-sm text-ibd-dark">Cash on Delivery</span>
+                <span className="font-body text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                   Available
                 </span>
               </div>
-              <p className="font-jaldi text-xs text-gray-500">
+              <p className="font-body text-xs text-gray-500">
                 Pay with cash when your order is delivered to your doorstep
               </p>
             </div>
@@ -330,14 +330,14 @@ export function PaymentStep({
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-jaldi font-bold text-sm text-ibd-dark">
+                <span className="font-body font-bold text-sm text-ibd-dark">
                   Bank Transfer (Bank / Mobile Wallet)
                 </span>
-                <span className="font-jaldi text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                <span className="font-body text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                   Available
                 </span>
               </div>
-              <p className="font-jaldi text-xs text-gray-500">
+              <p className="font-body text-xs text-gray-500">
                 Transfer to our bank account or a mobile wallet, upload the receipt, and we&apos;ll
                 verify your payment within 24 hours
               </p>
@@ -386,25 +386,25 @@ export function PaymentStep({
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-jaldi font-bold text-sm text-ibd-dark flex items-center gap-2">
+                  <span className="font-body font-bold text-sm text-ibd-dark flex items-center gap-2">
                     <PaymentIcons />
                     Pay Online (Card / Wallet)
                   </span>
                   <span
-                    className={`shrink-0 font-jaldi text-xs px-2 py-0.5 rounded-full ${
+                    className={`shrink-0 font-body text-xs px-2 py-0.5 rounded-full ${
                       gatewayUnavailable ? 'text-gray-500 bg-gray-100' : 'text-green-600 bg-green-50'
                     }`}
                   >
                     {gatewayUnavailable ? 'Temporarily unavailable' : 'Recommended'}
                   </span>
                 </div>
-                <p className="font-jaldi text-xs text-gray-500">
+                <p className="font-body text-xs text-gray-500">
                   Pay securely by card or wallet — you won&apos;t leave this page.
                 </p>
                 {gatewayUnavailable && (
                   <p
                     id={XPAY_UNAVAILABLE_REASON_ID}
-                    className="font-jaldi text-xs text-amber-700 mt-1.5"
+                    className="font-body text-xs text-amber-700 mt-1.5"
                     role="alert"
                   >
                     {XPAY_MESSAGES.GATEWAY_UNAVAILABLE}
@@ -435,8 +435,8 @@ export function PaymentStep({
                 />
               </svg>
               <div>
-                <p className="font-jaldi text-xs font-bold text-blue-900 mb-0.5">Payment on Delivery</p>
-                <p className="font-jaldi text-xs text-blue-700">
+                <p className="font-body text-xs font-bold text-blue-900 mb-0.5">Payment on Delivery</p>
+                <p className="font-body text-xs text-blue-700">
                   Please keep the exact amount ready. Our delivery partner will collect payment when your
                   order arrives.
                 </p>
@@ -463,8 +463,8 @@ export function PaymentStep({
                 />
               </svg>
               <div>
-                <p className="font-jaldi text-xs font-bold text-blue-900 mb-0.5">Pay Online</p>
-                <p className="font-jaldi text-xs text-blue-700">
+                <p className="font-body text-xs font-bold text-blue-900 mb-0.5">Pay Online</p>
+                <p className="font-body text-xs text-blue-700">
                   Continue to review and we&apos;ll create your order first — you&apos;ll enter
                   your card or wallet details on the next screen and never leave this page.
                   Nothing is charged until you confirm.
@@ -484,7 +484,7 @@ export function PaymentStep({
             <div className="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Left: Account Selection + Details */}
               <div>
-                <h3 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
+                <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                   Select Account
                 </h3>
 
@@ -498,11 +498,11 @@ export function PaymentStep({
 
                 {accountsError && (
                   <div className="p-3 bg-red-50 border border-red-100 rounded-xl mb-3" role="alert">
-                    <p className="font-jaldi text-xs text-red-600">{accountsError}</p>
+                    <p className="font-body text-xs text-red-600">{accountsError}</p>
                     <button
                       type="button"
                       onClick={retryFetchAccounts}
-                      className="font-jaldi text-xs font-bold text-ibd-navy underline mt-1"
+                      className="font-body text-xs font-bold text-ibd-navy underline mt-1"
                     >
                       Retry
                     </button>
@@ -511,14 +511,14 @@ export function PaymentStep({
 
                 {accounts && configuredAccounts.length === 0 && (
                   <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl mb-3" role="alert">
-                    <p className="font-jaldi text-xs text-amber-700">
+                    <p className="font-body text-xs text-amber-700">
                       No payment accounts are configured yet. Please try again later or contact
                       support.
                     </p>
                     <button
                       type="button"
                       onClick={retryFetchAccounts}
-                      className="font-jaldi text-xs font-bold text-ibd-navy underline mt-1"
+                      className="font-body text-xs font-bold text-ibd-navy underline mt-1"
                     >
                       Retry
                     </button>
@@ -549,8 +549,8 @@ export function PaymentStep({
                               {selected && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-jaldi font-bold text-sm text-ibd-dark">{option.label}</p>
-                              <p className="font-jaldi text-xs text-gray-400 truncate">
+                              <p className="font-body font-bold text-sm text-ibd-dark">{option.label}</p>
+                              <p className="font-body text-xs text-gray-400 truncate">
                                 {number
                                   ? revealed[option.value]
                                     ? number
@@ -567,13 +567,13 @@ export function PaymentStep({
                     {data.account && getAccountNumber(data.account) ? (
                       <div className="p-4 bg-ibd-cream/50 rounded-xl border border-gray-100">
                         <div className="flex items-center justify-between mb-3">
-                          <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500">
+                          <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-500">
                             Account Details
                           </h4>
                           <button
                             type="button"
                             onClick={() => toggleReveal(data.account!)}
-                            className="font-jaldi text-xs font-bold text-ibd-navy hover:text-ibd-dark"
+                            className="font-body text-xs font-bold text-ibd-navy hover:text-ibd-dark"
                           >
                             {revealed[data.account] ? 'Hide' : 'Reveal'}
                           </button>
@@ -584,8 +584,8 @@ export function PaymentStep({
                             <>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-jaldi text-xs text-gray-400">Bank</p>
-                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                  <p className="font-body text-xs text-gray-400">Bank</p>
+                                  <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                     {accounts.bank.name}
                                   </p>
                                 </div>
@@ -593,8 +593,8 @@ export function PaymentStep({
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-jaldi text-xs text-gray-400">Account Title</p>
-                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                  <p className="font-body text-xs text-gray-400">Account Title</p>
+                                  <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                     {accounts.bank.title}
                                   </p>
                                 </div>
@@ -602,8 +602,8 @@ export function PaymentStep({
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-jaldi text-xs text-gray-400">Account Number</p>
-                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                  <p className="font-body text-xs text-gray-400">Account Number</p>
+                                  <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                     {revealed[data.account]
                                       ? accounts.bank.accountNumber
                                       : maskNumber(accounts.bank.accountNumber)}
@@ -614,8 +614,8 @@ export function PaymentStep({
                               {accounts.bank.branch && (
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="min-w-0">
-                                    <p className="font-jaldi text-xs text-gray-400">Branch</p>
-                                    <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    <p className="font-body text-xs text-gray-400">Branch</p>
+                                    <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                       {accounts.bank.branch}
                                     </p>
                                   </div>
@@ -631,8 +631,8 @@ export function PaymentStep({
                               {accounts.bank.title && (
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="min-w-0">
-                                    <p className="font-jaldi text-xs text-gray-400">Account Title</p>
-                                    <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                    <p className="font-body text-xs text-gray-400">Account Title</p>
+                                    <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                       {accounts.bank.title}
                                     </p>
                                   </div>
@@ -641,8 +641,8 @@ export function PaymentStep({
                               )}
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-jaldi text-xs text-gray-400">Wallet Number</p>
-                                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                                  <p className="font-body text-xs text-gray-400">Wallet Number</p>
+                                  <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                     {revealed[data.account]
                                       ? accounts.wallets[data.account]
                                       : maskNumber(accounts.wallets[data.account] ?? '')}
@@ -658,7 +658,7 @@ export function PaymentStep({
                         </div>
                       </div>
                     ) : (
-                      <p className="font-jaldi text-xs text-gray-400">
+                      <p className="font-body text-xs text-gray-400">
                         Select an account above to see the transfer details.
                       </p>
                     )}
@@ -670,11 +670,11 @@ export function PaymentStep({
               <div>
                 {/* Amount to transfer — the exact amount the customer must transfer */}
                 <div className="p-4 bg-ibd-navy rounded-xl text-white mb-4">
-                  <p className="font-jaldi text-xs uppercase tracking-widest text-white/60 mb-1">
+                  <p className="font-body text-xs uppercase tracking-widest text-white/60 mb-1">
                     Amount to Transfer
                   </p>
-                  <p className="font-jacquesShadow text-2xl md:text-3xl">Rs. {total.toLocaleString()}</p>
-                  <p className="font-jaldi text-xs text-white/60 mt-1">
+                  <p className="font-heading text-2xl md:text-3xl">Rs. {total.toLocaleString()}</p>
+                  <p className="font-body text-xs text-white/60 mt-1">
                     Transfer this exact amount to the selected account
                   </p>
                 </div>
@@ -697,10 +697,10 @@ export function PaymentStep({
                     <svg className="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M6.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
-                    <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                    <p className="font-body font-bold text-sm text-ibd-dark">
                       Select an account first
                     </p>
-                    <p className="font-jaldi text-xs text-gray-400 mt-1">
+                    <p className="font-body text-xs text-gray-400 mt-1">
                       Pick a bank account or mobile wallet on the left to see the
                       transfer details. Once you&apos;ve made the transfer, upload
                       your receipt here.
@@ -725,7 +725,7 @@ export function PaymentStep({
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onBack}
-          className="px-6 py-3 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all flex items-center gap-2"
+          className="px-6 py-3 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all flex items-center gap-2"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -737,7 +737,7 @@ export function PaymentStep({
           whileTap={{ scale: 0.97 }}
           onClick={onNext}
           disabled={!canContinue}
-          className={`px-8 py-3 font-jaldi font-bold text-sm rounded-xl transition-all flex items-center gap-2 ${
+          className={`px-8 py-3 font-body font-bold text-sm rounded-xl transition-all flex items-center gap-2 ${
             canContinue
               ? 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
               : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -752,7 +752,7 @@ export function PaymentStep({
 
       {/* Gate hint — bank transfer requires an uploaded receipt */}
       {isBankTransfer && !canContinue && (
-        <p className="font-jaldi text-xs text-gray-400 text-center -mt-2">
+        <p className="font-body text-xs text-gray-400 text-center -mt-2">
           Upload your transfer receipt above to continue to review.
         </p>
       )}

@@ -238,8 +238,8 @@ export default function VariantWizardModal({
           {/* Header */}
           <div className="bg-gradient-to-r from-ibd-navy to-ibd-dark text-white px-6 py-4 flex items-center justify-between">
             <div>
-              <h2 className="font-jacquesShadow text-2xl">Variant Wizard</h2>
-              <p className="font-jaldi text-sm opacity-90 mt-1">
+              <h2 className="font-heading text-2xl">Variant Wizard</h2>
+              <p className="font-body text-sm opacity-90 mt-1">
                 Step {step} of 3: {step === 1 ? 'Configure' : step === 2 ? 'Preview & Edit' : 'Confirm'}
               </p>
             </div>
@@ -263,7 +263,7 @@ export default function VariantWizardModal({
 
           {/* Error Message */}
           {error && (
-            <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-600 font-jaldi text-sm">
+            <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-600 font-body text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               {error}
             </div>
@@ -274,8 +274,8 @@ export default function VariantWizardModal({
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-jaldi font-bold text-lg mb-3">What varies in this product?</h3>
-                  <p className="font-jaldi text-sm text-gray-600 mb-4">
+                  <h3 className="font-body font-bold text-lg mb-3">What varies in this product?</h3>
+                  <p className="font-body text-sm text-gray-600 mb-4">
                     Select preset attributes or create custom ones
                   </p>
 
@@ -286,7 +286,7 @@ export default function VariantWizardModal({
                         key={name}
                         onClick={() => addPresetAttribute(name, values)}
                         disabled={attributes.some(attr => attr.name === name)}
-                        className={`p-4 rounded-xl border-2 font-jaldi font-bold text-sm transition-all ${
+                        className={`p-4 rounded-xl border-2 font-body font-bold text-sm transition-all ${
                           attributes.some(attr => attr.name === name)
                             ? 'border-green-500 bg-green-50 text-green-700'
                             : 'border-gray-200 hover:border-ibd-navy hover:bg-ibd-navy/5'
@@ -301,22 +301,22 @@ export default function VariantWizardModal({
 
                 {/* Custom Attribute Form */}
                 <div className="border-t pt-6">
-                  <h4 className="font-jaldi font-bold mb-3">Or create a custom attribute</h4>
+                  <h4 className="font-body font-bold mb-3">Or create a custom attribute</h4>
                   <div className="space-y-3">
                     <div>
-                      <label className="block font-jaldi text-sm font-bold mb-1">
+                      <label className="block font-body text-sm font-bold mb-1">
                         Attribute Name (e.g., "Thickness", "Finish")
                       </label>
                       <input
                         type="text"
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                        className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                         placeholder="Enter attribute name"
                       />
                     </div>
                     <div>
-                      <label className="block font-jaldi text-sm font-bold mb-1">
+                      <label className="block font-body text-sm font-bold mb-1">
                         Add Values
                       </label>
                       <div className="flex gap-2">
@@ -325,13 +325,13 @@ export default function VariantWizardModal({
                           value={customValue}
                           onChange={(e) => setCustomValue(e.target.value)}
                           onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomValue())}
-                          className="flex-1 px-4 py-2 border border-gray-200 rounded-lg font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                          className="flex-1 px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                           placeholder="Enter value and press Add"
                         />
                         <button
                           type="button"
                           onClick={addCustomValue}
-                          className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg font-jaldi font-bold text-sm transition-colors"
+                          className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg font-body font-bold text-sm transition-colors"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -341,7 +341,7 @@ export default function VariantWizardModal({
                           {customValues.map((value) => (
                             <span
                               key={value}
-                              className="inline-flex items-center gap-1 bg-gray-100 px-3 py-1 rounded-full font-jaldi text-sm"
+                              className="inline-flex items-center gap-1 bg-gray-100 px-3 py-1 rounded-full font-body text-sm"
                             >
                               {value}
                               <button
@@ -358,7 +358,7 @@ export default function VariantWizardModal({
                     <button
                       onClick={addCustomAttribute}
                       disabled={!customName.trim() || customValues.length === 0}
-                      className="px-4 py-2 bg-ibd-navy text-white rounded-lg font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-4 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Add Custom Attribute
                     </button>
@@ -368,7 +368,7 @@ export default function VariantWizardModal({
                 {/* Selected Attributes */}
                 {attributes.length > 0 && (
                   <div className="border-t pt-6">
-                    <h4 className="font-jaldi font-bold mb-3">Selected Attributes ({attributes.length})</h4>
+                    <h4 className="font-body font-bold mb-3">Selected Attributes ({attributes.length})</h4>
                     <div className="space-y-3">
                       {attributes.map((attr) => (
                         <div
@@ -376,7 +376,7 @@ export default function VariantWizardModal({
                           className="p-4 bg-gray-50 rounded-xl border border-gray-200"
                         >
                           <div className="flex items-start justify-between mb-2">
-                            <span className="font-jaldi font-bold">{attr.name}</span>
+                            <span className="font-body font-bold">{attr.name}</span>
                             <button
                               onClick={() => removeAttribute(attr.name)}
                               className="text-red-500 hover:text-red-700"
@@ -388,7 +388,7 @@ export default function VariantWizardModal({
                             {attr.values.map((value) => (
                               <span
                                 key={value}
-                                className="bg-white px-3 py-1 rounded-full font-jaldi text-sm border border-gray-200"
+                                className="bg-white px-3 py-1 rounded-full font-body text-sm border border-gray-200"
                               >
                                 {value}
                               </span>
@@ -397,7 +397,7 @@ export default function VariantWizardModal({
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg font-jaldi text-sm text-blue-700">
+                    <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg font-body text-sm text-blue-700">
                       ℹ️ This will generate{' '}
                       <strong>
                         {attributes.reduce((total, attr) => total * attr.values.length, 1)} variants
@@ -412,8 +412,8 @@ export default function VariantWizardModal({
               <div className="space-y-4">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-jaldi font-bold text-lg">Preview & Edit Variants</h3>
-                    <p className="font-jaldi text-sm text-gray-600">
+                    <h3 className="font-body font-bold text-lg">Preview & Edit Variants</h3>
+                    <p className="font-body text-sm text-gray-600">
                       {variants.length} variants will be created. Edit prices and stock levels.
                     </p>
                   </div>
@@ -423,11 +423,11 @@ export default function VariantWizardModal({
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="bg-gray-100">
-                        <th className="px-4 py-3 text-left font-jaldi font-bold text-sm">Default</th>
-                        <th className="px-4 py-3 text-left font-jaldi font-bold text-sm">Variant</th>
-                        <th className="px-4 py-3 text-left font-jaldi font-bold text-sm">SKU</th>
-                        <th className="px-4 py-3 text-left font-jaldi font-bold text-sm">Price (Rs.)</th>
-                        <th className="px-4 py-3 text-left font-jaldi font-bold text-sm">Stock</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">Default</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">Variant</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">SKU</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">Price (Rs.)</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">Stock</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -443,12 +443,12 @@ export default function VariantWizardModal({
                             />
                           </td>
                           <td className="px-4 py-3">
-                            <div className="font-jaldi text-sm font-bold">{Object.values(variant.attributes).join(' / ')}</div>
+                            <div className="font-body text-sm font-bold">{Object.values(variant.attributes).join(' / ')}</div>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {Object.entries(variant.attributes).map(([key, value]) => (
                                 <span
                                   key={key}
-                                  className="text-xs bg-gray-100 px-2 py-0.5 rounded font-jaldi text-gray-600"
+                                  className="text-xs bg-gray-100 px-2 py-0.5 rounded font-body text-gray-600"
                                 >
                                   {key}: {value}
                                 </span>
@@ -460,7 +460,7 @@ export default function VariantWizardModal({
                               type="text"
                               value={variant.sku}
                               onChange={(e) => updateVariant(index, 'sku', e.target.value)}
-                              className="w-full px-2 py-1 border border-gray-200 rounded font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                              className="w-full px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
                           <td className="px-4 py-3">
@@ -469,7 +469,7 @@ export default function VariantWizardModal({
                               step="0.01"
                               value={variant.price}
                               onChange={(e) => updateVariant(index, 'price', parseFloat(e.target.value) || 0)}
-                              className="w-24 px-2 py-1 border border-gray-200 rounded font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                              className="w-24 px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
                           <td className="px-4 py-3">
@@ -477,7 +477,7 @@ export default function VariantWizardModal({
                               type="number"
                               value={variant.stock}
                               onChange={(e) => updateVariant(index, 'stock', parseInt(e.target.value) || 0)}
-                              className="w-20 px-2 py-1 border border-gray-200 rounded font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                              className="w-20 px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
                         </tr>
@@ -486,7 +486,7 @@ export default function VariantWizardModal({
                   </table>
                 </div>
 
-                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg font-jaldi text-sm text-yellow-700">
+                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg font-body text-sm text-yellow-700">
                   ⚠️ Make sure to set stock levels before publishing. Variants with 0 stock will appear as "Out of Stock" to customers.
                 </div>
               </div>
@@ -500,8 +500,8 @@ export default function VariantWizardModal({
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h3 className="font-jaldi font-bold text-xl mb-2">Ready to Create Variants</h3>
-                  <p className="font-jaldi text-gray-600">
+                  <h3 className="font-body font-bold text-xl mb-2">Ready to Create Variants</h3>
+                  <p className="font-body text-gray-600">
                     {variants.length} variants will be created and activated
                   </p>
                 </div>
@@ -509,24 +509,24 @@ export default function VariantWizardModal({
                 <div className="bg-gray-50 rounded-xl p-6 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <span className="font-jaldi text-sm text-gray-600">Total Variants:</span>
-                      <div className="font-jaldi font-bold text-2xl text-ibd-navy">{variants.length}</div>
+                      <span className="font-body text-sm text-gray-600">Total Variants:</span>
+                      <div className="font-body font-bold text-2xl text-ibd-navy">{variants.length}</div>
                     </div>
                     <div>
-                      <span className="font-jaldi text-sm text-gray-600">Default Variant:</span>
-                      <div className="font-jaldi font-bold">
+                      <span className="font-body text-sm text-gray-600">Default Variant:</span>
+                      <div className="font-body font-bold">
                         {Object.values(variants.find(v => v.isDefault)?.attributes || {}).join(' / ')}
                       </div>
                     </div>
                   </div>
 
                   <div className="border-t pt-4">
-                    <span className="font-jaldi text-sm text-gray-600 block mb-2">Attributes:</span>
+                    <span className="font-body text-sm text-gray-600 block mb-2">Attributes:</span>
                     <div className="flex flex-wrap gap-2">
                       {attributes.map((attr) => (
                         <span
                           key={attr.name}
-                          className="bg-white px-3 py-2 rounded-lg font-jaldi text-sm border border-gray-200"
+                          className="bg-white px-3 py-2 rounded-lg font-body text-sm border border-gray-200"
                         >
                           <strong>{attr.name}:</strong> {attr.values.join(', ')}
                         </span>
@@ -535,7 +535,7 @@ export default function VariantWizardModal({
                   </div>
                 </div>
 
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg font-jaldi text-sm text-blue-700">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg font-body text-sm text-blue-700">
                   ℹ️ After creation, you can manage individual variants, add images, and adjust settings from the variants table below.
                 </div>
               </div>
@@ -554,7 +554,7 @@ export default function VariantWizardModal({
                 }
               }}
               disabled={saving}
-              className="px-4 py-2 border border-gray-200 rounded-lg font-jaldi font-bold text-sm hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="px-4 py-2 border border-gray-200 rounded-lg font-body font-bold text-sm hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
               {step === 1 ? 'Cancel' : 'Back'}
             </button>
@@ -571,7 +571,7 @@ export default function VariantWizardModal({
                 }
               }}
               disabled={saving || (step === 1 && attributes.length === 0)}
-              className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? 'Creating...' : step === 3 ? 'Create Variants' : 'Next'}
             </button>

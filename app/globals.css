@@ -6,21 +6,39 @@
   --color-ibd-cream: #f9f8f5;
   --color-ibd-light: #f7f2fa;
   --color-ibd-border: #e5e7eb;
+
+  /* Calm accents (spec 043 D3). White text on clay / sage / plum / amber is ≥ 4.5:1;
+     clay-dark on clay-soft is ≥ 4.5:1 for small discount tags. */
+  --color-ibd-clay: #b4654a;
+  --color-ibd-clay-dark: #9c5238;
+  --color-ibd-clay-soft: #f6e9e4;
+  --color-ibd-sage: #4f7a62;
+  --color-ibd-sage-soft: #e6efe9;
+  --color-ibd-plum: #7a5a8c;
+  --color-ibd-amber: #9a6a26;
+
+  /* Hero promo slides (spec 043 Phase 3). WhatsApp green darkened for ≥ 4.5:1 with white text. */
+  --color-ibd-navy-deep: #1e2552;
+  --color-ibd-whatsapp: #25784a;
 }
 @layer utilities {
-  .font-jacques {
+  /* Typography (spec 043 D2): Fraunces for headings, DM Sans for everything else.
+     The hero card alone keeps its original Jacques Francois + Italianno fonts. */
+  .font-body {
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .font-heading {
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .font-hero-serif {
     font-family: var(--font-jacques), serif;
   }
 
-  .font-jacquesShadow {
-    font-family: var(--font-jacques-shadow), serif;
-  }
-
-  .font-jaldi {
-    font-family: var(--font-jaldi), sans-serif;
-  }
-
-  .font-italianno {
+  .font-hero-script {
     font-family: var(--font-italianno), cursive;
   }
 
@@ -40,7 +58,8 @@
 
   body {
     background: #fff;
-    color: var(--ibd-dark);
+    color: var(--color-ibd-dark, #1a1a2e);
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -53,12 +72,19 @@
   a {
     text-decoration: none;
   }
+
+  /* Un-classed page headings follow the theme; headings with an explicit font class win. */
+  h1, h2 {
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-block text-sm bg-ibd-navy text-white px-6 py-2.5 rounded-full tracking-wide transition-all duration-200;
-    font-family: var(--font-jacques), serif;
+    @apply inline-block text-sm font-semibold bg-ibd-navy text-white px-6 py-2.5 rounded-full transition-all duration-200;
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   }
 
   .btn-primary:hover {
@@ -66,8 +92,8 @@
   }
 
   .btn-secondary {
-    @apply inline-block text-sm text-ibd-dark border border-ibd-dark px-6 py-2.5 rounded-full tracking-wide transition-all duration-200;
-    font-family: var(--font-jacques), serif;
+    @apply inline-block text-sm font-semibold text-ibd-dark border border-ibd-dark px-6 py-2.5 rounded-full transition-all duration-200;
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   }
 
   .btn-secondary:hover {
@@ -75,9 +101,11 @@
   }
 
   .section-title {
-    @apply text-ibd-dark uppercase tracking-widest;
-    font-family: var(--font-jacques-shadow), serif;
-    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    @apply text-ibd-dark;
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
   }
 
   .title-underline {
@@ -85,8 +113,8 @@
   }
 
   .view-all-btn {
-    @apply font-bold text-sm bg-ibd-light text-ibd-dark border-none rounded-full px-9 py-3 cursor-pointer tracking-wide transition-all duration-200;
-    font-family: var(--font-jaldi), sans-serif;
+    @apply font-semibold text-sm bg-ibd-light text-ibd-dark border-none rounded-full px-9 py-3 cursor-pointer transition-all duration-200;
+    font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
     box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12);
   }
 

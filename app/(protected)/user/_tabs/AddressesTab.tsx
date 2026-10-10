@@ -42,9 +42,9 @@ const EMPTY_ADDRESS: AddressFormState = {
 };
 
 const labelCls =
-  'block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
+  'block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
 const inputCls =
-  'w-full px-3 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white';
+  'w-full px-3 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white';
 
 export default function AddressesTab() {
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -172,12 +172,12 @@ export default function AddressesTab() {
           onSubmit={handleSave}
           className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4"
         >
-          <h3 className="font-jacquesShadow text-base text-ibd-dark uppercase tracking-wide">
+          <h3 className="font-heading text-base text-ibd-dark">
             {editingId ? 'Edit Address' : 'Add Address'}
           </h3>
 
           {error && (
-            <p className="font-jaldi text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            <p className="font-body text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
@@ -260,7 +260,7 @@ export default function AddressesTab() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 font-jaldi text-sm text-gray-600">
+          <label className="flex items-center gap-2 font-body text-sm text-gray-600">
             <input
               type="checkbox"
               checked={form.isDefault}
@@ -274,7 +274,7 @@ export default function AddressesTab() {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save Address'}
             </button>
@@ -286,7 +286,7 @@ export default function AddressesTab() {
                 setError('');
               }}
               disabled={saving}
-              className="flex-1 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
@@ -297,7 +297,7 @@ export default function AddressesTab() {
       {!formOpen && (
         <button
           onClick={openAdd}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-2xl font-jaldi font-bold text-sm text-gray-500 hover:text-ibd-navy hover:border-ibd-navy/40 transition-colors"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-2xl font-body font-bold text-sm text-gray-500 hover:text-ibd-navy hover:border-ibd-navy/40 transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -310,14 +310,14 @@ export default function AddressesTab() {
       {loading ? (
         <div className="flex items-center gap-3 p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
           <div className="animate-spin rounded-full h-4 w-4 border-2 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-xs text-gray-500">Loading your addresses…</p>
+          <p className="font-body text-xs text-gray-500">Loading your addresses…</p>
         </div>
       ) : addresses.length === 0 && !formOpen ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
-          <h3 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-wide mb-2">
+          <h3 className="font-heading text-xl text-ibd-dark mb-2">
             No saved addresses
           </h3>
-          <p className="font-jaldi text-sm text-gray-500">
+          <p className="font-body text-sm text-gray-500">
             Save an address to check out faster next time.
           </p>
         </div>
@@ -332,11 +332,11 @@ export default function AddressesTab() {
             >
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <p className="font-jaldi font-bold text-sm text-ibd-dark truncate">
+                  <p className="font-body font-bold text-sm text-ibd-dark truncate">
                     {address.fullName}
                   </p>
                   {address.isDefault && (
-                    <span className="font-jaldi text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-2 py-0.5 rounded-full shrink-0">
+                    <span className="font-body text-[10px] font-bold uppercase tracking-widest text-ibd-navy bg-ibd-navy/10 px-2 py-0.5 rounded-full shrink-0">
                       Default
                     </span>
                   )}
@@ -364,7 +364,7 @@ export default function AddressesTab() {
                 </div>
               </div>
 
-              <div className="space-y-0.5 font-jaldi text-sm text-gray-600">
+              <div className="space-y-0.5 font-body text-sm text-gray-600">
                 <p>{address.addressLine1}</p>
                 {address.addressLine2 && <p>{address.addressLine2}</p>}
                 <p>
@@ -377,7 +377,7 @@ export default function AddressesTab() {
               {!address.isDefault && (
                 <button
                   onClick={() => handleSetDefault(address.id)}
-                  className="mt-3 font-jaldi font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+                  className="mt-3 font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
                 >
                   Set as default
                 </button>

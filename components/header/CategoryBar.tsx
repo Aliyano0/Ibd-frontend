@@ -102,7 +102,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
             <Link
               href={`/products?category=${encodeURIComponent(cat.name)}`}
               onClick={(e) => handleCategoryClick(e, cat)}
-              className={`font-jacques text-xs whitespace-nowrap transition-colors duration-200 relative py-2 flex items-center gap-1 ${
+              className={`font-body text-xs whitespace-nowrap transition-colors duration-200 relative py-2 flex items-center gap-1 ${
                 isActive(cat.name) ? "text-white" : "text-white/75 hover:text-white"
               }`}
             >
@@ -145,7 +145,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
             <Link
               key={subcat.id}
               href={`/products?category=${encodeURIComponent(subcat.name)}`}
-              className="block px-4 py-2 font-jaldi text-sm text-ibd-dark hover:bg-gray-50 hover:text-ibd-navy transition-colors"
+              className="block px-4 py-2 font-body text-sm text-ibd-dark hover:bg-gray-50 hover:text-ibd-navy transition-colors"
             >
               {subcat.name}
             </Link>
@@ -185,7 +185,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                 {/* Header */}
                 <div className="px-4 py-4 border-b border-gray-200 bg-gray-50">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-jacquesShadow text-lg text-ibd-dark">
+                    <h3 className="font-heading text-lg text-ibd-dark">
                       {selectedMobileCategory.name}
                     </h3>
                     <button
@@ -198,7 +198,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                       </svg>
                     </button>
                   </div>
-                  <p className="font-jaldi text-sm text-gray-500 mt-1">
+                  <p className="font-body text-sm text-gray-500 mt-1">
                     {selectedMobileCategory.children?.filter(c => c.isActive).length || 0} subcategories
                   </p>
                 </div>
@@ -210,7 +210,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                       key={subcat.id}
                       href={`/products?category=${encodeURIComponent(subcat.name)}`}
                       onClick={closeMobileSheet}
-                      className="block px-6 py-4 font-jaldi text-base text-ibd-dark hover:bg-gray-50 active:bg-gray-100 transition-colors border-b border-gray-100 last:border-b-0"
+                      className="block px-6 py-4 font-body text-base text-ibd-dark hover:bg-gray-50 active:bg-gray-100 transition-colors border-b border-gray-100 last:border-b-0"
                     >
                       <div className="flex items-center justify-between">
                         <span>{subcat.name}</span>
@@ -227,7 +227,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                   <Link
                     href={`/products?category=${encodeURIComponent(selectedMobileCategory.name)}`}
                     onClick={closeMobileSheet}
-                    className="block text-center font-jaldi font-bold text-ibd-navy hover:text-ibd-dark transition-colors"
+                    className="block text-center font-body font-bold text-ibd-navy hover:text-ibd-dark transition-colors"
                   >
                     View All {selectedMobileCategory.name}
                   </Link>

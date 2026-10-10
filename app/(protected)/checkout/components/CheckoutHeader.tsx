@@ -32,7 +32,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
           {/* Top Bar with Breadcrumb and Cart Button */}
           <div className="flex items-center justify-between mb-4">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 font-jaldi text-xs text-white/60">
+            <nav className="flex items-center gap-2 font-body text-xs text-white/60">
               <Link href="/" className="hover:text-white transition-colors">
                 Home
               </Link>
@@ -53,10 +53,10 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <div className="text-left">
-                <p className="font-jaldi text-xs font-bold text-white">
+                <p className="font-body text-xs font-bold text-white">
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </p>
-                <p className="font-jaldi text-xs text-white/70">
+                <p className="font-body text-xs text-white/70">
                   Rs. {subtotal().toLocaleString()}
                 </p>
               </div>
@@ -73,7 +73,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
           </div>
 
           {/* Title */}
-          <h1 className="font-jacquesShadow text-white text-3xl md:text-4xl tracking-widest uppercase mb-5">
+          <h1 className="font-heading text-white text-3xl md:text-4xl mb-5">
             Checkout
           </h1>
 
@@ -88,7 +88,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                   <div className="flex items-center gap-2">
                     {/* Step Circle */}
                     <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center font-jaldi font-bold text-xs transition-all duration-300 ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center font-body font-bold text-xs transition-all duration-300 ${
                         isDone
                           ? 'bg-green-400 text-white'
                           : isActive
@@ -117,7 +117,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
 
                     {/* Step Label */}
                     <span
-                      className={`font-jaldi text-xs font-bold hidden sm:block ${
+                      className={`font-body text-xs font-bold hidden sm:block ${
                         isActive ? 'text-white' : 'text-white/50'
                       }`}
                     >
@@ -163,24 +163,24 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                       className="w-12 h-12 object-cover rounded"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-jaldi text-sm text-white truncate">
+                      <p className="font-body text-sm text-white truncate">
                         {item.name}
                       </p>
-                      <p className="font-jaldi text-xs text-white/60">
+                      <p className="font-body text-xs text-white/60">
                         Qty: {item.quantity} × Rs. {item.priceValue.toLocaleString()}
                       </p>
                     </div>
-                    <p className="font-jaldi text-sm font-bold text-white">
+                    <p className="font-body text-sm font-bold text-white">
                       Rs. {(item.priceValue * item.quantity).toLocaleString()}
                     </p>
                   </div>
                 ))}
               </div>
               <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                <span className="font-jaldi text-sm font-bold text-white">
+                <span className="font-body text-sm font-bold text-white">
                   Subtotal
                 </span>
-                <span className="font-jaldi text-lg font-bold text-white">
+                <span className="font-body text-lg font-bold text-white">
                   Rs. {subtotal().toLocaleString()}
                 </span>
               </div>

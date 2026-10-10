@@ -63,15 +63,15 @@ export class ErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide mb-2">
+            <h1 className="font-heading text-2xl text-ibd-dark mb-2">
               Something went wrong
             </h1>
-            <p className="font-jaldi text-sm text-gray-600 mb-6">
+            <p className="font-body text-sm text-gray-600 mb-6">
               We're sorry, but something unexpected happened. Please refresh the page and try again.
             </p>
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="text-left mb-4">
-                <summary className="font-jaldi text-xs text-gray-500 cursor-pointer mb-2">
+                <summary className="font-body text-xs text-gray-500 cursor-pointer mb-2">
                   Error details (Development only)
                 </summary>
                 <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-40">
@@ -81,7 +81,7 @@ export class ErrorBoundary extends Component<Props, State> {
             )}
             <button
               onClick={() => window.location.reload()}
-              className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm px-6 py-3 rounded-xl hover:bg-ibd-dark transition-colors"
+              className="w-full bg-ibd-navy text-white font-body font-bold text-sm px-6 py-3 rounded-xl hover:bg-ibd-dark transition-colors"
             >
               Refresh Page
             </button>

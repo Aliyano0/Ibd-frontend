@@ -189,10 +189,10 @@ export default function AddProductPage() {
             </svg>
           </button>
           <div>
-            <h1 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-wide">
+            <h1 className="font-heading text-2xl text-ibd-dark">
               Add New Product
             </h1>
-            <p className="font-jaldi text-sm text-gray-500">
+            <p className="font-body text-sm text-gray-500">
               Create a new product in your catalog
             </p>
           </div>
@@ -203,13 +203,13 @@ export default function AddProductPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
             Basic Information
           </h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Product Name *
               </label>
               <input
@@ -218,13 +218,13 @@ export default function AddProductPage() {
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="e.g., Classic Pencil Set"
               />
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Description *
               </label>
               <textarea
@@ -233,14 +233,14 @@ export default function AddProductPage() {
                 onChange={handleChange}
                 required
                 rows={4}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
                 placeholder="Detailed product description..."
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   SKU *
                 </label>
                 <input
@@ -249,14 +249,14 @@ export default function AddProductPage() {
                   value={formData.sku}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                   placeholder="e.g., PEN-001"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
                 Categories * (Select at least one)
               </label>
               <CategorySelector
@@ -272,10 +272,10 @@ export default function AddProductPage() {
 
         {/* Badges */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-2">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-2">
             Product Badges
           </h2>
-          <p className="font-jaldi text-xs text-gray-500 mb-4">
+          <p className="font-body text-xs text-gray-500 mb-4">
             Select up to 2 manual badges (automatic badges will be added based on product data)
           </p>
 
@@ -291,7 +291,7 @@ export default function AddProductPage() {
                 type="button"
                 onClick={() => toggleBadge(badge.value)}
                 disabled={!formData.badges.includes(badge.value) && formData.badges.length >= 2}
-                className={`p-3 rounded-xl border-2 transition-all font-jaldi text-sm font-bold flex items-center justify-center gap-2 ${
+                className={`p-3 rounded-xl border-2 transition-all font-body text-sm font-bold flex items-center justify-center gap-2 ${
                   formData.badges.includes(badge.value)
                     ? `${badge.color} text-white border-transparent`
                     : 'border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed'
@@ -304,7 +304,7 @@ export default function AddProductPage() {
           </div>
 
           {formData.badges.length > 0 && (
-            <p className="font-jaldi text-xs text-gray-500 mt-3">
+            <p className="font-body text-xs text-gray-500 mt-3">
               {formData.badges.length} {formData.badges.length === 1 ? 'badge' : 'badges'} selected
               {formData.badges.length >= 2 && ' (maximum reached)'}
             </p>
@@ -313,13 +313,13 @@ export default function AddProductPage() {
 
         {/* Pricing & Inventory */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
             Pricing & Inventory
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Price (Rs.) *
               </label>
               <input
@@ -330,16 +330,16 @@ export default function AddProductPage() {
                 required
                 min="0"
                 step="0.01"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="0.00"
               />
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Current selling price
               </p>
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Original Price (Rs.)
               </label>
               <input
@@ -349,16 +349,16 @@ export default function AddProductPage() {
                 onChange={handleChange}
                 min="0"
                 step="0.01"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="0.00"
               />
-              <p className="font-jaldi text-xs text-gray-400 mt-1">
+              <p className="font-body text-xs text-gray-400 mt-1">
                 Optional: Price before discount
               </p>
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Stock Quantity
               </label>
               <input
@@ -367,13 +367,13 @@ export default function AddProductPage() {
                 value={formData.stockQuantity}
                 onChange={handleChange}
                 min="0"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="0"
               />
             </div>
 
             <div>
-              <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Low Stock Threshold
               </label>
               <input
@@ -382,7 +382,7 @@ export default function AddProductPage() {
                 value={formData.lowStockThreshold}
                 onChange={handleChange}
                 min="0"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="10"
               />
             </div>
@@ -391,15 +391,15 @@ export default function AddProductPage() {
 
         {/* Product Attributes */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <h2 className="font-jaldi font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
+          <h2 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">
             Product Attributes
           </h2>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
               <div>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">In Stock</p>
-                <p className="font-jaldi text-xs text-gray-500">Product is available for purchase</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">In Stock</p>
+                <p className="font-body text-xs text-gray-500">Product is available for purchase</p>
               </div>
               <button
                 type="button"
@@ -425,8 +425,8 @@ export default function AddProductPage() {
                 className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
               />
               <div>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">Featured Product</p>
-                <p className="font-jaldi text-xs text-gray-500">Display this product prominently on the homepage</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">Featured Product</p>
+                <p className="font-body text-xs text-gray-500">Display this product prominently on the homepage</p>
               </div>
             </label>
 
@@ -439,8 +439,8 @@ export default function AddProductPage() {
                 className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
               />
               <div>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">New Arrival</p>
-                <p className="font-jaldi text-xs text-gray-500">Mark as a newly added product</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">New Arrival</p>
+                <p className="font-body text-xs text-gray-500">Mark as a newly added product</p>
               </div>
             </label>
 
@@ -453,8 +453,8 @@ export default function AddProductPage() {
                 className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
               />
               <div>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">Locally Manufactured</p>
-                <p className="font-jaldi text-xs text-gray-500">Product is made locally</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">Locally Manufactured</p>
+                <p className="font-body text-xs text-gray-500">Product is made locally</p>
               </div>
             </label>
 
@@ -467,8 +467,8 @@ export default function AddProductPage() {
                 className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
               />
               <div>
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">Active</p>
-                <p className="font-jaldi text-xs text-gray-500">Product is visible to customers</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">Active</p>
+                <p className="font-body text-xs text-gray-500">Product is visible to customers</p>
               </div>
             </label>
           </div>
@@ -477,7 +477,7 @@ export default function AddProductPage() {
         {/* Error Message */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-            <p className="font-jaldi text-sm text-red-600">{error}</p>
+            <p className="font-body text-sm text-red-600">{error}</p>
           </div>
         )}
 
@@ -486,20 +486,20 @@ export default function AddProductPage() {
           <button
             type="submit"
             disabled={loading}
-            className="bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-ibd-navy text-white px-6 py-3 rounded-xl font-body font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Creating Product..." : "Create Product"}
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className="px-6 py-3 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+            className="px-6 py-3 rounded-xl font-body font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
           >
             Cancel
           </button>
         </div>
 
-        <p className="font-jaldi text-xs text-gray-500">
+        <p className="font-body text-xs text-gray-500">
           * Required fields. After creating the product, you'll be redirected to add images.
         </p>
       </form>

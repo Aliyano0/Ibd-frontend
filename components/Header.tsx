@@ -13,6 +13,10 @@ import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
 import { ImWhatsapp } from "react-icons/im";
 import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
+import CategoryBarScroller from "./header/CategoryBarScroller";
+import { whatsAppUrl } from "@/lib/whatsapp";
+
+const ICON_BTN = "flex min-h-11 min-w-11 items-center justify-center";
 
 // Dynamic imports for non-critical components
 const SearchModal = dynamic(() => import('./header/SearchModal'), { ssr: false });
@@ -25,7 +29,6 @@ const NAV_LINKS: NavLink[] = [
   { label: "About us", href: "/about" },
 ];
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923332359864"; // Replace with your WhatsApp number
 
 export default function Header() {
   const [menuOpen, setMenuOpen]     = useState(false);
@@ -37,6 +40,7 @@ export default function Header() {
   const totalCartItems = useCartStore((state) => state.totalItems());
   const cartSubtotal = useCartStore((state) => state.subtotal());
   const isCartHydrated = useCartStore((state) => state.isHydrated);
+  const wishlistCount = useCartStore((state) => state.wishlist.length);
 
   // Derived auth state from NextAuth
   const isLoggedIn = status === "authenticated";
@@ -50,7 +54,10 @@ export default function Header() {
 
         if (response.success && response.data) {
           // Get parent categories only (tree-view returns hierarchical structure)
-          const parentCategories = response.data.categories.filter((c: any) => c.isActive);
+          // In the order the owner set in admin (displayOrder), not the order the API happens to return.
+          const parentCategories = response.data.categories
+            .filter((c: any) => c.isActive)
+            .sort((a: any, b: any) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
           setCategories(parentCategories);
         }
       } catch (error) {
@@ -67,7 +74,7 @@ export default function Header() {
     <header className="overflow-visible">
       {/* ── Main Navbar ── */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm overflow-visible">
-        <div className="max-w-300 mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-300 mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
 
           {/* Logo - Desktop only */}
           <Link href="/" className="hidden md:block shrink-0">
@@ -75,26 +82,26 @@ export default function Header() {
               src="/ibd-logo-main.png"
               alt="Iqbal Book Depot"
               width={165}
-              height={85}
-              className="object-contain"
+              height={43}
+              className="object-contain h-auto"
               priority
             />
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-4 lg:gap-7">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className={`font-jacques text-sm transition-colors duration-200 relative ${
+                className={`font-body text-sm py-2 transition-colors duration-200 relative ${
                   isNavActive(link.href) ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
                 }`}
               >
                 {link.label}
                 <motion.span
                   layoutId="nav-underline"
-                  className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
+                  className="absolute bottom-1 left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
                   initial={false}
                   animate={{ opacity: isNavActive(link.href) ? 1 : 0 }}
                   transition={{ duration: 0.2 }}
@@ -104,42 +111,60 @@ export default function Header() {
 
             {/* Orders link - dynamic based on auth status */}
             <Link
-              href={isLoggedIn ? "/user" : "/track-order"}
-              className={`font-jacques text-sm transition-colors duration-200 relative ${
-                isNavActive(isLoggedIn ? "/user" : "/track-order") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+              href={isLoggedIn ? "/user/orders" : "/track-order"}
+              className={`font-body text-sm py-2 transition-colors duration-200 relative ${
+                isNavActive(isLoggedIn ? "/user/orders" : "/track-order") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
               }`}
             >
-              Orders
+              {isLoggedIn ? "My orders" : "Track order"}
               <motion.span
                 layoutId="nav-underline-orders"
-                className="absolute -bottom-px left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
+                className="absolute bottom-1 left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
                 initial={false}
-                animate={{ opacity: isNavActive(isLoggedIn ? "/user" : "/track-order") ? 1 : 0 }}
+                animate={{ opacity: isNavActive(isLoggedIn ? "/user/orders" : "/track-order") ? 1 : 0 }}
                 transition={{ duration: 0.2 }}
               />
             </Link>
 
-            {/* Search trigger */}
+            {/* Search: a visible field on wide screens, an icon on tablets. Both open the search dialog. */}
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Search products"
-              className="flex items-center p-1 text-ibd-dark hover:text-ibd-navy transition-colors duration-200"
+              className="hidden lg:flex min-h-11 w-56 items-center gap-2 rounded-full border border-gray-200 bg-ibd-cream px-4 text-left text-sm font-body text-gray-500 transition-colors hover:border-ibd-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy"
+            >
+              <SearchIcon className="w-4 h-4 shrink-0" />
+              Search products…
+            </button>
+            <button
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search products"
+              className={`${ICON_BTN} lg:hidden text-ibd-dark hover:text-ibd-navy transition-colors duration-200`}
             >
               <SearchIcon className="w-5 h-5" />
             </button>
 
+            {/* Wishlist */}
+            <Link href="/user/wishlist" aria-label={`Wishlist${isCartHydrated && wishlistCount > 0 ? `, ${wishlistCount} saved` : ""}`} className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}>
+              <HeartIcon fill={isNavActive("/user/wishlist") ? "#2d3473" : "#1a1a2e"} />
+              {isCartHydrated && wishlistCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 bg-ibd-navy text-white text-xs font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                  {wishlistCount > 99 ? '99+' : wishlistCount}
+                </span>
+              )}
+            </Link>
+
             {/* Cart */}
-            <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center gap-2 p-1 transition-opacity duration-200 hover:opacity-60">
+            <Link href="/cart" aria-label="Shopping Cart" className="relative flex min-h-11 min-w-11 items-center justify-center gap-2 transition-opacity duration-200 hover:opacity-60">
               <div className="relative">
                 <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
                 {isCartHydrated && totalCartItems > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-xs font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-xs font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
                     {totalCartItems > 99 ? '99+' : totalCartItems}
                   </span>
                 )}
               </div>
               {isCartHydrated && cartSubtotal > 0 && (
-                <span className="font-jaldi text-sm text-ibd-dark font-bold">
+                <span className="hidden lg:inline font-body text-sm text-ibd-dark font-bold">
                   Rs. {cartSubtotal.toFixed(0)}
                 </span>
               )}
@@ -150,13 +175,13 @@ export default function Header() {
               // Skeleton placeholder while loading NextAuth session to prevent layout shift
               <div className="w-16 h-5 bg-gray-100 rounded-full animate-pulse" />
             ) : isLoggedIn ? (
-              <Link href="/user" aria-label="Profile" className="flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
+              <Link href="/user" aria-label="Profile" className={`${ICON_BTN} transition-opacity duration-200 hover:opacity-60`}>
                 <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="font-jacques text-xs bg-ibd-navy text-white px-3.5 py-2 rounded-full hover:bg-ibd-dark transition-colors duration-200 tracking-wide"
+                className="font-body text-xs bg-ibd-navy text-white px-3.5 min-h-11 inline-flex items-center rounded-full hover:bg-ibd-dark transition-colors duration-200 tracking-wide"
               >
                 Login/Signup
               </Link>
@@ -166,9 +191,9 @@ export default function Header() {
           {/* Mobile: hamburger + search + logo + cart */}
           <div className="md:hidden flex items-center justify-between w-full">
             {/* Left: Hamburger + Search */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center">
               <button
-                className="flex flex-col gap-1.25 bg-transparent border-none cursor-pointer p-1"
+                className={`${ICON_BTN} flex-col gap-1.25 bg-transparent border-none cursor-pointer`}
                 onClick={() => setMenuOpen((p) => !p)}
                 aria-label="Toggle navigation menu"
                 aria-expanded={menuOpen}
@@ -183,9 +208,9 @@ export default function Header() {
               <button
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search"
-                className="flex items-center p-1 text-ibd-dark hover:text-ibd-navy transition-colors"
+                className={`${ICON_BTN} text-ibd-dark hover:text-ibd-navy transition-colors`}
               >
-                <SearchIcon className="w-4 h-4" />
+                <SearchIcon className="w-5 h-5" />
               </button>
             </div>
 
@@ -195,17 +220,17 @@ export default function Header() {
                 src="/ibd-logo-main.png"
                 alt="Iqbal Book Depot"
                 width={140}
-                height={60}
-                className="object-contain"
+                height={36}
+                className="object-contain h-auto w-27.5 min-[360px]:w-35"
                 priority
               />
             </Link>
 
             {/* Right: Cart with badge */}
-            <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center p-1 transition-opacity duration-200 hover:opacity-60">
+            <Link href="/cart" aria-label="Shopping Cart" className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}>
               <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
               {isCartHydrated && totalCartItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-[10px] font-jaldi font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 bg-ibd-navy text-white text-[10px] font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
                   {totalCartItems > 99 ? '99+' : totalCartItems}
                 </span>
               )}
@@ -231,11 +256,11 @@ export default function Header() {
 
       {/* ── Category Bar ── */}
       <div className="bg-ibd-navy overflow-visible relative">
-        <div className="max-w-300 mx-auto px-6 py-2 flex items-center gap-8 overflow-x-auto overflow-y-visible category-scroll relative">
+        <CategoryBarScroller>
           <Suspense fallback={<div className="h-8" />}>
             <CategoryBar categories={categories} />
           </Suspense>
-        </div>
+        </CategoryBarScroller>
       </div>
 
       {/* ── Search modal ── */}
@@ -243,8 +268,8 @@ export default function Header() {
         {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} categories={categories} />}
       </AnimatePresence>
 
-      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label="Whatsapp Button">
-          <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block  fixed sm:w-45 sm:h-12 bottom-4 right-4 z-50"/>
+      <a href={whatsAppUrl()} target="_blank" rel="noopener noreferrer" aria-label="Whatsapp Button">
+          <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block fixed w-45 h-auto bottom-4 right-4 z-50"/>
           <ImWhatsapp fill="white" className="block bg-[#25D366] p-2 h-10 w-10 sm:hidden rounded-full fixed bottom-4 right-4 z-50"/>
       </a>
     </header>
@@ -267,6 +292,14 @@ function CartIcon({ fill }: { fill?: string }) {
       <circle cx="9" cy="21" r="1" />
       <circle cx="20" cy="21" r="1" />
       <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+    </svg>
+  );
+}
+
+function HeartIcon({ fill }: { fill?: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={fill ?? "#1a1a2e"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
   );
 }

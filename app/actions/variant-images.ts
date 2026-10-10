@@ -29,9 +29,15 @@ export interface UpdateVariantImageData {
 /**
  * Get all images for a variant
  */
-export async function getVariantImages(variantId: string): Promise<ApiResponse<VariantImage[]>> {
+export async function getVariantImages(
+  variantId: string,
+  options: { admin?: boolean } = {}
+): Promise<ApiResponse<VariantImage[]>> {
   try {
-    const response = await apiClient<VariantImage[]>(`/variants/${variantId}/images`);
+    // Images of an inactive variant are admin-only; admin screens pass `{ admin: true }`.
+    const response = await apiClient<VariantImage[]>(`/variants/${variantId}/images`, {
+      requireAuth: Boolean(options.admin),
+    });
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);

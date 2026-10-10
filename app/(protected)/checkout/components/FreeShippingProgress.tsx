@@ -34,19 +34,19 @@ export function FreeShippingProgress({
         <div className="flex-1">
           {isEligible ? (
             <div>
-              <p className="font-jaldi font-bold text-sm text-green-900 mb-1">
+              <p className="font-body font-bold text-sm text-green-900 mb-1">
                 🎉 Free Shipping Unlocked!
               </p>
-              <p className="font-jaldi text-xs text-green-700 leading-relaxed">
+              <p className="font-body text-xs text-green-700 leading-relaxed">
                 Your order qualifies for free shipping with {methodName}
               </p>
             </div>
           ) : (
             <div>
-              <p className="font-jaldi font-bold text-sm text-green-900 mb-1">
+              <p className="font-body font-bold text-sm text-green-900 mb-1">
                 Add Rs. {remaining.toLocaleString()} for Free Shipping
               </p>
-              <p className="font-jaldi text-xs text-green-700 leading-relaxed">
+              <p className="font-body text-xs text-green-700 leading-relaxed">
                 Spend Rs. {threshold.toLocaleString()} or more to get free delivery
               </p>
             </div>
@@ -69,13 +69,13 @@ export function FreeShippingProgress({
           />
         </div>
         <div className="flex items-center justify-between mt-2">
-          <span className="font-jaldi text-xs text-green-700 font-bold">
+          <span className="font-body text-xs text-green-700 font-bold">
             Rs. 0
           </span>
-          <span className="font-jaldi text-xs text-green-900 font-bold">
+          <span className="font-body text-xs text-green-900 font-bold">
             {isEligible ? "✓" : `${Math.round(percentage)}%`}
           </span>
-          <span className="font-jaldi text-xs text-green-700 font-bold">
+          <span className="font-body text-xs text-green-700 font-bold">
             Rs. {threshold.toLocaleString()}
           </span>
         </div>

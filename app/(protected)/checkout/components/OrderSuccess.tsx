@@ -55,23 +55,23 @@ export function OrderSuccess({
           </motion.div>
 
           {/* Success Message */}
-          <h1 className="font-jacquesShadow text-3xl text-ibd-navy mb-3">
+          <h1 className="font-heading text-3xl text-ibd-navy mb-3">
             Order Placed Successfully!
           </h1>
-          <p className="font-jaldi text-gray-600 mb-8">
+          <p className="font-body text-gray-600 mb-8">
             Thank you for your order. We'll send you a confirmation email shortly.
           </p>
 
           {/* Order Number */}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
-            <p className="font-jaldi text-xs uppercase tracking-widest text-gray-500 mb-1">
+            <p className="font-body text-xs uppercase tracking-widest text-gray-500 mb-1">
               Order Number
             </p>
-            <p className="font-jaldi text-2xl font-bold text-ibd-dark">
+            <p className="font-body text-2xl font-bold text-ibd-dark">
               {orderNumber}
             </p>
             {orderTotal != null && (
-              <p className="font-jaldi text-sm text-gray-600 mt-2">
+              <p className="font-body text-sm text-gray-600 mt-2">
                 Total: <span className="font-bold text-ibd-navy">Rs. {orderTotal.toLocaleString()}</span>
               </p>
             )}
@@ -94,10 +94,10 @@ export function OrderSuccess({
                 />
               </svg>
               <div>
-                <p className="font-jaldi text-sm font-bold text-green-900 mb-1">
+                <p className="font-body text-sm font-bold text-green-900 mb-1">
                   Estimated Delivery
                 </p>
-                <p className="font-jaldi text-sm text-green-700">
+                <p className="font-body text-sm text-green-700">
                   {shippingName ? `${shippingName}: ` : ''}
                   {deliveryEstimate}
                 </p>
@@ -122,10 +122,10 @@ export function OrderSuccess({
                 />
               </svg>
               <div>
-                <p className="font-jaldi text-sm font-bold text-blue-900 mb-1">
+                <p className="font-body text-sm font-bold text-blue-900 mb-1">
                   What happens next?
                 </p>
-                <ul className="font-jaldi text-sm text-blue-700 space-y-1">
+                <ul className="font-body text-sm text-blue-700 space-y-1">
                   <li>• You'll receive a confirmation email with order details</li>
                   <li>
                     •{' '}
@@ -144,21 +144,21 @@ export function OrderSuccess({
             {isAuthenticated ? (
               <Link
                 href="/user/orders"
-                className="px-6 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
+                className="px-6 py-3 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
               >
                 View My Orders
               </Link>
             ) : (
               <Link
                 href={`/track-order?order=${orderNumber}`}
-                className="px-6 py-3 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
+                className="px-6 py-3 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
               >
                 Track Order
               </Link>
             )}
             <Link
               href="/products"
-              className="px-6 py-3 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all"
+              className="px-6 py-3 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all"
             >
               Continue Shopping
             </Link>
@@ -172,7 +172,7 @@ export function OrderSuccess({
           transition={{ delay: 0.4 }}
           className="text-center mt-8"
         >
-          <p className="font-jaldi text-sm text-gray-600">
+          <p className="font-body text-sm text-gray-600">
             Need help?{' '}
             {/* Was href="/contact", which does not exist — every order-confirmation page
                 404'd on it (Next's RSC prefetch surfaced it as

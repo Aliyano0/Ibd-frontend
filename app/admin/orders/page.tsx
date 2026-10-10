@@ -58,7 +58,7 @@ const PAYMENT_ACCOUNT_LABELS: Record<string, string> = {
  */
 function GuestBadge() {
   return (
-    <span className="font-jaldi text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
+    <span className="font-body text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
       GUEST
     </span>
   );
@@ -195,10 +195,10 @@ export default function AdminOrdersPage() {
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
+        <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
           Order Management
         </h1>
-        <p className="font-jaldi text-xs sm:text-sm text-gray-500">
+        <p className="font-body text-xs sm:text-sm text-gray-500">
           View and manage customer orders
         </p>
       </div>
@@ -213,7 +213,7 @@ export default function AdminOrdersPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by order #, ID, customer name, or email..."
-              className="w-full px-4 py-2.5 pl-10 font-jaldi text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
+              className="w-full px-4 py-2.5 pl-10 font-body text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
             />
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -232,7 +232,7 @@ export default function AdminOrdersPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortValue)}
-            className="px-3 py-2.5 rounded-xl font-jaldi text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
+            className="px-3 py-2.5 rounded-xl font-body text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
           >
             {SORT_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
@@ -245,7 +245,7 @@ export default function AdminOrdersPage() {
             disabled={loading}
             title={`Refresh${lastUpdated ? ` — last updated ${lastUpdated.toLocaleTimeString("en-US", { timeStyle: "short" })}` : ""}`}
             aria-label="Refresh orders"
-            className="px-3 py-2.5 rounded-xl font-jaldi text-sm border border-gray-200 bg-white text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40 transition-all disabled:opacity-50 shrink-0 flex items-center gap-1.5"
+            className="px-3 py-2.5 rounded-xl font-body text-sm border border-gray-200 bg-white text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40 transition-all disabled:opacity-50 shrink-0 flex items-center gap-1.5"
           >
             <svg
               className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
@@ -271,7 +271,7 @@ export default function AdminOrdersPage() {
               key={status}
               onClick={() => setStatusFilter(status)}
               disabled={loading}
-              className={`px-3 sm:px-4 py-2 rounded-xl font-jaldi font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+              className={`px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 statusFilter === status
                   ? "bg-ibd-navy text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -296,8 +296,8 @@ export default function AdminOrdersPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-red-700">Error Loading Orders</p>
-              <p className="font-jaldi text-xs sm:text-sm text-red-700 mt-0.5">{error}</p>
+              <p className="font-body font-bold text-sm text-red-700">Error Loading Orders</p>
+              <p className="font-body text-xs sm:text-sm text-red-700 mt-0.5">{error}</p>
             </div>
           </div>
         </div>
@@ -307,11 +307,11 @@ export default function AdminOrdersPage() {
       {loading ? (
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-sm text-gray-500 mt-3">Loading orders...</p>
+          <p className="font-body text-sm text-gray-500 mt-3">Loading orders...</p>
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-          <p className="font-jaldi text-sm text-gray-400">
+          <p className="font-body text-sm text-gray-400">
             {searchQuery ? "No orders found matching your search." : "No orders found."}
           </p>
         </div>
@@ -325,24 +325,24 @@ export default function AdminOrdersPage() {
                   {/* Left: Order Info */}
                   <div className="flex-1 space-y-2 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-jaldi font-bold text-base text-ibd-dark">
+                      <h3 className="font-body font-bold text-base text-ibd-dark">
                         #{order.orderNumber || order.id.slice(0, 8)}
                       </h3>
-                      <span className={`inline-block font-jaldi font-bold text-xs px-2.5 py-1 rounded-full border ${
+                      <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full border ${
                         STATUS_BADGE[order.status] ?? "bg-gray-50 text-gray-600 border-gray-200"
                       }`}>
                         {STATUS_LABELS[order.status] ?? order.status}
                       </span>
                       {/* Payment method chip (COD vs Bank Transfer + account) */}
                       {order.paymentMethod === "BANK_TRANSFER" ? (
-                        <span className="inline-flex items-center gap-1 font-jaldi text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
                           </svg>
                           Bank · {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "—"}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-jaldi text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                           COD
                         </span>
                       )}
@@ -354,7 +354,7 @@ export default function AdminOrdersPage() {
                         ? order.paymentStatus
                         : order.paymentStatus === "PAID") && (
                         <span
-                          className={`inline-block font-jaldi text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`inline-block font-body text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                             order.paymentStatus === "PAID"
                               ? "text-green-700 bg-green-50 border-green-200"
                               : order.paymentStatus === "FAILED"
@@ -375,14 +375,14 @@ export default function AdminOrdersPage() {
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-sm min-w-0">
                       <div className="min-w-0 truncate">
-                        <span className="font-jaldi text-gray-500">Customer: </span>
-                        <span className="font-jaldi font-bold text-ibd-dark">
+                        <span className="font-body text-gray-500">Customer: </span>
+                        <span className="font-body font-bold text-ibd-dark">
                           {order.user?.fullName ?? order.shippingAddress?.fullName ?? "—"}
                         </span>
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
                       <div className="min-w-0 truncate">
-                        <span className="font-jaldi text-gray-400">
+                        <span className="font-body text-gray-400">
                           {order.user?.email ??
                             order.guestEmail ??
                             "Guest order — no email on file"}
@@ -390,10 +390,10 @@ export default function AdminOrdersPage() {
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
                       <div className="shrink-0">
-                        <span className="font-jaldi text-gray-500">{order.items.length} items</span>
-                        <span className="font-jaldi text-gray-300"> · </span>
+                        <span className="font-body text-gray-500">{order.items.length} items</span>
+                        <span className="font-body text-gray-300"> · </span>
                         <span
-                          className="font-jaldi text-gray-400"
+                          className="font-body text-gray-400"
                           title={new Date(order.createdAt).toLocaleString()}
                         >
                           {timeAgo(order.createdAt)}
@@ -405,8 +405,8 @@ export default function AdminOrdersPage() {
                   {/* Right: Total + Action */}
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-jaldi text-xs text-gray-500">Total</p>
-                      <p className="font-jacquesShadow text-xl text-ibd-navy">
+                      <p className="font-body text-xs text-gray-500">Total</p>
+                      <p className="font-heading text-xl text-ibd-navy">
                         Rs. {Number(order.total).toLocaleString()}
                       </p>
                     </div>
@@ -419,7 +419,7 @@ export default function AdminOrdersPage() {
                           setActiveTab("details");
                         }
                       }}
-                      className="px-4 py-2 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors"
+                      className="px-4 py-2 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors"
                     >
                       {expandedId === order.id ? "Hide Details" : "View Details"}
                     </button>
@@ -441,7 +441,7 @@ export default function AdminOrdersPage() {
                     <div className="flex border-b border-gray-100 bg-gray-50/50">
                       <button
                         onClick={() => setActiveTab("details")}
-                        className={`flex-1 px-6 py-3 font-jaldi font-bold text-sm transition-colors relative ${
+                        className={`flex-1 px-6 py-3 font-body font-bold text-sm transition-colors relative ${
                           activeTab === "details"
                             ? "text-ibd-navy bg-white"
                             : "text-gray-500 hover:text-gray-700"
@@ -457,7 +457,7 @@ export default function AdminOrdersPage() {
                       </button>
                       <button
                         onClick={() => setActiveTab("tracking")}
-                        className={`flex-1 px-6 py-3 font-jaldi font-bold text-sm transition-colors relative ${
+                        className={`flex-1 px-6 py-3 font-body font-bold text-sm transition-colors relative ${
                           activeTab === "tracking"
                             ? "text-ibd-navy bg-white"
                             : "text-gray-500 hover:text-gray-700"
@@ -568,12 +568,12 @@ export default function AdminOrdersPage() {
                           {/* Status timeline (linear flow; terminal states shown separately) */}
                           {order.status === "CANCELLED" || order.status === "PAYMENT_REJECTED" ? (
                             <div className="p-4 bg-red-50 border border-red-100 rounded-xl">
-                              <p className="font-jaldi font-bold text-sm text-red-700">
+                              <p className="font-body font-bold text-sm text-red-700">
                                 {order.status === "CANCELLED"
                                   ? "Order Cancelled"
                                   : "Payment Rejected"}
                               </p>
-                              <p className="font-jaldi text-xs text-red-700 mt-0.5">
+                              <p className="font-body text-xs text-red-700 mt-0.5">
                                 {order.cancelReason ??
                                   order.payment?.rejectedReason ??
                                   "No reason recorded."}
@@ -614,7 +614,7 @@ export default function AdminOrdersPage() {
                                     {/* Label */}
                                     <div className={isLast ? "pb-0" : "pb-5"}>
                                       <p
-                                        className={`font-jaldi font-bold text-sm ${
+                                        className={`font-body font-bold text-sm ${
                                           current
                                             ? "text-ibd-navy"
                                             : done
@@ -639,8 +639,8 @@ export default function AdminOrdersPage() {
                           {/* Tracking meta */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
                             <div className="bg-gray-50 rounded-xl p-3">
-                              <p className="font-jaldi text-xs text-gray-400">Estimated Delivery</p>
-                              <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                              <p className="font-body text-xs text-gray-400">Estimated Delivery</p>
+                              <p className="font-body font-bold text-sm text-ibd-dark">
                                 {order.estimatedDelivery
                                   ? new Date(order.estimatedDelivery).toLocaleDateString("en-US", {
                                       dateStyle: "medium",
@@ -649,8 +649,8 @@ export default function AdminOrdersPage() {
                               </p>
                             </div>
                             <div className="bg-gray-50 rounded-xl p-3">
-                              <p className="font-jaldi text-xs text-gray-400">Tracking Number</p>
-                              <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                              <p className="font-body text-xs text-gray-400">Tracking Number</p>
+                              <p className="font-body font-bold text-sm text-ibd-dark">
                                 {order.trackingNumber || "—"}
                               </p>
                             </div>
@@ -666,7 +666,7 @@ export default function AdminOrdersPage() {
 
           {/* Order Count */}
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3">
-            <p className="font-jaldi text-xs text-gray-400 text-center">
+            <p className="font-body text-xs text-gray-400 text-center">
               Showing {filteredOrders.length} of {orders.length} orders
             </p>
           </div>
@@ -814,12 +814,12 @@ function AdminOrderDetailsTab({
       {/* Order ID with Copy Button */}
       <div className="flex items-center justify-between p-4 bg-ibd-cream/30 rounded-xl">
         <div>
-          <p className="font-jaldi text-xs text-gray-500">Order ID</p>
-          <p className="font-jaldi font-bold text-lg text-ibd-dark">{order.id}</p>
+          <p className="font-body text-xs text-gray-500">Order ID</p>
+          <p className="font-body font-bold text-lg text-ibd-dark">{order.id}</p>
         </div>
         <button
           onClick={copyOrderId}
-          className="px-4 py-2 bg-white border border-gray-200 rounded-lg font-jaldi text-sm text-ibd-navy hover:bg-gray-50 transition-colors"
+          className="px-4 py-2 bg-white border border-gray-200 rounded-lg font-body text-sm text-ibd-navy hover:bg-gray-50 transition-colors"
         >
           {copied ? (
             <span className="flex items-center gap-2">
@@ -841,39 +841,39 @@ function AdminOrderDetailsTab({
 
       {/* Customer Contact Information - Clickable */}
       <div>
-        <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
+        <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
           Customer Information
         </h4>
         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
           <div className="flex justify-between items-center gap-3">
-            <span className="font-jaldi text-sm text-gray-500">Name:</span>
-            <span className="font-jaldi font-bold text-sm text-ibd-dark flex items-center gap-2">
+            <span className="font-body text-sm text-gray-500">Name:</span>
+            <span className="font-body font-bold text-sm text-ibd-dark flex items-center gap-2">
               {order.user?.fullName || order.shippingAddress?.fullName || "N/A"}
               {!order.user && <GuestBadge />}
             </span>
           </div>
           <div className="flex justify-between items-center gap-3">
-            <span className="font-jaldi text-sm text-gray-500">Email:</span>
+            <span className="font-body text-sm text-gray-500">Email:</span>
             <a
               href={`mailto:${order.user?.email || order.guestEmail || ""}`}
-              className="font-jaldi text-sm text-ibd-navy hover:underline truncate"
+              className="font-body text-sm text-ibd-navy hover:underline truncate"
             >
               {order.user?.email || order.guestEmail || "N/A"}
             </a>
           </div>
           {(order.shippingAddress?.phoneNumber || order.guestPhone) && (
             <div className="flex justify-between items-center gap-3">
-              <span className="font-jaldi text-sm text-gray-500">Phone:</span>
+              <span className="font-body text-sm text-gray-500">Phone:</span>
               <a
                 href={`tel:${order.shippingAddress?.phoneNumber || order.guestPhone}`}
-                className="font-jaldi text-sm text-ibd-navy hover:underline"
+                className="font-body text-sm text-ibd-navy hover:underline"
               >
                 {order.shippingAddress?.phoneNumber || order.guestPhone}
               </a>
             </div>
           )}
           {!order.user && (
-            <p className="font-jaldi text-[11px] text-gray-400 pt-1 border-t border-gray-200">
+            <p className="font-body text-[11px] text-gray-400 pt-1 border-t border-gray-200">
               Guest order — no account. Contact the customer by email or phone for any
               follow-up.
             </p>
@@ -883,20 +883,20 @@ function AdminOrderDetailsTab({
 
       {/* Order Timeline */}
       <div>
-        <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
+        <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
           Order Timeline
         </h4>
         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
           <div className="flex justify-between items-center">
-            <span className="font-jaldi text-sm text-gray-500">Order Placed:</span>
-            <span className="font-jaldi font-bold text-sm text-ibd-dark">
+            <span className="font-body text-sm text-gray-500">Order Placed:</span>
+            <span className="font-body font-bold text-sm text-ibd-dark">
               {new Date(order.createdAt).toLocaleString()}
             </span>
           </div>
           {order.deliveredAt && (
             <div className="flex justify-between items-center">
-              <span className="font-jaldi text-sm text-gray-500">Delivered:</span>
-              <span className="font-jaldi font-bold text-sm text-green-600">
+              <span className="font-body text-sm text-gray-500">Delivered:</span>
+              <span className="font-body font-bold text-sm text-green-600">
                 {new Date(order.deliveredAt).toLocaleString()}
               </span>
             </div>
@@ -906,7 +906,7 @@ function AdminOrderDetailsTab({
 
       {/* Order Items with Images */}
       <div>
-        <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
+        <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
           Order Items
         </h4>
         <div className="space-y-3">
@@ -931,15 +931,15 @@ function AdminOrderDetailsTab({
               <div className="flex-1 min-w-0">
                 <Link
                   href={`/product/${item.productId}`}
-                  className="font-jaldi font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
+                  className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
                 >
                   {item.productName}
                 </Link>
-                <p className="font-jaldi text-xs text-gray-500 mt-1">
+                <p className="font-body text-xs text-gray-500 mt-1">
                   Qty: {item.quantity} × Rs. {item.price}
                 </p>
               </div>
-              <p className="font-jaldi font-bold text-sm text-ibd-navy shrink-0">
+              <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
                 Rs. {item.totalPrice}
               </p>
             </div>
@@ -950,13 +950,13 @@ function AdminOrderDetailsTab({
       {/* Price Breakdown */}
       <div className="border-t border-gray-200 pt-4">
         <div className="space-y-2">
-          <div className="flex justify-between font-jaldi text-sm">
+          <div className="flex justify-between font-body text-sm">
             <span className="text-gray-500">Subtotal:</span>
             <span className="text-ibd-dark">
               Rs. {Number(order.subtotal ?? subtotal).toLocaleString()}
             </span>
           </div>
-          <div className="flex justify-between font-jaldi text-sm">
+          <div className="flex justify-between font-body text-sm">
             <span className="text-gray-500">Shipping Fee:</span>
             <span className="text-ibd-dark">
               {Number(order.shippingCost ?? 0) === 0 ? (
@@ -966,9 +966,9 @@ function AdminOrderDetailsTab({
               )}
             </span>
           </div>
-          <div className="flex justify-between font-jaldi text-base pt-2 border-t border-gray-200">
+          <div className="flex justify-between font-body text-base pt-2 border-t border-gray-200">
             <span className="font-bold text-gray-700">Total:</span>
-            <span className="font-jacquesShadow text-xl text-ibd-navy">
+            <span className="font-heading text-xl text-ibd-navy">
               Rs. {Number(order.total).toLocaleString()}
             </span>
           </div>
@@ -977,23 +977,23 @@ function AdminOrderDetailsTab({
 
       {/* Shipping Address */}
       <div>
-        <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
+        <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-400 mb-3">
           Shipping Address
         </h4>
         <div className="bg-gray-50 rounded-xl p-4">
-          <p className="font-jaldi font-bold text-sm text-ibd-dark mb-1">
+          <p className="font-body font-bold text-sm text-ibd-dark mb-1">
             {order.shippingAddress?.fullName}
           </p>
-          <p className="font-jaldi text-sm text-gray-600">
+          <p className="font-body text-sm text-gray-600">
             {order.shippingAddress?.addressLine1}
             {order.shippingAddress?.addressLine2 && `, ${order.shippingAddress.addressLine2}`}
           </p>
-          <p className="font-jaldi text-sm text-gray-600">
+          <p className="font-body text-sm text-gray-600">
             {order.shippingAddress?.city}
             {order.shippingAddress?.state && `, ${order.shippingAddress.state}`}
             {order.shippingAddress?.postalCode && ` - ${order.shippingAddress.postalCode}`}
           </p>
-          <p className="font-jaldi text-sm text-gray-600">{order.shippingAddress?.country}</p>
+          <p className="font-body text-sm text-gray-600">{order.shippingAddress?.country}</p>
         </div>
       </div>
 
@@ -1006,15 +1006,15 @@ function AdminOrderDetailsTab({
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
               </svg>
               <div className="min-w-0">
-                <p className="font-jaldi font-bold text-sm text-ibd-dark">
+                <p className="font-body font-bold text-sm text-ibd-dark">
                   Bank Transfer — {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "Unknown account"}
                 </p>
-                <p className="font-jaldi text-xs text-gray-600 mt-0.5">
+                <p className="font-body text-xs text-gray-600 mt-0.5">
                   Payment {order.paymentStatus === "PAID" ? "verified" : order.paymentStatus === "FAILED" ? "rejected" : "awaiting verification"}
                   {order.payment?.paidAt && ` on ${new Date(order.payment.paidAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
                 </p>
                 {order.payment?.rejectedReason && (
-                  <p className="font-jaldi text-xs text-red-700 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
+                  <p className="font-body text-xs text-red-700 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
                     <span className="font-bold">Rejection reason: </span>
                     {order.payment.rejectedReason}
                   </p>
@@ -1024,7 +1024,7 @@ function AdminOrderDetailsTab({
             {order.paymentStatus !== "PAID" && (
               <Link
                 href="/admin/payment-verification"
-                className="shrink-0 px-3 py-2 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-dark transition-colors whitespace-nowrap"
+                className="shrink-0 px-3 py-2 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-dark transition-colors whitespace-nowrap"
               >
                 Verify Payment
               </Link>
@@ -1039,8 +1039,8 @@ function AdminOrderDetailsTab({
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-green-700">Cash on Delivery (COD)</p>
-              <p className="font-jaldi text-xs text-green-700 mt-0.5">
+              <p className="font-body font-bold text-sm text-green-700">Cash on Delivery (COD)</p>
+              <p className="font-body text-xs text-green-700 mt-0.5">
                 Payment collected
                 {order.paymentCollectedAt
                   ? ` on ${new Date(order.paymentCollectedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`
@@ -1056,8 +1056,8 @@ function AdminOrderDetailsTab({
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
-              <p className="font-jaldi font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
-              <p className="font-jaldi text-xs text-amber-700 mt-0.5">
+              <p className="font-body font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
+              <p className="font-body text-xs text-amber-700 mt-0.5">
                 Payment will be collected upon delivery
               </p>
             </div>
@@ -1067,13 +1067,13 @@ function AdminOrderDetailsTab({
 
       {/* Admin Actions */}
       <div className="space-y-4 pt-4 border-t border-gray-200">
-        <h4 className="font-jaldi font-bold text-xs uppercase tracking-widest text-gray-400">
+        <h4 className="font-body font-bold text-xs uppercase tracking-widest text-gray-400">
           Admin Actions
         </h4>
 
         {/* Update Status */}
         <div>
-          <p className="font-jaldi text-sm text-gray-600 mb-2">Update Order Status:</p>
+          <p className="font-body text-sm text-gray-600 mb-2">Update Order Status:</p>
           <div className="flex flex-wrap gap-2 mb-3">
             {statuses.map((status) => (
               <button
@@ -1087,7 +1087,7 @@ function AdminOrderDetailsTab({
                   setSelectedStatus(status);
                 }}
                 disabled={updating || rejecting}
-                className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-all disabled:opacity-50 ${
+                className={`px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-all disabled:opacity-50 ${
                   selectedStatus === status
                     ? status === "DELIVERED"
                       ? "bg-green-500 text-white"
@@ -1108,10 +1108,10 @@ function AdminOrderDetailsTab({
           {rejectOpen ? (
             <div className="p-3 bg-red-50/60 border border-red-200 rounded-xl space-y-3">
               <div>
-                <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-red-700">
+                <p className="font-body font-bold text-xs uppercase tracking-widest text-red-700">
                   Reject Payment
                 </p>
-                <p className="font-jaldi text-xs text-gray-600 mt-1">
+                <p className="font-body text-xs text-gray-600 mt-1">
                   The customer is emailed this reason with a link to upload a new receipt.
                 </p>
               </div>
@@ -1123,7 +1123,7 @@ function AdminOrderDetailsTab({
                     type="button"
                     onClick={() => setRejectReason(quick)}
                     disabled={rejecting}
-                    className={`px-3 py-1.5 rounded-full font-jaldi text-xs font-bold border transition-all disabled:opacity-50 ${
+                    className={`px-3 py-1.5 rounded-full font-body text-xs font-bold border transition-all disabled:opacity-50 ${
                       rejectReason === quick
                         ? "bg-ibd-navy text-white border-ibd-navy"
                         : "bg-white text-gray-600 border-gray-200 hover:bg-gray-100"
@@ -1141,7 +1141,7 @@ function AdminOrderDetailsTab({
                 maxLength={300}
                 placeholder="Reason (or write a custom one)…"
                 disabled={rejecting}
-                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 font-jaldi text-sm text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all resize-none disabled:opacity-50"
+                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 font-body text-sm text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all resize-none disabled:opacity-50"
               />
 
               <div className="flex gap-2">
@@ -1152,7 +1152,7 @@ function AdminOrderDetailsTab({
                     setRejectReason("");
                   }}
                   disabled={rejecting}
-                  className="flex-1 px-4 py-2 bg-white border border-gray-300 text-gray-700 font-jaldi font-bold text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-white border border-gray-300 text-gray-700 font-body font-bold text-sm rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1160,7 +1160,7 @@ function AdminOrderDetailsTab({
                   type="button"
                   onClick={handleRejectPayment}
                   disabled={rejecting || rejectReason.trim().length === 0}
-                  className={`flex-1 px-4 py-2 font-jaldi font-bold text-sm rounded-lg transition-colors ${
+                  className={`flex-1 px-4 py-2 font-body font-bold text-sm rounded-lg transition-colors ${
                     rejectReason.trim().length > 0 && !rejecting
                       ? "bg-red-600 text-white hover:bg-red-700"
                       : "bg-gray-200 text-gray-400 cursor-not-allowed"
@@ -1175,7 +1175,7 @@ function AdminOrderDetailsTab({
               <button
                 onClick={handleUpdateStatus}
                 disabled={updating}
-                className="w-full bg-ibd-navy text-white font-jaldi font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
+                className="w-full bg-ibd-navy text-white font-body font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
               >
                 {updating ? "Updating..." : "Update Status"}
               </button>
@@ -1189,10 +1189,10 @@ function AdminOrderDetailsTab({
             <div className="space-y-2">
               {order.adminNotes && (
                 <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl">
-                  <p className="font-jaldi font-bold text-xs uppercase tracking-widest text-amber-700 mb-1">
+                  <p className="font-body font-bold text-xs uppercase tracking-widest text-amber-700 mb-1">
                     Admin Note
                   </p>
-                  <p className="font-jaldi text-sm text-ibd-dark whitespace-pre-wrap">
+                  <p className="font-body text-sm text-ibd-dark whitespace-pre-wrap">
                     {order.adminNotes}
                   </p>
                 </div>
@@ -1202,7 +1202,7 @@ function AdminOrderDetailsTab({
                   setNote(order.adminNotes ?? "");
                   setShowNoteInput(true);
                 }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl font-jaldi font-bold text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl font-body font-bold text-sm text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -1217,13 +1217,13 @@ function AdminOrderDetailsTab({
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Enter admin note about this order..."
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl font-jaldi text-sm focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl font-body text-sm focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none"
               />
               <div className="flex gap-2">
                 <button
                   onClick={handleAddNote}
                   disabled={!note.trim()}
-                  className="flex-1 px-4 py-2 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-lg hover:bg-ibd-dark transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-ibd-navy text-white font-body font-bold text-sm rounded-lg hover:bg-ibd-dark transition-colors disabled:opacity-50"
                 >
                   Save Note
                 </button>
@@ -1232,7 +1232,7 @@ function AdminOrderDetailsTab({
                     setShowNoteInput(false);
                     setNote("");
                   }}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 font-jaldi font-bold text-sm rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 border border-gray-300 text-gray-700 font-body font-bold text-sm rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Cancel
                 </button>
@@ -1248,7 +1248,7 @@ function AdminOrderDetailsTab({
           <button
             onClick={() => setConfirmCollect(true)}
             disabled={updating || order.paymentStatus === "PAID"}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm transition-colors disabled:cursor-not-allowed ${
+            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-body font-bold text-sm transition-colors disabled:cursor-not-allowed ${
               order.paymentStatus === "PAID"
                 ? "bg-green-50 border border-green-200 text-green-700 disabled:opacity-100"
                 : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-60"

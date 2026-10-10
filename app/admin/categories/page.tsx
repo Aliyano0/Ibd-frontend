@@ -10,6 +10,7 @@ import {
   createCategory,
   reorderCategories,
 } from "@/app/actions/categories";
+import Image from "next/image";
 import { toast } from "sonner";
 import type { Category } from "@/types/api";
 
@@ -28,7 +29,10 @@ export default function AdminCategoriesPage() {
     parentId: "",
     isActive: true,
     displayOrder: 0,
+    imageUrl: "",
   });
+  const [photoCategory, setPhotoCategory] = useState<Category | null>(null);
+  const [photoUrl, setPhotoUrl] = useState("");
   const [modalLoading, setModalLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
@@ -131,6 +135,27 @@ export default function AdminCategoriesPage() {
     setDeleteLoading(false);
   };
 
+  const handleOpenPhoto = (category: Category) => {
+    setPhotoCategory(category);
+    setPhotoUrl(category.imageUrl ?? "");
+  };
+
+  const handleSavePhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!photoCategory) return;
+    setModalLoading(true);
+    // An empty box removes the photo (the tile falls back to its icon).
+    const response = await updateCategory(photoCategory.id, { imageUrl: photoUrl.trim() || null });
+    setModalLoading(false);
+    if (response.success) {
+      toast.success(photoUrl.trim() ? "Category photo saved" : "Category photo removed");
+      setPhotoCategory(null);
+      await fetchCategories();
+    } else {
+      toast.error(response.message || "Could not save the photo");
+    }
+  };
+
   const handleOpenCreateModal = () => {
     setFormData({
       name: "",
@@ -139,6 +164,7 @@ export default function AdminCategoriesPage() {
       parentId: "",
       isActive: true,
       displayOrder: 0,
+      imageUrl: "",
     });
     setIsCreateModalOpen(true);
   };
@@ -160,6 +186,7 @@ export default function AdminCategoriesPage() {
         parentId: formData.parentId || undefined,
         isActive: formData.isActive,
         displayOrder: formData.displayOrder,
+        imageUrl: formData.imageUrl.trim() || undefined,
       };
 
       const response = await createCategory(categoryData);
@@ -183,7 +210,7 @@ export default function AdminCategoriesPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-jaldi text-sm text-gray-500 mt-3">Loading categories...</p>
+          <p className="font-body text-sm text-gray-500 mt-3">Loading categories...</p>
         </div>
       </div>
     );
@@ -195,10 +222,10 @@ export default function AdminCategoriesPage() {
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="font-jacquesShadow text-xl sm:text-2xl text-ibd-dark uppercase tracking-wide mb-1 sm:mb-2">
+            <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
               Categories
             </h1>
-            <p className="font-jaldi text-xs sm:text-sm text-gray-500">
+            <p className="font-body text-xs sm:text-sm text-gray-500">
               {viewMode === 'edit'
                 ? 'Click category names to edit inline. Manage product categories hierarchy.'
                 : 'Drag categories (or use arrow keys) to reorder them within their level.'}
@@ -209,7 +236,7 @@ export default function AdminCategoriesPage() {
             <div className="inline-flex rounded-xl border border-gray-200 p-0.5 bg-gray-50">
               <button
                 onClick={() => setViewMode('edit')}
-                className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
                   viewMode === 'edit'
                     ? 'bg-ibd-navy text-white'
                     : 'text-gray-600 hover:text-ibd-navy'
@@ -219,7 +246,7 @@ export default function AdminCategoriesPage() {
               </button>
               <button
                 onClick={() => setViewMode('reorder')}
-                className={`px-3 py-1.5 rounded-lg font-jaldi font-bold text-xs transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
                   viewMode === 'reorder'
                     ? 'bg-ibd-navy text-white'
                     : 'text-gray-600 hover:text-ibd-navy'
@@ -230,7 +257,7 @@ export default function AdminCategoriesPage() {
             </div>
             <button
               onClick={handleOpenCreateModal}
-              className="w-full sm:w-auto bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors shrink-0"
+              className="w-full sm:w-auto bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors shrink-0"
             >
               + Add Category
             </button>
@@ -242,10 +269,10 @@ export default function AdminCategoriesPage() {
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {categories.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="font-jaldi text-sm text-gray-400">No categories found</p>
+            <p className="font-body text-sm text-gray-400">No categories found</p>
             <button
               onClick={handleOpenCreateModal}
-              className="mt-4 text-ibd-navy font-jaldi font-bold text-sm hover:underline"
+              className="mt-4 text-ibd-navy font-body font-bold text-sm hover:underline"
             >
               Create your first category
             </button>
@@ -263,24 +290,65 @@ export default function AdminCategoriesPage() {
             categories={categories}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
+            onEditPhoto={handleOpenPhoto}
             loading={false}
           />
         )}
       </div>
+
+      {/* Photo Modal */}
+      {photoCategory && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+          <form onSubmit={handleSavePhoto} className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+            <h2 id="photo-modal-title" className="font-heading text-lg text-ibd-dark">
+              Photo for &ldquo;{photoCategory.name}&rdquo;
+            </h2>
+            {photoUrl.trim().startsWith("https://res.cloudinary.com/") && (
+              <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-2xl bg-ibd-cream">
+                <Image src={photoUrl.trim()} alt="" fill sizes="96px" className="object-cover" unoptimized />
+              </div>
+            )}
+            <div>
+              <label htmlFor="category-photo-url" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                Photo URL
+              </label>
+              <input
+                id="category-photo-url"
+                type="url"
+                value={photoUrl}
+                onChange={(e) => setPhotoUrl(e.target.value)}
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                placeholder="https://res.cloudinary.com/…"
+              />
+              <p className="font-body text-xs text-gray-400 mt-1">
+                A Cloudinary image link. Leave empty to remove the photo.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setPhotoCategory(null)} className="px-4 py-2.5 rounded-xl font-body font-bold text-sm text-gray-600 hover:bg-gray-100">
+                Cancel
+              </button>
+              <button type="submit" disabled={modalLoading} className="bg-ibd-navy text-white px-5 py-2.5 rounded-xl font-body font-bold text-sm hover:bg-ibd-dark disabled:opacity-60">
+                {modalLoading ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Create Modal */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-0 sm:p-4">
           <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-lg w-full h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white p-4 sm:p-6 border-b border-gray-100 z-10">
-              <h2 className="font-jacquesShadow text-lg sm:text-xl text-ibd-dark uppercase tracking-wide">
+              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">
                 Add Category
               </h2>
             </div>
 
             <form onSubmit={handleCreateSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Category Name *
                 </label>
                 <input
@@ -288,19 +356,19 @@ export default function AdminCategoriesPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                   placeholder="e.g., Spiral Notebooks"
                 />
               </div>
 
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Parent Category
                 </label>
                 <select
                   value={formData.parentId}
                   onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 >
                   <option value="">None (Top Level)</option>
                   {categories.map((cat) => (
@@ -309,53 +377,69 @@ export default function AdminCategoriesPage() {
                     </option>
                   ))}
                 </select>
-                <p className="font-jaldi text-xs text-gray-400 mt-1">
+                <p className="font-body text-xs text-gray-400 mt-1">
                   Select a parent to create a subcategory
                 </p>
               </div>
 
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Slug
                 </label>
                 <input
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                   placeholder="Auto-generated if empty"
                 />
-                <p className="font-jaldi text-xs text-gray-400 mt-1">
+                <p className="font-body text-xs text-gray-400 mt-1">
                   Leave empty to auto-generate from name
                 </p>
               </div>
 
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Description
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 resize-none"
                   placeholder="Optional description"
                 />
               </div>
 
               <div>
-                <label className="block font-jaldi font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Display Order
                 </label>
                 <input
                   type="number"
                   value={formData.displayOrder}
                   onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                   placeholder="0"
                 />
-                <p className="font-jaldi text-xs text-gray-400 mt-1">
+                <p className="font-body text-xs text-gray-400 mt-1">
                   Lower numbers appear first
+                </p>
+              </div>
+
+              <div>
+                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  Photo URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
+                  placeholder="https://res.cloudinary.com/…"
+                />
+                <p className="font-body text-xs text-gray-400 mt-1">
+                  Optional. Shown on the homepage category tiles; a Cloudinary image link only.
                 </p>
               </div>
 
@@ -368,8 +452,8 @@ export default function AdminCategoriesPage() {
                     className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
                   />
                   <div>
-                    <p className="font-jaldi font-bold text-sm text-ibd-dark">Active</p>
-                    <p className="font-jaldi text-xs text-gray-500">
+                    <p className="font-body font-bold text-sm text-ibd-dark">Active</p>
+                    <p className="font-body text-xs text-gray-500">
                       Category is visible to customers
                     </p>
                   </div>
@@ -380,7 +464,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="submit"
                   disabled={modalLoading}
-                  className="w-full sm:flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:flex-1 bg-ibd-navy text-white px-6 py-3 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {modalLoading ? "Creating..." : "Create Category"}
                 </button>
@@ -388,7 +472,7 @@ export default function AdminCategoriesPage() {
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
                   disabled={modalLoading}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl font-jaldi font-bold text-xs sm:text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl font-body font-bold text-xs sm:text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -409,13 +493,13 @@ export default function AdminCategoriesPage() {
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="font-jacquesShadow text-lg text-ibd-dark uppercase tracking-wide mb-2">
+                <h3 className="font-heading text-lg text-ibd-dark mb-2">
                   Delete Category
                 </h3>
-                <p className="font-jaldi text-sm text-gray-600 mb-1">
+                <p className="font-body text-sm text-gray-600 mb-1">
                   Are you sure you want to delete <span className="font-bold text-ibd-dark">"{categoryToDelete.name}"</span>?
                 </p>
-                <p className="font-jaldi text-xs text-red-600">
+                <p className="font-body text-xs text-red-600">
                   This action cannot be undone.
                 </p>
               </div>
@@ -429,7 +513,7 @@ export default function AdminCategoriesPage() {
                   setCategoryToDelete(null);
                 }}
                 disabled={deleteLoading}
-                className="flex-1 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 rounded-xl font-body font-bold text-sm border-2 border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -437,7 +521,7 @@ export default function AdminCategoriesPage() {
                 type="button"
                 onClick={confirmDelete}
                 disabled={deleteLoading}
-                className="flex-1 px-4 py-2.5 rounded-xl font-jaldi font-bold text-sm bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2.5 rounded-xl font-body font-bold text-sm bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {deleteLoading ? "Deleting..." : "Delete"}
               </button>

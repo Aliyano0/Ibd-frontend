@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import InfoPage, { InfoCard } from "@/components/info/InfoPage";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
+import { STORE } from "@/lib/business";
+import { whatsAppUrl } from "@/lib/whatsapp";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Shipping & Returns",
+  description: "Where we deliver, how long it takes, when delivery is free, and how returns and refunds work at Iqbal Book Depot.",
+  alternates: { canonical: "/shipping-and-returns" },
+};
+
+export default async function ShippingAndReturnsPage() {
+  let threshold: number | null = null;
+  try {
+    const res = await getShippingMethods(300);
+    threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
+  } catch {
+    threshold = null;
+  }
+
+  return (
+    <InfoPage
+      eyebrow="Help"
+      title="Shipping & returns"
+      intro="The short version of how delivery and returns work. The full wording is in our terms and conditions."
+    >
+      <InfoCard id="delivery" title="Delivery">
+        <ul>
+          <li>We currently deliver within <strong>Karachi</strong>. Delivery to other cities is coming soon.</li>
+          <li>Standard delivery usually takes <strong>2–5 business days</strong>. You will see an estimate at checkout.</li>
+          {threshold !== null && <li>Delivery is <strong>free on orders over {formatRs(threshold)}</strong>. Below that, the delivery charge is shown at checkout before you pay.</li>}
+          <li>Someone needs to be available to receive the parcel. If a delivery fails because of a wrong address or because the parcel was refused, a re-delivery charge may apply.</li>
+        </ul>
+        <p>
+          Already ordered? <Link href="/track-order">Track your order</Link>.
+        </p>
+      </InfoCard>
+
+      <InfoCard id="payment" title="Payment">
+        <ul>
+          <li><strong>Cash on delivery</strong> — pay when the parcel arrives.</li>
+          <li><strong>Bank transfer</strong> — pay into our account and upload the receipt at checkout.</li>
+          <li><strong>Cards and JazzCash</strong> — pay online at checkout. Card details go straight to the payment provider and never reach us.</li>
+        </ul>
+      </InfoCard>
+
+      <InfoCard id="returns" title="Returns">
+        <ul>
+          <li>You can return an item within <strong>3 days of delivery</strong> if it is unused, undamaged and still in its original packaging.</li>
+          <li>If something arrives damaged or faulty, tell us within the same 3 days and we will put it right.</li>
+          <li>These can&rsquo;t be returned unless faulty: customized items, items with broken seals, used or damaged items, and sale or clearance items.</li>
+          <li>If we delivered your order ourselves in Karachi there is <strong>no charge</strong> for the return. If a third-party courier delivered it, the return shipping is paid by the customer. For faulty items we arrange the pickup or cover the cost.</li>
+        </ul>
+        <p>
+          To start a return, message us on <a href={whatsAppUrl("Assalam o Alaikum! I'd like to return an item from my order.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>,
+          call <a href={`tel:${STORE.phoneTel}`}>{STORE.phoneDisplay}</a> or email <a href={`mailto:${STORE.email}`}>{STORE.email}</a> with your order number and the reason.
+        </p>
+      </InfoCard>
+
+      <InfoCard id="refunds" title="Refunds">
+        <ul>
+          <li>Once we receive and check the item, we tell you if the refund is approved.</li>
+          <li>Approved refunds are processed within <strong>7–10 business days</strong>, to your original payment method or as store credit — your choice.</li>
+          <li>Online payments are refunded to the same card or wallet. Your bank may take a few more days to show it.</li>
+        </ul>
+      </InfoCard>
+    </InfoPage>
+  );
+}

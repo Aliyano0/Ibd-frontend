@@ -65,11 +65,11 @@ function GoogleCallbackContent() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>
           </div>
-          <h2 className="font-jaldi font-bold text-lg text-ibd-dark mb-2">Authentication Error</h2>
-          <p className="font-jaldi text-sm text-gray-600 mb-6">{error}</p>
+          <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Authentication Error</h2>
+          <p className="font-body text-sm text-gray-600 mb-6">{error}</p>
           <a
             href="/login"
-            className="inline-block bg-ibd-navy text-white font-jaldi font-bold text-sm px-6 py-3 rounded-xl hover:bg-ibd-dark transition-colors"
+            className="inline-block bg-ibd-navy text-white font-body font-bold text-sm px-6 py-3 rounded-xl hover:bg-ibd-dark transition-colors"
           >
             Back to Login
           </a>
@@ -86,8 +86,8 @@ function GoogleCallbackContent() {
             <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
           </svg>
         </div>
-        <h2 className="font-jaldi font-bold text-lg text-ibd-dark mb-2">Completing Sign In</h2>
-        <p className="font-jaldi text-sm text-gray-600">Please wait while we set up your session...</p>
+        <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Completing Sign In</h2>
+        <p className="font-body text-sm text-gray-600">Please wait while we set up your session...</p>
       </div>
     </div>
   );
@@ -103,7 +103,7 @@ export default function GoogleCallbackPage() {
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
             </svg>
           </div>
-          <h2 className="font-jaldi font-bold text-lg text-ibd-dark mb-2">Loading...</h2>
+          <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Loading...</h2>
         </div>
       </div>
     }>

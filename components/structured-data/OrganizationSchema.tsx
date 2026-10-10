@@ -6,7 +6,7 @@ export default function OrganizationSchema() {
     "alternateName": "IBD",
     "url": "https://iqbalbookdepot.com",
     "logo": "https://iqbalbookdepot.com/icon-512.png",
-    "description": "Trusted stationery and office supplies shop serving Pakistan since 1975. Over 51 years of quality notebooks, pens, art supplies, and school essentials. Now offering online shopping with nationwide delivery.",
+    "description": "Trusted stationery and office supplies shop serving Pakistan since 1975. Over 51 years of quality notebooks, pens, art supplies, and school essentials. Now offering online shopping with delivery across Karachi and nationwide delivery coming soon.",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "QTR 43/1 4/D Landhi 6",

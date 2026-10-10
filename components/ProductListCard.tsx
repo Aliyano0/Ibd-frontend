@@ -7,6 +7,7 @@ import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types/api";
 import { fadeUp } from "@/lib/animationVariants";
 import { StarRow } from "@/components/SVGs";
+import { badgeColorClass } from "@/lib/badges";
 import { useState, memo } from "react";
 import {
   cardHoverVariantList,
@@ -38,13 +39,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
         {product.badges && product.badges.length > 0 && (
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
             {product.badges.slice(0, 2).map((badge, idx) => {
-              const badgeColors = {
-                SALE: 'bg-red-500',
-                HOT: 'bg-orange-500',
-                NEW: 'bg-green-500',
-                LIMITED: 'bg-purple-500'
-              };
-              const colorClass = badgeColors[badge as keyof typeof badgeColors] || 'bg-ibd-navy';
+              const colorClass = badgeColorClass(badge);
 
               return (
                 <motion.span
@@ -56,7 +51,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
                     delay: 0.1 + idx * 0.1,
                     ease: [0.34, 1.56, 0.64, 1]
                   }}
-                  className={`${colorClass} text-white font-jaldi font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm`}
+                  className={`${colorClass} text-white font-body font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm`}
                 >
                   {badge}
                 </motion.span>
@@ -71,7 +66,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
             {...outOfStockVariant}
             className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center"
           >
-            <span className="bg-gray-800 text-white font-jaldi text-xs px-3 py-1 rounded-full">Out of Stock</span>
+            <span className="bg-gray-800 text-white font-body text-xs px-3 py-1 rounded-full">Out of Stock</span>
           </motion.div>
         )}
 
@@ -81,6 +76,8 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
             src={product.images?.[0]?.url || '/placeholder-product.svg'}
             alt={product.name}
             fill
+            loading={index < 3 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "auto"}
             className="object-contain transition-transform duration-700 ease-out group-hover:scale-110 will-change-transform"
             sizes="224px"
           />
@@ -95,19 +92,17 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
         >
           {product.categories && product.categories.length > 0 ? (
             <>
-              {product.categories.slice(0, 2).map((pc: any, idx: number) => (
-                <span key={pc.category.id} className="font-jaldi text-xs text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
-                  {pc.category.name}{idx < Math.min(product.categories.length - 1, 1) && ','}
-                </span>
-              ))}
-              {product.categories.length > 2 && (
-                <span className="font-jaldi text-xs text-gray-500 uppercase tracking-widest">
-                  +{product.categories.length - 2}
+              <span className="font-body text-xs text-ibd-navy uppercase tracking-widest transition-colors duration-300 hover:text-ibd-dark">
+                {product.categories[0].category.name}
+              </span>
+              {product.categories.length > 1 && (
+                <span className="font-body text-xs text-gray-500 uppercase tracking-widest">
+                  +{product.categories.length - 1}
                 </span>
               )}
             </>
           ) : (
-            <span className="font-jaldi text-xs text-gray-400 uppercase tracking-widest">
+            <span className="font-body text-xs text-gray-400 uppercase tracking-widest">
               Uncategorized
             </span>
           )}
@@ -117,7 +112,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
         <Link href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
-            className="font-jaldi font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
+            className="font-body font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
           >
             {product.name}
           </motion.h3>
@@ -129,7 +124,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
           className="flex items-center gap-1.5"
         >
           <StarRow rating={typeof product.averageRating === 'number' ? product.averageRating : parseFloat(product.averageRating || '0')} />
-          <span className="font-jaldi text-xs text-gray-400">({product.totalReviews} reviews)</span>
+          <span className="font-body text-xs text-gray-500">({product.totalReviews} reviews)</span>
         </motion.div>
 
         {/* Price and Actions */}
@@ -140,19 +135,19 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
           <div className="flex flex-col gap-1">
             {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
               <div className="flex items-center gap-2">
-                <span className="font-jaldi text-sm text-gray-400 line-through">
+                <span className="font-body text-sm text-gray-500 line-through">
                   Rs. {product.originalPrice}
                 </span>
                 <motion.span
                   {...discountVariant}
-                  className="font-jaldi font-bold text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded"
+                  className="font-body font-bold text-xs text-ibd-clay-dark bg-ibd-clay-soft px-2 py-0.5 rounded"
                 >
                   {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(product.price))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                 </motion.span>
               </div>
             )}
 
-            <span className="font-jaldi font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
+            <span className="font-body font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
 
           </div>
           <div className="flex gap-2">

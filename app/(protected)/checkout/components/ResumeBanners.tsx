@@ -48,12 +48,12 @@ export function ResumeExpiredBanner({
           />
         </svg>
         <div className="min-w-0 flex-1">
-          <p className="font-jaldi font-bold text-sm text-amber-900 mb-1">{title}</p>
-          <p className="font-jaldi text-xs text-amber-800 mb-3">{message}</p>
+          <p className="font-body font-bold text-sm text-amber-900 mb-1">{title}</p>
+          <p className="font-body text-xs text-amber-800 mb-3">{message}</p>
           <button
             type="button"
             onClick={onStartFresh}
-            className="px-4 py-2 bg-ibd-navy text-white font-jaldi font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+            className="px-4 py-2 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
           >
             {actionLabel}
           </button>
@@ -102,14 +102,14 @@ export function ResumeChangesBanner({ notices, onDismiss }: ResumeChangesBannerP
               />
             </svg>
             <div className="min-w-0 flex-1">
-              <p className="font-jaldi font-bold text-sm text-blue-900 mb-2">
+              <p className="font-body font-bold text-sm text-blue-900 mb-2">
                 Your saved checkout was restored with a few updates
               </p>
               <ul className="space-y-1">
                 {notices.map((notice) => (
                   <li
                     key={notice.message}
-                    className={`font-jaldi text-xs ${NOTICE_STYLES[notice.kind].classes}`}
+                    className={`font-body text-xs ${NOTICE_STYLES[notice.kind].classes}`}
                   >
                     <span className="font-bold">{NOTICE_STYLES[notice.kind].label}:</span>{' '}
                     {notice.message}

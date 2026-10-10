@@ -1,21 +1,35 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
-import ProductSection from "@/components/ProductSection";
-import CategorySection from "@/components/CategorySection";
 import AuthErrorHandler from "@/components/AuthErrorHandler";
-import { getFeaturedProducts, getLocallyManufactured, getNewArrivals } from "@/app/actions/products";
+import QuickCategoryRow from "@/components/home/QuickCategoryRow";
+import TrustBar from "@/components/home/TrustBar";
+import PopularProducts from "@/components/home/PopularProducts";
+import BulkAndSchoolBand from "@/components/home/BulkAndSchoolBand";
+import HeritageSection from "@/components/home/HeritageSection";
+import Testimonials from "@/components/home/Testimonials";
+import VisitStore from "@/components/home/VisitStore";
+import {
+  getCategoryTreeView,
+  getFeaturedProducts,
+  getLocallyManufactured,
+  getNewArrivals,
+} from "@/app/actions/products";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { getFreeDeliveryThreshold } from "@/lib/shipping";
 
-// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
-// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
-// export const instant = false;
+// The homepage is generated once and refreshed in the background every 5 minutes (ISR), so visitors
+// get server-rendered content without every request hitting the backend.
+export const revalidate = 300;
+const REVALIDATE_SECONDS = 300;
+const PRODUCTS_PER_TAB = 8;
 
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-  description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Serving 12K+ happy customers with fast nationwide delivery from Landhi 6, Karachi, Pakistan.",
+  description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
   openGraph: {
     title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-    description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products with fast nationwide delivery.",
+    description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
     url: "https://iqbalbookdepot.com",
     images: [
       {
@@ -37,7 +51,19 @@ export const metadata: Metadata = {
   }
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Every loader returns `{ success: false }` instead of throwing, so one failing endpoint can
+  // never take the whole page down — the product tabs even retry in the browser.
+  const [categories, featured, newArrivals, locallyMade, shipping] = await Promise.all([
+    getCategoryTreeView(REVALIDATE_SECONDS),
+    getFeaturedProducts(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
+    getNewArrivals(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
+    getLocallyManufactured(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
+    getShippingMethods(REVALIDATE_SECONDS),
+  ]);
+
+  const toList = (res: typeof featured) => ({ items: res.success && res.data ? res.data : [], ok: res.success });
+
   return (
     <>
       <Suspense fallback={null}>
@@ -45,28 +71,22 @@ export default function HomePage() {
       </Suspense>
       <main>
         <HeroSection />
-        <ProductSection
-          title="Featured Products"
-          sectionId="featured"
-          fetchProducts={getFeaturedProducts}
-          backgroundColor="white"
-          emptyMessage="No featured products available at the moment."
+        <QuickCategoryRow categories={categories.success && categories.data ? categories.data.categories : []} />
+        <TrustBar
+          freeDeliveryThreshold={getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null)}
         />
-        <ProductSection
-          title="New Arrivals"
-          sectionId="new-arrivals"
-          fetchProducts={getNewArrivals}
-          backgroundColor="cream"
-          emptyMessage="No new arrivals available at the moment."
+        <PopularProducts
+          initial={{
+            featured: toList(featured),
+            newArrivals: toList(newArrivals),
+            locallyMade: toList(locallyMade),
+          }}
         />
-        <ProductSection
-          title="Locally Manufactured"
-          sectionId="locally-manufactured"
-          fetchProducts={getLocallyManufactured}
-          backgroundColor="white"
-          emptyMessage="No locally manufactured products available at the moment."
-        />
-        <CategorySection />
+        <BulkAndSchoolBand />
+        {/* Deals section: intentionally absent until expiring discounts ship (spec 043 §Page structure #7). */}
+        <HeritageSection />
+        <Testimonials />
+        <VisitStore />
       </main>
     </>
   );

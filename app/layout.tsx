@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Jacques_Francois, Jacques_Francois_Shadow, Italianno, Jaldi } from "next/font/google";
+import { Fraunces, DM_Sans, Jacques_Francois, Italianno } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -16,23 +16,37 @@ import { Toaster } from "sonner";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 // export const instant = false;
 
+// Site fonts (spec 043 D2): Fraunces for headings, DM Sans for everything else.
+// Both are variable fonts, so a single file per font covers every weight.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  axes: ["opsz"], // optical size: finer letterforms at display sizes, sturdier when small
+  variable: "--font-fraunces",
+  display: "swap",
+  preload: true,
+  fallback: ["Georgia", "serif"],
+  adjustFontFallback: true,
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+  preload: true,
+  fallback: ["system-ui", "sans-serif"],
+  adjustFontFallback: true,
+});
+
+// The hero card keeps its original fonts (spec 043 D2). They are used on the homepage hero only,
+// so they are not preloaded on every page; they load on demand where they are used.
 const jacquesFrancois = Jacques_Francois({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-jacques",
   display: "swap",
-  preload: true,
-  fallback: ['serif'],
-  adjustFontFallback: true,
-});
-
-const jacquesFrancoisShadow = Jacques_Francois_Shadow({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-jacques-shadow",
-  display: "swap",
   preload: false,
   fallback: ['serif'],
+  adjustFontFallback: true,
 });
 
 const italianno = Italianno({
@@ -40,20 +54,8 @@ const italianno = Italianno({
   subsets: ["latin"],
   variable: "--font-italianno",
   display: "swap",
-  // Decorative script used in only a few places; preloading it on every page made the browser warn
-  // that the preloaded file went unused. It still loads on demand where it is used.
   preload: false,
   fallback: ['cursive'],
-  adjustFontFallback: true,
-});
-
-const jaldi = Jaldi({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-jaldi",
-  display: "swap",
-  preload: true,
-  fallback: ['sans-serif'],
   adjustFontFallback: true,
 });
 
@@ -75,7 +77,7 @@ export const metadata: Metadata = {
     template: '%s | Iqbal Book Depot',
   },
   description:
-    'Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Fast delivery nationwide from Landhi 6, Karachi.',
+    'Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.',
   keywords: [
     'stationery Pakistan',
     'office supplies Pakistan',
@@ -105,7 +107,7 @@ export const metadata: Metadata = {
     url: 'https://iqbalbookdepot.com',
     siteName: 'Iqbal Book Depot',
     title: 'Iqbal Book Depot - Premium Stationery & Office Supplies',
-    description: 'Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products with fast nationwide delivery.',
+    description: 'Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.',
     images: [
       {
         url: '/ibd-logo-main.png',
@@ -153,18 +155,27 @@ export default function RootLayout({
       <head>
         <OrganizationSchema />
         <WebSiteSchema />
-        <SpeedInsights />
+        {process.env.NODE_ENV === 'production' && <SpeedInsights />}
       </head>
       <body
-        className={`${jacquesFrancois.variable} ${jacquesFrancoisShadow.variable} ${italianno.variable} ${jaldi.variable}`}
+        className={`${fraunces.variable} ${dmSans.variable} ${jacquesFrancois.variable} ${italianno.variable}`}
       >
         <SessionProvider>
           <SessionErrorHandler />
           <AuthSync />
           <Toaster position="top-right" richColors />
+          {/* Skip link (spec 043 H-10): first focusable element on every page. */}
+          <a
+            href="#main-content"
+            className="font-body sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ibd-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          >
+            Skip to main content
+          </a>
           <AnnouncementBanner />
           <Header/>
-          {children}
+          <div id="main-content" tabIndex={-1} className="outline-none">
+            {children}
+          </div>
           <Footer/>
         </SessionProvider>
       </body>

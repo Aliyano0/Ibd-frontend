@@ -109,7 +109,7 @@ export function ReceiptReUploadModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between mb-1">
-              <h2 className="font-jacquesShadow text-lg text-ibd-dark uppercase tracking-wide">
+              <h2 className="font-heading text-lg text-ibd-dark">
                 Upload New Receipt
               </h2>
               <button
@@ -124,7 +124,7 @@ export function ReceiptReUploadModal({
                 </svg>
               </button>
             </div>
-            <p className="font-jaldi text-xs text-gray-500 mb-5">
+            <p className="font-body text-xs text-gray-500 mb-5">
               Upload a new transfer receipt. Your order will go back into the verification queue
               and an admin will review it again.
             </p>
@@ -146,7 +146,7 @@ export function ReceiptReUploadModal({
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-jaldi font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -154,7 +154,7 @@ export function ReceiptReUploadModal({
                 type="button"
                 onClick={handleSubmit}
                 disabled={!receiptToken || submitting}
-                className={`flex-1 px-4 py-2.5 font-jaldi font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
+                className={`flex-1 px-4 py-2.5 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                   receiptToken && !submitting
                     ? 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
                     : 'bg-gray-200 text-gray-400 cursor-not-allowed'

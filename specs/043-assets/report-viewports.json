@@ -1,0 +1,219 @@
+{
+  "mobile-375": {
+    "console": [
+      "warning: Image with src \"/ibd-logo-main.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the asp",
+      "error: Loading the script 'https://va.vercel-scripts.com/v1/speed-insights/script.debug.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.xstak.com\". Note ",
+      "warning: Image with src \"https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/category-section-optimized.jpg\" has \"fill\" and parent element with invalid \"position\". Provided \"s"
+    ],
+    "failed": [
+      "https://va.vercel-scripts.com/v1/speed-insights/script.debug.js :: csp"
+    ],
+    "requests": 85,
+    "imgBytes": 314806,
+    "msToFirstProductCard": 5217,
+    "pageHeight": 5430,
+    "horizontalOverflow": false,
+    "overflowAmount": 0,
+    "cls": 0.101,
+    "lcpMs": 4904,
+    "h1": [],
+    "h2": [
+      "New Collection",
+      "Featured Products",
+      "New Arrivals",
+      "Locally Manufactured",
+      "Browse by Category"
+    ],
+    "articles": 28,
+    "sectionIds": [
+      "(none)",
+      "featured",
+      "new-arrivals",
+      "locally-manufactured",
+      "categories"
+    ],
+    "categoryTiles": 6,
+    "categoryDistinctImageSrc": 1,
+    "categoryNames": [
+      "Pens",
+      "A4 Paper",
+      "Test Notebooks",
+      "Glue Gun",
+      "Staplers & Punches",
+      "Office Registers"
+    ],
+    "viewAll": [
+      "/products",
+      "/products",
+      "/products"
+    ],
+    "buttonInsideAnchor": 59,
+    "textUnder12px": {
+      "9.0px": 145,
+      "8.0px": 28
+    },
+    "targetsUnder24px": [
+      "View All 121x19",
+      "View All 121x19",
+      "View All 121x19"
+    ],
+    "brokenImages": [],
+    "imageCount": 38,
+    "productCardCategoryLabels": 0,
+    "zeroReviewCards": 28,
+    "pctOffBadges": 28,
+    "bodyColor": "rgb(0, 0, 0)",
+    "fonts": [
+      "ui-sans-serif",
+      "Jacques Francois",
+      "Jacques Francois Shadow",
+      "Jaldi"
+    ]
+  },
+  "tablet-768": {
+    "console": [
+      "warning: Image with src \"http://localhost:3000/_next/static/media/WhatsAppButtonGreenLarge.3tqxo_mbcd8cg.svg\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include t",
+      "warning: Image with src \"/ibd-logo-main.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the asp",
+      "warning: Image with src \"https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/category-section-optimized.jpg\" has \"fill\" and parent element with invalid \"position\". Provided \"s",
+      "error: Loading the script 'https://va.vercel-scripts.com/v1/speed-insights/script.debug.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.xstak.com\". Note "
+    ],
+    "failed": [
+      "https://va.vercel-scripts.com/v1/speed-insights/script.debug.js :: csp"
+    ],
+    "requests": 85,
+    "imgBytes": 322972,
+    "msToFirstProductCard": 1904,
+    "pageHeight": 4444,
+    "horizontalOverflow": false,
+    "overflowAmount": 0,
+    "cls": 0.084,
+    "lcpMs": 1088,
+    "h1": [],
+    "h2": [
+      "",
+      "Featured Products",
+      "New Arrivals",
+      "Locally Manufactured",
+      "Browse by Category"
+    ],
+    "articles": 28,
+    "sectionIds": [
+      "(none)",
+      "featured",
+      "new-arrivals",
+      "locally-manufactured",
+      "categories"
+    ],
+    "categoryTiles": 6,
+    "categoryDistinctImageSrc": 1,
+    "categoryNames": [
+      "Pens",
+      "A4 Paper",
+      "Test Notebooks",
+      "Glue Gun",
+      "Staplers & Punches",
+      "Office Registers"
+    ],
+    "viewAll": [
+      "/products",
+      "/products",
+      "/products"
+    ],
+    "buttonInsideAnchor": 59,
+    "textUnder12px": {},
+    "targetsUnder24px": [
+      "Home 38x20",
+      "Products 59x20",
+      "Orders 46x20",
+      "View All 121x19",
+      "View All 121x19",
+      "View All 121x19"
+    ],
+    "brokenImages": [],
+    "imageCount": 38,
+    "productCardCategoryLabels": 0,
+    "zeroReviewCards": 28,
+    "pctOffBadges": 28,
+    "bodyColor": "rgb(0, 0, 0)",
+    "fonts": [
+      "ui-sans-serif",
+      "Jacques Francois",
+      "Jacques Francois Shadow",
+      "Jaldi"
+    ]
+  },
+  "desktop-1440": {
+    "console": [
+      "warning: Image with src \"http://localhost:3000/_next/static/media/WhatsAppButtonGreenLarge.3tqxo_mbcd8cg.svg\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include t",
+      "warning: Image with src \"/ibd-logo-main.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the asp",
+      "warning: Image with src \"/homepage/hero-pen.png\" has either width or height modified, but not the other. If you use CSS to change the size of your image, also include the styles 'width: \"auto\"' or 'height: \"auto\"' to maintain the",
+      "error: Loading the script 'https://va.vercel-scripts.com/v1/speed-insights/script.debug.js' violates the following Content Security Policy directive: \"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.xstak.com\". Note ",
+      "warning: Image with src \"https://res.cloudinary.com/dcfbribvg/image/upload/w_1920,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/category-section-optimized.jpg\" has \"fill\" and parent element with invalid \"position\". Provided \"s"
+    ],
+    "failed": [
+      "https://va.vercel-scripts.com/v1/speed-insights/script.debug.js :: csp"
+    ],
+    "requests": 88,
+    "imgBytes": 805785,
+    "msToFirstProductCard": 2119,
+    "pageHeight": 4172,
+    "horizontalOverflow": false,
+    "overflowAmount": 0,
+    "cls": 0.073,
+    "lcpMs": 2024,
+    "h1": [],
+    "h2": [
+      "New Collection",
+      "Featured Products",
+      "New Arrivals",
+      "Locally Manufactured",
+      "Browse by Category"
+    ],
+    "articles": 28,
+    "sectionIds": [
+      "(none)",
+      "featured",
+      "new-arrivals",
+      "locally-manufactured",
+      "categories"
+    ],
+    "categoryTiles": 6,
+    "categoryDistinctImageSrc": 1,
+    "categoryNames": [
+      "Pens",
+      "A4 Paper",
+      "Test Notebooks",
+      "Glue Gun",
+      "Staplers & Punches",
+      "Office Registers"
+    ],
+    "viewAll": [
+      "/products",
+      "/products",
+      "/products"
+    ],
+    "buttonInsideAnchor": 59,
+    "textUnder12px": {},
+    "targetsUnder24px": [
+      "Home 38x20",
+      "Products 59x20",
+      "About us 61x20",
+      "Orders 46x20",
+      "View All 121x19",
+      "View All 121x19",
+      "View All 121x19"
+    ],
+    "brokenImages": [],
+    "imageCount": 38,
+    "productCardCategoryLabels": 0,
+    "zeroReviewCards": 28,
+    "pctOffBadges": 28,
+    "bodyColor": "rgb(0, 0, 0)",
+    "fonts": [
+      "ui-sans-serif",
+      "Jacques Francois",
+      "Jacques Francois Shadow",
+      "Jaldi"
+    ]
+  }
+}

@@ -1,90 +1,131 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "motion/react";
-import dynamic from "next/dynamic";
+import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { STORE } from "@/lib/business";
+import { whatsAppUrl } from "@/lib/whatsapp";
 
-// Dynamic imports for footer sections
-const FooterLinks = dynamic(() => import('./footer/FooterLinks'));
-const FooterContact = dynamic(() => import('./footer/FooterContact'));
-
-const BOTTOM_LINKS = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+const COLUMNS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: string; href: string }> }> = [
+  {
+    title: "Shop",
+    links: [
+      { label: "All products", href: "/products" },
+      { label: "Notebooks & Registers", href: "/products?category=Notebooks%20%26%20Registers" },
+      { label: "Writing Instruments", href: "/products?category=Writing%20Instruments" },
+      { label: "Office Supplies", href: "/products?category=Office%20Supplies" },
+      { label: "Art Supplies", href: "/products?category=Art%20Supplies" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { label: "Shipping & returns", href: "/shipping-and-returns" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Track your order", href: "/track-order" },
+      { label: "Contact us", href: "/about#contact" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About us", href: "/about" },
+      { label: "Terms & conditions", href: "/terms-and-conditions" },
+      { label: "Privacy policy", href: "/privacy-policy" },
+    ],
+  },
 ];
 
+const SOCIAL = [
+  { label: "Facebook", icon: FaFacebook, href: "https://www.facebook.com/ibd06/" },
+  { label: "Instagram", icon: FaInstagram, href: "https://www.instagram.com/iqbalbookdepot06/" },
+  { label: "WhatsApp", icon: FaWhatsapp, href: whatsAppUrl() },
+];
+
+const PAYMENTS = ["Cash on delivery", "Bank transfer", "Cards & JazzCash"];
+
+/** Site footer (spec 043 Phase 6). Static server markup: no scroll animations, nothing to hydrate. */
 export default function Footer() {
   return (
-    <footer className="bg-[#fafafa] border-t border-ibd-border pt-16">
-      <div className="max-w-300 mx-auto px-6">
-        {/* Top Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-[repeat(2,1fr)_1.5fr] gap-8 pb-10">
-          {/* Link columns */}
-          <FooterLinks />
+    <footer className="bg-ibd-navy-deep text-white/80">
+      <div className="mx-auto max-w-300 px-6 pt-14 pb-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[repeat(3,1fr)_1.5fr]">
+          {COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={col.title} className="min-w-0">
+              <h2 className="font-heading mb-4 text-base text-white">{col.title}</h2>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="font-body inline-flex min-h-11 min-w-11 items-center text-sm text-white/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
-          {/* Contact + Social */}
-          <FooterContact />
+          <div className="col-span-2 lg:col-span-1">
+            <h2 className="font-heading mb-4 text-base text-white">Visit or call us</h2>
+            <ul className="font-body m-0 flex list-none flex-col gap-3 p-0 text-sm">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
+                <address className="not-italic text-white/75">
+                  {STORE.addressLines.map((line) => (
+                    <span key={line} className="block">{line}</span>
+                  ))}
+                </address>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
+                <span className="text-white/75">
+                  {STORE.hours.map((line) => (
+                    <span key={line} className="block">{line}</span>
+                  ))}
+                </span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
+                <a href={`tel:${STORE.phoneTel}`} className="inline-flex min-h-9 items-center text-white/75 hover:text-white">
+                  {STORE.phoneDisplay}
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
+                <a href={`mailto:${STORE.email}`} className="inline-flex min-h-9 items-center break-all text-white/75 hover:text-white">
+                  {STORE.email}
+                </a>
+              </li>
+            </ul>
+            <div className="mt-4 flex gap-2.5">
+              {SOCIAL.map(({ label, icon: Icon, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white/80 transition-colors hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Divider */}
-        <motion.hr
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="border-none border-t border-ibd-border origin-center"
-        />
-
-        {/* Bottom Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: 0.5,
-            delay: 0.2,
-            ease: [0.25, 0.46, 0.45, 0.94]
-          }}
-          className="flex flex-col items-center gap-3 py-5"
-        >
-          <div className="flex gap-6 flex-wrap justify-center">
-            {BOTTOM_LINKS.map((link, index) => (
-              <motion.div
-                key={link.label}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.3,
-                  delay: 0.3 + index * 0.05,
-                  ease: [0.25, 0.46, 0.45, 0.94]
-                }}
-              >
-                <Link
-                  href={link.href}
-                  className="text-sm text-gray-500 hover:text-ibd-navy transition-colors duration-300 relative group inline-block"
-                >
-                  {link.label}
-                  <motion.span
-                    className="absolute bottom-0 left-0 h-px bg-ibd-navy"
-                    initial={{ width: 0 }}
-                    whileHover={{ width: "100%" }}
-                    transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  />
-                </Link>
-              </motion.div>
+        <div className="font-body mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-white/70">We accept</span>
+            {PAYMENTS.map((p) => (
+              <span key={p} className="rounded-full border border-white/25 px-3 py-1 text-white/80">
+                {p}
+              </span>
             ))}
           </div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="text-sm text-gray-400 m-0"
-          >
-            © {new Date().getFullYear()} Iqbal Book Depot. All Rights Reserved.
-          </motion.p>
-        </motion.div>
+          <p className="m-0">© {new Date().getFullYear()} {STORE.name}. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );

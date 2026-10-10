@@ -186,10 +186,10 @@ export default function AdminShippingMethodsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-jacquesShadow text-3xl text-ibd-dark uppercase tracking-widest">
+          <h1 className="font-heading text-3xl text-ibd-dark">
             Shipping Methods
           </h1>
-          <p className="font-jaldi text-sm text-gray-500 mt-1">
+          <p className="font-body text-sm text-gray-500 mt-1">
             Manage shipping methods and delivery options
           </p>
         </div>
@@ -211,7 +211,7 @@ export default function AdminShippingMethodsPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl font-jaldi text-sm"
+            className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl font-body text-sm"
           >
             {success}
           </motion.div>
@@ -225,7 +225,7 @@ export default function AdminShippingMethodsPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-jaldi text-sm"
+            className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-body text-sm"
           >
             {error}
           </motion.div>
@@ -242,7 +242,7 @@ export default function AdminShippingMethodsPage() {
           <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
           </svg>
-          <p className="font-jaldi text-gray-500 mb-4">No shipping methods found.</p>
+          <p className="font-body text-gray-500 mb-4">No shipping methods found.</p>
           <button
             onClick={handleOpenCreateModal}
             className="btn-primary inline-flex items-center gap-2"
@@ -265,14 +265,14 @@ export default function AdminShippingMethodsPage() {
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="font-jaldi font-bold text-lg text-ibd-dark mb-1">
+                  <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">
                     {method.name}
                   </h3>
-                  <p className="font-jaldi text-xs uppercase tracking-wider text-gray-500">
+                  <p className="font-body text-xs uppercase tracking-wider text-gray-500">
                     {method.code}
                   </p>
                 </div>
-                <span className={`inline-flex px-2.5 py-1 rounded-full font-jaldi text-xs font-bold ${
+                <span className={`inline-flex px-2.5 py-1 rounded-full font-body text-xs font-bold ${
                   method.isActive !== false
                     ? "bg-green-100 text-green-700"
                     : "bg-gray-100 text-gray-700"
@@ -283,7 +283,7 @@ export default function AdminShippingMethodsPage() {
 
               {/* Description */}
               {method.description && (
-                <p className="font-jaldi text-sm text-gray-600 mb-4">
+                <p className="font-body text-sm text-gray-600 mb-4">
                   {method.description}
                 </p>
               )}
@@ -298,8 +298,8 @@ export default function AdminShippingMethodsPage() {
                     </svg>
                   </div>
                   <div>
-                    <p className="font-jaldi text-xs text-gray-500">Duration</p>
-                    <p className="font-jaldi font-bold text-sm text-gray-700">{method.duration}</p>
+                    <p className="font-body text-xs text-gray-500">Duration</p>
+                    <p className="font-body font-bold text-sm text-gray-700">{method.duration}</p>
                   </div>
                 </div>
 
@@ -311,8 +311,8 @@ export default function AdminShippingMethodsPage() {
                     </svg>
                   </div>
                   <div>
-                    <p className="font-jaldi text-xs text-gray-500">Base Cost</p>
-                    <p className="font-jaldi font-bold text-sm text-ibd-navy">
+                    <p className="font-body text-xs text-gray-500">Base Cost</p>
+                    <p className="font-body font-bold text-sm text-ibd-navy">
                       {method.baseCost === 0 ? "Free" : `Rs. ${method.baseCost.toLocaleString()}`}
                     </p>
                   </div>
@@ -325,9 +325,9 @@ export default function AdminShippingMethodsPage() {
                       <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
                       </svg>
-                      <span className="font-jaldi text-xs font-bold text-blue-900">Conditional Pricing</span>
+                      <span className="font-body text-xs font-bold text-blue-900">Conditional Pricing</span>
                     </div>
-                    <div className="font-jaldi text-xs text-blue-700 space-y-1">
+                    <div className="font-body text-xs text-blue-700 space-y-1">
                       <p>• Below Rs. {method.freeShippingThreshold.toLocaleString()}: Rs. {(method.conditionalCost ?? method.baseCost).toLocaleString()}</p>
                       <p>• Above Rs. {method.freeShippingThreshold.toLocaleString()}: Free</p>
                     </div>
@@ -343,8 +343,8 @@ export default function AdminShippingMethodsPage() {
                       </svg>
                     </div>
                     <div>
-                      <p className="font-jaldi text-xs text-gray-500">Display Order</p>
-                      <p className="font-jaldi font-bold text-sm text-gray-700">{method.displayOrder}</p>
+                      <p className="font-body text-xs text-gray-500">Display Order</p>
+                      <p className="font-body font-bold text-sm text-gray-700">{method.displayOrder}</p>
                     </div>
                   </div>
                 )}
@@ -354,7 +354,7 @@ export default function AdminShippingMethodsPage() {
               <div className="flex gap-2 pt-4 border-t border-gray-100">
                 <button
                   onClick={() => handleOpenEditModal(method)}
-                  className="flex-1 px-3 py-2 text-sm font-jaldi font-bold text-ibd-navy bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-3 py-2 text-sm font-body font-bold text-ibd-navy bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
@@ -363,7 +363,7 @@ export default function AdminShippingMethodsPage() {
                 </button>
                 <button
                   onClick={() => setDeleteConfirm(method.id)}
-                  className="flex-1 px-3 py-2 text-sm font-jaldi font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-3 py-2 text-sm font-body font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -394,7 +394,7 @@ export default function AdminShippingMethodsPage() {
               className="bg-white rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-6">
-                <h2 className="font-jacquesShadow text-2xl text-ibd-dark uppercase tracking-widest">
+                <h2 className="font-heading text-2xl text-ibd-dark">
                   {modalMode === "create" ? "Add Shipping Method" : "Edit Shipping Method"}
                 </h2>
                 <button
@@ -416,8 +416,8 @@ export default function AdminShippingMethodsPage() {
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                       </svg>
                       <div>
-                        <p className="font-jaldi text-sm text-red-800 font-bold mb-2">Please fix the following errors:</p>
-                        <ul className="font-jaldi text-sm text-red-700 space-y-1.5">
+                        <p className="font-body text-sm text-red-800 font-bold mb-2">Please fix the following errors:</p>
+                        <ul className="font-body text-sm text-red-700 space-y-1.5">
                           {Object.entries(formErrors).map(([field, message]) => (
                             <li key={field} className="flex items-start gap-2">
                               <span className="text-red-400">•</span>
@@ -432,13 +432,13 @@ export default function AdminShippingMethodsPage() {
 
                 {/* Basic Information Section */}
                 <div className="space-y-4">
-                  <h3 className="font-jaldi font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
+                  <h3 className="font-body font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
                     Basic Information
                   </h3>
 
                   {/* Name */}
                   <div>
-                    <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Method Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -454,7 +454,7 @@ export default function AdminShippingMethodsPage() {
                           }
                         }}
                         disabled={formLoading}
-                        className={`w-full px-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                        className={`w-full px-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                           ${formErrors.name
                             ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                             : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -466,7 +466,7 @@ export default function AdminShippingMethodsPage() {
                       />
                     </div>
                     {formErrors.name && (
-                      <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -474,7 +474,7 @@ export default function AdminShippingMethodsPage() {
                       </p>
                     )}
                     {!formErrors.name && (
-                      <p className="font-jaldi text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -485,7 +485,7 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Code */}
                   <div>
-                    <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Code <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -506,7 +506,7 @@ export default function AdminShippingMethodsPage() {
                           }
                         }}
                         disabled={formLoading}
-                        className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200 font-mono
+                        className={`w-full pl-10 pr-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200 font-mono
                           ${formErrors.code
                             ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                             : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -518,7 +518,7 @@ export default function AdminShippingMethodsPage() {
                       />
                     </div>
                     {formErrors.code && (
-                      <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -526,7 +526,7 @@ export default function AdminShippingMethodsPage() {
                       </p>
                     )}
                     {!formErrors.code && (
-                      <p className="font-jaldi text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -538,13 +538,13 @@ export default function AdminShippingMethodsPage() {
 
                 {/* Delivery Details Section */}
                 <div className="space-y-4">
-                  <h3 className="font-jaldi font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
+                  <h3 className="font-body font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
                     Delivery Details
                   </h3>
 
                   {/* Duration */}
                   <div>
-                    <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Delivery Duration <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -565,7 +565,7 @@ export default function AdminShippingMethodsPage() {
                           }
                         }}
                         disabled={formLoading}
-                        className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                        className={`w-full pl-10 pr-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                           ${formErrors.duration
                             ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                             : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -577,7 +577,7 @@ export default function AdminShippingMethodsPage() {
                       />
                     </div>
                     {formErrors.duration && (
-                      <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -585,7 +585,7 @@ export default function AdminShippingMethodsPage() {
                       </p>
                     )}
                     {!formErrors.duration && (
-                      <p className="font-jaldi text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -596,12 +596,12 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Base Cost */}
                   <div>
-                    <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Base Cost <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <span className="font-jaldi text-gray-500 font-bold">Rs</span>
+                        <span className="font-body text-gray-500 font-bold">Rs</span>
                       </div>
                       <input
                         type="number"
@@ -615,7 +615,7 @@ export default function AdminShippingMethodsPage() {
                           }
                         }}
                         disabled={formLoading}
-                        className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                        className={`w-full pl-10 pr-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                           ${formErrors.baseCost
                             ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                             : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -629,7 +629,7 @@ export default function AdminShippingMethodsPage() {
                       />
                     </div>
                     {formErrors.baseCost && (
-                      <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                         </svg>
@@ -637,7 +637,7 @@ export default function AdminShippingMethodsPage() {
                       </p>
                     )}
                     {!formErrors.baseCost && (
-                      <p className="font-jaldi text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
+                      <p className="font-body text-xs text-gray-500 mt-1.5 flex items-center gap-1.5">
                         <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -655,10 +655,10 @@ export default function AdminShippingMethodsPage() {
                         </svg>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-jaldi font-bold text-sm text-blue-900 mb-1">
+                        <h4 className="font-body font-bold text-sm text-blue-900 mb-1">
                           Conditional Pricing (Optional)
                         </h4>
-                        <p className="font-jaldi text-xs text-blue-700 leading-relaxed">
+                        <p className="font-body text-xs text-blue-700 leading-relaxed">
                           Set a threshold to offer free shipping above a certain order total. When enabled, orders below the threshold will use the conditional cost.
                         </p>
                       </div>
@@ -666,12 +666,12 @@ export default function AdminShippingMethodsPage() {
 
                     {/* Free Shipping Threshold */}
                     <div>
-                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                      <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                         Free Shipping Threshold <span className="text-gray-400 font-normal">(Optional)</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <span className="font-jaldi text-gray-500 font-bold">Rs</span>
+                          <span className="font-body text-gray-500 font-bold">Rs</span>
                         </div>
                         <input
                           type="number"
@@ -686,7 +686,7 @@ export default function AdminShippingMethodsPage() {
                             }
                           }}
                           disabled={formLoading}
-                          className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                          className={`w-full pl-10 pr-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                             ${formErrors.freeShippingThreshold
                               ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                               : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -699,7 +699,7 @@ export default function AdminShippingMethodsPage() {
                         />
                       </div>
                       {formErrors.freeShippingThreshold && (
-                        <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                        <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                           <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                           </svg>
@@ -707,7 +707,7 @@ export default function AdminShippingMethodsPage() {
                         </p>
                       )}
                       {!formErrors.freeShippingThreshold && (
-                        <p className="font-jaldi text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
+                        <p className="font-body text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
                           <svg className="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
@@ -718,12 +718,12 @@ export default function AdminShippingMethodsPage() {
 
                     {/* Conditional Cost */}
                     <div>
-                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                      <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                         Conditional Cost <span className="text-gray-400 font-normal">(Optional)</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <span className="font-jaldi text-gray-500 font-bold">Rs</span>
+                          <span className="font-body text-gray-500 font-bold">Rs</span>
                         </div>
                         <input
                           type="number"
@@ -738,7 +738,7 @@ export default function AdminShippingMethodsPage() {
                             }
                           }}
                           disabled={formLoading}
-                          className={`w-full pl-10 pr-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                          className={`w-full pl-10 pr-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                             ${formErrors.conditionalCost
                               ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                               : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -751,7 +751,7 @@ export default function AdminShippingMethodsPage() {
                         />
                       </div>
                       {formErrors.conditionalCost && (
-                        <p className="font-jaldi text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
+                        <p className="font-body text-xs text-red-600 mt-1.5 flex items-center gap-1.5">
                           <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                           </svg>
@@ -759,7 +759,7 @@ export default function AdminShippingMethodsPage() {
                         </p>
                       )}
                       {!formErrors.conditionalCost && (
-                        <p className="font-jaldi text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
+                        <p className="font-body text-xs text-blue-700 mt-1.5 flex items-center gap-1.5">
                           <svg className="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
@@ -771,8 +771,8 @@ export default function AdminShippingMethodsPage() {
                     {/* Example Display */}
                     {formData.freeShippingThreshold && (
                       <div className="bg-white border border-blue-200 rounded-lg p-3">
-                        <p className="font-jaldi text-xs font-bold text-gray-700 mb-2">Example:</p>
-                        <ul className="font-jaldi text-xs text-gray-600 space-y-1">
+                        <p className="font-body text-xs font-bold text-gray-700 mb-2">Example:</p>
+                        <ul className="font-body text-xs text-gray-600 space-y-1">
                           <li className="flex items-start gap-2">
                             <span className="text-blue-500 mt-0.5">•</span>
                             <span>Order Rs. {(formData.freeShippingThreshold - 100).toLocaleString()} → Shipping: Rs. {(formData.conditionalCost ?? formData.baseCost).toLocaleString()}</span>
@@ -788,7 +788,7 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Description */}
                   <div>
-                    <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Description <span className="text-gray-400 font-normal">(Optional)</span>
                     </label>
                     <textarea
@@ -804,7 +804,7 @@ export default function AdminShippingMethodsPage() {
                       disabled={formLoading}
                       rows={3}
                       maxLength={500}
-                      className={`w-full px-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200 resize-none
+                      className={`w-full px-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200 resize-none
                         ${formErrors.description
                           ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                           : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -815,16 +815,16 @@ export default function AdminShippingMethodsPage() {
                     />
                     <div className="flex items-center justify-between mt-1.5">
                       {formErrors.description ? (
-                        <p className="font-jaldi text-xs text-red-600 flex items-center gap-1.5">
+                        <p className="font-body text-xs text-red-600 flex items-center gap-1.5">
                           <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                           </svg>
                           {formErrors.description}
                         </p>
                       ) : (
-                        <p className="font-jaldi text-xs text-gray-500">Additional details for customers</p>
+                        <p className="font-body text-xs text-gray-500">Additional details for customers</p>
                       )}
-                      <p className="font-jaldi text-xs text-gray-400">
+                      <p className="font-body text-xs text-gray-400">
                         {formData.description?.length || 0}/500
                       </p>
                     </div>
@@ -833,14 +833,14 @@ export default function AdminShippingMethodsPage() {
 
                 {/* Settings Section */}
                 <div className="space-y-4">
-                  <h3 className="font-jaldi font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
+                  <h3 className="font-body font-bold text-sm text-gray-900 uppercase tracking-wide border-b pb-2">
                     Settings
                   </h3>
 
                   <div className="grid grid-cols-2 gap-4">
                     {/* Display Order */}
                     <div>
-                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                      <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                         Display Order
                       </label>
                       <input
@@ -855,7 +855,7 @@ export default function AdminShippingMethodsPage() {
                           }
                         }}
                         disabled={formLoading}
-                        className={`w-full px-4 py-2.5 font-jaldi text-sm border-2 rounded-lg transition-all duration-200
+                        className={`w-full px-4 py-2.5 font-body text-sm border-2 rounded-lg transition-all duration-200
                           ${formErrors.displayOrder
                             ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100'
                             : 'border-gray-200 bg-white focus:border-ibd-navy focus:ring-4 focus:ring-blue-50'
@@ -866,20 +866,20 @@ export default function AdminShippingMethodsPage() {
                         min="0"
                       />
                       {!formErrors.displayOrder && (
-                        <p className="font-jaldi text-xs text-gray-500 mt-1.5">Lower appears first</p>
+                        <p className="font-body text-xs text-gray-500 mt-1.5">Lower appears first</p>
                       )}
                     </div>
 
                     {/* Active Status */}
                     <div>
-                      <label className="block font-jaldi font-bold text-sm text-gray-700 mb-2">
+                      <label className="block font-body font-bold text-sm text-gray-700 mb-2">
                         Status
                       </label>
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
                         disabled={formLoading}
-                        className={`w-full px-4 py-2.5 font-jaldi font-bold text-sm rounded-lg transition-all duration-200 flex items-center justify-center gap-2
+                        className={`w-full px-4 py-2.5 font-body font-bold text-sm rounded-lg transition-all duration-200 flex items-center justify-center gap-2
                           ${formData.isActive
                             ? 'bg-green-100 text-green-700 hover:bg-green-200 border-2 border-green-300'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-gray-300'
@@ -889,7 +889,7 @@ export default function AdminShippingMethodsPage() {
                         <div className={`w-3 h-3 rounded-full ${formData.isActive ? 'bg-green-500' : 'bg-gray-400'}`} />
                         {formData.isActive ? 'Active' : 'Inactive'}
                       </button>
-                      <p className="font-jaldi text-xs text-gray-500 mt-1.5">
+                      <p className="font-body text-xs text-gray-500 mt-1.5">
                         {formData.isActive ? 'Visible to customers' : 'Hidden from checkout'}
                       </p>
                     </div>
@@ -902,14 +902,14 @@ export default function AdminShippingMethodsPage() {
                     type="button"
                     onClick={handleCloseModal}
                     disabled={formLoading}
-                    className="flex-1 px-6 py-3 font-jaldi font-bold text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 px-6 py-3 font-body font-bold text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={formLoading}
-                    className="flex-1 px-6 py-3 font-jaldi font-bold text-sm text-white bg-ibd-navy hover:bg-ibd-dark rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="flex-1 px-6 py-3 font-body font-bold text-sm text-white bg-ibd-navy hover:bg-ibd-dark rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {formLoading ? (
                       <>
@@ -958,24 +958,24 @@ export default function AdminShippingMethodsPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                   </svg>
                 </div>
-                <h3 className="font-jacquesShadow text-xl text-ibd-dark uppercase tracking-widest mb-2">
+                <h3 className="font-heading text-xl text-ibd-dark mb-2">
                   Delete Shipping Method
                 </h3>
-                <p className="font-jaldi text-sm text-gray-600 mb-6">
+                <p className="font-body text-sm text-gray-600 mb-6">
                   Are you sure you want to delete this shipping method? This action cannot be undone.
                   If any orders use this method, deletion will fail.
                 </p>
                 <div className="flex gap-3">
                   <button
                     onClick={() => setDeleteConfirm(null)}
-                    className="flex-1 px-4 py-2 font-jaldi font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                    className="flex-1 px-4 py-2 font-body font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                     disabled={formLoading}
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleDelete(deleteConfirm)}
-                    className="flex-1 px-4 py-2 font-jaldi font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                    className="flex-1 px-4 py-2 font-body font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
                     disabled={formLoading}
                   >
                     {formLoading ? (

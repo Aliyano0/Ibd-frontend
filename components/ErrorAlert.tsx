@@ -32,13 +32,13 @@ export function ErrorAlert({ error, onDismiss, className = '' }: ErrorAlertProps
           />
         </svg>
         <div className="flex-1">
-          <p className="font-jaldi font-bold text-sm text-red-700">Error</p>
-          <p className="font-jaldi text-sm text-red-600 mt-0.5">{message}</p>
+          <p className="font-body font-bold text-sm text-red-700">Error</p>
+          <p className="font-body text-sm text-red-600 mt-0.5">{message}</p>
 
           {hasValidationErrors && (
             <ul className="mt-2 space-y-1">
               {Object.entries(validationErrors).map(([field, msg]) => (
-                <li key={field} className="font-jaldi text-xs text-red-600">
+                <li key={field} className="font-body text-xs text-red-600">
                   • <span className="font-bold">{field}:</span> {msg}
                 </li>
               ))}
@@ -88,7 +88,7 @@ export function SuccessAlert({ message, onDismiss, className = '' }: SuccessAler
           />
         </svg>
         <div className="flex-1">
-          <p className="font-jaldi text-sm text-green-700">{message}</p>
+          <p className="font-body text-sm text-green-700">{message}</p>
         </div>
         {onDismiss && (
           <button
@@ -116,7 +116,7 @@ interface InlineErrorProps {
  */
 export function InlineError({ message, className = '' }: InlineErrorProps) {
   return (
-    <p className={`font-jaldi text-xs text-red-600 mt-1 ${className}`}>
+    <p className={`font-body text-xs text-red-600 mt-1 ${className}`}>
       {message}
     </p>
   );

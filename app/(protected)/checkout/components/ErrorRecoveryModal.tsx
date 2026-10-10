@@ -127,10 +127,10 @@ export function ErrorRecoveryModal({
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="font-jaldi font-bold text-lg text-ibd-dark mb-1">
+              <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">
                 Order Failed
               </h3>
-              <p className="font-jaldi text-sm text-gray-600">
+              <p className="font-body text-sm text-gray-600">
                 {error}
               </p>
             </div>
@@ -139,12 +139,12 @@ export function ErrorRecoveryModal({
           {/* Recovery Steps */}
           {recoverySteps.length > 0 && (
             <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-              <p className="font-jaldi text-xs font-bold text-blue-900 mb-2">
+              <p className="font-body text-xs font-bold text-blue-900 mb-2">
                 How to fix:
               </p>
               <ul className="space-y-1">
                 {recoverySteps.map((step, i) => (
-                  <li key={i} className="font-jaldi text-xs text-blue-800 flex items-start gap-2">
+                  <li key={i} className="font-body text-xs text-blue-800 flex items-start gap-2">
                     <span className="text-blue-600 shrink-0">•</span>
                     <span>{step}</span>
                   </li>
@@ -158,21 +158,21 @@ export function ErrorRecoveryModal({
             {canRetry && onRetry && (
               <button
                 onClick={onRetry}
-                className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-jaldi font-bold text-sm rounded-lg hover:bg-ibd-dark transition-colors"
+                className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-lg hover:bg-ibd-dark transition-colors"
               >
                 Try Again
               </button>
             )}
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 bg-gray-100 text-ibd-dark font-jaldi font-bold text-sm rounded-lg hover:bg-gray-200 transition-colors"
+              className="flex-1 px-4 py-2.5 bg-gray-100 text-ibd-dark font-body font-bold text-sm rounded-lg hover:bg-gray-200 transition-colors"
             >
               {canRetry ? 'Cancel' : 'Close'}
             </button>
           </div>
 
           {/* Form State Preservation Notice */}
-          <p className="mt-3 text-center font-jaldi text-xs text-gray-500">
+          <p className="mt-3 text-center font-body text-xs text-gray-500">
             Your form data has been preserved
           </p>
         </motion.div>

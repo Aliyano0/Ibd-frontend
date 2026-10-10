@@ -155,7 +155,7 @@ export const AddToCartButton = memo(function AddToCartButton({
         transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
         disabled={!product.inStock || adding}
         onClick={handleAddToCart}
-        className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
+        className="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
       >
         <motion.svg
           animate={{ rotate: adding ? 360 : 0 }}
@@ -177,7 +177,7 @@ export const AddToCartButton = memo(function AddToCartButton({
         transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
         disabled={!product.inStock || adding}
         onClick={handleAddToCart}
-        className="flex-1 bg-ibd-navy text-white font-jaldi font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 will-change-transform"
+        className="flex-1 bg-ibd-navy text-white font-body font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 will-change-transform"
       >
         {adding ? "Adding..." : "Add to Cart"}
       </motion.button>
@@ -190,7 +190,7 @@ export const AddToCartButton = memo(function AddToCartButton({
         transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
         onClick={handleAddToCart}
         disabled={!product.inStock || adding}
-        className={type === "list" ? ` font-jaldi font-bold text-sm bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform` : ` text-xs font-jaldi font-bold bg-ibd-light text-ibd-dark px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`}
+        className={type === "list" ? ` font-body font-bold text-sm bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform` : ` text-xs font-body font-bold whitespace-nowrap bg-ibd-light text-ibd-dark px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`}
       >
         {adding ? "Adding..." : "Add to Cart"}
       </motion.button>
@@ -227,7 +227,7 @@ export const QuickAddButton = memo(function QuickAddButton({ product }: { produc
         onClick={handleQuickView}
         aria-haspopup="dialog"
         aria-label={`Quick view ${product.name}`}
-        className="flex-1 py-2.5 text-white font-jaldi text-xs tracking-wide border-r border-white/20 transition-colors duration-300 will-change-transform"
+        className="flex-1 py-2.5 text-white font-body text-xs tracking-wide border-r border-white/20 transition-colors duration-300 will-change-transform"
       >
         Quick View
       </motion.button>

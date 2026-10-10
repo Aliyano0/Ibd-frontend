@@ -182,10 +182,10 @@ export default function AdminPromoCodesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-jacquesShadow text-3xl text-ibd-dark uppercase tracking-widest">
+          <h1 className="font-heading text-3xl text-ibd-dark">
             Promo Codes
           </h1>
-          <p className="font-jaldi text-sm text-gray-500 mt-1">
+          <p className="font-body text-sm text-gray-500 mt-1">
             Manage discount codes and promotions
           </p>
         </div>
@@ -207,7 +207,7 @@ export default function AdminPromoCodesPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl font-jaldi text-sm"
+            className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl font-body text-sm"
           >
             {success}
           </motion.div>
@@ -217,7 +217,7 @@ export default function AdminPromoCodesPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-jaldi text-sm"
+            className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-body text-sm"
           >
             {error}
           </motion.div>
@@ -231,7 +231,7 @@ export default function AdminPromoCodesPage() {
         </div>
       ) : promoCodes.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
-          <p className="font-jaldi text-gray-500">No promo codes found. Create one to get started.</p>
+          <p className="font-body text-gray-500">No promo codes found. Create one to get started.</p>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -239,22 +239,22 @@ export default function AdminPromoCodesPage() {
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="px-6 py-4 text-left font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-left font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Code
                   </th>
-                  <th className="px-6 py-4 text-left font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-left font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Discount
                   </th>
-                  <th className="px-6 py-4 text-left font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-left font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Usage
                   </th>
-                  <th className="px-6 py-4 text-left font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-left font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Valid Period
                   </th>
-                  <th className="px-6 py-4 text-left font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-left font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Status
                   </th>
-                  <th className="px-6 py-4 text-right font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500">
+                  <th className="px-6 py-4 text-right font-body font-bold text-xs uppercase tracking-wider text-gray-500">
                     Actions
                   </th>
                 </tr>
@@ -264,9 +264,9 @@ export default function AdminPromoCodesPage() {
                   <tr key={promo.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-jaldi font-bold text-sm text-ibd-dark">{promo.code}</p>
+                        <p className="font-body font-bold text-sm text-ibd-dark">{promo.code}</p>
                         {promo.minOrderValue && (
-                          <p className="font-jaldi text-xs text-gray-500">
+                          <p className="font-body text-xs text-gray-500">
                             Min: Rs. {promo.minOrderValue.toLocaleString()}
                           </p>
                         )}
@@ -274,13 +274,13 @@ export default function AdminPromoCodesPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-jaldi text-sm text-gray-700">
+                        <p className="font-body text-sm text-gray-700">
                           {promo.discountType === 'PERCENTAGE'
                             ? `${promo.discountValue}% off`
                             : `Rs. ${promo.discountValue.toLocaleString()} off`}
                         </p>
                         {promo.maxDiscount && (
-                          <p className="font-jaldi text-xs text-gray-500">
+                          <p className="font-body text-xs text-gray-500">
                             Max: Rs. {promo.maxDiscount.toLocaleString()}
                           </p>
                         )}
@@ -288,28 +288,28 @@ export default function AdminPromoCodesPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-jaldi text-sm text-gray-700">
+                        <p className="font-body text-sm text-gray-700">
                           {promo.usageCount} / {promo.usageLimit || '∞'}
                         </p>
                         {promo.perUserLimit && (
-                          <p className="font-jaldi text-xs text-gray-500">
+                          <p className="font-body text-xs text-gray-500">
                             {promo.perUserLimit} per user
                           </p>
                         )}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <p className="font-jaldi text-xs text-gray-600">
+                      <p className="font-body text-xs text-gray-600">
                         {new Date(promo.startDate).toLocaleDateString()}
                       </p>
                       {promo.endDate && (
-                        <p className="font-jaldi text-xs text-gray-600">
+                        <p className="font-body text-xs text-gray-600">
                           to {new Date(promo.endDate).toLocaleDateString()}
                         </p>
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full font-jaldi text-xs font-bold ${
+                      <span className={`inline-flex px-2.5 py-1 rounded-full font-body text-xs font-bold ${
                         promo.isActive
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-100 text-gray-600"
@@ -375,7 +375,7 @@ export default function AdminPromoCodesPage() {
             >
               <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                 <div className="p-6 border-b border-gray-100">
-                  <h2 className="font-jaldi font-bold text-xl text-ibd-dark">
+                  <h2 className="font-body font-bold text-xl text-ibd-dark">
                     {editingPromo ? "Edit Promo Code" : "Add Promo Code"}
                   </h2>
                 </div>
@@ -383,14 +383,14 @@ export default function AdminPromoCodesPage() {
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                   {/* Code */}
                   <div>
-                    <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                    <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                       Promo Code *
                     </label>
                     <input
                       type="text"
                       value={formData.code}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                      className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                      className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       placeholder="e.g., SAVE20"
                       required
                     />
@@ -399,27 +399,27 @@ export default function AdminPromoCodesPage() {
                   {/* Discount Type & Value */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Discount Type *
                       </label>
                       <select
                         value={formData.discountType}
                         onChange={(e) => setFormData({ ...formData, discountType: e.target.value as any })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       >
                         <option value="PERCENTAGE">Percentage</option>
                         <option value="FIXED_AMOUNT">Fixed Amount</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Discount Value *
                       </label>
                       <input
                         type="number"
                         value={formData.discountValue}
                         onChange={(e) => setFormData({ ...formData, discountValue: Number(e.target.value) })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder={formData.discountType === 'PERCENTAGE' ? "e.g., 20" : "e.g., 500"}
                         min="0"
                         required
@@ -430,27 +430,27 @@ export default function AdminPromoCodesPage() {
                   {/* Max Discount & Min Order */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Max Discount (Rs.)
                       </label>
                       <input
                         type="number"
                         value={formData.maxDiscount || ""}
                         onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value ? Number(e.target.value) : undefined })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Optional"
                         min="0"
                       />
                     </div>
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Min Order Value (Rs.)
                       </label>
                       <input
                         type="number"
                         value={formData.minOrderValue || ""}
                         onChange={(e) => setFormData({ ...formData, minOrderValue: e.target.value ? Number(e.target.value) : undefined })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Optional"
                         min="0"
                       />
@@ -460,27 +460,27 @@ export default function AdminPromoCodesPage() {
                   {/* Usage Limits */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Total Usage Limit
                       </label>
                       <input
                         type="number"
                         value={formData.usageLimit || ""}
                         onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value ? Number(e.target.value) : undefined })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Unlimited"
                         min="0"
                       />
                     </div>
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Per User Limit
                       </label>
                       <input
                         type="number"
                         value={formData.perUserLimit || ""}
                         onChange={(e) => setFormData({ ...formData, perUserLimit: e.target.value ? Number(e.target.value) : undefined })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Unlimited"
                         min="0"
                       />
@@ -490,26 +490,26 @@ export default function AdminPromoCodesPage() {
                   {/* Valid Period */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Valid From *
                       </label>
                       <input
                         type="date"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block font-jaldi font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Valid Until
                       </label>
                       <input
                         type="date"
                         value={formData.endDate || ""}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value || undefined })}
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-jaldi text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       />
                     </div>
                   </div>
@@ -523,7 +523,7 @@ export default function AdminPromoCodesPage() {
                       onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                       className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
                     />
-                    <label htmlFor="isActive" className="font-jaldi text-sm text-gray-700 cursor-pointer">
+                    <label htmlFor="isActive" className="font-body text-sm text-gray-700 cursor-pointer">
                       Active (users can use this promo code)
                     </label>
                   </div>
@@ -533,7 +533,7 @@ export default function AdminPromoCodesPage() {
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="px-4 py-2.5 font-jaldi text-sm text-gray-600 hover:text-gray-800 transition-colors"
+                      className="px-4 py-2.5 font-body text-sm text-gray-600 hover:text-gray-800 transition-colors"
                     >
                       Cancel
                     </button>
@@ -571,7 +571,7 @@ export default function AdminPromoCodesPage() {
             >
               <div className="bg-white rounded-2xl shadow-xl max-w-md w-full">
                 <div className="p-6 border-b border-gray-100">
-                  <h2 className="font-jaldi font-bold text-xl text-ibd-dark">
+                  <h2 className="font-body font-bold text-xl text-ibd-dark">
                     Promo Code Statistics
                   </h2>
                 </div>
@@ -584,20 +584,20 @@ export default function AdminPromoCodesPage() {
                   ) : selectedStats ? (
                     <div className="space-y-4">
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-jaldi text-xs uppercase tracking-wider text-gray-500 mb-1">Total Orders</p>
-                        <p className="font-jaldi font-bold text-2xl text-ibd-dark">{selectedStats.totalOrders ?? 0}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Total Orders</p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">{selectedStats.totalOrders ?? 0}</p>
                       </div>
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-jaldi text-xs uppercase tracking-wider text-gray-500 mb-1">Total Discount Given</p>
-                        <p className="font-jaldi font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.totalDiscount ?? 0).toLocaleString()}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Total Discount Given</p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.totalDiscount ?? 0).toLocaleString()}</p>
                       </div>
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-jaldi text-xs uppercase tracking-wider text-gray-500 mb-1">Average Order Value</p>
-                        <p className="font-jaldi font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.averageOrderValue ?? 0).toLocaleString()}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Average Order Value</p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.averageOrderValue ?? 0).toLocaleString()}</p>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-center text-gray-500 font-jaldi text-sm py-8">No stats available</p>
+                    <p className="text-center text-gray-500 font-body text-sm py-8">No stats available</p>
                   )}
                 </div>
 

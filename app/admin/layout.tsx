@@ -57,7 +57,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-300 mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Left side - Logo & Badge */}
-            <span className="font-jaldi text-xs sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
+            <span className="font-body text-xs sm:text-sm bg-amber-400 text-amber-900 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-bold">
               ADMIN
             </span>
 
@@ -82,13 +82,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {user && (
               <div className="hidden sm:flex items-center gap-3">
                 <div className="hidden md:block text-right">
-                  <p className="font-jaldi text-sm font-bold">{user.fullName}</p>
-                  <p className="font-jaldi text-xs text-white/60">{user.email}</p>
+                  <p className="font-body text-sm font-bold">{user.fullName}</p>
+                  <p className="font-body text-xs text-white/60">{user.email}</p>
                 </div>
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex items-center gap-2 font-jaldi text-xs sm:text-sm px-2 sm:px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 font-body text-xs sm:text-sm px-2 sm:px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors disabled:opacity-50"
                   title="Logout"
                 >
                   {loggingOut ? (
@@ -109,7 +109,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </button>
               </div>
             )}
-            <Link href="/" className="hidden sm:flex items-center gap-1 font-jaldi text-xs sm:text-sm hover:text-ibd-cream transition-colors">
+            <Link href="/" className="hidden sm:flex items-center gap-1 font-body text-xs sm:text-sm hover:text-ibd-cream transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
@@ -141,8 +141,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {/* Mobile Menu Header */}
               <div className="bg-ibd-navy text-white p-4 flex items-center justify-between">
                 <div>
-                  <p className="font-jaldi text-sm font-bold">{user?.fullName || 'Admin'}</p>
-                  <p className="font-jaldi text-xs text-white/60">{user?.email || 'admin@ibd.com'}</p>
+                  <p className="font-body text-sm font-bold">{user?.fullName || 'Admin'}</p>
+                  <p className="font-body text-xs text-white/60">{user?.email || 'admin@ibd.com'}</p>
                 </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
@@ -163,7 +163,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 px-6 py-4 font-jaldi font-bold text-sm transition-all border-b border-gray-50 ${
+                      className={`flex items-center gap-3 px-6 py-4 font-body font-bold text-sm transition-all border-b border-gray-50 ${
                         isActive
                           ? "bg-ibd-navy text-white"
                           : "text-gray-600 hover:bg-ibd-cream hover:text-ibd-dark"
@@ -183,7 +183,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 font-jaldi text-sm text-ibd-navy hover:text-ibd-dark transition-colors mb-3"
+                  className="flex items-center gap-2 font-body text-sm text-ibd-navy hover:text-ibd-dark transition-colors mb-3"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -196,7 +196,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     handleLogout();
                   }}
                   disabled={loggingOut}
-                  className="flex items-center gap-2 font-jaldi text-sm text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 font-body text-sm text-red-600 hover:text-red-700 transition-colors disabled:opacity-50"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
@@ -220,7 +220,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-5 py-4 font-jaldi font-bold text-sm transition-all border-b border-gray-50 last:border-0 ${
+                    className={`flex items-center gap-3 px-5 py-4 font-body font-bold text-sm transition-all border-b border-gray-50 last:border-0 ${
                       isActive
                         ? "bg-ibd-navy text-white"
                         : "text-gray-600 hover:bg-ibd-cream hover:text-ibd-dark"
