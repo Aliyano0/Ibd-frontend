@@ -110,5 +110,11 @@
 - **Hydration error on `/` fixed** (`components/HeroSection.tsx`): `useReducedMotion()` returns the visitor's real setting on the client's first render but `null` on the server, so for anyone who prefers reduced motion the carousel's `aria-live` ("off" vs "polite") and the pause button differed between server and client. The setting is now applied after hydration. Reproduced first (reduced-motion browser: 1 hydration error with the old code), then verified 0 errors with the fix in both reduced and normal motion; behaviour unchanged (reduced motion → no autoplay, no pause button).
 - **Admin products page keeps working after the backend change:** `getProducts` (`app/actions/products.ts`) sends the admin's token only when `includeInactive` is requested; the public storefront remains anonymous. (The backend now ignores `includeInactive` for non-admins — see backend spec 045 §7.1.) Verified at API level; the admin page itself was not opened (needs a login).
 
+### Follow-up 2 — 2026-10-11 (all inactive records admin-only)
+- Backend now hides every inactive product, variant and category from non-admins (404). Frontend: `getProductById`, `getProductVariants` and `getVariantImages` accept `{ admin: true }` (sends the session token); the admin product edit page and `VariantManagement` use it. Storefront calls stay anonymous. Checkout and "order again" already treat a missing product as unavailable. Not clicked through in a browser (admin login needed).
+- Side effect: inactive **variants** no longer appear in the storefront variant picker (the backend used to return them).
+- Backend validation middleware now applies the cleaned body (order phones stored as `+92…`) — see backend spec 045 §8.
+- Verified: `tsc` clean, `vitest` 224 pass / 11 fail (baseline), production build passes (39 pages). Pushed as branch `043-homepage-upgrade` (commit `84d2bb4`), not merged.
+
 ## Open items
 See spec §Open questions.
