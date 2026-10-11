@@ -293,7 +293,19 @@ export function ShippingStep({
             />
           </Field>
 
-          <Field label="Email" error={errors.email || emailCheckError} id="email">
+          <Field label="Phone" error={errors.phone} id="phone">
+            <input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={data.phone}
+              onChange={(e) => onChange('phone', e.target.value)}
+              placeholder="03xx xxxxxxx"
+              className={inputCls(errors.phone)}
+            />
+          </Field>
+          <Field label="Email" error={errors.email || emailCheckError} className="sm:col-span-2" id="email">
             <div className="relative">
               <input
                 id="email"
@@ -321,28 +333,6 @@ export function ShippingStep({
               )}
             </div>
           </Field>
-
-          <Field label="Phone" error={errors.phone} id="phone">
-            <input
-              id="phone"
-              type="tel"
-              value={data.phone}
-              onChange={(e) => onChange('phone', e.target.value)}
-              placeholder="+92 300 000 0000"
-              className={inputCls(errors.phone)}
-            />
-          </Field>
-
-          <Field label="Postal Code" error={errors.postalCode} id="postalCode">
-            <input
-              id="postalCode"
-              value={data.postalCode}
-              onChange={(e) => onChange('postalCode', e.target.value)}
-              placeholder="75600"
-              className={inputCls(errors.postalCode)}
-            />
-          </Field>
-
           <Field label="Street Address" error={errors.address} className="sm:col-span-2" id="address">
             <input
               id="address"
@@ -352,7 +342,6 @@ export function ShippingStep({
               className={inputCls(errors.address)}
             />
           </Field>
-
           <Field label="City" error={errors.city} id="city">
             <input
               id="city"
@@ -362,8 +351,16 @@ export function ShippingStep({
               className={inputCls(errors.city)}
             />
           </Field>
-
-          <Field label="Province" id="province">
+          <Field label="Postal Code" error={errors.postalCode} id="postalCode">
+            <input
+              id="postalCode"
+              value={data.postalCode}
+              onChange={(e) => onChange('postalCode', e.target.value)}
+              placeholder="75600"
+              className={inputCls(errors.postalCode)}
+            />
+          </Field>
+          <Field label="Province" className="sm:col-span-2" id="province">
             <select
               id="province"
               value={data.province}
@@ -401,9 +398,15 @@ export function ShippingStep({
 
         {isAuthenticated && (
           <label className="flex items-center gap-2.5 mt-4 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={data.saveAddress}
+              onChange={(e) => onChange('saveAddress', e.target.checked)}
+              className="peer sr-only"
+            />
             <div
-              onClick={() => onChange('saveAddress', !data.saveAddress)}
-              className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${
+              aria-hidden="true"
+              className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
                 data.saveAddress ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
               }`}
             >
@@ -432,9 +435,15 @@ export function ShippingStep({
         </h2>
 
         <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={!useSeparateBilling}
+            onChange={(e) => setUseSeparateBilling(!e.target.checked)}
+            className="peer sr-only"
+          />
           <div
-            onClick={() => setUseSeparateBilling(!useSeparateBilling)}
-            className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer ${
+            aria-hidden="true"
+            className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
               !useSeparateBilling ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
             }`}
           >

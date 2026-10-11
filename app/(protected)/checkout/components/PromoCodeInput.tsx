@@ -5,6 +5,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
+import { formatRs } from "@/lib/shipping";
 import { usePromoCode } from '../hooks/usePromoCode';
 import { useCartStore } from '@/store/useCartStore';
 
@@ -72,7 +73,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               <p className="font-body text-xs text-green-700">
                 {appliedPromo.discountType === 'PERCENTAGE'
                   ? `${appliedPromo.discountValue}% off`
-                  : `Rs. ${appliedPromo.discountValue} off`}
+                  : `${formatRs(appliedPromo.discountValue)} off`}
               </p>
             </div>
           </div>

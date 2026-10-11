@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
               try again
             </button>.
           </p>
-          <Link href="/login" className="inline-block mt-2 font-body font-bold text-sm text-ibd-navy hover:underline">
+          <Link href="/login" className="tap-link inline-block mt-2 font-body font-bold text-sm text-ibd-navy hover:underline">
             Back to Sign In
           </Link>
         </motion.div>
@@ -91,10 +91,10 @@ export default function ForgotPasswordPage() {
           </AnimatePresence>
 
           <div>
-            <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+            <label htmlFor="page-email-address" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
               Email Address
             </label>
-            <input
+            <input id="page-email-address"
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(""); }}
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
 
           <Link
             href="/login"
-            className="flex items-center justify-center gap-1.5 font-body text-sm text-gray-500 hover:text-ibd-navy transition-colors"
+            className="tap-link flex items-center justify-center gap-1.5 font-body text-sm text-gray-500 hover:text-ibd-navy transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />

@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 /** Shared frame for the plain help pages (shipping & returns, FAQ). */
 export default function InfoPage({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
   return (
-    <main className="bg-ibd-cream py-10 md:py-16">
+    <div className="bg-ibd-cream py-10 md:py-16">
       <div className="mx-auto max-w-3xl px-6">
         <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy">{eyebrow}</p>
         <h1 className="font-heading mb-3 text-3xl leading-tight text-ibd-dark md:text-4xl">{title}</h1>
         <p className="font-body mb-10 text-base leading-relaxed text-gray-600">{intro}</p>
         <div className="space-y-6">{children}</div>
       </div>
-    </main>
+    </div>
   );
 }
 

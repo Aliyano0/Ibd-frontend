@@ -136,10 +136,10 @@ function VerifyEmailClient() {
               {/* Resend Verification Form */}
               <form onSubmit={handleResendEmail} className="space-y-3 mt-4">
                 <div className="text-left">
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="page-email-address" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     Email Address
                   </label>
-                  <input
+                  <input id="page-email-address"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -169,10 +169,10 @@ function VerifyEmailClient() {
               </form>
 
               <div className="flex flex-col gap-2 items-center mt-4">
-                <Link href="/register" className="font-body text-sm text-ibd-navy hover:underline">
+                <Link href="/register" className="tap-link font-body text-sm text-ibd-navy hover:underline">
                   Register a New Account
                 </Link>
-                <Link href="/login" className="font-body text-sm text-gray-500 hover:underline">
+                <Link href="/login" className="tap-link font-body text-sm text-gray-500 hover:underline">
                   Back to Sign In
                 </Link>
               </div>

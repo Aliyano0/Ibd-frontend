@@ -3,7 +3,7 @@ import Link from "next/link";
 import InfoPage, { InfoCard } from "@/components/info/InfoPage";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
-import { STORE } from "@/lib/business";
+import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { whatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 300;
@@ -32,7 +32,7 @@ export default async function ShippingAndReturnsPage() {
       <InfoCard id="delivery" title="Delivery">
         <ul>
           <li>We currently deliver within <strong>Karachi</strong>. Delivery to other cities is coming soon.</li>
-          <li>Standard delivery usually takes <strong>2–5 business days</strong>. You will see an estimate at checkout.</li>
+          <li>Standard delivery usually takes <strong>{STANDARD_DELIVERY_DAYS} business days</strong>. You will see an estimate at checkout.</li>
           {threshold !== null && <li>Delivery is <strong>free on orders over {formatRs(threshold)}</strong>. Below that, the delivery charge is shown at checkout before you pay.</li>}
           <li>Someone needs to be available to receive the parcel. If a delivery fails because of a wrong address or because the parcel was refused, a re-delivery charge may apply.</li>
         </ul>
@@ -53,7 +53,8 @@ export default async function ShippingAndReturnsPage() {
         <ul>
           <li>You can return an item within <strong>3 days of delivery</strong> if it is unused, undamaged and still in its original packaging.</li>
           <li>If something arrives damaged or faulty, tell us within the same 3 days and we will put it right.</li>
-          <li>These can&rsquo;t be returned unless faulty: customized items, items with broken seals, used or damaged items, and sale or clearance items.</li>
+          <li>These can&rsquo;t be returned unless faulty: customized items, items with broken seals, used or damaged items, sale or clearance items, and items we have gift wrapped.</li>
+          <li>Gift wrap is optional. If you cancel before we wrap the item, the gift wrap fee is refunded. Once an item is wrapped it can&rsquo;t be returned.</li>
           <li>If we delivered your order ourselves in Karachi there is <strong>no charge</strong> for the return. If a third-party courier delivered it, the return shipping is paid by the customer. For faulty items we arrange the pickup or cover the cost.</li>
         </ul>
         <p>

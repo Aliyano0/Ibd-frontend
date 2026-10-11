@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { formatRs } from "@/lib/shipping";
+import { STANDARD_DELIVERY_DAYS } from "@/lib/business";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -12,6 +14,10 @@ import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actio
 import { FreeShippingProgress } from "@/app/(protected)/checkout/components/FreeShippingProgress";
 import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
 import { toast } from "sonner";
+import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
+import GiftWrapOption from "@/components/product/GiftWrapOption";
+import { cleanGiftMessage } from "@/lib/giftWrap";
 
 // ─── Animation variants ───────────────────────────────────────
 const listItem = {
@@ -109,7 +115,8 @@ function CartContent() {
   }, [selectedShippingMethod, currentSubtotal]);
 
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
-  const total = currentSubtotal + shippingCost - discount;
+  const { giftWrapTotal } = useGiftWrapTotals();
+  const total = currentSubtotal + shippingCost - discount + giftWrapTotal;
 
   const applyPromo = async () => {
     const code = promoInput.trim().toUpperCase();
@@ -153,7 +160,7 @@ function CartContent() {
       {/* ── Page header ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 font-body text-xs mb-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link text-white/60 font-body text-xs mb-3">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             <span className="text-white">Cart</span>
@@ -175,7 +182,7 @@ function CartContent() {
           <div className="flex-1 min-w-0 space-y-4">
 
             {/* Column headers */}
-            <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-4 pb-2 border-b border-gray-200">
+            <div className="hidden md:grid grid-cols-[minmax(0,1fr)_5.5rem_8rem_6.5rem_2.5rem] gap-4 px-4 pb-2 border-b border-gray-200">
               {["Product", "Price", "Quantity", "Total", ""].map((h) => (
                 <span key={h} className="font-body font-bold text-xs uppercase tracking-widest text-gray-400">{h}</span>
               ))}
@@ -219,7 +226,7 @@ function CartContent() {
                     <span className="font-body font-bold text-sm text-green-700">
                       {promoValidation.code} — {promoValidation.discountType === 'PERCENTAGE'
                         ? `${promoValidation.discountValue}% off`
-                        : `Rs. ${promoValidation.discountAmount?.toLocaleString()} off`}
+                        : `${formatRs(promoValidation.discountAmount)} off`}
                     </span>
                   </div>
                   <button
@@ -330,7 +337,7 @@ function CartContent() {
                                   Free
                                 </span>
                               ) : (
-                                `Rs. ${methodCost.toLocaleString()}`
+                                formatRs(methodCost)
                               )}
                             </span>
                           </div>
@@ -340,7 +347,7 @@ function CartContent() {
                           {hasConditionalPricing && !isFree && (
                             <div className="mt-1.5 px-2.5 py-1.5 bg-blue-50 border border-blue-100 rounded-lg">
                               <p className="font-body text-xs text-blue-700 leading-relaxed">
-                                Rs. {methodCost.toLocaleString()} below Rs. {freeShippingThreshold!.toLocaleString()}, then <span className="font-bold">FREE</span>
+                                {formatRs(methodCost)} below {formatRs(freeShippingThreshold!)}, then <span className="font-bold">FREE</span>
                               </p>
                             </div>
                           )}
@@ -366,16 +373,17 @@ function CartContent() {
                 Order Summary
               </h3>
               <div className="space-y-3">
-                <SummaryRow label="Subtotal" value={`Rs. ${subtotal().toLocaleString()}`} />
+                <SummaryRow label="Subtotal" value={formatRs(subtotal())} />
+                {giftWrapTotal > 0 && <SummaryRow label="Gift wrap" value={formatRs(giftWrapTotal)} />}
                 <SummaryRow
                   label={`Shipping (${selectedShippingMethod?.name ?? 'Standard'})`}
-                  value={shippingCost === 0 ? "Free" : `Rs. ${shippingCost.toLocaleString()}`}
+                  value={shippingCost === 0 ? "Free" : formatRs(shippingCost)}
                 />
                 {discount > 0 && promoValidation?.code && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <SummaryRow
                       label={`Discount (${promoValidation.code})`}
-                      value={`−Rs. ${discount.toLocaleString()}`}
+                      value={"−" + formatRs(discount)}
                       highlight
                     />
                   </motion.div>
@@ -383,12 +391,12 @@ function CartContent() {
                 <div className="border-t border-gray-100 pt-3 mt-1">
                   <SummaryRow
                     label="Total"
-                    value={`Rs. ${total.toLocaleString()}`}
+                    value={formatRs(total)}
                     bold
                   />
                 </div>
               </div>
-              <Link href="/checkout" className="w-full mt-5">
+              <Link href="/checkout" className="block w-full mt-6">
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
@@ -405,8 +413,8 @@ function CartContent() {
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-4">
                 {[
                   { icon: <ShieldIcon className="w-4 h-4" />, label: "Secure" },
-                  { icon: <TruckIcon className="w-4 h-4" />,  label: "Fast Delivery" },
-                  { icon: <RefreshIcon className="w-4 h-4" />, label: "Easy Returns" },
+                  { icon: <TruckIcon className="w-4 h-4" />,  label: `${STANDARD_DELIVERY_DAYS} days delivery` },
+                  { icon: <RefreshIcon className="w-4 h-4" />, label: "3-day returns" },
                   { icon: <UserIcon className="w-4 h-4" />, label: "Guest Checkout" },
                 ].map(({ icon, label }) => (
                   <div key={label} className="flex flex-col items-center gap-1 text-gray-400 min-w-17.5">
@@ -425,9 +433,43 @@ function CartContent() {
 
 // ─── Cart item row ────────────────────────────────────────────
 function CartItemRow({ item, index }: { item: CartItem; index: number }) {
-  const { removeItem, updateQuantity } = useCartStore();
+  const { removeItem, updateQuantity, setGiftWrap } = useCartStore();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
+  const storeSettings = useStoreSettings();
+  const wrapOffered = storeSettings.features.giftWrap && item.giftWrapAvailable !== false;
+  const [wrapMessage, setWrapMessage] = useState(item.giftMessage ?? "");
+
+  const syncWrap = async (giftWrap: boolean, message: string) => {
+    if (isAuthenticated && item.cartItemId) {
+      try {
+        const res = await updateCartItem(item.cartItemId, { giftWrap, giftMessage: giftWrap ? message || null : null });
+        if (!res.success) {
+          toast.error(res.message || "Could not update gift wrap. Please try again.");
+          return false;
+        }
+      } catch (error) {
+        console.error('[Cart] Failed to update gift wrap in backend:', error);
+        toast.error('Could not update gift wrap. Please try again.');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleWrapToggle = async (checked: boolean) => {
+    if (!(await syncWrap(checked, wrapMessage))) return;
+    setGiftWrap(item.id, item.variantId, checked, checked ? wrapMessage : undefined);
+    if (!checked) setWrapMessage("");
+  };
+
+  const handleWrapMessageBlur = async () => {
+    if (!item.giftWrap) return;
+    const cleaned = cleanGiftMessage(wrapMessage);
+    setWrapMessage(cleaned);
+    if (cleaned === (item.giftMessage ?? "")) return;
+    if (await syncWrap(true, cleaned)) setGiftWrap(item.id, item.variantId, true, cleaned);
+  };
 
   const handleRemove = async () => {
     // Sync to backend if authenticated
@@ -490,7 +532,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           {item.variantLabel && (
             <p className="font-body text-xs text-gray-500 mt-0.5">{item.variantLabel}</p>
           )}
-          <p className="font-body font-bold text-ibd-navy text-sm mt-1">{item.price}</p>
+          <p className="font-body font-bold text-ibd-navy text-sm mt-1">{formatRs(item.priceValue)}</p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
               quantity={item.quantity}
@@ -499,7 +541,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
             />
             <button
               onClick={handleRemove}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
               aria-label="Remove item"
             >
               <TrashIcon className="w-4 h-4" />
@@ -509,7 +551,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       </div>
 
       {/* Desktop layout */}
-      <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center">
+      <div className="hidden md:grid grid-cols-[minmax(0,1fr)_5.5rem_8rem_6.5rem_2.5rem] gap-4 items-center">
         {/* Product */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative w-18 h-18 rounded-xl overflow-hidden shrink-0 bg-gray-50">
@@ -520,7 +562,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           <div className="min-w-0">
             <span className="font-body text-xs text-ibd-navy uppercase tracking-widest">{item.category}</span>
             <Link href={`/product/${item.slug}`} target="_blank">
-              <h3 className="font-body font-bold text-sm text-ibd-dark leading-snug mt-0.5 truncate">{item.name}</h3>
+              <h3 className="font-body font-bold text-sm text-ibd-dark leading-snug mt-0.5 line-clamp-2">{item.name}</h3>
             </Link>
             {item.variantLabel && (
               <p className="font-body text-xs text-gray-500 mt-0.5 truncate">{item.variantLabel}</p>
@@ -529,18 +571,20 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
         </div>
 
         {/* Price */}
-        <span className="font-body text-sm text-gray-600">{item.price}</span>
+        <span className="font-body text-sm text-gray-600">{formatRs(item.priceValue)}</span>
 
         {/* Quantity */}
-        <QuantityStepper
-          quantity={item.quantity}
-          onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
-          onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
-        />
+        <div>
+          <QuantityStepper
+            quantity={item.quantity}
+            onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
+            onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
+          />
+        </div>
 
         {/* Total */}
         <span className="font-body font-bold text-sm text-ibd-navy">
-          Rs. {(item.priceValue * item.quantity).toLocaleString()}
+          {formatRs((item.priceValue * item.quantity))}
         </span>
 
         {/* Remove */}
@@ -552,6 +596,18 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           <TrashIcon className="w-4 h-4" />
         </button>
       </div>
+      {wrapOffered && (
+        <div className="mt-3 md:pl-[5.5rem]" onBlur={handleWrapMessageBlur}>
+          <GiftWrapOption
+            compact
+            fee={storeSettings.giftWrapFee}
+            checked={item.giftWrap === true}
+            message={wrapMessage}
+            onCheckedChange={handleWrapToggle}
+            onMessageChange={setWrapMessage}
+          />
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -636,9 +692,9 @@ function EmptyCart() {
       >
         <CartEmptyIcon className="w-12 h-12 text-ibd-navy/40" />
       </motion.div>
-      <h2 className="font-heading text-2xl text-ibd-dark mb-3">
+      <h1 className="font-heading text-2xl text-ibd-dark mb-3">
         Your cart is empty
-      </h2>
+      </h1>
       <p className="font-body text-gray-500 text-sm max-w-xs mb-8">
         Looks like you haven&apos;t added anything yet. Explore our stationery collection and find something you love.
       </p>

@@ -29,9 +29,15 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
   return (
     <div className={sectionCls}>
       <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={data.createAccount}
+          onChange={(e) => onChange('createAccount', e.target.checked)}
+          className="peer sr-only"
+        />
         <div
-          onClick={() => onChange('createAccount', !data.createAccount)}
-          className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all cursor-pointer mt-0.5 shrink-0 ${
+          aria-hidden="true"
+          className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
             data.createAccount ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
           }`}
         >

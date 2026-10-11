@@ -89,7 +89,7 @@ export function SortableCategory({
           <button
             type="button"
             onClick={() => onToggleExpand(category.id)}
-            className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="flex-shrink-0 w-8 h-8 -m-1.5 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
             aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             <ChevronDown
@@ -172,7 +172,7 @@ export function SortableCategory({
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={() => onStartEdit(category)}
-              className="p-1.5 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
+              className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
               aria-label="Edit category"
               title="Edit"
             >
@@ -180,7 +180,7 @@ export function SortableCategory({
             </button>
             <button
               onClick={() => onDelete(category.id)}
-              className="p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 rounded transition-colors"
+              className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-red-50 hover:text-red-600 rounded transition-colors"
               aria-label="Delete category"
               title="Delete"
             >

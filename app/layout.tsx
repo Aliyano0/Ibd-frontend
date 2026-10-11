@@ -4,6 +4,8 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnnouncementBanner from "@/components/AnnouncementBanner";
+import HideOnFocusPages from "@/components/HideOnFocusPages";
+import HideOnAdmin from "@/components/HideOnAdmin";
 import { AuthSync } from "@/components/AuthSync";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
@@ -171,12 +173,20 @@ export default function RootLayout({
           >
             Skip to main content
           </a>
-          <AnnouncementBanner />
-          <Header/>
-          <div id="main-content" tabIndex={-1} className="outline-none">
+          <HideOnAdmin>
+            <HideOnFocusPages>
+              <AnnouncementBanner />
+            </HideOnFocusPages>
+            <Header/>
+          </HideOnAdmin>
+          <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
-          </div>
-          <Footer/>
+          </main>
+          <HideOnAdmin>
+            <HideOnFocusPages>
+              <Footer/>
+            </HideOnFocusPages>
+          </HideOnAdmin>
         </SessionProvider>
       </body>
     </html>

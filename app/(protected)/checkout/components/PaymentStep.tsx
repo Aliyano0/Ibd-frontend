@@ -10,6 +10,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { formatRs } from "@/lib/shipping";
 import { motion } from 'motion/react';
 import { getPaymentAccounts } from '@/app/actions/payment';
 import type { PaymentAccount, PaymentAccountsResponse } from '@/types/api';
@@ -673,7 +674,7 @@ export function PaymentStep({
                   <p className="font-body text-xs uppercase tracking-widest text-white/60 mb-1">
                     Amount to Transfer
                   </p>
-                  <p className="font-heading text-2xl md:text-3xl">Rs. {total.toLocaleString()}</p>
+                  <p className="font-heading text-2xl md:text-3xl">{formatRs(total)}</p>
                   <p className="font-body text-xs text-white/60 mt-1">
                     Transfer this exact amount to the selected account
                   </p>

@@ -35,6 +35,7 @@ export default function AddProductPage() {
     isFeatured: false,
     isNewArrival: false,
     isLocallyManufactured: false,
+    giftWrapAvailable: true,
     isActive: true,
   });
 
@@ -107,6 +108,7 @@ export default function AddProductPage() {
         isFeatured: formData.isFeatured,
         isNewArrival: formData.isNewArrival,
         locallyManufactured: formData.isLocallyManufactured,
+        giftWrapAvailable: formData.giftWrapAvailable,
         isActive: formData.isActive,
       };
 
@@ -182,7 +184,8 @@ export default function AddProductPage() {
         <div className="flex items-center gap-3 mb-2">
           <button
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Go back"
+            className="flex h-11 w-11 items-center justify-center hover:bg-gray-100 rounded-lg transition-colors"
           >
             <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -209,10 +212,10 @@ export default function AddProductPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-product-name" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Product Name *
               </label>
-              <input
+              <input id="page-product-name"
                 type="text"
                 name="name"
                 value={formData.name}
@@ -224,10 +227,10 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-description" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Description *
               </label>
-              <textarea
+              <textarea id="page-description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
@@ -240,10 +243,10 @@ export default function AddProductPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-sku" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   SKU *
                 </label>
-                <input
+                <input id="page-sku"
                   type="text"
                   name="sku"
                   value={formData.sku}
@@ -319,10 +322,10 @@ export default function AddProductPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-price-rs" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Price (Rs.) *
               </label>
-              <input
+              <input id="page-price-rs"
                 type="number"
                 name="price"
                 value={formData.price}
@@ -339,10 +342,10 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-original-price-rs" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Original Price (Rs.)
               </label>
-              <input
+              <input id="page-original-price-rs"
                 type="number"
                 name="originalPrice"
                 value={formData.originalPrice}
@@ -358,10 +361,10 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-stock-quantity" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Stock Quantity
               </label>
-              <input
+              <input id="page-stock-quantity"
                 type="number"
                 name="stockQuantity"
                 value={formData.stockQuantity}
@@ -373,10 +376,10 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label htmlFor="page-low-stock-threshold" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                 Low Stock Threshold
               </label>
-              <input
+              <input id="page-low-stock-threshold"
                 type="number"
                 name="lowStockThreshold"
                 value={formData.lowStockThreshold}
@@ -404,13 +407,16 @@ export default function AddProductPage() {
               <button
                 type="button"
                 onClick={() => setFormData(prev => ({ ...prev, inStock: !prev.inStock }))}
-                className={`relative w-12 h-6 rounded-full transition-colors ${
+                role="switch"
+                aria-checked={formData.inStock}
+                aria-label="In stock"
+                className={`relative w-12 h-8 shrink-0 rounded-full transition-colors ${
                   formData.inStock ? "bg-ibd-navy" : "bg-gray-200"
                 }`}
               >
                 <div
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                    formData.inStock ? "translate-x-6" : "translate-x-0.5"
+                  className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${
+                    formData.inStock ? "translate-x-5" : "translate-x-1"
                   }`}
                 />
               </button>
@@ -455,6 +461,20 @@ export default function AddProductPage() {
               <div>
                 <p className="font-body font-bold text-sm text-ibd-dark">Locally Manufactured</p>
                 <p className="font-body text-xs text-gray-500">Product is made locally</p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+              <input
+                type="checkbox"
+                name="giftWrapAvailable"
+                checked={formData.giftWrapAvailable}
+                onChange={handleChange}
+                className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20"
+              />
+              <div>
+                <p className="font-body font-bold text-sm text-ibd-dark">Gift wrap available</p>
+                <p className="font-body text-xs text-gray-500">Customers can add gift wrap (only while the Gift wrap feature is on)</p>
               </div>
             </label>
 

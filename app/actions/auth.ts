@@ -36,7 +36,7 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
       email: session.user.email!,
       fullName: session.user.name || '',
       phoneNumber: null,
-      role: session.user.role as 'USER' | 'ADMIN',
+      role: session.user.role as 'USER' | 'ADMIN' | 'MODERATOR',
       isEmailVerified: !!session.user.emailVerified,
       isActive: true,
       createdAt: new Date().toISOString(),

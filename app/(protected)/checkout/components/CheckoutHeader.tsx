@@ -5,6 +5,7 @@
 'use client';
 
 import { useState } from 'react';
+import { formatRs } from "@/lib/shipping";
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
@@ -32,7 +33,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
           {/* Top Bar with Breadcrumb and Cart Button */}
           <div className="flex items-center justify-between mb-4">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 font-body text-xs text-white/60">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link font-body text-xs text-white/60">
               <Link href="/" className="hover:text-white transition-colors">
                 Home
               </Link>
@@ -57,7 +58,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </p>
                 <p className="font-body text-xs text-white/70">
-                  Rs. {subtotal().toLocaleString()}
+                  {formatRs(subtotal())}
                 </p>
               </div>
               <svg
@@ -167,11 +168,11 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                         {item.name}
                       </p>
                       <p className="font-body text-xs text-white/60">
-                        Qty: {item.quantity} × Rs. {item.priceValue.toLocaleString()}
+                        Qty: {item.quantity} × {formatRs(item.priceValue)}
                       </p>
                     </div>
                     <p className="font-body text-sm font-bold text-white">
-                      Rs. {(item.priceValue * item.quantity).toLocaleString()}
+                      {formatRs((item.priceValue * item.quantity))}
                     </p>
                   </div>
                 ))}
@@ -181,7 +182,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
                   Subtotal
                 </span>
                 <span className="font-body text-lg font-bold text-white">
-                  Rs. {subtotal().toLocaleString()}
+                  {formatRs(subtotal())}
                 </span>
               </div>
             </div>

@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { humanOrderNumber } from "@/lib/orderNumber";
 import { toast } from 'sonner';
 import {
   getPendingVerifications,
@@ -152,7 +153,7 @@ export default function PaymentVerificationPage() {
       const response = await verifyOrderPayment(order.id, { approved: true });
 
       if (response.success) {
-        toast.success(`Payment approved for #${order.orderNumber} — customer notified`);
+        toast.success(`Payment approved for ${humanOrderNumber(order)} — customer notified`);
         setViewing(null);
         if (tab === 'pending') void fetchPending();
         else void fetchHistory();
@@ -174,7 +175,7 @@ export default function PaymentVerificationPage() {
       });
 
       if (response.success) {
-        toast.success(`Payment rejected for #${order.orderNumber} — customer notified`);
+        toast.success(`Payment rejected for ${humanOrderNumber(order)} — customer notified`);
         setViewing(null);
         if (tab === 'pending') void fetchPending();
         else void fetchHistory();
@@ -383,7 +384,7 @@ function PendingList({
               {/* Row 1: order # + amount + time ago */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
                 <span className="font-heading text-base text-ibd-dark">
-                  #{order.orderNumber}
+                  {humanOrderNumber(order)}
                 </span>
                 <span className="font-body font-bold text-sm text-ibd-navy">
                   Rs. {order.total.toLocaleString()}
@@ -544,7 +545,7 @@ function HistoryList({
             >
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
                 <span className="font-heading text-base text-ibd-dark">
-                  #{entry.orderNumber}
+                  {humanOrderNumber(entry)}
                 </span>
                 <span
                   className={`font-body text-[10px] font-bold px-2 py-0.5 rounded-full border ${

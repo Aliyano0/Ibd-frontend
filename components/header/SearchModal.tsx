@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { categoryPath } from "@/lib/collections";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { getProducts } from "@/app/actions/products";
@@ -193,7 +194,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={`/products?category=${encodeURIComponent(cat.name)}`}
+                  href={categoryPath(cat.name)}
                   onClick={handleResultClick}
                   className="font-body font-bold text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-ibd-navy hover:text-white transition-all"
                 >

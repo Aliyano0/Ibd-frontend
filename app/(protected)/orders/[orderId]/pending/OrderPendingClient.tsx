@@ -21,16 +21,19 @@ const ACCOUNT_LABELS: Record<string, string> = {
 interface OrderPendingClientProps {
   orderId: string;
   orderNumber: string;
+  /** Short number shown to the customer (spec 046) */
+  displayNumber?: string;
   account: string;
   total: string;
 }
 
-export function OrderPendingClient({ orderNumber, account, total }: OrderPendingClientProps) {
+export function OrderPendingClient({ orderNumber, displayNumber, account, total }: OrderPendingClientProps) {
+  const shownNumber = displayNumber || orderNumber;
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(orderNumber);
+      await navigator.clipboard.writeText(shownNumber);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -87,12 +90,12 @@ export function OrderPendingClient({ orderNumber, account, total }: OrderPending
             Order Number
           </p>
           <div className="flex items-center justify-center gap-3">
-            <p className="font-heading text-xl text-ibd-navy">{orderNumber || '—'}</p>
+            <p className="font-heading text-xl text-ibd-navy">{shownNumber || '—'}</p>
             <button
               type="button"
               onClick={handleCopy}
               aria-label="Copy order number"
-              className={`font-body text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
+              className={`font-body text-xs font-bold px-3 min-h-8 rounded-lg transition-all ${
                 copied
                   ? 'bg-green-100 text-green-700'
                   : 'bg-white border border-gray-200 text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40'

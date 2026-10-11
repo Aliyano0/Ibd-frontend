@@ -48,7 +48,7 @@ export interface PaginationParams {
 
 // ─── User Types ────────────────────────────────────────────────────────
 
-export type UserRole = 'USER' | 'ADMIN';
+export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR';
 
 export interface User {
   id: string;
@@ -132,6 +132,8 @@ export interface ProductCategory {
 
 export interface Product {
   id: string;
+  /** Can customers add gift wrap to this product? (spec 047; default true) */
+  giftWrapAvailable?: boolean;
   name: string;
   slug: string;
   description: string;
@@ -309,6 +311,10 @@ export interface CartItem {
   effectivePrice?: number;
   subtotal?: number;
   itemTotal?: number;
+  /** Gift wrap on this line (spec 047); the server only reports it as on while the feature is on */
+  giftWrap?: boolean;
+  giftMessage?: string | null;
+  giftWrapFee?: number;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -317,10 +323,15 @@ export interface AddToCartData {
   productId: string;
   variantId?: string;
   quantity: number;
+  /** Gift wrap for this line (one fee per line) — spec 047 */
+  giftWrap?: boolean;
+  giftMessage?: string | null;
 }
 
 export interface UpdateCartItemData {
-  quantity: number;
+  quantity?: number;
+  giftWrap?: boolean;
+  giftMessage?: string | null;
 }
 
 export interface CartResponse {
@@ -334,6 +345,7 @@ export interface CartResponse {
   summary: {
     subtotal: number;
     totalItems: number;
+    giftWrapTotal?: number;
   };
 }
 
@@ -469,6 +481,8 @@ export interface XpayIntentResponse {
 export interface XpayStatusResponse {
   orderId: string;
   orderNumber: string;
+  /** Short customer-facing number "IBD-QK418" (spec 046) */
+  displayNumber?: string | null;
   orderStatus: string;
   paymentStatus: PaymentStatus;
   piStatus: string | null;
@@ -485,7 +499,10 @@ export interface XpayStatusResponse {
 
 export interface Order {
   id: string;
+  /** Long unguessable reference — links and payment proof only */
   orderNumber: string;
+  /** Short customer-facing number "IBD-QK418" (spec 046) — show this one */
+  displayNumber?: string;
   userId: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
@@ -500,6 +517,8 @@ export interface Order {
   shippingAddress: OrderAddress;
   billingAddress: OrderAddress;
   subtotal: string | number;
+  /** Sum of gift-wrap fees, part of `total` (spec 047) */
+  giftWrapTotal?: string | number;
   tax?: string | number;
   shippingCost?: string | number;
   total: string | number;
@@ -547,6 +566,11 @@ export interface OrderItem {
   unitPrice: string | number;
   totalPrice: string | number;
   price: number;
+  /** Gift wrap (spec 047): fee charged at purchase, the printed message, and when staff wrapped it */
+  giftWrap?: boolean;
+  giftWrapFee?: string | number;
+  giftMessage?: string | null;
+  wrappedAt?: string | null;
   product?: Product;
   variant?: ProductVariant | null;
   createdAt?: string;
@@ -649,6 +673,8 @@ export interface DraftOrderItem {
   productId: string;
   variantId?: string;
   quantity: number;
+  giftWrap?: boolean;
+  giftMessage?: string | null;
 }
 
 export interface CreateDraftOrderData {
@@ -682,10 +708,13 @@ export interface ResumedDraftItem {
   unitPrice: number;
   lineTotal: number;
   available: boolean;
+  giftWrap?: boolean;
+  giftWrapFee?: number;
+  giftMessage?: string | null;
 }
 
 export interface DraftResumeChange {
-  type: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping';
+  type: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping' | 'giftWrap';
   productId?: string;
   variantId?: string;
   available?: boolean;
@@ -722,6 +751,7 @@ export interface DraftResumeResponse {
 export interface PendingVerificationOrder {
   id: string;
   orderNumber: string;
+  displayNumber?: string;
   customer: {
     id: string | null;
     fullName: string;
@@ -756,6 +786,7 @@ export interface VerificationHistoryEntry {
   paymentId: string;
   orderId: string;
   orderNumber: string;
+  displayNumber?: string;
   customer: {
     id: string | null;
     fullName: string;
@@ -1037,4 +1068,53 @@ export interface WishlistProductItem {
   hasVariants: boolean;
   /** False when the product was deactivated after being saved */
   available: boolean;
+}
+
+// ─── Store settings & feature switches (spec 047) ──────────────────────
+
+/** Public view of the shop's optional features */
+export interface StoreSettings {
+  features: { giftWrap: boolean };
+  /** Fee per gift-wrapped product line, in rupees */
+  giftWrapFee: number;
+}
+
+/** Admin → Features: one switchable feature */
+export interface AdminFeature {
+  id: string;
+  label: string;
+  description: string;
+  enabled: boolean;
+  /** An adjustable number for the feature, e.g. the gift-wrap fee */
+  setting: { label: string; unit: string; value: number; min: number; max: number } | null;
+}
+
+// ─── Admin dashboard overview (backend spec 048) ───────────────────────
+
+export interface DashboardOverview {
+  /** What needs doing now (all-time, not limited to a period) */
+  attention: {
+    receiptsToVerify: number;
+    newOrders: number;
+    giftWrapsToDo: number;
+    lowStock: number;
+    outOfStock: number;
+  };
+  today: { orders: number; revenue: number; yesterdayOrders: number; yesterdayRevenue: number };
+  /** One entry per Karachi day, oldest first */
+  trend: Array<{ date: string; orders: number; revenue: number }>;
+  recentOrders: Array<{
+    id: string;
+    orderNumber: string;
+    displayNumber?: string;
+    status: string;
+    paymentMethod: string;
+    total: number;
+    itemCount: number;
+    customerName: string;
+    createdAt: string;
+  }>;
+  topProducts: Array<{ productId: string; name: string; quantity: number }>;
+  lowStockProducts: Array<{ id: string; name: string; slug: string; stockQuantity: number; lowStockThreshold: number }>;
+  customers: { registeredAccounts: number; guestOrdersLast30Days: number };
 }

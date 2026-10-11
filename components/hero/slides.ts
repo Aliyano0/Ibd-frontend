@@ -24,8 +24,11 @@ export interface PromoSlide {
   body: string;
   /** Photo for the slide. When absent, a calm decorative panel is shown (e.g. until shop photos arrive). */
   image?: { src: string; alt: string };
-  whatsappLabel: string;
-  whatsappMessage: string;
+  /** Primary on-site action (white button), e.g. "Shop the Quality range". */
+  cta?: { label: string; href: string };
+  /** WhatsApp action — the primary one on the bulk / school-list slides, a secondary one elsewhere. */
+  whatsappLabel?: string;
+  whatsappMessage?: string;
   /** Secondary "Request a quote" action — only rendered when QUOTE_FORM_ENABLED is true. */
   quote?: { label: string; href: string };
 }
@@ -40,8 +43,26 @@ export { QUOTE_FORM_ENABLED } from "@/lib/features";
 const BLC_PACK_CROP =
   "https://res.cloudinary.com/dcfbribvg/image/upload/c_crop,x_460,y_25,w_740,h_615/f_auto/q_auto/v1784558436/ibd/products/gg6mr40kwhtxlgfrdj3k.jpg";
 
+// The shop front in Landhi 6 (owner's photo, also kept in specs/044-assets/ibd-shop-image.png).
+const SHOP_FRONT =
+  "https://res.cloudinary.com/dcfbribvg/image/upload/f_auto,q_auto/v1791734334/ibd-shop-image_urvydp.jpg";
+
 export const HERO_SLIDES: HeroSlide[] = [
   { id: "brand", kind: "brand", enabled: true },
+  // Candidate to replace the "brand" slide once the owner approves it (spec 045 follow-up). Copy is only claims the
+  // owner confirmed: our own workshop makes the "Quality" registers, generals, notebooks and school copies; open since 1975.
+  {
+    id: "shop-quality",
+    kind: "promo",
+    enabled: true,
+    eyebrow: "IBD Quality · Since 1975",
+    title: "Made in our workshop. Sold at our counter.",
+    body: "Registers, generals, notebooks and school copies of our own Quality range, made in Landhi, Karachi, with everything else your school or office needs.",
+    image: { src: SHOP_FRONT, alt: "The Iqbal Book Depot shop front in Landhi 6, Karachi" },
+    cta: { label: "Shop the Quality range", href: "/products?collection=locally-made" },
+    whatsappLabel: "Chat on WhatsApp",
+    whatsappMessage: "Assalam o Alaikum! I'd like to know more about your Quality registers and notebooks.",
+  },
   {
     id: "bulk",
     kind: "promo",

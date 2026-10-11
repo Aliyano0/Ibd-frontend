@@ -33,6 +33,8 @@ interface XPayPaymentPanelProps {
   config: XpayConfigResponse | null;
   orderId: string;
   orderNumber: string;
+  /** Short customer-facing number (spec 046); `orderNumber` is the secret used for proof */
+  displayNumber?: string | undefined;
   /** Order total — displayed, and used for the confirmation copy */
   total: number;
   customerName?: string;
@@ -80,6 +82,7 @@ export function XPayPaymentPanel({
   config,
   orderId,
   orderNumber,
+  displayNumber,
   total,
   customerName,
   guestEmail,
@@ -192,7 +195,7 @@ export function XPayPaymentPanel({
             <p className="font-body font-bold text-base text-ibd-dark">
               PKR {total.toLocaleString('en-PK')}
             </p>
-            <p className="font-body text-[11px] text-gray-400">Order {orderNumber}</p>
+            <p className="font-body text-[11px] text-gray-400">Order {displayNumber || orderNumber}</p>
           </div>
         </div>
 
@@ -335,7 +338,7 @@ export function XPayPaymentPanel({
             reference={state.reference}
             retryAfter={state.retryAfter}
             canRetry={classifyXpayFailure(state.failureCode, method).canRetry}
-            orderNumber={orderNumber}
+            orderNumber={displayNumber || orderNumber}
             onRetry={tryAgain}
             onChooseAnother={() => onSwitchMethod('cod')}
           />
@@ -359,7 +362,7 @@ export function XPayPaymentPanel({
             </button>
             <a
               href={
-                isGuest ? `/track-order?orderNumber=${encodeURIComponent(orderNumber)}` : '/orders'
+                isGuest ? `/track-order?orderNumber=${encodeURIComponent(displayNumber || orderNumber)}` : '/orders'
               }
               rel="noopener noreferrer"
               className="font-body text-xs font-bold text-ibd-navy underline"
@@ -377,7 +380,7 @@ export function XPayPaymentPanel({
           </p>
           <p className="font-body text-xs text-amber-800">{XPAY_MESSAGES.GATEWAY_UNAVAILABLE}</p>
           <p className="font-body text-xs text-amber-800/80 mt-1.5">
-            Your order is saved as {orderNumber} and nothing has been charged.
+            Your order is saved as {displayNumber || orderNumber} and nothing has been charged.
           </p>
           <div className="flex flex-wrap items-center gap-3 mt-4">
             {state.reason === 'sdk' && (

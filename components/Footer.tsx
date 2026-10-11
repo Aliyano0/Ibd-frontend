@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { STORE } from "@/lib/business";
+import { categoryPath } from "@/lib/collections";
 import { whatsAppUrl } from "@/lib/whatsapp";
 
 const COLUMNS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: string; href: string }> }> = [
@@ -9,10 +10,10 @@ const COLUMNS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: stri
     title: "Shop",
     links: [
       { label: "All products", href: "/products" },
-      { label: "Notebooks & Registers", href: "/products?category=Notebooks%20%26%20Registers" },
-      { label: "Writing Instruments", href: "/products?category=Writing%20Instruments" },
-      { label: "Office Supplies", href: "/products?category=Office%20Supplies" },
-      { label: "Art Supplies", href: "/products?category=Art%20Supplies" },
+      { label: "Notebooks & Registers", href: categoryPath("Notebooks & Registers") },
+      { label: "Writing Instruments", href: categoryPath("Writing Instruments") },
+      { label: "Office Supplies", href: categoryPath("Office Supplies") },
+      { label: "Art Supplies", href: categoryPath("Art Supplies") },
     ],
   },
   {

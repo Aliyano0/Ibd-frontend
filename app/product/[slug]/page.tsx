@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { categoryPath } from "@/lib/collections";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/app/actions/products";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { getFreeDeliveryThreshold } from "@/lib/shipping";
 import ProductDetailClient from "./ProductDetailClient";
 import ProductSchema from "@/components/structured-data/ProductSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
@@ -77,13 +80,17 @@ export default async function ProductPage({ params }: Props) {
 
     const product = response.data;
 
-    // Fetch related products from the same category (using first category if multiple)
-    const relatedResponse = await getProducts({
-      categoryId: product.categories && product.categories.length > 0
-        ? product.categories[0].category.id
-        : undefined,
-      limit: 5,
-    });
+    // Related products from the same category (first one if several) and the free-delivery amount, fetched together
+    const [relatedResponse, shipping] = await Promise.all([
+      getProducts({
+        categoryId: product.categories && product.categories.length > 0
+          ? product.categories[0].category.id
+          : undefined,
+        limit: 5,
+      }),
+      getShippingMethods(300),
+    ]);
+    const freeDeliveryThreshold = getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null);
 
     const related = relatedResponse.success && relatedResponse.data
       ? relatedResponse.data.products
@@ -96,7 +103,7 @@ export default async function ProductPage({ params }: Props) {
     const breadcrumbs = [
       { name: "Home", url: "https://iqbalbookdepot.com" },
       { name: "Products", url: "https://iqbalbookdepot.com/products" },
-      { name: categoryName, url: `https://iqbalbookdepot.com/products?category=${encodeURIComponent(categoryName)}` },
+      { name: categoryName, url: `https://iqbalbookdepot.com${categoryPath(categoryName)}` },
       { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` }
     ];
 
@@ -104,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
       <>
         <ProductSchema product={product} />
         <BreadcrumbSchema items={breadcrumbs} />
-        <ProductDetailClient product={product} related={related} />
+        <ProductDetailClient product={product} related={related} freeDeliveryThreshold={freeDeliveryThreshold} />
       </>
     );
   } catch (error) {

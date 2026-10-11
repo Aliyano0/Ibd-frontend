@@ -24,7 +24,7 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
             alt={slide.image.alt}
             fill
             sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover object-center"
+            className={`object-cover ${slide.id === "shop-quality" ? "object-[30%_40%]" : "object-center"}`}
           />
         ) : (
           <SchoolArtwork />
@@ -38,7 +38,7 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
       <div className="relative z-10 flex flex-1 items-center pb-11 md:absolute md:inset-0 md:pb-0">
         <div className="mx-auto w-full max-w-300 px-6 md:px-8">
           <div
-            className={`max-w-xl transition duration-700 ease-out motion-reduce:transition-none ${
+            className={`max-w-xl md:max-w-[52%] md:pl-10 lg:max-w-xl lg:pl-0 transition duration-700 ease-out motion-reduce:transition-none ${
               active ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >
@@ -52,15 +52,29 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
               {slide.body}
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={whatsAppUrl(slide.whatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-body inline-flex items-center gap-2 rounded-full bg-ibd-whatsapp px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6"
-              >
-                <FaWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
-                {slide.whatsappLabel}
-              </a>
+              {slide.cta && (
+                <Link
+                  href={slide.cta.href}
+                  className="font-body inline-flex items-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-ibd-navy shadow-md transition hover:bg-ibd-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6"
+                >
+                  {slide.cta.label}
+                </Link>
+              )}
+              {slide.whatsappLabel && (
+                <a
+                  href={whatsAppUrl(slide.whatsappMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  // Phones: when the slide has its own primary button the WhatsApp one is dropped (the floating
+                  // WhatsApp button is always on screen) — two stacked buttons collide with the slide dots.
+                  className={`font-body items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6 ${
+                    slide.cta ? "hidden border border-white/50 hover:bg-white/10 lg:inline-flex" : "inline-flex bg-ibd-whatsapp shadow-md hover:brightness-110"
+                  }`}
+                >
+                  <FaWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {slide.whatsappLabel}
+                </a>
+              )}
               {showQuote && slide.quote && (
                 <Link
                   href={slide.quote.href}

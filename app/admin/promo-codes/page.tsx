@@ -383,10 +383,10 @@ export default function AdminPromoCodesPage() {
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                   {/* Code */}
                   <div>
-                    <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                    <label htmlFor="page-promo-code" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                       Promo Code *
                     </label>
-                    <input
+                    <input id="page-promo-code"
                       type="text"
                       value={formData.code}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
@@ -399,10 +399,10 @@ export default function AdminPromoCodesPage() {
                   {/* Discount Type & Value */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-discount-type" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Discount Type *
                       </label>
-                      <select
+                      <select id="page-discount-type"
                         value={formData.discountType}
                         onChange={(e) => setFormData({ ...formData, discountType: e.target.value as any })}
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
@@ -412,10 +412,10 @@ export default function AdminPromoCodesPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-discount-value" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Discount Value *
                       </label>
-                      <input
+                      <input id="page-discount-value"
                         type="number"
                         value={formData.discountValue}
                         onChange={(e) => setFormData({ ...formData, discountValue: Number(e.target.value) })}
@@ -430,10 +430,10 @@ export default function AdminPromoCodesPage() {
                   {/* Max Discount & Min Order */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-max-discount-rs" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Max Discount (Rs.)
                       </label>
-                      <input
+                      <input id="page-max-discount-rs"
                         type="number"
                         value={formData.maxDiscount || ""}
                         onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value ? Number(e.target.value) : undefined })}
@@ -443,10 +443,10 @@ export default function AdminPromoCodesPage() {
                       />
                     </div>
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-min-order-value-rs" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Min Order Value (Rs.)
                       </label>
-                      <input
+                      <input id="page-min-order-value-rs"
                         type="number"
                         value={formData.minOrderValue || ""}
                         onChange={(e) => setFormData({ ...formData, minOrderValue: e.target.value ? Number(e.target.value) : undefined })}
@@ -460,10 +460,10 @@ export default function AdminPromoCodesPage() {
                   {/* Usage Limits */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-total-usage-limit" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Total Usage Limit
                       </label>
-                      <input
+                      <input id="page-total-usage-limit"
                         type="number"
                         value={formData.usageLimit || ""}
                         onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value ? Number(e.target.value) : undefined })}
@@ -473,10 +473,10 @@ export default function AdminPromoCodesPage() {
                       />
                     </div>
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-per-user-limit" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Per User Limit
                       </label>
-                      <input
+                      <input id="page-per-user-limit"
                         type="number"
                         value={formData.perUserLimit || ""}
                         onChange={(e) => setFormData({ ...formData, perUserLimit: e.target.value ? Number(e.target.value) : undefined })}
@@ -490,10 +490,10 @@ export default function AdminPromoCodesPage() {
                   {/* Valid Period */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-valid-from" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Valid From *
                       </label>
-                      <input
+                      <input id="page-valid-from"
                         type="date"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
@@ -502,10 +502,10 @@ export default function AdminPromoCodesPage() {
                       />
                     </div>
                     <div>
-                      <label className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label htmlFor="page-valid-until" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
                         Valid Until
                       </label>
-                      <input
+                      <input id="page-valid-until"
                         type="date"
                         value={formData.endDate || ""}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value || undefined })}

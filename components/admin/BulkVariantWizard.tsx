@@ -348,10 +348,10 @@ export default function BulkVariantWizard({
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="bulkvariantwizard-base-price-rs" className="block text-sm font-medium text-gray-700 mb-1">
                       Base Price (Rs.)
                     </label>
-                    <input
+                    <input id="bulkvariantwizard-base-price-rs"
                       type="number"
                       value={basePrice}
                       onChange={(e) => setBasePrice(Number(e.target.value))}
@@ -363,10 +363,10 @@ export default function BulkVariantWizard({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="bulkvariantwizard-original-price-rs" className="block text-sm font-medium text-gray-700 mb-1">
                       Original Price (Rs.) <span className="text-gray-500 text-xs">(optional, for discount display)</span>
                     </label>
-                    <input
+                    <input id="bulkvariantwizard-original-price-rs"
                       type="number"
                       value={baseOriginalPrice}
                       onChange={(e) => setBaseOriginalPrice(Number(e.target.value))}
@@ -378,10 +378,10 @@ export default function BulkVariantWizard({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="bulkvariantwizard-stock-quantity-per-variant" className="block text-sm font-medium text-gray-700 mb-1">
                       Stock Quantity (per variant)
                     </label>
-                    <input
+                    <input id="bulkvariantwizard-stock-quantity-per-variant"
                       type="number"
                       value={stockPerVariant}
                       onChange={(e) => setStockPerVariant(Number(e.target.value))}

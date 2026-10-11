@@ -23,6 +23,16 @@ vi.mock('next/navigation', () => ({
 }));
 
 // Mock Next.js Image component
+// Shop feature switches (gift wrap …): every feature OFF by default, exactly like a fresh shop. A test that
+// needs a feature on overrides this with vi.mocked(getStoreSettings).
+vi.mock('@/app/actions/storeSettings', () => ({
+  getStoreSettings: vi.fn(async () => ({
+    success: true,
+    message: 'ok',
+    data: { features: { giftWrap: false }, giftWrapFee: 200 },
+  })),
+}));
+
 vi.mock('next/image', () => ({
   default: (props: any) => {
     // eslint-disable-next-line jsx-a11y/alt-text

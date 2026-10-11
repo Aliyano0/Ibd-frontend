@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, Suspense, useEffect } from "react";
+import { formatRs } from "@/lib/shipping";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,12 +10,11 @@ import dynamic from "next/dynamic";
 import type { NavLink } from "@/types";
 import { getCategoryTreeView } from "@/app/actions/products";
 import type { Category } from "@/types/api";
-import WhatsAppIcon from "@/public/whatsapp-svg/WhatsAppButtonGreenLarge.svg";
-import { ImWhatsapp } from "react-icons/im";
 import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
 import CategoryBarScroller from "./header/CategoryBarScroller";
-import { whatsAppUrl } from "@/lib/whatsapp";
+import WhatsAppFloat from "./WhatsAppFloat";
+import { isFocusPage } from "./HideOnFocusPages";
 
 const ICON_BTN = "flex min-h-11 min-w-11 items-center justify-center";
 
@@ -165,7 +165,7 @@ export default function Header() {
               </div>
               {isCartHydrated && cartSubtotal > 0 && (
                 <span className="hidden lg:inline font-body text-sm text-ibd-dark font-bold">
-                  Rs. {cartSubtotal.toFixed(0)}
+                  {formatRs(cartSubtotal)}
                 </span>
               )}
             </Link>
@@ -254,24 +254,23 @@ export default function Header() {
         </AnimatePresence>
       </div>
 
-      {/* ── Category Bar ── */}
-      <div className="bg-ibd-navy overflow-visible relative">
-        <CategoryBarScroller>
-          <Suspense fallback={<div className="h-8" />}>
-            <CategoryBar categories={categories} />
-          </Suspense>
-        </CategoryBarScroller>
-      </div>
+      {/* ── Category Bar (left out on checkout / login / register) ── */}
+      {!isFocusPage(pathname) && (
+        <div className="bg-ibd-navy overflow-visible relative">
+          <CategoryBarScroller>
+            <Suspense fallback={<div className="h-8" />}>
+              <CategoryBar categories={categories} />
+            </Suspense>
+          </CategoryBarScroller>
+        </div>
+      )}
 
       {/* ── Search modal ── */}
       <AnimatePresence>
         {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} categories={categories} />}
       </AnimatePresence>
 
-      <a href={whatsAppUrl()} target="_blank" rel="noopener noreferrer" aria-label="Whatsapp Button">
-          <Image src={WhatsAppIcon} alt="Chat on WhatsApp" className="hidden sm:block fixed w-45 h-auto bottom-4 right-4 z-50"/>
-          <ImWhatsapp fill="white" className="block bg-[#25D366] p-2 h-10 w-10 sm:hidden rounded-full fixed bottom-4 right-4 z-50"/>
-      </a>
+      <WhatsAppFloat />
     </header>
   );
 }

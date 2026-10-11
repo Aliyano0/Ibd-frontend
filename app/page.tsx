@@ -69,7 +69,7 @@ export default async function HomePage() {
       <Suspense fallback={null}>
         <AuthErrorHandler />
       </Suspense>
-      <main>
+      <div>
         <HeroSection />
         <QuickCategoryRow categories={categories.success && categories.data ? categories.data.categories : []} />
         <TrustBar
@@ -87,7 +87,7 @@ export default async function HomePage() {
         <HeritageSection />
         <Testimonials />
         <VisitStore />
-      </main>
+      </div>
     </>
   );
 }

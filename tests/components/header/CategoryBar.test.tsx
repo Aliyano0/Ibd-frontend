@@ -96,10 +96,10 @@ describe('CategoryBar', () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
       const notebooksLink = screen.getByText('Notebooks').closest('a');
-      expect(notebooksLink).toHaveAttribute('href', '/products?category=Notebooks');
+      expect(notebooksLink).toHaveAttribute('href', '/products?category=notebooks');
 
       const registersLink = screen.getByText('Registers').closest('a');
-      expect(registersLink).toHaveAttribute('href', '/products?category=Registers');
+      expect(registersLink).toHaveAttribute('href', '/products?category=registers');
     });
 
     it('should not render child categories initially', () => {
@@ -227,7 +227,7 @@ describe('CategoryBar', () => {
         const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
         expect(spiralLink).toHaveAttribute(
           'href',
-          `/products?category=${encodeURIComponent('Spiral Notebooks')}`
+          `/products?category=${encodeURIComponent('spiral notebooks')}`
         );
       });
     });
@@ -333,7 +333,7 @@ describe('CategoryBar', () => {
 
       // The component navigates via <Link>, not router.push
       const notebooksLink = screen.getByText('Notebooks').closest('a');
-      expect(notebooksLink).toHaveAttribute('href', '/products?category=Notebooks');
+      expect(notebooksLink).toHaveAttribute('href', '/products?category=notebooks');
     });
 
     it('should navigate to child category page from dropdown', async () => {
@@ -347,7 +347,7 @@ describe('CategoryBar', () => {
         const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
         expect(spiralLink).toHaveAttribute(
           'href',
-          `/products?category=${encodeURIComponent('Spiral Notebooks')}`
+          `/products?category=${encodeURIComponent('spiral notebooks')}`
         );
       });
     });
@@ -363,7 +363,7 @@ describe('CategoryBar', () => {
         const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
         expect(spiralLink).toHaveAttribute(
           'href',
-          `/products?category=${encodeURIComponent('Spiral Notebooks')}`
+          `/products?category=${encodeURIComponent('spiral notebooks')}`
         );
       });
     });

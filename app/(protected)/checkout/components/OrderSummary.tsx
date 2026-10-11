@@ -6,10 +6,13 @@
 'use client';
 
 import { memo } from 'react';
+import { formatRs } from "@/lib/shipping";
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCartStore } from '@/store/useCartStore';
 import { PromoCodeInput } from './PromoCodeInput';
+import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
+import { isLineWrapped } from '@/lib/giftWrap';
 
 interface OrderSummaryProps {
   shippingCost: number;
@@ -27,6 +30,7 @@ export const OrderSummary = memo(function OrderSummary({
   onPromoApplied,
 }: OrderSummaryProps) {
   const { items, subtotal } = useCartStore();
+  const { enabled: giftWrapEnabled, giftWrapTotal } = useGiftWrapTotals();
 
   return (
     <div className="space-y-5">
@@ -73,10 +77,15 @@ export const OrderSummary = memo(function OrderSummary({
                     {item.variantLabel}
                   </p>
                 )}
+                {isLineWrapped(item, giftWrapEnabled) && (
+                  <p className="font-body text-xs text-amber-800 mt-0.5">
+                    🎁 Gift wrapped{item.giftMessage ? ` · “${item.giftMessage}”` : ''}
+                  </p>
+                )}
                 <div className="flex items-center justify-between mt-1">
                   <span className="font-body text-xs text-gray-500">Qty: {item.quantity}</span>
                   <span className="font-body text-sm font-bold text-ibd-navy">
-                    Rs. {(item.priceValue * item.quantity).toLocaleString()}
+                    {formatRs((item.priceValue * item.quantity))}
                   </span>
                 </div>
               </div>
@@ -103,27 +112,34 @@ export const OrderSummary = memo(function OrderSummary({
         <div className="border-t border-gray-100 pt-4 space-y-2.5">
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Subtotal</span>
-            <span className="text-ibd-dark">Rs. {subtotal().toLocaleString()}</span>
+            <span className="text-ibd-dark">{formatRs(subtotal())}</span>
           </div>
 
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Shipping</span>
             <span className="text-ibd-dark">
-              {shippingCost === 0 ? 'Free' : `Rs. ${shippingCost.toLocaleString()}`}
+              {shippingCost === 0 ? 'Free' : formatRs(shippingCost)}
             </span>
           </div>
+
+          {giftWrapTotal > 0 && (
+            <div className="flex items-center justify-between font-body text-sm">
+              <span className="text-gray-600">Gift wrap</span>
+              <span className="text-ibd-dark">{formatRs(giftWrapTotal)}</span>
+            </div>
+          )}
 
           {discount > 0 && (
             <div className="flex items-center justify-between font-body text-sm">
               <span className="text-green-600">Discount</span>
-              <span className="text-green-600">- Rs. {discount.toLocaleString()}</span>
+              <span className="text-green-600">- {formatRs(discount)}</span>
             </div>
           )}
 
           <div className="border-t border-gray-100 pt-2.5 flex items-center justify-between">
             <span className="font-body font-bold text-base text-ibd-dark">Total</span>
             <span className="font-body font-bold text-lg text-ibd-navy">
-              Rs. {total.toLocaleString()}
+              {formatRs(total)}
             </span>
           </div>
         </div>

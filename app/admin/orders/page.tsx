@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus } from "@/app/actions/admin";
+import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus, setOrderItemWrapped } from "@/app/actions/admin";
+import GiftWrapLine from "@/components/order/GiftWrapLine";
+import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -14,36 +17,6 @@ import { toast } from "sonner";
 export const dynamic = 'force-dynamic';
 
 // ─── Shared helpers (admin orders UI) ─────────────────────────────────
-
-/** Human-readable status labels */
-const STATUS_LABELS: Record<string, string> = {
-  PENDING: "Pending",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Processing",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-  REFUNDED: "Refunded",
-  PAYMENT_REJECTED: "Payment Rejected",
-};
-
-/**
- * Status → badge classes.
- *
- * Every foreground/background pair must clear WCAG AA — 4.5:1, since the badges
- * are 12px bold (normal text, spec 039 · TC-088). `red-600` on `red-50` only
- * reaches 4.36:1, so red badges and red panels use `red-700` (5.88:1).
- */
-const STATUS_BADGE: Record<string, string> = {
-  PENDING: "bg-amber-50 text-amber-700 border-amber-200",
-  CONFIRMED: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  PROCESSING: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  SHIPPED: "bg-blue-50 text-blue-700 border-blue-200",
-  DELIVERED: "bg-green-50 text-green-700 border-green-200",
-  CANCELLED: "bg-red-50 text-red-700 border-red-200",
-  REFUNDED: "bg-orange-50 text-orange-700 border-orange-200",
-  PAYMENT_REJECTED: "bg-red-50 text-red-700 border-red-200",
-};
 
 const PAYMENT_ACCOUNT_LABELS: Record<string, string> = {
   bank: "Bank Account",
@@ -86,6 +59,24 @@ const SORT_OPTIONS = [
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
 
+const DATE_RANGES = [
+  { value: "all", label: "Any date" },
+  { value: "today", label: "Today" },
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+] as const;
+
+type DateRange = (typeof DATE_RANGES)[number]["value"];
+
+/** Start of the range in the shop's time zone (Karachi, UTC+5, no daylight saving); null = no limit */
+function rangeStart(range: DateRange): number | null {
+  if (range === "all") return null;
+  const PKT = 5 * 60 * 60 * 1000;
+  const DAY = 24 * 60 * 60 * 1000;
+  const todayStart = Math.floor((Date.now() + PKT) / DAY) * DAY - PKT;
+  return range === "today" ? todayStart : todayStart - (Number(range) - 1) * DAY;
+}
+
 /** Statuses shown on the tracking timeline (linear flow) */
 const TIMELINE: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
@@ -95,6 +86,7 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortValue>("newest");
+  const [dateRange, setDateRange] = useState<DateRange>("all");
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
@@ -154,14 +146,21 @@ export default function AdminOrdersPage() {
   // Filter orders by search query (Order number, ID, customer name, or email)
   const filteredOrders = useMemo(() => {
     let result = orders;
+    const from = rangeStart(dateRange);
+    if (from !== null) result = result.filter((order) => new Date(order.createdAt).getTime() >= from);
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       result = result.filter((order) => {
         const matchesId = order.id.toLowerCase().includes(query);
-        const matchesNumber = order.orderNumber?.toLowerCase().includes(query);
+        const matchesNumber =
+          order.displayNumber?.toLowerCase().includes(query) || order.orderNumber?.toLowerCase().includes(query);
         const matchesName = order.user?.fullName?.toLowerCase().includes(query);
         const matchesEmail = order.user?.email?.toLowerCase().includes(query);
-        return matchesId || matchesNumber || matchesName || matchesEmail;
+        // Guest orders have no account: match the name, email and phone typed at checkout too
+        const matchesShippingName = order.shippingAddress?.fullName?.toLowerCase().includes(query);
+        const matchesGuest = order.guestEmail?.toLowerCase().includes(query) || order.guestPhone?.includes(query);
+        const matchesPhone = order.shippingAddress?.phoneNumber?.includes(query);
+        return matchesId || matchesNumber || matchesName || matchesEmail || matchesShippingName || matchesGuest || matchesPhone;
       });
     }
 
@@ -176,7 +175,7 @@ export default function AdminOrdersPage() {
       case "amount-asc":
         return [...result].sort((a, b) => num(a.total) - num(b.total));
     }
-  }, [orders, searchQuery, sortBy]);
+  }, [orders, searchQuery, sortBy, dateRange]);
 
   // Memoize status counts to avoid recalculating on every render
   const statusCounts = useMemo(() => {
@@ -212,7 +211,8 @@ export default function AdminOrdersPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by order #, ID, customer name, or email..."
+              aria-label="Search orders"
+              placeholder="Order #, name, phone, email"
               className="w-full px-4 py-2.5 pl-10 font-body text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
             />
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -221,7 +221,8 @@ export default function AdminOrdersPage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
+                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-gray-500 hover:text-gray-700"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -230,6 +231,19 @@ export default function AdminOrdersPage() {
             )}
           </div>
           <select
+            aria-label="Date range"
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value as DateRange)}
+            className="px-3 py-2.5 rounded-xl font-body text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
+          >
+            {DATE_RANGES.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Sort orders"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortValue)}
             className="px-3 py-2.5 rounded-xl font-body text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
@@ -325,9 +339,9 @@ export default function AdminOrdersPage() {
                   {/* Left: Order Info */}
                   <div className="flex-1 space-y-2 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-body font-bold text-base text-ibd-dark">
-                        #{order.orderNumber || order.id.slice(0, 8)}
-                      </h3>
+                      <h2 className="font-body font-bold text-base text-ibd-dark">
+                        {humanOrderNumber(order) || order.id.slice(0, 8)}
+                      </h2>
                       <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full border ${
                         STATUS_BADGE[order.status] ?? "bg-gray-50 text-gray-600 border-gray-200"
                       }`}>
@@ -390,7 +404,7 @@ export default function AdminOrdersPage() {
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
                       <div className="shrink-0">
-                        <span className="font-body text-gray-500">{order.items.length} items</span>
+                        <span className="font-body text-gray-500">{order.items.length} {order.items.length === 1 ? "item" : "items"}</span>
                         <span className="font-body text-gray-300"> · </span>
                         <span
                           className="font-body text-gray-400"
@@ -677,6 +691,63 @@ export default function AdminOrdersPage() {
 }
 
 // Admin Order Details Tab Component
+/** Digits only, with Pakistan's country code: 0300… / +92 300… / 92300… all become 92300… */
+function whatsAppDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("92")) return digits;
+  if (digits.startsWith("0")) return `92${digits.slice(1)}`;
+  return digits;
+}
+
+/** Copy the address, open it in Maps, message or call the customer — what packing and delivery need. */
+function AddressActions({ order }: { order: Order }) {
+  const a = order.shippingAddress;
+  const phone = a?.phoneNumber || order.guestPhone || "";
+  const text = [a?.fullName, a?.addressLine1, a?.addressLine2, [a?.city, a?.postalCode].filter(Boolean).join(" "), phone]
+    .filter(Boolean)
+    .join("\n");
+  const mapsQuery = [a?.addressLine1, a?.addressLine2, a?.city, a?.country].filter(Boolean).join(", ");
+  const cls =
+    "inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 font-body text-xs font-semibold text-ibd-dark hover:bg-gray-100";
+
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <button
+        type="button"
+        className={cls}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            toast.success("Address copied");
+          } catch {
+            toast.error("Could not copy the address");
+          }
+        }}
+      >
+        Copy address
+      </button>
+      <a className={cls} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}>
+        Open in Maps
+      </a>
+      {phone && (
+        <>
+          <a
+            className={cls}
+            target="_blank"
+            rel="noopener noreferrer"
+            href={`https://wa.me/${whatsAppDigits(phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${a?.fullName ?? ""}, this is Iqbal Book Depot about your order ${order.displayNumber || order.orderNumber}.`)}`}
+          >
+            WhatsApp customer
+          </a>
+          <a className={cls} href={`tel:${phone}`}>
+            Call {phone}
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+
 function AdminOrderDetailsTab({
   order,
   updating,
@@ -702,6 +773,26 @@ function AdminOrderDetailsTab({
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
+  // Wrapped state changed here, mirrored locally until the list is refetched (item id -> wrappedAt)
+  const [wrappedOverride, setWrappedOverride] = useState<Record<string, string | null>>({});
+  const [wrapBusy, setWrapBusy] = useState<string | null>(null);
+
+  const toggleWrapped = async (itemId: string, wrapped: boolean) => {
+    setWrapBusy(itemId);
+    try {
+      const res = await setOrderItemWrapped(order.id, itemId, wrapped);
+      if (res.success && res.data) {
+        setWrappedOverride((prev) => ({ ...prev, [itemId]: res.data!.wrappedAt }));
+        toast.success(wrapped ? "Marked as wrapped" : "Marked as not wrapped");
+      } else {
+        toast.error(res.message || "Could not update gift wrap");
+      }
+    } catch {
+      toast.error("Could not update gift wrap");
+    } finally {
+      setWrapBusy(null);
+    }
+  };
   const [confirmCollect, setConfirmCollect] = useState(false);
 
   /**
@@ -754,7 +845,7 @@ function AdminOrderDetailsTab({
 
       if (response.success) {
         toast.success(
-          `Payment rejected for #${order.orderNumber ?? order.id} — customer notified`
+          `Payment rejected for ${humanOrderNumber(order) || order.id} — customer notified`
         );
         setRejectOpen(false);
         setRejectReason("");
@@ -938,6 +1029,21 @@ function AdminOrderDetailsTab({
                 <p className="font-body text-xs text-gray-500 mt-1">
                   Qty: {item.quantity} × Rs. {item.price}
                 </p>
+                <GiftWrapLine
+                  audience="admin"
+                  item={{ ...item, wrappedAt: item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt }}
+                >
+                  {order.status !== "CANCELLED" && (
+                    <button
+                      type="button"
+                      disabled={wrapBusy === item.id}
+                      onClick={() => toggleWrapped(item.id, !(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt))}
+                      className="mt-2 min-h-8 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      {(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt) ? "Undo: not wrapped" : "Mark as wrapped"}
+                    </button>
+                  )}
+                </GiftWrapLine>
               </div>
               <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
                 Rs. {item.totalPrice}
@@ -956,6 +1062,12 @@ function AdminOrderDetailsTab({
               Rs. {Number(order.subtotal ?? subtotal).toLocaleString()}
             </span>
           </div>
+          {Number(order.giftWrapTotal) > 0 && (
+            <div className="flex justify-between font-body text-sm">
+              <span className="text-gray-500">Gift wrap:</span>
+              <span className="text-ibd-dark">Rs. {Number(order.giftWrapTotal).toLocaleString()}</span>
+            </div>
+          )}
           <div className="flex justify-between font-body text-sm">
             <span className="text-gray-500">Shipping Fee:</span>
             <span className="text-ibd-dark">
@@ -994,6 +1106,7 @@ function AdminOrderDetailsTab({
             {order.shippingAddress?.postalCode && ` - ${order.shippingAddress.postalCode}`}
           </p>
           <p className="font-body text-sm text-gray-600">{order.shippingAddress?.country}</p>
+          <AddressActions order={order} />
         </div>
       </div>
 
@@ -1269,7 +1382,7 @@ function AdminOrderDetailsTab({
         <ConfirmDialog
           open={confirmCollect}
           title="Mark Payment Collected"
-          message={`Mark the payment for order ${order.orderNumber ?? order.id} as collected? This records the cash payment as received.`}
+          message={`Mark the payment for order ${humanOrderNumber(order) || order.id} as collected? This records the cash payment as received.`}
           confirmLabel="Mark Collected"
           tone="green"
           busy={updating}

@@ -21,6 +21,13 @@
   --color-ibd-navy-deep: #1e2552;
   --color-ibd-whatsapp: #25784a;
 }
+/* Text links outside running text need a touch target of at least 32 px (spec 045 Phase 2). */
+@utility tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
 @layer utilities {
   /* Typography (spec 043 D2): Fraunces for headings, DM Sans for everything else.
      The hero card alone keeps its original Jacques Francois + Italianno fonts. */

@@ -184,8 +184,8 @@ export default function AddressesTab() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelCls}>Full Name</label>
-              <input
+              <label htmlFor="addressestab-full-name" className={labelCls}>Full Name</label>
+              <input id="addressestab-full-name"
                 className={inputCls}
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -194,8 +194,8 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label className={labelCls}>Phone Number</label>
-              <input
+              <label htmlFor="addressestab-phone-number" className={labelCls}>Phone Number</label>
+              <input id="addressestab-phone-number"
                 className={inputCls}
                 value={form.phoneNumber}
                 onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
@@ -204,8 +204,8 @@ export default function AddressesTab() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Address Line 1</label>
-              <input
+              <label htmlFor="addressestab-address-line-1" className={labelCls}>Address Line 1</label>
+              <input id="addressestab-address-line-1"
                 className={inputCls}
                 value={form.addressLine1}
                 onChange={(e) => setForm({ ...form, addressLine1: e.target.value })}
@@ -214,16 +214,16 @@ export default function AddressesTab() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Address Line 2 (optional)</label>
-              <input
+              <label htmlFor="addressestab-address-line-2-optional" className={labelCls}>Address Line 2 (optional)</label>
+              <input id="addressestab-address-line-2-optional"
                 className={inputCls}
                 value={form.addressLine2}
                 onChange={(e) => setForm({ ...form, addressLine2: e.target.value })}
               />
             </div>
             <div>
-              <label className={labelCls}>City</label>
-              <input
+              <label htmlFor="addressestab-city" className={labelCls}>City</label>
+              <input id="addressestab-city"
                 className={inputCls}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -231,8 +231,8 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label className={labelCls}>State / Province</label>
-              <input
+              <label htmlFor="addressestab-state-province" className={labelCls}>State / Province</label>
+              <input id="addressestab-state-province"
                 className={inputCls}
                 value={form.state}
                 onChange={(e) => setForm({ ...form, state: e.target.value })}
@@ -240,8 +240,8 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label className={labelCls}>Postal Code</label>
-              <input
+              <label htmlFor="addressestab-postal-code" className={labelCls}>Postal Code</label>
+              <input id="addressestab-postal-code"
                 className={inputCls}
                 value={form.postalCode}
                 onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
@@ -250,8 +250,8 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label className={labelCls}>Country</label>
-              <input
+              <label htmlFor="addressestab-country" className={labelCls}>Country</label>
+              <input id="addressestab-country"
                 className={inputCls}
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}

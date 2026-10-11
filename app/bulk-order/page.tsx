@@ -19,7 +19,7 @@ export default async function BulkOrderPage({ searchParams }: Props) {
   const { type } = await searchParams;
 
   return (
-    <main className="bg-ibd-cream py-10 md:py-16">
+    <div className="bg-ibd-cream py-10 md:py-16">
       <div className="mx-auto max-w-2xl px-6">
         <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy">Bulk &amp; school lists</p>
         <h1 className="font-heading mb-3 text-3xl leading-tight text-ibd-dark md:text-4xl">Request a quote</h1>
@@ -29,6 +29,6 @@ export default async function BulkOrderPage({ searchParams }: Props) {
         </p>
         <BulkOrderForm initialType={type === "school-list" ? "SCHOOL_LIST" : "BULK_ORDER"} />
       </div>
-    </main>
+    </div>
   );
 }

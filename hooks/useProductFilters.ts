@@ -1,3 +1,4 @@
+import { COLLECTION_INFO, type Collection } from '@/lib/collections';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import type { FilterState, SortOption } from '@/types';
@@ -9,12 +10,10 @@ const PRICE_MAX = 10000;
  * Homepage "View all" collections (spec 043): `/products?collection=featured` etc. Each maps to the
  * backend's own list filters, so the tabs on the homepage lead to the full, filterable list.
  */
-export type Collection = 'featured' | 'new-arrivals' | 'locally-made';
-
 const COLLECTIONS: Record<Collection, { label: string; params: Record<string, string | boolean> }> = {
-  'featured': { label: 'Featured Products', params: { isFeatured: true } },
-  'new-arrivals': { label: 'New Arrivals', params: { isNewArrival: true, sortBy: 'newest' } },
-  'locally-made': { label: 'Locally Made', params: { locallyManufactured: true } },
+  'featured': { label: COLLECTION_INFO['featured'].label, params: { isFeatured: true } },
+  'new-arrivals': { label: COLLECTION_INFO['new-arrivals'].label, params: { isNewArrival: true, sortBy: 'newest' } },
+  'locally-made': { label: COLLECTION_INFO['locally-made'].label, params: { locallyManufactured: true } },
 };
 
 const DEFAULT_FILTERS: FilterState = {

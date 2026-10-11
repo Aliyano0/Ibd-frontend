@@ -30,6 +30,7 @@ export default async function OrderPendingPage({ params, searchParams }: PagePro
     <OrderPendingClient
       orderId={orderId}
       orderNumber={first('orderNumber')}
+      displayNumber={first('displayNumber')}
       account={first('account')}
       total={first('total')}
     />

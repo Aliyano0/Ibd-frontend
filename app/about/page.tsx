@@ -145,7 +145,7 @@ export default function AboutPage() {
       {/* ── Hero Banner ── */}
       <div className="bg-ibd-navy py-14">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 font-body text-xs mb-4">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link text-white/60 font-body text-xs mb-4">
             <Link href="/" className="hover:text-white transition-colors duration-200">Home</Link>
             <span>/</span>
             <span className="text-white">About Us</span>

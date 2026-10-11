@@ -304,10 +304,10 @@ export default function VariantWizardModal({
                   <h4 className="font-body font-bold mb-3">Or create a custom attribute</h4>
                   <div className="space-y-3">
                     <div>
-                      <label className="block font-body text-sm font-bold mb-1">
+                      <label htmlFor="variantwizardmodal-attribute-name-e-g-thickness-finish" className="block font-body text-sm font-bold mb-1">
                         Attribute Name (e.g., "Thickness", "Finish")
                       </label>
-                      <input
+                      <input id="variantwizardmodal-attribute-name-e-g-thickness-finish"
                         type="text"
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
@@ -316,11 +316,11 @@ export default function VariantWizardModal({
                       />
                     </div>
                     <div>
-                      <label className="block font-body text-sm font-bold mb-1">
+                      <label htmlFor="variantwizardmodal-add-values" className="block font-body text-sm font-bold mb-1">
                         Add Values
                       </label>
                       <div className="flex gap-2">
-                        <input
+                        <input id="variantwizardmodal-add-values"
                           type="text"
                           value={customValue}
                           onChange={(e) => setCustomValue(e.target.value)}

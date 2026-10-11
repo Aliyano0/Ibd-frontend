@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { formatRs } from "@/lib/shipping";
 
 interface FreeShippingProgressProps {
   threshold: number;
@@ -44,10 +45,10 @@ export function FreeShippingProgress({
           ) : (
             <div>
               <p className="font-body font-bold text-sm text-green-900 mb-1">
-                Add Rs. {remaining.toLocaleString()} for Free Shipping
+                Add {formatRs(remaining)} for Free Shipping
               </p>
               <p className="font-body text-xs text-green-700 leading-relaxed">
-                Spend Rs. {threshold.toLocaleString()} or more to get free delivery
+                Spend {formatRs(threshold)} or more to get free delivery
               </p>
             </div>
           )}
@@ -76,7 +77,7 @@ export function FreeShippingProgress({
             {isEligible ? "✓" : `${Math.round(percentage)}%`}
           </span>
           <span className="font-body text-xs text-green-700 font-bold">
-            Rs. {threshold.toLocaleString()}
+            {formatRs(threshold)}
           </span>
         </div>
       </div>

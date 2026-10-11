@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getProducts, getCategories } from '@/app/actions/products';
 import { features } from '@/lib/features';
+import { categoryPath } from '@/lib/collections';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://iqbalbookdepot.com';
@@ -94,7 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     categoryPages = categories
       .filter(category => category.isActive)
       .map(category => ({
-        url: `${baseUrl}/products?category=${encodeURIComponent(category.name.toLowerCase())}`,
+        url: `${baseUrl}${categoryPath(category.name)}`,
         lastModified: new Date(),
         changeFrequency: 'daily' as const,
         priority: 0.8,

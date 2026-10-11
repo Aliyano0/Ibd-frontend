@@ -5,10 +5,13 @@
 'use client';
 
 import { motion } from 'motion/react';
+import { formatRs } from "@/lib/shipping";
 import Link from 'next/link';
 
 interface OrderSuccessProps {
   orderNumber: string;
+  /** Short number shown to the customer; falls back to `orderNumber` for old orders */
+  displayNumber?: string | null;
   isAuthenticated: boolean;
   /** Snapshot captured at submit time (cart is cleared by the time this renders) */
   shippingName?: string | null;
@@ -18,6 +21,7 @@ interface OrderSuccessProps {
 
 export function OrderSuccess({
   orderNumber,
+  displayNumber,
   isAuthenticated,
   shippingName,
   deliveryEstimate,
@@ -68,11 +72,11 @@ export function OrderSuccess({
               Order Number
             </p>
             <p className="font-body text-2xl font-bold text-ibd-dark">
-              {orderNumber}
+              {displayNumber || orderNumber}
             </p>
             {orderTotal != null && (
               <p className="font-body text-sm text-gray-600 mt-2">
-                Total: <span className="font-bold text-ibd-navy">Rs. {orderTotal.toLocaleString()}</span>
+                Total: <span className="font-bold text-ibd-navy">{formatRs(orderTotal)}</span>
               </p>
             )}
           </div>
@@ -150,7 +154,7 @@ export function OrderSuccess({
               </Link>
             ) : (
               <Link
-                href={`/track-order?order=${orderNumber}`}
+                href={`/track-order?orderNumber=${encodeURIComponent(displayNumber || orderNumber)}`}
                 className="px-6 py-3 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-navy/90 transition-all"
               >
                 Track Order

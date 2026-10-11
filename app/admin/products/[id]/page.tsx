@@ -49,6 +49,7 @@ export default function AdminProductEditPage() {
     isFeatured: false,
     isNewArrival: false,
     isLocallyManufactured: false,
+    giftWrapAvailable: true,
   });
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export default function AdminProductEditPage() {
             isFeatured: productResponse.data.isFeatured,
             isNewArrival: productResponse.data.isNewArrival,
             isLocallyManufactured: productResponse.data.isLocallyManufactured,
+            giftWrapAvailable: productResponse.data.giftWrapAvailable !== false,
           });
 
           // Set success message if newly created
@@ -182,6 +184,7 @@ export default function AdminProductEditPage() {
         isFeatured: formData.isFeatured,
         isNewArrival: formData.isNewArrival,
         locallyManufactured: formData.isLocallyManufactured,
+        giftWrapAvailable: formData.giftWrapAvailable,
       });
 
       if (!result.success) {
@@ -298,10 +301,10 @@ export default function AdminProductEditPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-body font-bold text-sm mb-2">
+              <label htmlFor="page-product-name" className="block font-body font-bold text-sm mb-2">
                 Product Name *
               </label>
-              <input
+              <input id="page-product-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -311,8 +314,8 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-sm mb-2">SKU *</label>
-              <input
+              <label htmlFor="page-sku" className="block font-body font-bold text-sm mb-2">SKU *</label>
+              <input id="page-sku"
                 type="text"
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
@@ -322,8 +325,8 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-sm mb-2">Price *</label>
-              <input
+              <label htmlFor="page-price" className="block font-body font-bold text-sm mb-2">Price *</label>
+              <input id="page-price"
                 type="number"
                 step="0.01"
                 value={formData.price}
@@ -337,10 +340,10 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-sm mb-2">
+              <label htmlFor="page-original-price" className="block font-body font-bold text-sm mb-2">
                 Original Price
               </label>
-              <input
+              <input id="page-original-price"
                 type="number"
                 step="0.01"
                 value={formData.originalPrice}
@@ -353,10 +356,10 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label className="block font-body font-bold text-sm mb-2">
+              <label htmlFor="page-stock-quantity" className="block font-body font-bold text-sm mb-2">
                 Stock Quantity *
               </label>
-              <input
+              <input id="page-stock-quantity"
                 type="number"
                 value={formData.stockQuantity}
                 onChange={(e) =>
@@ -369,10 +372,10 @@ export default function AdminProductEditPage() {
           </div>
 
           <div>
-            <label className="block font-body font-bold text-sm mb-2">
+            <label htmlFor="page-description" className="block font-body font-bold text-sm mb-2">
               Description *
             </label>
-            <textarea
+            <textarea id="page-description"
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
@@ -496,6 +499,16 @@ export default function AdminProductEditPage() {
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
               <span className="font-body text-sm">Locally Manufactured</span>
+            </label>
+
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={formData.giftWrapAvailable}
+                onChange={(e) => setFormData({ ...formData, giftWrapAvailable: e.target.checked })}
+                className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
+              />
+              <span className="font-body text-sm">Gift wrap available</span>
             </label>
           </div>
 

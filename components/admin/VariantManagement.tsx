@@ -407,10 +407,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="variantmanagement-variant-name" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     Variant Name *
                   </label>
-                  <input
+                  <input id="variantmanagement-variant-name"
                     type="text"
                     value={formData.name}
                     onChange={(e) =>
@@ -423,10 +423,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                 </div>
 
                 <div>
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="variantmanagement-sku" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     SKU *
                   </label>
-                  <input
+                  <input id="variantmanagement-sku"
                     type="text"
                     value={formData.sku}
                     onChange={(e) =>
@@ -439,10 +439,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                 </div>
 
                 <div>
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="variantmanagement-price" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     Price *
                   </label>
-                  <input
+                  <input id="variantmanagement-price"
                     type="number"
                     step="0.01"
                     value={formData.price}
@@ -456,10 +456,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                 </div>
 
                 <div>
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="variantmanagement-original-price" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     Original Price <span className="text-gray-400 normal-case text-xs">(optional, for discount)</span>
                   </label>
-                  <input
+                  <input id="variantmanagement-original-price"
                     type="number"
                     step="0.01"
                     value={formData.originalPrice}
@@ -472,10 +472,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                 </div>
 
                 <div>
-                  <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                  <label htmlFor="variantmanagement-stock-quantity" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                     Stock Quantity *
                   </label>
-                  <input
+                  <input id="variantmanagement-stock-quantity"
                     type="number"
                     value={formData.stockQuantity}
                     onChange={(e) =>
@@ -495,10 +495,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-size" className="block font-body text-xs text-gray-500 mb-1.5">
                       Size
                     </label>
-                    <input
+                    <input id="variantmanagement-size"
                       type="text"
                       value={formData.attributes.size || ""}
                       onChange={(e) => updateAttribute("size", e.target.value)}
@@ -508,10 +508,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-color" className="block font-body text-xs text-gray-500 mb-1.5">
                       Color
                     </label>
-                    <input
+                    <input id="variantmanagement-color"
                       type="text"
                       value={formData.attributes.color || ""}
                       onChange={(e) => updateAttribute("color", e.target.value)}
@@ -521,10 +521,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-binding-type" className="block font-body text-xs text-gray-500 mb-1.5">
                       Binding Type
                     </label>
-                    <input
+                    <input id="variantmanagement-binding-type"
                       type="text"
                       value={formData.attributes.bindingType || ""}
                       onChange={(e) =>
@@ -536,10 +536,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-paper-quality" className="block font-body text-xs text-gray-500 mb-1.5">
                       Paper Quality
                     </label>
-                    <input
+                    <input id="variantmanagement-paper-quality"
                       type="text"
                       value={formData.attributes.paperQuality || ""}
                       onChange={(e) =>
@@ -551,10 +551,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-page-count" className="block font-body text-xs text-gray-500 mb-1.5">
                       Page Count
                     </label>
-                    <input
+                    <input id="variantmanagement-page-count"
                       type="number"
                       value={formData.attributes.pageCount || ""}
                       onChange={(e) =>
@@ -566,10 +566,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-material" className="block font-body text-xs text-gray-500 mb-1.5">
                       Material
                     </label>
-                    <input
+                    <input id="variantmanagement-material"
                       type="text"
                       value={formData.attributes.material || ""}
                       onChange={(e) =>
@@ -581,10 +581,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div>
-                    <label className="block font-body text-xs text-gray-500 mb-1.5">
+                    <label htmlFor="variantmanagement-pack-size" className="block font-body text-xs text-gray-500 mb-1.5">
                       Pack Size
                     </label>
-                    <input
+                    <input id="variantmanagement-pack-size"
                       type="number"
                       value={formData.attributes.packSize || ""}
                       onChange={(e) =>

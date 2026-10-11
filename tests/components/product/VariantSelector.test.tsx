@@ -203,13 +203,13 @@ describe('VariantSelector', () => {
       await waitFor(() => {
         expect(getDetailsPanel()).toBeInTheDocument();
       });
-      expect(within(getDetailsPanel()).getByText('Rs. 250.00')).toBeInTheDocument();
+      expect(within(getDetailsPanel()).getByText('Rs. 250')).toBeInTheDocument();
 
       const dropdown = screen.getByRole('combobox');
       await user.selectOptions(dropdown, 'var-3'); // A5 variant at Rs. 200
 
       await waitFor(() => {
-        expect(within(getDetailsPanel()).getByText('Rs. 200.00')).toBeInTheDocument();
+        expect(within(getDetailsPanel()).getByText('Rs. 200')).toBeInTheDocument();
       });
     });
 
@@ -245,7 +245,7 @@ describe('VariantSelector', () => {
       );
 
       await waitFor(() => {
-        expect(within(getDetailsPanel()).getByText('Rs. 250.00')).toBeInTheDocument();
+        expect(within(getDetailsPanel()).getByText('Rs. 250')).toBeInTheDocument();
       });
     });
 
@@ -335,7 +335,7 @@ describe('VariantSelector', () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText(/a4 red.*250\.00/i)).toBeInTheDocument();
+        expect(screen.getByText(/a4 red.*Rs. 250/i)).toBeInTheDocument();
       });
     });
 

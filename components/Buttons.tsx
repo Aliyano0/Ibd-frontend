@@ -19,6 +19,8 @@ export const AddToCartButton = memo(function AddToCartButton({
   variantPrice,
   variantStock,
   variantLabel,
+  giftWrap,
+  giftMessage,
   onAddSuccess
 }: {
   product: Product,
@@ -31,6 +33,9 @@ export const AddToCartButton = memo(function AddToCartButton({
   variantStock?: number,
   /** Human-readable variant info (e.g. "Color: Red") shown on the cart line */
   variantLabel?: string,
+  /** Gift wrap for this line (spec 045 Phase 5) — only offered on the product page */
+  giftWrap?: boolean,
+  giftMessage?: string,
   /** Callback fired after successfully adding to cart (e.g., to close a modal) */
   onAddSuccess?: () => void
 }) {
@@ -98,6 +103,8 @@ export const AddToCartButton = memo(function AddToCartButton({
       slug: product.slug,
       variantId: variantId,
       variantLabel: variantLabel,
+      giftWrapAvailable: product.giftWrapAvailable !== false,
+      ...(giftWrap ? { giftWrap: true, giftMessage: giftMessage || undefined } : {}),
     };
 
     if (session?.user) {
@@ -114,6 +121,7 @@ export const AddToCartButton = memo(function AddToCartButton({
           productId: product.id,
           quantity: quantity,
           variantId: variantId,
+          ...(giftWrap ? { giftWrap: true, giftMessage: giftMessage || null } : {}),
         }));
 
         if (response.success && response.data) {
@@ -203,7 +211,10 @@ export const AddToCartButton = memo(function AddToCartButton({
          prev.quantity === next.quantity &&
          prev.variantId === next.variantId &&
          prev.variantPrice === next.variantPrice &&
-         prev.variantStock === next.variantStock;
+         prev.variantStock === next.variantStock &&
+         prev.variantLabel === next.variantLabel &&
+         prev.giftWrap === next.giftWrap &&
+         prev.giftMessage === next.giftMessage;
 });
 
 export const QuickAddButton = memo(function QuickAddButton({ product }: { product: Product }) {

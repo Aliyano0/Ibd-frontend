@@ -35,6 +35,7 @@ import { GuestAccountCreation } from './components/GuestAccountCreation';
 import { ResumeExpiredBanner, ResumeChangesBanner } from './components/ResumeBanners';
 import { toast } from 'sonner';
 import type { CheckoutStep } from './types';
+import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -68,6 +69,7 @@ export default function CheckoutClient() {
   const [bankTransferPlaced, setBankTransferPlaced] = useState<{
     orderId: string;
     orderNumber: string;
+    displayNumber: string;
     account: string | null;
     total: number;
   } | null>(null);
@@ -104,6 +106,7 @@ export default function CheckoutClient() {
   const [xpayOrder, setXpayOrder] = useState<{
     orderId: string;
     orderNumber: string;
+    displayNumber?: string;
     total: number;
   } | null>(null);
 
@@ -122,13 +125,15 @@ export default function CheckoutClient() {
     submitOrder,
     isSubmitting,
     orderNumber,
+    displayNumber,
     error: submitError,
     markOrderComplete,
   } = useOrderSubmission(csrfToken, csrfSignature);
 
   // Derived values - get discount from cart store's promo validation
   const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
-  const total = subtotal() + shippingCost - discount;
+  const { giftWrapTotal } = useGiftWrapTotals();
+  const total = subtotal() + shippingCost - discount + giftWrapTotal;
 
   // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
   // payment step onward and restores a saved checkout from ?resume={token}
@@ -329,6 +334,7 @@ export default function CheckoutClient() {
         const snapshot = {
           orderId: result.orderId ?? '',
           orderNumber: result.orderNumber ?? '',
+          displayNumber: result.displayNumber ?? '',
           account: formData.payment.account,
           total,
         };
@@ -338,12 +344,13 @@ export default function CheckoutClient() {
         if (isAuthenticated && snapshot.orderId) {
           const params = new URLSearchParams({
             orderNumber: snapshot.orderNumber,
+            displayNumber: snapshot.displayNumber,
             account: snapshot.account ?? '',
             total: String(snapshot.total),
           });
           router.replace(`/orders/${snapshot.orderId}/pending?${params.toString()}`);
         } else if (snapshot.orderNumber) {
-          router.replace(`/track-order?orderNumber=${encodeURIComponent(snapshot.orderNumber)}`);
+          router.replace(`/track-order?orderNumber=${encodeURIComponent(snapshot.displayNumber || snapshot.orderNumber)}`);
         }
         logger.info('Bank transfer order placed', { orderNumber: snapshot.orderNumber });
         return;
@@ -357,6 +364,7 @@ export default function CheckoutClient() {
         setXpayOrder({
           orderId: result.orderId,
           orderNumber: result.orderNumber,
+          ...(result.displayNumber && { displayNumber: result.displayNumber }),
           total: orderSnapshot.orderTotal,
         });
         logger.info('XPay order created — awaiting embedded payment', {
@@ -398,7 +406,7 @@ export default function CheckoutClient() {
         <div className="text-center">
           <div className="w-10 h-10 border-[3px] border-ibd-navy border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="font-body text-sm text-gray-500">
-            Order {bankTransferPlaced.orderNumber} placed — taking you to your order status…
+            Order {bankTransferPlaced.displayNumber || bankTransferPlaced.orderNumber} placed — taking you to your order status…
           </p>
         </div>
       </div>
@@ -410,6 +418,7 @@ export default function CheckoutClient() {
     return (
       <OrderSuccess
         orderNumber={orderNumber}
+        displayNumber={displayNumber}
         isAuthenticated={isAuthenticated}
         shippingName={placedOrder?.shippingName}
         deliveryEstimate={placedOrder?.deliveryEstimate}
@@ -455,7 +464,7 @@ export default function CheckoutClient() {
     setPlacedOrder(snapshot);
     setXpayOrder(null);
     if (paid?.orderNumber) {
-      markOrderComplete(paid.orderNumber);
+      markOrderComplete(paid.orderNumber, xpayOrder?.displayNumber);
     }
     logger.info('XPay payment confirmed — checkout complete', { orderNumber: paid?.orderNumber });
   };
@@ -494,6 +503,7 @@ export default function CheckoutClient() {
               config={xpayConfig}
               orderId={xpayOrder.orderId}
               orderNumber={xpayOrder.orderNumber}
+              displayNumber={xpayOrder.displayNumber}
               total={xpayOrder.total}
               customerName={formData.shipping.fullName}
               guestEmail={isAuthenticated ? undefined : formData.shipping.email}

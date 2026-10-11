@@ -129,9 +129,9 @@ function ResetPasswordClient() {
 
         {/* New password */}
         <div>
-          <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">New Password</label>
+          <label htmlFor="page-new-password" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">New Password</label>
           <div className="relative">
-            <input
+            <input id="page-new-password"
               type={showPass ? "text" : "password"}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -140,7 +140,9 @@ function ResetPasswordClient() {
               className={`${inputCls(errors.password)} pr-11`}
             />
             <button type="button" onClick={() => setShowPass((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              aria-label={showPass ? "Hide password" : "Show password"}
+              aria-pressed={showPass}
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
               <EyeIcon open={showPass} />
             </button>
           </div>
@@ -173,9 +175,9 @@ function ResetPasswordClient() {
 
         {/* Confirm */}
         <div>
-          <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Confirm Password</label>
+          <label htmlFor="page-confirm-password" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">Confirm Password</label>
           <div className="relative">
-            <input
+            <input id="page-confirm-password"
               type={showConfirm ? "text" : "password"}
               value={form.confirm}
               onChange={(e) => setForm({ ...form, confirm: e.target.value })}
@@ -184,7 +186,9 @@ function ResetPasswordClient() {
               className={`${inputCls(errors.confirm)} pr-11`}
             />
             <button type="button" onClick={() => setShowConfirm((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+              aria-pressed={showConfirm}
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
               <EyeIcon open={showConfirm} />
             </button>
           </div>

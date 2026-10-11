@@ -13,6 +13,9 @@ export interface UserProfile {
   city: string;
   avatar: string;
   isAdmin: boolean;
+  /** Admin or moderator: may open the admin area */
+  isStaff?: boolean;
+  role?: string;
   googleId?: string | null;
 }
 
@@ -161,6 +164,8 @@ export const useUserStore = create<UserStore>()(
             city: "", // Not in API response
             avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(apiUser.fullName)}&background=1e3a5f&color=fff`,
             isAdmin: apiUser.role === "ADMIN",
+            isStaff: apiUser.role === "ADMIN" || apiUser.role === "MODERATOR",
+            role: apiUser.role,
             googleId: (apiUser as any).googleId || null,
           },
         });

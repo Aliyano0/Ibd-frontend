@@ -19,7 +19,16 @@ export function getFreeDeliveryThreshold(methods: ShippingMethod[] | undefined |
   return all.length ? Math.min(...all) : null;
 }
 
-/** "Rs. 1,200" */
-export function formatRs(amount: number): string {
-  return `Rs. ${amount.toLocaleString("en-PK")}`;
+/**
+ * The one way a price is written on the storefront: "Rs. 1,200" (whole rupees; paisa only when present, "Rs. 99.50").
+ * Grouping is done by hand — `toLocaleString` can differ between the server and the browser and cause hydration warnings.
+ * Accepts the strings the API returns ("950.00").
+ */
+export function formatRs(amount: number | string | null | undefined): string {
+  const n = Number(amount);
+  if (amount === null || amount === undefined || amount === "" || !Number.isFinite(n)) return "Rs. 0";
+  const fixed = Math.abs(n).toFixed(2).replace(/\.00$/, "");
+  const [whole, frac] = fixed.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${n < 0 ? "-" : ""}Rs. ${grouped}${frac ? "." + frac : ""}`;
 }

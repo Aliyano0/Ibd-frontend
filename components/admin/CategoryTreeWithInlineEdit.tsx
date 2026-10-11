@@ -103,7 +103,7 @@ export default function CategoryTreeWithInlineEdit({
               <button
                 type="button"
                 onClick={() => toggleExpand(cat.id)}
-                className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="flex-shrink-0 w-8 h-8 -m-1.5 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
                 aria-label={isExpanded ? "Collapse" : "Expand"}
               >
                 <ChevronDown
@@ -162,7 +162,7 @@ export default function CategoryTreeWithInlineEdit({
               ) : (
                 <button
                   onClick={() => startEditing(cat)}
-                  className="text-sm font-medium text-gray-900 hover:text-ibd-navy transition-colors text-left break-words line-clamp-2 sm:truncate"
+                  className="min-h-8 text-sm font-medium text-gray-900 hover:text-ibd-navy transition-colors text-left break-words line-clamp-2 sm:truncate"
                 >
                   {cat.name}
                 </button>
@@ -190,7 +190,7 @@ export default function CategoryTreeWithInlineEdit({
               <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                 <button
                   onClick={() => startEditing(cat)}
-                  className="p-1.5 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
+                  className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
                   aria-label="Edit category"
                   title="Edit"
                 >
@@ -199,7 +199,7 @@ export default function CategoryTreeWithInlineEdit({
                 {onEditPhoto && (
                   <button
                     onClick={() => onEditPhoto(cat)}
-                    className="p-1.5 text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
+                    className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
                     aria-label={cat.imageUrl ? "Change category photo" : "Add category photo"}
                     title={cat.imageUrl ? "Change photo" : "Add photo"}
                   >
@@ -208,7 +208,7 @@ export default function CategoryTreeWithInlineEdit({
                 )}
                 <button
                   onClick={() => onDelete(cat.id)}
-                  className="p-1.5 text-gray-600 hover:bg-red-50 hover:text-red-600 rounded transition-colors"
+                  className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-red-50 hover:text-red-600 rounded transition-colors"
                   aria-label="Delete category"
                   title="Delete"
                 >

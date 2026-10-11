@@ -1,24 +1,31 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
+import { categoryPath } from "@/lib/collections";
 import { motion, AnimatePresence } from "motion/react";
 import type { Product, Review, ProductVariant } from "@/types/api";
 import ProductGridCard from "@/components/ProductGridCard"
 import {StarRow as Stars} from "@/components/SVGs"
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
+import { Package, RotateCcw, Truck, Wallet } from "lucide-react";
 import { getProductVariants } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
 import SizeTileSelector from "@/components/product/SizeTileSelector";
 import StockIndicator from "@/components/product/StockIndicator";
+import GiftWrapOption from "@/components/product/GiftWrapOption";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 
 
 import { badgeColorClass } from "@/lib/badges";
 interface Props {
   product: Product;
   related: Product[];
+  /** Order total above which delivery is free (from the standard shipping method); `null` = no such offer. */
+  freeDeliveryThreshold?: number | null;
 }
 
 interface VariantAttribute {
@@ -126,13 +133,33 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
+/** "Color: Red, Size: M" for the cart line; falls back to the variant name. */
+function buildVariantLabel(variant: ProductVariant | null): string | undefined {
+  if (!variant) return undefined;
+  try {
+    const attrs = typeof variant.attributes === "string" ? JSON.parse(variant.attributes) : variant.attributes;
+    if (attrs && typeof attrs === "object" && Object.keys(attrs).length > 0) {
+      return Object.entries(attrs)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join(", ");
+    }
+  } catch (e) {
+    console.error("Failed to parse variant attributes:", e);
+  }
+  return variant.name || undefined;
+}
+
 // ── Tab panel ─────────────────────────────────────────────────
 type Tab = "description" | "details" | "reviews";
 
 // ── Main component ────────────────────────────────────────────
-export default function ProductDetailClient({ product, related }: Props) {
+export default function ProductDetailClient({ product, related, freeDeliveryThreshold = null }: Props) {
   const [activeImage, setActiveImage]   = useState(0);
   const [quantity, setQuantity]         = useState(1);
+  const [giftWrap, setGiftWrap]         = useState(false);
+  const [giftMessage, setGiftMessage]   = useState("");
+  const storeSettings = useStoreSettings();
+  const giftWrapOffered = storeSettings.features.giftWrap && product.giftWrapAvailable !== false;
   const [tab, setTab]                   = useState<Tab>("description");
   const [imageZoomed, setImageZoomed]   = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -335,6 +362,33 @@ export default function ProductDetailClient({ product, related }: Props) {
     setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
   };
 
+  // Phones: once the main Add to Cart button has scrolled out of view, a bar with the price and the same button stays
+  // at the bottom — until the end of the product content is reached, so it never covers the footer.
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const [ctaPassed, setCtaPassed] = useState(false);
+  const [endVisible, setEndVisible] = useState(false);
+  useEffect(() => {
+    const cta = ctaRef.current;
+    const end = endRef.current;
+    if (!cta || !end || typeof IntersectionObserver === "undefined") return;
+    const ctaObserver = new IntersectionObserver(([e]) => setCtaPassed(!e.isIntersecting && e.boundingClientRect.top < 0));
+    // "reached" = the end marker is on screen or already scrolled past (the footer is below it)
+    const endObserver = new IntersectionObserver(([e]) => setEndVisible(e.isIntersecting || e.boundingClientRect.top < 0));
+    ctaObserver.observe(cta);
+    endObserver.observe(end);
+    return () => {
+      ctaObserver.disconnect();
+      endObserver.disconnect();
+    };
+  }, []);
+  const showStickyBar = ctaPassed && !endVisible;
+  useEffect(() => {
+    // Lets the floating WhatsApp button lift itself above the bar (see WhatsAppFloat).
+    document.body.toggleAttribute("data-sticky-cta", showStickyBar);
+    return () => document.body.removeAttribute("data-sticky-cta");
+  }, [showStickyBar]);
+
   // Mock rating breakdown (reviews would come from separate API call)
   const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
     star,
@@ -348,14 +402,16 @@ export default function ProductDetailClient({ product, related }: Props) {
       {/* ── Breadcrumb ── */}
       <div className="bg-ibd-cream border-b border-gray-100">
         <div className="max-w-300 mx-auto px-6 py-3">
-          <nav className="flex items-center gap-2 font-body text-xs text-gray-400">
+          <nav aria-label="Breadcrumb" className="flex flex-nowrap items-center gap-2 [&_a]:tap-link [&>*]:shrink-0 [&>span:last-child]:shrink [&>span:last-child]:min-w-0 font-body text-xs text-gray-400">
             <Link href="/" className="hover:text-ibd-navy transition-colors">Home</Link>
             <span>/</span>
-            <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
-            <span>/</span>
+            <span className="hidden sm:flex items-center gap-2">
+              <Link href="/products" className="hover:text-ibd-navy transition-colors">Products</Link>
+              <span>/</span>
+            </span>
             {product.categories && product.categories.length > 0 ? (
               <Link
-                href={`/products?category=${encodeURIComponent(product.categories[0].category.name)}`}
+                href={categoryPath(product.categories[0].category.name)}
                 className="hover:text-ibd-navy transition-colors"
               >
                 {product.categories[0].category.name}
@@ -464,8 +520,8 @@ export default function ProductDetailClient({ product, related }: Props) {
                   product.categories.map((pc: any, idx: number) => (
                     <Link
                       key={pc.category.id}
-                      href={`/products?category=${encodeURIComponent(pc.category.name)}`}
-                      className="font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
+                      href={categoryPath(pc.category.name)}
+                      className="tap-link font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
                     >
                       {pc.category.name}{idx < product.categories.length - 1 && ','}
                     </Link>
@@ -490,7 +546,7 @@ export default function ProductDetailClient({ product, related }: Props) {
               <span className="font-body font-bold text-sm text-ibd-dark">{typeof product.averageRating === 'number' ? product.averageRating.toFixed(1) : parseFloat(String(product.averageRating || '0')).toFixed(1)}</span>
               <button
                 onClick={() => setTab("reviews")}
-                className="font-body text-sm text-ibd-navy hover:underline"
+                className="tap-link font-body text-sm text-ibd-navy hover:underline"
               >
                 {product.totalReviews} reviews
               </button>
@@ -506,10 +562,10 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="font-heading text-ibd-navy text-3xl">Rs. {displayPrice}</span>
+              <span className="font-heading text-ibd-navy text-3xl">{formatRs(displayPrice)}</span>
               {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(displayPrice)) && (
                 <>
-                  <span className="font-body text-gray-400 text-lg line-through">Rs. {product.originalPrice}</span>
+                  <span className="font-body text-gray-400 text-lg line-through">{formatRs(product.originalPrice)}</span>
                   <span className="font-body font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
                     {Math.round(((parseFloat(String(product.originalPrice)) - parseFloat(String(displayPrice))) / parseFloat(String(product.originalPrice))) * 100)}% OFF
                   </span>
@@ -538,11 +594,11 @@ export default function ProductDetailClient({ product, related }: Props) {
               )}
 
               {!loading && !loadError && availableAttributes.colors.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                <div role="group" aria-labelledby="pdp-color-label">
+                  <span id="pdp-color-label" className="block text-sm font-medium text-gray-700 mb-2">
                     Color:{" "}
                     <span className="text-ibd-navy">{selectedAttributes.color || "Select"}</span>
-                  </label>
+                  </span>
                   <ColorSwatchSelector
                     colors={availableAttributes.colors}
                     selectedColor={selectedAttributes.color || ""}
@@ -554,11 +610,11 @@ export default function ProductDetailClient({ product, related }: Props) {
               )}
 
               {!loading && !loadError && availableAttributes.sizes.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                <div role="group" aria-labelledby="pdp-size-label">
+                  <span id="pdp-size-label" className="block text-sm font-medium text-gray-700 mb-2">
                     Size:{" "}
                     <span className="text-ibd-navy">{selectedAttributes.size || "Select"}</span>
-                  </label>
+                  </span>
                   <SizeTileSelector
                     sizes={availableAttributes.sizes}
                     selectedSize={selectedAttributes.size || ""}
@@ -575,13 +631,13 @@ export default function ProductDetailClient({ product, related }: Props) {
                   if (key === "colors" || key === "sizes" || values.length === 0) return null;
 
                   return (
-                    <div key={key}>
-                      <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
+                    <div key={key} role="group" aria-labelledby={`pdp-${key}-label`}>
+                      <span id={`pdp-${key}-label`} className="block text-sm font-medium text-gray-700 mb-2 capitalize">
                         {key}:{" "}
                         <span className="text-ibd-navy">
                           {selectedAttributes[key] || "Select"}
                         </span>
-                      </label>
+                      </span>
                       <div className="flex flex-wrap gap-2">
                         {values.map((value) => {
                           const isDisabledCombination = disabledCombos[key]?.has(value);
@@ -608,8 +664,18 @@ export default function ProductDetailClient({ product, related }: Props) {
                 })}
             </div>
 
+            {giftWrapOffered && (
+              <GiftWrapOption
+                fee={storeSettings.giftWrapFee}
+                checked={giftWrap}
+                message={giftMessage}
+                onCheckedChange={setGiftWrap}
+                onMessageChange={setGiftMessage}
+              />
+            )}
+
             {/* Quantity + CTA */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 pt-1">
               <QuantityStepper
                 value={quantity}
                 onChange={setQuantity}
@@ -622,52 +688,42 @@ export default function ProductDetailClient({ product, related }: Props) {
                 variantId={selectedVariant?.id}
                 variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
                 variantStock={selectedVariant?.stockQuantity}
-                variantLabel={selectedVariant ? (() => {
-                  // Build variant label from attributes
-                  try {
-                    const attrs = typeof selectedVariant.attributes === 'string'
-                      ? JSON.parse(selectedVariant.attributes)
-                      : selectedVariant.attributes;
-                    if (attrs && typeof attrs === 'object' && Object.keys(attrs).length > 0) {
-                      return Object.entries(attrs)
-                        .map(([key, value]) => `${key}: ${value}`)
-                        .join(', ');
-                    }
-                  } catch (e) {
-                    console.error('Failed to parse variant attributes:', e);
-                  }
-                  return selectedVariant.name || undefined;
-                })() : undefined}
+                variantLabel={buildVariantLabel(selectedVariant)}
+                giftWrap={giftWrapOffered && giftWrap}
+                giftMessage={giftMessage}
               />
               <WishListButton type="productDetails" product={product} />
             </div>
 
-            {/* Trust badges */}
-            <div className="grid grid-cols-3 gap-3 pt-2 border-t border-gray-100">
+            {/* Trust facts — all confirmed by the owner (spec 043 D11) */}
+            <ul className="grid grid-cols-2 gap-2.5 pt-4 border-t border-gray-100">
               {[
-                { icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z", label: "Secure Checkout" },
-                { icon: "M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4", label: "Easy Returns" },
-                { icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4", label: "Free Packaging" },
-              ].map(({ icon, label }) => (
-                <div key={label} className="flex flex-col items-center text-center gap-1.5 p-3 bg-ibd-cream rounded-xl">
-                  <svg className="w-5 h-5 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                  </svg>
-                  <span className="font-body text-xs text-gray-500 uppercase tracking-wide leading-tight">{label}</span>
-                </div>
+                { Icon: Wallet, label: "Cash on delivery" },
+                { Icon: RotateCcw, label: "3-day returns" },
+                freeDeliveryThreshold
+                  ? { Icon: Truck, label: `Free delivery over ${formatRs(freeDeliveryThreshold)}` }
+                  : { Icon: Truck, label: "Delivery in Karachi" },
+                { Icon: Package, label: "Free packaging" },
+              ].map(({ Icon, label }) => (
+                <li key={label} className="flex items-center gap-2.5 p-3 bg-ibd-cream rounded-xl">
+                  <Icon className="w-5 h-5 shrink-0 text-ibd-navy" strokeWidth={1.7} aria-hidden="true" />
+                  <span className="font-body text-[13px] font-semibold text-ibd-dark leading-tight">{label}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
         {/* ── Tabs: Description / Details / Reviews ── */}
         <div className="mt-14 border-t border-gray-100">
-          <div className="flex gap-0 border-b border-gray-100 overflow-x-auto">
+          <div role="tablist" aria-label="Product information" className="-mx-6 sm:mx-0 flex gap-0 border-b border-gray-100 overflow-x-auto">
             {(["description", "details", "reviews"] as Tab[]).map((t) => (
               <button
                 key={t}
+                role="tab"
+                aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`relative px-6 py-4 font-body font-bold text-sm uppercase tracking-widest whitespace-nowrap transition-colors duration-200 ${
+                className={`relative flex-1 sm:flex-none px-2 sm:px-6 py-4 font-body font-bold text-[11px] sm:text-sm uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-colors duration-200 ${
                   tab === t ? "text-ibd-navy" : "text-gray-400 hover:text-gray-600"
                 }`}
               >
@@ -765,7 +821,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 <h2 className="font-heading text-ibd-dark text-xl">Related Products</h2>
               </div>
               <Link
-                href={`/products?category=${product.categories && product.categories.length > 0 ? encodeURIComponent(product.categories[0].category.name) : ''}`}
+                href={product.categories && product.categories.length > 0 ? categoryPath(product.categories[0].category.name) : '/products'}
                 className="font-body text-sm text-ibd-navy hover:underline hidden sm:block"
               >
                 View all →
@@ -834,7 +890,32 @@ export default function ProductDetailClient({ product, related }: Props) {
         )}
       </AnimatePresence>
 
-      
+
+      {/* Phones only: price + Add to Cart stay in reach once the main button has scrolled away */}
+      {showStickyBar && (
+        <div className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-body truncate text-xs text-gray-500">{product.name}</p>
+              <p className="font-heading text-lg leading-tight text-ibd-navy">{formatRs(displayPrice)}</p>
+            </div>
+            <div className="w-44 shrink-0 [&>button]:min-h-11 [&>button]:w-full">
+              <AddToCartButton
+                type="productDetails"
+                product={product}
+                quantity={quantity}
+                variantId={selectedVariant?.id}
+                variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
+                variantStock={selectedVariant?.stockQuantity}
+                variantLabel={buildVariantLabel(selectedVariant)}
+                giftWrap={giftWrapOffered && giftWrap}
+                giftMessage={giftMessage}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+      <div ref={endRef} aria-hidden="true" />
     </div>
   );
 }

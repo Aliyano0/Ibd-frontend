@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { humanOrderNumber } from "@/lib/orderNumber";
+import { STANDARD_DELIVERY_DAYS } from "@/lib/business";
+import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,6 +31,7 @@ import { toast } from "sonner";
 import AddressesTab from './AddressesTab';
 import { ReceiptReUploadModal } from '../ReceiptReUploadModal';
 import type { Order } from "@/types/api";
+import GiftWrapLine from "@/components/order/GiftWrapLine";
 
 // ── Tab type ───────────────────────────────────────────────────
 type Tab = "overview" | "orders" | "addresses" | "wishlist" | "settings";
@@ -277,7 +281,7 @@ export default function ProfileClient() {
       {/* ── Banner ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 font-body text-xs text-white/60 mb-4">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link font-body text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             {activeTab === "overview" ? (
@@ -302,10 +306,18 @@ export default function ProfileClient() {
               <h1 className="font-heading text-white text-2xl">{profile.name}</h1>
               <p className="font-body text-white/60 text-sm">{profile.email}</p>
             </div>
-            {profile.isAdmin && (
-              <span className="ml-auto font-body font-bold text-xs uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
-                Admin
-              </span>
+            {(profile.isAdmin || profile.isStaff) && (
+              <div className="ml-auto flex flex-col items-end gap-2">
+                <span className="font-body font-bold text-xs uppercase tracking-widest bg-amber-400 text-amber-900 px-3 py-1 rounded-full">
+                  {profile.role === "MODERATOR" ? "Moderator" : "Admin"}
+                </span>
+                <Link
+                  href="/admin/dashboard"
+                  className="font-body text-xs font-semibold text-white underline underline-offset-2 hover:text-white/80"
+                >
+                  Open dashboard
+                </Link>
+              </div>
             )}
           </div>
         </div>
@@ -329,7 +341,7 @@ export default function ProfileClient() {
                   Resume checkout · {draft.itemCount} item{draft.itemCount !== 1 ? "s" : ""}
                 </p>
                 <p className="font-body text-xs text-white/60 mt-0.5">
-                  Rs. {Number(draft.total).toLocaleString()} · expires{" "}
+                  {formatRs(Number(draft.total))} · expires{" "}
                   {new Date(draft.expiresAt).toLocaleDateString()}
                 </p>
               </Link>
@@ -366,9 +378,10 @@ export default function ProfileClient() {
           </aside>
 
           {/* ── Main content ── */}
-          <main className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div key={activeTab} variants={fadeUp} initial="hidden" animate="visible" exit="hidden">
+                <h2 className="sr-only">{USER_TABS.find((t) => t.id === activeTab)?.label}</h2>
                 {activeTab === "overview"  && <ProfileTab profile={profile} defaultAddress={defaultAddress} orders={orders} draft={draft} draftLoading={draftLoading} draftBusy={draftBusy} onResume={handleResumeDraft} onDiscard={handleDiscardDraft} />}
                 {activeTab === "addresses" && <AddressesTab />}
                 {activeTab === "orders"   && <OrdersTab orders={orders} ordersLoading={ordersLoading} onRefreshOrders={() => setOrdersRefreshKey((k) => k + 1)} />}
@@ -376,7 +389,7 @@ export default function ProfileClient() {
                 {activeTab === "settings" && <SettingsTab profile={profile} defaultAddress={defaultAddress} addressesLoading={addressesLoading} />}
               </motion.div>
             </AnimatePresence>
-          </main>
+          </div>
         </div>
       </div>
 
@@ -556,8 +569,8 @@ function ProfileTab({
             {orders.slice(0, 2).map((order) => (
               <div key={order.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                 <div>
-                  <p className="font-body font-bold text-sm text-ibd-dark">{order.orderNumber}</p>
-                  <p className="font-body text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()} · Rs. {order.total}</p>
+                  <p className="font-body font-bold text-sm text-ibd-dark">{humanOrderNumber(order)}</p>
+                  <p className="font-body text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()} · {formatRs(order.total)}</p>
                 </div>
                 <span className={`font-body font-bold text-xs px-2.5 py-1 rounded-full border ${getStatusBadge(order).cls}`}>
                   {getStatusBadge(order).label}
@@ -614,7 +627,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
           <div className="p-5">
             <div className="flex items-start justify-between flex-wrap gap-3 mb-4">
               <div>
-                <p className="font-body font-bold text-base text-ibd-dark">{order.orderNumber}</p>
+                <p className="font-body font-bold text-base text-ibd-dark">{humanOrderNumber(order)}</p>
                 <p className="font-body text-xs text-gray-400">{new Date(order.createdAt).toLocaleDateString()}</p>
               </div>
               <div className="flex items-center gap-3">
@@ -643,7 +656,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
               {order.items.slice(0, 2).map((item, i) => (
                 <div key={i} className="flex items-center justify-between">
                   <span className="font-body text-sm text-gray-600">{item.productName} × {item.quantity}</span>
-                  <span className="font-body text-sm font-bold text-ibd-dark">Rs. {item.totalPrice}</span>
+                  <span className="font-body text-sm font-bold text-ibd-dark">{formatRs(item.totalPrice)}</span>
                 </div>
               ))}
               {order.items.length > 2 && (
@@ -653,7 +666,7 @@ function OrdersTab({ orders, ordersLoading, onRefreshOrders }: { orders: Order[]
 
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
               <span className="font-body font-bold text-sm text-gray-500">Total</span>
-              <span className="font-body font-bold text-base text-ibd-navy">Rs. {order.total}</span>
+              <span className="font-body font-bold text-base text-ibd-navy">{formatRs(order.total)}</span>
             </div>
           </div>
 
@@ -943,8 +956,9 @@ function OrderDetailsTab({ order }: { order: Order }) {
                   {item.productName}
                 </Link>
                 <p className="font-body text-xs text-gray-500 mt-0.5">
-                  Rs. {item.price} × {item.quantity}
+                  {formatRs(item.price)} × {item.quantity}
                 </p>
+                <GiftWrapLine item={item} audience="customer" />
                 <Link
                   href={`/product/${item.productId}`}
                   className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
@@ -955,7 +969,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
               {/* Price */}
               <div className="text-right shrink-0">
-                <p className="font-body font-bold text-sm text-ibd-dark">Rs. {item.totalPrice}</p>
+                <p className="font-body font-bold text-sm text-ibd-dark">{formatRs(item.totalPrice)}</p>
               </div>
             </div>
           ))}
@@ -968,8 +982,14 @@ function OrderDetailsTab({ order }: { order: Order }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-body text-sm text-gray-600">Subtotal</span>
-            <span className="font-body text-sm text-ibd-dark">Rs. {subtotal}</span>
+            <span className="font-body text-sm text-ibd-dark">{formatRs(subtotal)}</span>
           </div>
+          {Number(order.giftWrapTotal) > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="font-body text-sm text-gray-600">Gift wrap</span>
+              <span className="font-body text-sm text-ibd-dark">{formatRs(Number(order.giftWrapTotal))}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <span className="font-body text-sm text-gray-600">Shipping Fee</span>
             <span className="font-body text-sm text-green-600 font-bold">
@@ -979,12 +999,12 @@ function OrderDetailsTab({ order }: { order: Order }) {
           {discount > 0 && (
             <div className="flex items-center justify-between">
               <span className="font-body text-sm text-gray-600">Discount</span>
-              <span className="font-body text-sm text-green-600">- Rs. {discount}</span>
+              <span className="font-body text-sm text-green-600">- {formatRs(discount)}</span>
             </div>
           )}
           <div className="flex items-center justify-between pt-2 border-t border-gray-200">
             <span className="font-body font-bold text-base text-ibd-dark">Total</span>
-            <span className="font-body font-bold text-lg text-ibd-navy">Rs. {order.total}</span>
+            <span className="font-body font-bold text-lg text-ibd-navy">{formatRs(order.total)}</span>
           </div>
         </div>
       </div>
@@ -1301,11 +1321,7 @@ function OrderTracking({ order }: { order: Order }) {
           <div>
             <p className="font-body text-xs text-gray-400">Estimated Delivery</p>
             <p className="font-body font-bold text-sm text-ibd-dark">
-              {order.status === "PENDING" || order.status === "CONFIRMED"
-                ? "Within 7 business days"
-                : order.status === "PROCESSING"
-                ? "Within 5 business days"
-                : "Within 2–3 business days"}
+              {`${STANDARD_DELIVERY_DAYS} business days`}
             </p>
           </div>
         </div>
@@ -1435,7 +1451,7 @@ function WishlistTab() {
                 <Link href={`/product/${item.slug}`}>
                   <h3 className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors">{item.name}</h3>
                 </Link>
-                <p className="font-body font-bold text-ibd-navy text-sm mt-0.5">Rs. {item.price}</p>
+                <p className="font-body font-bold text-ibd-navy text-sm mt-0.5">{formatRs(item.price)}</p>
               </div>
               <div className="flex gap-2">
                 <AddToCartButton  product={item} type="profileWishlist" />
@@ -1623,8 +1639,8 @@ function SettingsTab({
               <Image src={form.avatar || profile.avatar} alt="Avatar" fill className="object-cover" sizes="64px" />
             </div>
             <div className="flex-1">
-              <label className={labelCls}>Avatar URL</label>
-              <input
+              <label htmlFor="accountshell-avatar-url" className={labelCls}>Avatar URL</label>
+              <input id="accountshell-avatar-url"
                 type="url"
                 value={form.avatar}
                 onChange={(e) => { setForm({ ...form, avatar: e.target.value }); setAvatarError(""); }}
@@ -1637,15 +1653,15 @@ function SettingsTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelCls}>Full Name</label>
-              <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder="Your name" />
+              <label htmlFor="accountshell-full-name" className={labelCls}>Full Name</label>
+              <input id="accountshell-full-name" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder="Your name" />
             </div>
             <div>
-              <label className={labelCls}>Email</label>
+              <label htmlFor="accountshell-email" className={labelCls}>Email</label>
               {/* The API's PUT /users/profile accepts only fullName and phoneNumber,
                   and email is the sign-in identity — so it is shown, not editable.
                   An editable field here silently discarded every change. */}
-              <input
+              <input id="accountshell-email"
                 type="email"
                 value={form.email}
                 readOnly
@@ -1657,8 +1673,8 @@ function SettingsTab({
               </p>
             </div>
             <div>
-              <label className={labelCls}>Phone</label>
-              <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} placeholder="+92 300 000 0000" />
+              <label htmlFor="accountshell-phone" className={labelCls}>Phone</label>
+              <input id="accountshell-phone" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} placeholder="+92 300 000 0000" />
             </div>
           </div>
 
@@ -1729,7 +1745,7 @@ function SettingsTab({
             </p>
             <Link
               href="/user/addresses"
-              className="font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
+              className="tap-link font-body font-bold text-xs text-ibd-navy hover:text-ibd-dark transition-colors"
             >
               Add an address
             </Link>
@@ -1742,8 +1758,8 @@ function SettingsTab({
         <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-5">Change Password</h3>
         <form onSubmit={handlePasswordChange} className="space-y-4 max-w-sm">
           <div>
-            <label className={labelCls}>Current Password</label>
-            <input
+            <label htmlFor="accountshell-current-password" className={labelCls}>Current Password</label>
+            <input id="accountshell-current-password"
               type="password"
               value={passwordForm.currentPassword}
               onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
@@ -1753,8 +1769,8 @@ function SettingsTab({
             />
           </div>
           <div>
-            <label className={labelCls}>New Password</label>
-            <input
+            <label htmlFor="accountshell-new-password" className={labelCls}>New Password</label>
+            <input id="accountshell-new-password"
               type="password"
               value={passwordForm.newPassword}
               onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
@@ -1765,8 +1781,8 @@ function SettingsTab({
             <p className="font-body text-xs text-gray-400 mt-1">Must be at least 8 characters</p>
           </div>
           <div>
-            <label className={labelCls}>Confirm New Password</label>
-            <input
+            <label htmlFor="accountshell-confirm-new-password" className={labelCls}>Confirm New Password</label>
+            <input id="accountshell-confirm-new-password"
               type="password"
               value={passwordForm.confirmPassword}
               onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
@@ -1867,8 +1883,8 @@ function SettingsTab({
               {/* Password input for non-OAuth users */}
               {!profile.googleId && (
                 <div>
-                  <label className={labelCls}>Password</label>
-                  <input
+                  <label htmlFor="accountshell-password" className={labelCls}>Password</label>
+                  <input id="accountshell-password"
                     type="password"
                     value={deletePassword}
                     onChange={(e) => setDeletePassword(e.target.value)}

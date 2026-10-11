@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { STANDARD_DELIVERY_DAYS } from '@/lib/business';
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -17,14 +18,14 @@ export const metadata: Metadata = {
 };
 
 export default function TermsAndConditionsPage() {
-  const lastUpdated = 'July 23, 2026';
+  const lastUpdated = 'October 11, 2026';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-ibd-cream">
       {/* Header */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Terms and Conditions</h1>
+        <div className="max-w-300 mx-auto px-6 py-8 md:py-10">
+          <h1 className="font-heading text-3xl md:text-4xl text-ibd-dark">Terms and Conditions</h1>
           <p className="mt-2 text-sm text-gray-600">
             Last Updated: <span className="font-medium">{lastUpdated}</span>
           </p>
@@ -32,7 +33,7 @@ export default function TermsAndConditionsPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <div className="max-w-300 mx-auto px-6 py-8 lg:py-12">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8">
           {/* Sidebar Navigation - Desktop */}
           <aside className="hidden lg:block lg:col-span-3">
@@ -55,8 +56,8 @@ export default function TermsAndConditionsPage() {
           </aside>
 
           {/* Main Content Area */}
-          <main className="lg:col-span-9">
-            <div className="bg-white rounded-lg shadow-sm p-6 md:p-8 lg:p-10 space-y-10">
+          <div className="lg:col-span-9">
+            <div className="bg-white rounded-3xl shadow-sm p-6 md:p-8 lg:p-10 space-y-10">
 
               {/* Introduction */}
               <Section id="introduction" title="1. Introduction">
@@ -208,7 +209,7 @@ export default function TermsAndConditionsPage() {
 
                 <Subsection title="6.2 Delivery Time">
                   <p>
-                    Standard delivery typically takes 2-5 business days within Karachi. Delivery times may vary based on your location, product availability, and unforeseen circumstances. We will provide estimated delivery dates at the time of order placement.
+                    Standard delivery typically takes {STANDARD_DELIVERY_DAYS} business days within Karachi. Delivery times may vary based on your location, product availability, and unforeseen circumstances. We will provide estimated delivery dates at the time of order placement.
                   </p>
                 </Subsection>
 
@@ -256,7 +257,11 @@ export default function TermsAndConditionsPage() {
                     <li>Products with broken seals (where applicable)</li>
                     <li>Used or damaged products (not due to our fault)</li>
                     <li>Sale or clearance items (unless defective)</li>
+                    <li>Items we have gift wrapped at your request (unless defective)</li>
                   </ul>
+                  <p>
+                    Gift wrap is an optional paid extra. If you cancel an order before we have wrapped the item, the gift wrap fee is refunded together with the order. Once an item has been wrapped it cannot be returned, because opening the wrapping spoils it.
+                  </p>
                 </Subsection>
 
                 <Subsection title="7.4 Return Process">
@@ -498,7 +503,7 @@ export default function TermsAndConditionsPage() {
                 <div className="mt-6 text-center">
                   <Link
                     href="/"
-                    className="text-primary hover:text-primary-dark font-medium transition-colors"
+                    className="tap-link text-primary hover:text-primary-dark font-medium transition-colors"
                   >
                     Return to Home
                   </Link>
@@ -506,7 +511,7 @@ export default function TermsAndConditionsPage() {
               </div>
 
             </div>
-          </main>
+          </div>
         </div>
       </div>
     </div>
@@ -518,7 +523,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   return (
     <a
       href={href}
-      className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md transition-colors"
+      className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-ibd-navy hover:bg-white rounded-md transition-colors"
     >
       {children}
     </a>
@@ -529,7 +534,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-8">
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{title}</h2>
+      <h2 className="font-heading text-2xl md:text-3xl text-ibd-dark mb-4">{title}</h2>
       <div className="space-y-4 text-gray-700 leading-relaxed">
         {children}
       </div>

@@ -5,6 +5,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import { formatRs } from "@/lib/shipping";
 import type { ShippingMethod } from '@/types/api';
 
 interface ShippingMethodSelectProps {
@@ -143,7 +144,7 @@ export function ShippingMethodSelect({
                         Free
                       </span>
                     ) : (
-                      `Rs. ${displayCost.toLocaleString()}`
+                      formatRs(displayCost)
                     )}
                   </span>
                 </div>
@@ -161,7 +162,7 @@ export function ShippingMethodSelect({
                           <span className="text-green-700 font-bold">Free shipping unlocked! 🎉</span>
                         ) : (
                           <>
-                            Rs. {(method.conditionalCost ?? method.baseCost).toLocaleString()} below Rs. {method.freeShippingThreshold!.toLocaleString()}, then <span className="font-bold text-green-700">FREE</span>
+                            {formatRs((method.conditionalCost ?? method.baseCost))} below {formatRs(method.freeShippingThreshold!)}, then <span className="font-bold text-green-700">FREE</span>
                           </>
                         )}
                       </p>
@@ -169,7 +170,7 @@ export function ShippingMethodSelect({
                   </div>
                 )}
 
-                {method.description && !showConditionalInfo && (
+                {method.description && !showConditionalInfo && !method.description.toLowerCase().includes((method.duration ?? '').toLowerCase()) && (
                   <span className="font-body text-xs text-gray-500 block mt-1">{method.description}</span>
                 )}
               </div>

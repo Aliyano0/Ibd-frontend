@@ -178,8 +178,8 @@ export default function RegisterPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Full name */}
           <div className="sm:col-span-2">
-            <label className={labelCls}>Full Name</label>
-            <input type="text" value={form.fullName}
+            <label htmlFor="page-full-name" className={labelCls}>Full Name</label>
+            <input id="page-full-name" type="text" value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               placeholder="Ayesha Khan" autoComplete="name"
               className={inputCls(errors.fullName)} />
@@ -188,8 +188,8 @@ export default function RegisterPage() {
 
           {/* Email */}
           <div>
-            <label className={labelCls}>Email</label>
-            <input type="email" value={form.email}
+            <label htmlFor="page-email" className={labelCls}>Email</label>
+            <input id="page-email" type="email" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="you@example.com" autoComplete="email"
               className={inputCls(errors.email)} />
@@ -198,8 +198,8 @@ export default function RegisterPage() {
 
           {/* Phone */}
           <div>
-            <label className={labelCls}>Phone</label>
-            <input type="tel" value={form.phone}
+            <label htmlFor="page-phone" className={labelCls}>Phone</label>
+            <input id="page-phone" type="tel" value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="+92 300 000 0000" autoComplete="tel"
               className={inputCls(errors.phone)} />
@@ -209,14 +209,16 @@ export default function RegisterPage() {
 
         {/* Password */}
         <div>
-          <label className={labelCls}>Password</label>
+          <label htmlFor="page-password" className={labelCls}>Password</label>
           <div className="relative">
-            <input type={showPass ? "text" : "password"} value={form.password}
+            <input id="page-password" type={showPass ? "text" : "password"} value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               placeholder="••••••••" autoComplete="new-password"
               className={`${inputCls(errors.password)} pr-11`} />
             <button type="button" onClick={() => setShowPass((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              aria-label={showPass ? "Hide password" : "Show password"}
+              aria-pressed={showPass}
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
               <EyeIcon open={showPass} />
             </button>
           </div>
@@ -252,14 +254,16 @@ export default function RegisterPage() {
 
         {/* Confirm password */}
         <div>
-          <label className={labelCls}>Confirm Password</label>
+          <label htmlFor="page-confirm-password" className={labelCls}>Confirm Password</label>
           <div className="relative">
-            <input type={showConfirm ? "text" : "password"} value={form.confirm}
+            <input id="page-confirm-password" type={showConfirm ? "text" : "password"} value={form.confirm}
               onChange={(e) => setForm({ ...form, confirm: e.target.value })}
               placeholder="••••••••" autoComplete="new-password"
               className={`${inputCls(errors.confirm)} pr-11`} />
             <button type="button" onClick={() => setShowConfirm((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+              aria-pressed={showConfirm}
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
               <EyeIcon open={showConfirm} />
             </button>
           </div>
@@ -330,12 +334,12 @@ export default function RegisterPage() {
 
         <p className="text-center font-body text-sm text-gray-500">
           Already have an account?{" "}
-          <Link href="/login" className="text-ibd-navy font-bold hover:underline">Sign in</Link>
+          <Link href="/login" className="tap-link text-ibd-navy font-bold hover:underline">Sign in</Link>
         </p>
 
         <p className="text-center font-body text-sm text-gray-500 mt-2">
           Just browsing?{" "}
-          <Link href="/cart" className="text-ibd-navy font-bold hover:underline">
+          <Link href="/cart" className="tap-link text-ibd-navy font-bold hover:underline">
             Continue as Guest →
           </Link>
         </p>

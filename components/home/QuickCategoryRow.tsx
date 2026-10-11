@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { categoryPath } from "@/lib/collections";
 import {
   ArrowRight,
   BookOpen,
@@ -76,7 +77,7 @@ export default function QuickCategoryRow({ categories }: { categories: Category[
               const Icon = iconFor(c.name);
               return (
                 <li key={c.id} className="shrink-0 snap-start">
-                  <Link href={`/products?category=${encodeURIComponent(c.name)}`} className={tileLink}>
+                  <Link href={categoryPath(c.name)} className={tileLink}>
                     <span className={tileBox}>
                       {c.imageUrl ? (
                         <Image src={c.imageUrl} alt="" width={76} height={76} className="h-full w-full object-cover" />

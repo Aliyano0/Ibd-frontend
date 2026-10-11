@@ -3,7 +3,7 @@ import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
-import { STORE } from "@/lib/business";
+import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 
 export const revalidate = 300;
 
@@ -36,7 +36,7 @@ export default async function FaqPage() {
     },
     {
       q: "How long does delivery take?",
-      a: "Standard delivery usually takes 2–5 business days within Karachi. You will see an estimate when you place your order.",
+      a: `Standard delivery usually takes ${STANDARD_DELIVERY_DAYS} business days within Karachi. You will see an estimate when you place your order.`,
     },
     {
       q: "Is delivery free?",
@@ -54,7 +54,7 @@ export default async function FaqPage() {
     },
     {
       q: "Can I return something?",
-      a: "Yes, within 3 days of delivery, if it is unused, undamaged and in its original packaging. Customized items, items with broken seals, used or damaged items, and sale or clearance items can’t be returned unless they are faulty.",
+      a: "Yes, within 3 days of delivery, if it is unused, undamaged and in its original packaging. Customized items, items with broken seals, used or damaged items, and sale or clearance items can’t be returned unless they are faulty. Gift-wrapped items can’t be returned once we have wrapped them; if you cancel before we wrap an item, the gift wrap fee is refunded.",
       link: { href: "/shipping-and-returns#returns", label: "Read the return details" },
     },
     {

@@ -6,6 +6,7 @@ import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
   DashboardStats,
+  DashboardOverview,
   ReportPeriod,
   SalesReport,
   InventoryReport,
@@ -19,6 +20,19 @@ import type {
 } from '@/types/api';
 
 // ─── Dashboard Stats ───────────────────────────────────────────────────
+
+/**
+ * Dashboard overview: needs-attention counts, today vs yesterday, trend, recent orders, best sellers, low stock
+ * (GET /admin/dashboard/overview — admin and moderator)
+ */
+export async function getDashboardOverview(days: 7 | 30 = 7): Promise<ApiResponse<DashboardOverview>> {
+  try {
+    return await apiClient<DashboardOverview>(`/admin/dashboard/overview?days=${days}`, { requireAuth: true });
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return { success: false, message: errorResponse.message, error: errorResponse.error, data: undefined };
+  }
+}
 
 /**
  * Get dashboard statistics
@@ -173,7 +187,7 @@ export async function getUsers(
  */
 export async function updateUserRole(
   userId: string,
-  role: 'USER' | 'ADMIN'
+  role: 'USER' | 'ADMIN' | 'MODERATOR'
 ): Promise<ApiResponse<AdminUser>> {
   try {
     const response = await apiClient<AdminUser>(`/admin/users/${userId}/role`, {
@@ -674,5 +688,26 @@ export async function deleteCategory(categoryId: string): Promise<ApiResponse<an
       error: errorResponse.error,
       data: undefined,
     };
+  }
+}
+
+/**
+ * Mark a gift-wrapped order line as wrapped (or undo it). Once wrapped it can no longer be returned and
+ * cancelling the order no longer refunds its wrap fee (spec 047).
+ * PATCH /admin/orders/:orderId/items/:itemId/wrapped
+ */
+export async function setOrderItemWrapped(
+  orderId: string,
+  itemId: string,
+  wrapped: boolean
+): Promise<ApiResponse<{ id: string; wrappedAt: string | null }>> {
+  try {
+    return await apiClient<{ id: string; wrappedAt: string | null }>(
+      `/admin/orders/${orderId}/items/${itemId}/wrapped`,
+      { method: 'PATCH', requireAuth: true, body: JSON.stringify({ wrapped }) }
+    );
+  } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return { success: false, message: errorResponse.message, error: errorResponse.error, data: undefined };
   }
 }

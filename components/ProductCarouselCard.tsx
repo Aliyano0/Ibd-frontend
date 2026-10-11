@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, memo } from "react";
+import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -166,7 +167,7 @@ export default memo(function ProductCarouselCard({
             {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 md:gap-x-2">
                 <span className="font-body text-xs text-gray-500 line-through whitespace-nowrap">
-                  Rs. {product.originalPrice}
+                  {formatRs(product.originalPrice)}
                 </span>
                 <motion.span
                   {...discountVariant}
@@ -177,7 +178,7 @@ export default memo(function ProductCarouselCard({
               </div>
             )}
 
-            <span className="font-body font-bold text-ibd-navy text-sm md:text-base">Rs. {product.price}</span>
+            <span className="font-body font-bold text-ibd-navy text-sm md:text-base">{formatRs(product.price)}</span>
 
           </div>
           <div className="w-full [&>button]:min-h-11 [&>button]:w-full @min-[210px]:w-auto @min-[210px]:[&>button]:min-h-0 @min-[210px]:[&>button]:w-auto">

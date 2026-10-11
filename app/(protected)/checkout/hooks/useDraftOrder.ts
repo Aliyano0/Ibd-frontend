@@ -21,6 +21,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatRs } from "@/lib/shipping";
 import { useCartStore, type CartItem } from '@/store/useCartStore';
 import { saveDraftOrder, resumeDraftOrder } from '@/app/actions/draftOrders';
 import { getProductById } from '@/app/actions/products';
@@ -308,6 +309,7 @@ function buildDraftPayload(
       productId: item.id,
       ...(item.variantId ? { variantId: item.variantId } : {}),
       quantity: item.quantity,
+      ...(item.giftWrap ? { giftWrap: true, giftMessage: item.giftMessage || null } : {}),
     })),
     paymentMethod: formData.payment.method === 'bank_transfer' ? 'BANK_TRANSFER' : 'COD',
     ...(formData.payment.method === 'bank_transfer' && formData.payment.account
@@ -382,7 +384,7 @@ async function reconcileCart(
     if (existing && existing.priceValue !== item.unitPrice) {
       notices.push({
         kind: 'price',
-        message: `Price updated: ${item.name} is now Rs. ${item.unitPrice.toLocaleString()}.`,
+        message: `Price updated: ${item.name} is now ${formatRs(item.unitPrice)}.`,
       });
     }
 
@@ -390,13 +392,17 @@ async function reconcileCart(
       id: product.id,
       slug: product.slug,
       name: product.name,
-      price: `Rs. ${item.unitPrice.toLocaleString()}`,
+      price: formatRs(item.unitPrice),
       priceValue: item.unitPrice,
       image: product.images?.[0]?.url ?? '',
       category: product.categories?.[0]?.category?.name ?? '',
       quantity: item.quantity,
       ...(existing?.cartItemId ? { cartItemId: existing.cartItemId } : {}),
       ...(variant ? { variantId: variant.id, variantLabel: variant.name } : {}),
+      // The server only reports a wrap as kept when the feature is still on and the product still allows it
+      giftWrap: item.giftWrap === true,
+      ...(item.giftWrap && item.giftMessage ? { giftMessage: item.giftMessage } : {}),
+      giftWrapAvailable: product.giftWrapAvailable !== false,
     });
   }
 

@@ -265,9 +265,9 @@ export default function AdminShippingMethodsPage() {
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">
+                  <h2 className="font-body font-bold text-lg text-ibd-dark mb-1">
                     {method.name}
-                  </h3>
+                  </h2>
                   <p className="font-body text-xs uppercase tracking-wider text-gray-500">
                     {method.code}
                   </p>
@@ -438,11 +438,11 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Name */}
                   <div>
-                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+                    <label htmlFor="page-method-name" className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Method Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <input
+                      <input id="page-method-name"
                         type="text"
                         value={formData.name}
                         onChange={(e) => {
@@ -485,7 +485,7 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Code */}
                   <div>
-                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+                    <label htmlFor="page-code" className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Code <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -494,7 +494,7 @@ export default function AdminShippingMethodsPage() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
                         </svg>
                       </div>
-                      <input
+                      <input id="page-code"
                         type="text"
                         value={formData.code}
                         onChange={(e) => {
@@ -544,7 +544,7 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Duration */}
                   <div>
-                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+                    <label htmlFor="page-delivery-duration" className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Delivery Duration <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -553,7 +553,7 @@ export default function AdminShippingMethodsPage() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                       </div>
-                      <input
+                      <input id="page-delivery-duration"
                         type="text"
                         value={formData.duration}
                         onChange={(e) => {
@@ -788,10 +788,10 @@ export default function AdminShippingMethodsPage() {
 
                   {/* Description */}
                   <div>
-                    <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+                    <label htmlFor="page-description" className="block font-body font-bold text-sm text-gray-700 mb-2">
                       Description <span className="text-gray-400 font-normal">(Optional)</span>
                     </label>
-                    <textarea
+                    <textarea id="page-description"
                       value={formData.description || ""}
                       onChange={(e) => {
                         setFormData({ ...formData, description: e.target.value });
@@ -840,10 +840,10 @@ export default function AdminShippingMethodsPage() {
                   <div className="grid grid-cols-2 gap-4">
                     {/* Display Order */}
                     <div>
-                      <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+                      <label htmlFor="page-display-order" className="block font-body font-bold text-sm text-gray-700 mb-2">
                         Display Order
                       </label>
-                      <input
+                      <input id="page-display-order"
                         type="number"
                         value={formData.displayOrder ?? 0}
                         onChange={(e) => {

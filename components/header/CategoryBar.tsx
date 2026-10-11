@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { categoryPath } from "@/lib/collections";
 import { useSearchParams, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -100,7 +101,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
             onMouseLeave={() => !isMobileView && setHoveredCategory(null)}
           >
             <Link
-              href={`/products?category=${encodeURIComponent(cat.name)}`}
+              href={categoryPath(cat.name)}
               onClick={(e) => handleCategoryClick(e, cat)}
               className={`font-body text-xs whitespace-nowrap transition-colors duration-200 relative py-2 flex items-center gap-1 ${
                 isActive(cat.name) ? "text-white" : "text-white/75 hover:text-white"
@@ -144,7 +145,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
           {hoveredCat.children!.filter(c => c.isActive).map((subcat) => (
             <Link
               key={subcat.id}
-              href={`/products?category=${encodeURIComponent(subcat.name)}`}
+              href={categoryPath(subcat.name)}
               className="block px-4 py-2 font-body text-sm text-ibd-dark hover:bg-gray-50 hover:text-ibd-navy transition-colors"
             >
               {subcat.name}
@@ -208,7 +209,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                   {selectedMobileCategory.children?.filter(c => c.isActive).map((subcat, index) => (
                     <Link
                       key={subcat.id}
-                      href={`/products?category=${encodeURIComponent(subcat.name)}`}
+                      href={categoryPath(subcat.name)}
                       onClick={closeMobileSheet}
                       className="block px-6 py-4 font-body text-base text-ibd-dark hover:bg-gray-50 active:bg-gray-100 transition-colors border-b border-gray-100 last:border-b-0"
                     >
@@ -225,7 +226,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                 {/* View All Link */}
                 <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
                   <Link
-                    href={`/products?category=${encodeURIComponent(selectedMobileCategory.name)}`}
+                    href={categoryPath(selectedMobileCategory.name)}
                     onClick={closeMobileSheet}
                     className="block text-center font-body font-bold text-ibd-navy hover:text-ibd-dark transition-colors"
                   >

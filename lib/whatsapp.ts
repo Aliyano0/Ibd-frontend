@@ -20,6 +20,12 @@ export const WHATSAPP_MESSAGES = {
     "School & class: ",
     "(I'll send the list here)",
   ].join("\n"),
+  trackOrder: [
+    "Assalam o Alaikum! I can't find my order number.",
+    "",
+    "Name: ",
+    "Email used at checkout: ",
+  ].join("\n"),
 } as const;
 
 /** `https://wa.me/<number>`, with the message pre-filled when one is given. */

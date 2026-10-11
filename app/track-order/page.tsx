@@ -1,12 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { humanOrderNumber } from "@/lib/orderNumber";
+import { formatRs } from "@/lib/shipping";
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { trackGuestOrder } from '@/app/actions/orders';
+import { WHATSAPP_MESSAGES, whatsAppUrl } from '@/lib/whatsapp';
 import { ReceiptReUploadModal } from '@/app/(protected)/user/ReceiptReUploadModal';
 import type { Order } from '@/types/api';
+import GiftWrapLine from "@/components/order/GiftWrapLine";
 
 export default function TrackOrderPage() {
   const [email, setEmail] = useState('');
@@ -86,7 +90,7 @@ export default function TrackOrderPage() {
       {/* Header */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 font-body text-xs text-white/60 mb-4">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link font-body text-xs text-white/60 mb-4">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             <span className="text-white">Track Order</span>
@@ -110,10 +114,10 @@ export default function TrackOrderPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label htmlFor="page-email-address" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
                   Email Address
                 </label>
-                <input
+                <input id="page-email-address"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -123,16 +127,24 @@ export default function TrackOrderPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label htmlFor="page-order-number" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
                   Order Number
                 </label>
-                <input
+                <input id="page-order-number"
                   type="text"
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
-                  placeholder="e.g., clxyz123abc"
+                  placeholder="e.g. IBD-QK418"
+                  aria-describedby="order-number-help"
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl font-body focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
                 />
+                <p id="order-number-help" className="font-body mt-2 text-xs text-gray-500">
+                  Your order number (like IBD-QK418) is in the confirmation email we sent you. Can&apos;t find it?{" "}
+                  <a href={whatsAppUrl(WHATSAPP_MESSAGES.trackOrder)} target="_blank" rel="noopener noreferrer" className="tap-link font-semibold text-ibd-navy underline">
+                    Message us on WhatsApp
+                  </a>
+                  .
+                </p>
               </div>
 
               <AnimatePresence>
@@ -178,7 +190,7 @@ export default function TrackOrderPage() {
             {/* Order Status */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
               <h2 className="font-body font-bold text-lg text-ibd-dark mb-4">
-                Order #{order.orderNumber}
+                Order {humanOrderNumber(order)}
               </h2>
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-3 h-3 rounded-full ${getStatusColor(order.status)}`} />
@@ -258,19 +270,27 @@ export default function TrackOrderPage() {
                     <div className="flex-1">
                       <p className="font-body font-bold text-sm text-ibd-dark">{item.productName}</p>
                       <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
+                      <GiftWrapLine item={item} audience="customer" />
                     </div>
                     <span className="font-body font-bold text-sm text-ibd-navy">
-                      Rs. {Number(item.totalPrice).toLocaleString()}
+                      {formatRs(Number(item.totalPrice))}
                     </span>
                   </div>
                 ))}
               </div>
 
+              {Number(order.giftWrapTotal) > 0 && (
+                <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between font-body text-sm text-gray-600">
+                  <span>Gift wrap</span>
+                  <span>{formatRs(Number(order.giftWrapTotal))}</span>
+                </div>
+              )}
+
               {/* Total */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                 <span className="font-body font-bold text-base text-ibd-dark">Total</span>
                 <span className="font-body font-bold text-base text-ibd-dark">
-                  Rs. {Number(order.total).toLocaleString()}
+                  {formatRs(Number(order.total))}
                 </span>
               </div>
             </div>

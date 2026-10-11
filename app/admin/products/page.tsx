@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { getProducts } from "@/app/actions/products";
 import { getLowStockProducts, createProduct, updateProduct, deleteProduct } from "@/app/actions/admin";
 import type { Product } from "@/types/api";
@@ -10,6 +12,9 @@ import type { Product } from "@/types/api";
 export const dynamic = 'force-dynamic';
 
 export default function AdminProductsPage() {
+  // Moderators can look at products and stock; adding, editing and deleting are admin-only (spec 048)
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "ADMIN";
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -52,6 +57,16 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, [filter]);
 
+  const handleDelete = async (productId: string) => {
+    if (!confirm('Are you sure you want to delete this product?')) return;
+    const result = await deleteProduct(productId);
+    if (result.success) {
+      setProducts((prev) => prev.filter((p) => p.id !== productId));
+    } else {
+      alert('Failed to delete product');
+    }
+  };
+
   const filteredProducts = products.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
@@ -66,18 +81,20 @@ export default function AdminProductsPage() {
               Product Management
             </h1>
             <p className="font-body text-xs sm:text-sm text-gray-500">
-              Manage your product catalog, inventory, and pricing
+              {isAdmin ? "Manage your product catalog, inventory, and pricing" : "Products and stock levels (view only)"}
             </p>
           </div>
-          <button
-            onClick={() => window.location.href = '/admin/products/new'}
-            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors w-full sm:w-auto shrink-0"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Add Product
-          </button>
+          {isAdmin && (
+            <Link
+              href="/admin/products/new"
+              className="flex min-h-11 items-center justify-center gap-2 bg-ibd-navy text-white px-4 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors w-full sm:w-auto shrink-0"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Add Product
+            </Link>
+          )}
         </div>
       </div>
 
@@ -147,7 +164,7 @@ export default function AdminProductsPage() {
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
-                    {["Product", "SKU", "Price", "Stock", "Status", "Actions"].map((h) => (
+                    {(isAdmin ? ["Product", "SKU", "Price", "Stock", "Status", "Actions"] : ["Product", "SKU", "Price", "Stock", "Status"]).map((h) => (
                       <th key={h} className="px-4 py-3 text-left font-body font-bold text-xs uppercase tracking-widest text-gray-400">
                         {h}
                       </th>
@@ -172,11 +189,14 @@ export default function AdminProductsPage() {
                           </div>
                           <div>
                             <p className="font-body font-bold text-sm text-ibd-dark leading-tight">{product.name}</p>
-                            <p className="font-body text-xs text-gray-400">
+                            <p className="font-body text-xs text-gray-500">
                               {product.categories && product.categories.length > 0
                                 ? product.categories.map(pc => pc.category.name).join(', ')
                                 : 'Uncategorized'}
                             </p>
+                            {!(product.images && product.images.length > 0) && (
+                              <span className="font-body mt-0.5 inline-block rounded bg-amber-50 px-1.5 text-xs font-semibold text-amber-800">No photo</span>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -185,44 +205,39 @@ export default function AdminProductsPage() {
                       <td className="px-4 py-3 font-body text-sm text-gray-500">{product.stockQuantity}</td>
                       <td className="px-4 py-3">
                         {!product.isActive ? (
-                          <span className="inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
+                          <span className="inline-block whitespace-nowrap font-body font-bold text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-300">
                             Deleted
                           </span>
                         ) : (
-                          <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
+                          <span className={`inline-block whitespace-nowrap font-body font-bold text-xs px-2.5 py-1 rounded-full ${
                             product.stockQuantity > 0
                               ? "bg-green-50 text-green-700 border border-green-200"
-                              : "bg-red-50 text-red-600 border border-red-200"
+                              : "bg-red-50 text-red-700 border border-red-200"
                           }`}>
                             {product.stockQuantity > 0 ? "In Stock" : "Out of Stock"}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => window.location.href = `/admin/products/${product.id}`}
-                            className="font-body text-xs text-ibd-navy hover:underline"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            onClick={async () => {
-                              if (confirm('Are you sure you want to delete this product?')) {
-                                const result = await deleteProduct(product.id);
-                                if (result.success) {
-                                  setProducts(products.filter(p => p.id !== product.id));
-                                } else {
-                                  alert('Failed to delete product');
-                                }
-                              }
-                            }}
-                            className="font-body text-xs text-red-500 hover:underline"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
+                      {isAdmin && (
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={`/admin/products/${product.id}`}
+                              className="inline-flex min-h-8 items-center rounded-lg px-3 font-body text-sm font-semibold text-ibd-navy hover:bg-ibd-cream"
+                              aria-label={`Edit ${product.name}`}
+                            >
+                              Edit
+                            </Link>
+                            <button
+                              onClick={() => handleDelete(product.id)}
+                              className="inline-flex min-h-8 items-center rounded-lg px-3 font-body text-sm font-semibold text-red-700 hover:bg-red-50"
+                              aria-label={`Delete ${product.name}`}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -275,8 +290,8 @@ export default function AdminProductsPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-body font-bold text-sm text-ibd-dark leading-tight mb-1">{product.name}</h3>
-                    <p className="font-body text-xs text-gray-400 mb-2">
+                    <h2 className="font-body font-bold text-sm text-ibd-dark leading-tight mb-1">{product.name}</h2>
+                    <p className="font-body text-xs text-gray-500 mb-2">
                       {product.categories && product.categories.length > 0
                         ? product.categories.map(pc => pc.category.name).join(', ')
                         : 'Uncategorized'}
@@ -291,7 +306,7 @@ export default function AdminProductsPage() {
                         <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
                           product.stockQuantity > 0
                             ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-red-50 text-red-600 border border-red-200"
+                            : "bg-red-50 text-red-700 border border-red-200"
                         }`}>
                           {product.stockQuantity > 0 ? "In Stock" : "Out"}
                         </span>
@@ -305,29 +320,24 @@ export default function AdminProductsPage() {
                     <span>•</span>
                     <span>Qty: {product.stockQuantity}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => window.location.href = `/admin/products/${product.id}`}
-                      className="font-body text-xs text-ibd-navy hover:underline font-bold"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={async () => {
-                        if (confirm('Are you sure you want to delete this product?')) {
-                          const result = await deleteProduct(product.id);
-                          if (result.success) {
-                            setProducts(products.filter(p => p.id !== product.id));
-                          } else {
-                            alert('Failed to delete product');
-                          }
-                        }
-                      }}
-                      className="font-body text-xs text-red-500 hover:underline font-bold"
-                    >
-                      Delete
-                    </button>
-                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-1">
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        className="inline-flex min-h-9 items-center rounded-lg px-3 font-body text-sm font-bold text-ibd-navy hover:bg-ibd-cream"
+                        aria-label={`Edit ${product.name}`}
+                      >
+                        Edit
+                      </Link>
+                      <button
+                        onClick={() => handleDelete(product.id)}
+                        className="inline-flex min-h-9 items-center rounded-lg px-3 font-body text-sm font-bold text-red-700 hover:bg-red-50"
+                        aria-label={`Delete ${product.name}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             ))}

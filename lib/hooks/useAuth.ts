@@ -42,6 +42,14 @@ export function useIsAdmin() {
 }
 
 /**
+ * Admin or moderator — may open the admin area (spec 045 Phase 6 / backend spec 048)
+ */
+export function useIsStaff() {
+  const { user } = useUser();
+  return user?.role === "ADMIN" || user?.role === "MODERATOR";
+}
+
+/**
  * Custom hook to get access token
  * Useful for API calls that need the token
  */

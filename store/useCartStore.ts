@@ -15,6 +15,11 @@ export interface CartItem {
   cartItemId?: string; // Backend cart item ID for authenticated users
   variantId?: string; // Selected variant ID (undefined for base product)
   variantLabel?: string; // Human-readable variant info, e.g. "Color: Red"
+  /** Gift wrap on this line — one fee per line whatever the quantity (spec 045 Phase 5). The fee itself comes from the server. */
+  giftWrap?: boolean;
+  giftMessage?: string;
+  /** Whether the product allows gift wrap (kept so the cart can offer the option without another request) */
+  giftWrapAvailable?: boolean;
 }
 
 // export interface WishlistItem {
@@ -34,6 +39,8 @@ interface CartStore {
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (id: string, variantId?: string) => void;
   updateQuantity: (id: string, quantity: number, variantId?: string) => void;
+  /** Turn gift wrap on/off for a line (turning it off also clears the message) */
+  setGiftWrap: (id: string, variantId: string | undefined, giftWrap: boolean, giftMessage?: string) => void;
   clearCart: () => void;
   setHydrated: () => void;
   /**
@@ -78,7 +85,12 @@ export const useCartStore = create<CartStore>()(
             return {
               items: state.items.map((i) =>
                 i.id === item.id && (i.variantId ?? undefined) === (item.variantId ?? undefined)
-                  ? { ...i, quantity: i.quantity + quantity }
+                  ? {
+                      ...i,
+                      quantity: i.quantity + quantity,
+                      // Asking for wrap on a line that already exists wraps the line (still one fee)
+                      ...(item.giftWrap ? { giftWrap: true, giftMessage: item.giftMessage } : {}),
+                    }
                   : i
               ),
             };
@@ -107,6 +119,17 @@ export const useCartStore = create<CartStore>()(
           ),
         }));
       },
+
+      setGiftWrap: (id, variantId, giftWrap, giftMessage) =>
+        set((state) => ({
+          items: state.items.map((i) =>
+            i.id === id && (i.variantId ?? undefined) === (variantId ?? undefined)
+              ? giftWrap
+                ? { ...i, giftWrap: true, giftMessage: giftMessage ?? i.giftMessage }
+                : { ...i, giftWrap: false, giftMessage: undefined }
+              : i
+          ),
+        })),
 
       clearCart: () => set({ items: [], promoValidation: null }),
 

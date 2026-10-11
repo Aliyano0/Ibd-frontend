@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion } from 'motion/react';
 import type { PendingVerificationOrder } from '@/types/api';
 import { REJECT_QUICK_REASONS } from './rejectReasons';
@@ -99,7 +100,7 @@ export function ReceiptViewerModal({
       onClick={() => !busy && onClose()}
       role="dialog"
       aria-modal="true"
-      aria-label={`Receipt for order ${order.orderNumber}`}
+      aria-label={`Receipt for order ${humanOrderNumber(order)}`}
     >
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -112,7 +113,7 @@ export function ReceiptViewerModal({
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 shrink-0">
           <div className="min-w-0">
             <h2 className="font-heading text-base sm:text-lg text-ibd-dark truncate">
-              Receipt Review — #{order.orderNumber}
+              Receipt Review — {humanOrderNumber(order)}
             </h2>
             {pointerFine && (
               <p className="font-body text-[11px] text-gray-400 hidden sm:block">
@@ -174,7 +175,7 @@ export function ReceiptViewerModal({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={order.receiptUrl}
-                alt={`Payment receipt for order ${order.orderNumber}`}
+                alt={`Payment receipt for order ${humanOrderNumber(order)}`}
                 className="max-w-full lg:max-h-[65vh] object-contain rounded-xl shadow-sm"
               />
             )}
@@ -187,7 +188,7 @@ export function ReceiptViewerModal({
                 <p className="font-body text-[11px] uppercase tracking-wide text-gray-400 mb-1">
                   Order
                 </p>
-                <p className="font-heading text-base text-ibd-dark">#{order.orderNumber}</p>
+                <p className="font-heading text-base text-ibd-dark">{humanOrderNumber(order)}</p>
               </div>
 
               <div>

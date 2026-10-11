@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { formatRs } from "@/lib/shipping";
 import type { ProductVariant } from "@/types/api";
 import { getProductVariants } from "@/app/actions/variants";
 
@@ -83,12 +84,12 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
       <div className="space-y-4">
         {/* Variant Selection */}
         <div>
-          <label className="block font-body font-bold text-sm text-gray-700 mb-2">
+          <label htmlFor="variantselector-select-variant" className="block font-body font-bold text-sm text-gray-700 mb-2">
             Select Variant
           </label>
 
           {/* Simple dropdown for now (Phase 1 MVP) */}
-          <select
+          <select id="variantselector-select-variant"
             value={selectedVariant?.id || ""}
             onChange={(e) => {
               const variant = variants.find(v => v.id === e.target.value);
@@ -107,7 +108,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
 
                 return (
                   <option key={variant.id} value={variant.id}>
-                    {variant.name} - Rs. {Number(variant.price).toFixed(2)}
+                    {variant.name} - {formatRs(Number(variant.price))}
                     {attrStr && ` (${attrStr})`}
                     {variant.stockQuantity === 0 && " - Out of Stock"}
                   </option>
@@ -122,7 +123,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-body font-bold text-base text-ibd-dark">
-                  Rs. {Number(selectedVariant.price).toFixed(2)}
+                  {formatRs(Number(selectedVariant.price))}
                 </p>
                 <p className="font-body text-xs text-gray-500">
                   SKU: {selectedVariant.sku}

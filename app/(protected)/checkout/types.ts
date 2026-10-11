@@ -115,6 +115,8 @@ export interface PasswordValidation {
 export interface OrderSubmissionResult {
   success: boolean;
   orderNumber?: string;
+  /** Short number shown to the customer (spec 046); `orderNumber` stays the secret reference */
+  displayNumber?: string;
   orderId?: string;
   error?: string;
   /** True when the backend rejected the receipt token (invalid or expired) */
@@ -179,6 +181,7 @@ export type XPayPanelState =
       kind: 'paid';
       intent: XpayIntentResponse | null;
       orderNumber: string;
+      displayNumber?: string | null;
       amount: number;
     }
   /** Not a failure — an attempt may still be settling. `intent` nullable as above. */

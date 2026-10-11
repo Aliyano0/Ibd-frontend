@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
@@ -136,7 +137,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
             {product.originalPrice && parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
               <div className="flex items-center gap-2">
                 <span className="font-body text-sm text-gray-500 line-through">
-                  Rs. {product.originalPrice}
+                  {formatRs(product.originalPrice)}
                 </span>
                 <motion.span
                   {...discountVariant}
@@ -147,7 +148,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
               </div>
             )}
 
-            <span className="font-body font-bold text-ibd-navy text-xl">Rs. {product.price}</span>
+            <span className="font-body font-bold text-ibd-navy text-xl">{formatRs(product.price)}</span>
 
           </div>
           <div className="flex gap-2">

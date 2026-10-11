@@ -3,15 +3,23 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { getUsers, updateUserRole, updateUserStatus } from "@/app/actions/admin";
-import type { AdminUser } from "@/types/api";
+import type { AdminUser, UserRole } from "@/types/api";
 
 export const dynamic = 'force-dynamic';
+
+const roleLabel = (role: string) => (role === "MODERATOR" ? "Moderator" : role === "ADMIN" ? "Admin" : "Customer");
+const roleBadgeClass = (role: string) =>
+  role === "ADMIN"
+    ? "bg-amber-50 text-amber-700 border border-amber-200"
+    : role === "MODERATOR"
+      ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+      : "bg-blue-50 text-blue-700 border border-blue-200";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"all" | "ADMIN" | "USER">("all");
+  const [roleFilter, setRoleFilter] = useState<"all" | "ADMIN" | "MODERATOR" | "USER">("all");
   const [error, setError] = useState("");
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [updating, setUpdating] = useState(false);
@@ -95,6 +103,15 @@ export default function AdminUsersPage() {
               Admins
             </button>
             <button
+              onClick={() => setRoleFilter("MODERATOR")}
+              disabled={loading}
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                roleFilter === "MODERATOR" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              Moderators
+            </button>
+            <button
               onClick={() => setRoleFilter("USER")}
               disabled={loading}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
@@ -149,11 +166,9 @@ export default function AdminUsersPage() {
                       <td className="px-4 py-3 font-body text-sm text-gray-500">{user.email}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
-                          user.role === "ADMIN"
-                            ? "bg-amber-50 text-amber-700 border border-amber-200"
-                            : "bg-blue-50 text-blue-700 border border-blue-200"
+                          roleBadgeClass(user.role)
                         }`}>
-                          {user.role}
+                          {roleLabel(user.role)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -178,7 +193,8 @@ export default function AdminUsersPage() {
                       <td className="px-4 py-3">
                         <button
                           onClick={() => setSelectedUser(user)}
-                          className="font-body text-xs text-ibd-navy hover:underline"
+                          aria-label={`Edit ${user.fullName}`}
+                          className="inline-flex min-h-9 items-center rounded-lg px-3 font-body text-sm font-semibold text-ibd-navy hover:bg-ibd-cream"
                         >
                           Edit
                         </button>
@@ -233,11 +249,9 @@ export default function AdminUsersPage() {
                 </div>
                 <div className="flex items-center gap-2 mb-3">
                   <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
-                    user.role === "ADMIN"
-                      ? "bg-amber-50 text-amber-700 border border-amber-200"
-                      : "bg-blue-50 text-blue-700 border border-blue-200"
+                    roleBadgeClass(user.role)
                   }`}>
-                    {user.role}
+                    {roleLabel(user.role)}
                   </span>
                   <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
                     user.isActive
@@ -320,7 +334,7 @@ function EditUserModal({
 }: {
   user: AdminUser;
   onClose: () => void;
-  onUpdate: (userId: string, updates: { role?: "USER" | "ADMIN"; isActive?: boolean }) => Promise<void>;
+  onUpdate: (userId: string, updates: { role?: UserRole; isActive?: boolean }) => Promise<void>;
   updating: boolean;
 }) {
   const [selectedRole, setSelectedRole] = useState(user.role);
@@ -330,7 +344,7 @@ function EditUserModal({
 
   const handleSave = async () => {
     if (hasChanges) {
-      const updates: { role?: "USER" | "ADMIN"; isActive?: boolean } = {};
+      const updates: { role?: UserRole; isActive?: boolean } = {};
       if (selectedRole !== user.role) updates.role = selectedRole;
       if (selectedStatus !== user.isActive) updates.isActive = selectedStatus;
       await onUpdate(user.id, updates);
@@ -424,6 +438,22 @@ function EditUserModal({
                   </div>
                 </button>
                 <button
+                  onClick={() => setSelectedRole("MODERATOR")}
+                  disabled={updating}
+                  className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
+                    selectedRole === "MODERATOR"
+                      ? "bg-ibd-navy text-white border-2 border-ibd-dark"
+                      : "bg-gray-100 text-gray-600 border-2 border-gray-200 hover:border-gray-300"
+                  }`}
+                >
+                  <div className="flex flex-col items-center gap-1">
+                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>Moderator</span>
+                  </div>
+                </button>
+                <button
                   onClick={() => setSelectedRole("ADMIN")}
                   disabled={updating}
                   className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
@@ -440,6 +470,13 @@ function EditUserModal({
                   </div>
                 </button>
               </div>
+              <p className="font-body mt-2 text-xs leading-snug text-gray-500">
+                {selectedRole === "MODERATOR"
+                  ? "A moderator can see the dashboard, handle orders, verify bank-transfer payments and mark gift wraps. They cannot change products, prices, users, shipping, promo codes, features or refunds."
+                  : selectedRole === "ADMIN"
+                    ? "An admin can do everything, including managing users and shop settings."
+                    : "A customer has no access to the admin area."}
+              </p>
             </div>
 
             {/* Status Selection */}

@@ -1,145 +1,408 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { getDashboardStats } from "@/app/actions/admin";
-import type { DashboardStats } from "@/types/api";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { getDashboardOverview } from "@/app/actions/admin";
+import { formatRs } from "@/lib/shipping";
+import { humanOrderNumber } from "@/lib/orderNumber";
+import { STATUS_BADGE, STATUS_LABELS } from "@/lib/orderStatus";
+import type { DashboardOverview } from "@/types/api";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
+/**
+ * Admin dashboard (spec 045 Phase 6 §8.2). Order of the page is the order of importance to the owner:
+ * what needs doing now → today → trend → latest orders → stock and best sellers.
+ * Calm palette (navy / clay / sage); one colour for "do this" (clay), one for "good" (sage).
+ */
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "ADMIN";
+  const [days, setDays] = useState<7 | 30>(7);
+  const [data, setData] = useState<DashboardOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const response = await getDashboardStats();
-        if (response.success && response.data) {
-          setStats(response.data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch dashboard stats:', error);
-      } finally {
-        setLoading(false);
-      }
+  const load = useCallback(async (range: 7 | 30) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getDashboardOverview(range);
+      if (res.success && res.data) setData(res.data);
+      else setError(res.message || "Could not load the dashboard");
+    } catch {
+      setError("Could not load the dashboard");
+    } finally {
+      setLoading(false);
     }
-    fetchStats();
   }, []);
 
-  if (loading) {
+  useEffect(() => {
+    void load(days);
+  }, [load, days]);
+
+  if (!data && loading) return <DashboardSkeleton />;
+
+  if (!data) {
     return (
-      <div className="space-y-6">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <div className="h-8 w-48 bg-gray-100 rounded animate-pulse mb-6" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="bg-ibd-cream rounded-xl p-5">
-                <div className="h-10 w-16 bg-gray-200 rounded mb-2 animate-pulse" />
-                <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+        <h1 className="font-heading text-xl text-ibd-dark">Dashboard</h1>
+        <p role="alert" className="font-body mt-3 text-sm text-gray-600">
+          {error ?? "Could not load the dashboard"}
+        </p>
+        <button
+          type="button"
+          onClick={() => void load(days)}
+          className="font-body mt-4 min-h-11 rounded-xl bg-ibd-navy px-5 text-sm font-bold text-white hover:bg-ibd-dark"
+        >
+          Try again
+        </button>
       </div>
     );
   }
 
-  if (!stats) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-        <p className="font-body text-gray-500">Failed to load dashboard stats</p>
-      </div>
-    );
-  }
-
-  const statCards = [
-    { label: "Total Customers", value: stats.customers.total, color: "text-blue-600", bg: "bg-blue-50" },
-    { label: "New Customers", value: stats.customers.new, color: "text-purple-600", bg: "bg-purple-50" },
-    { label: "Total Orders", value: stats.orders.total, color: "text-green-600", bg: "bg-green-50" },
-    { label: "Total Revenue", value: `${stats.revenue.currency} ${stats.revenue.total.toLocaleString()}`, color: "text-amber-600", bg: "bg-amber-50" },
-    { label: "Pending Orders", value: stats.orders.pending, color: "text-orange-600", bg: "bg-orange-50" },
-    { label: "Confirmed Orders", value: stats.orders.confirmed, color: "text-indigo-600", bg: "bg-indigo-50" },
-    { label: "Delivered Orders", value: stats.orders.delivered, color: "text-teal-600", bg: "bg-teal-50" },
-    { label: "Low Stock Products", value: stats.lowStockCount, color: "text-red-600", bg: "bg-red-50" },
-  ];
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Karachi" });
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
-          Dashboard Overview
-        </h1>
-        <p className="font-body text-xs sm:text-sm text-gray-500">
-          Welcome to your admin dashboard. Here's an overview of your store.
-        </p>
+    <div className="space-y-5 sm:space-y-6">
+      <div>
+        <h1 className="font-heading text-2xl text-ibd-dark sm:text-3xl">Dashboard</h1>
+        <p className="font-body mt-1 text-sm text-gray-600">{today}</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {statCards.map((stat, index) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-            className={`${stat.bg} rounded-xl p-4 sm:p-5 border border-gray-100`}
-          >
-            <p className={`font-heading text-2xl sm:text-3xl ${stat.color} mb-1`}>
-              {stat.value}
-            </p>
-            <p className="font-body text-xs sm:text-xs uppercase tracking-widest text-gray-500">
-              {stat.label}
-            </p>
-          </motion.div>
-        ))}
-      </div>
+      <NeedsAttention attention={data.attention} />
 
-      {/* Quick Actions */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h2 className="font-body font-bold text-xs sm:text-sm uppercase tracking-widest text-ibd-dark mb-3 sm:mb-4">
-          Quick Actions
+      <section aria-labelledby="today-heading">
+        <h2 id="today-heading" className="sr-only">
+          Today
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          <a
-            href="/admin/products"
-            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-            Manage Products
-          </a>
-          <a
-            href="/admin/users"
-            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            Manage Users
-          </a>
-          <a
-            href="/admin/orders"
-            className="flex items-center justify-center gap-2 bg-ibd-navy text-white px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm hover:bg-ibd-dark transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-            </svg>
-            View Orders
-          </a>
-          <a
-            href="/admin/products/new"
-            className="flex items-center justify-center gap-2 font-body font-bold text-xs sm:text-sm text-ibd-navy border-2 border-ibd-navy px-4 sm:px-5 py-3 sm:py-2.5 rounded-xl hover:bg-ibd-navy hover:text-white transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Add New Product
-          </a>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <StatCard label="Orders today" value={String(data.today.orders)} note={`Yesterday: ${data.today.yesterdayOrders}`} />
+          <StatCard label="Sales today" value={formatRs(data.today.revenue)} note={`Yesterday: ${formatRs(data.today.yesterdayRevenue)}`} />
+          <StatCard
+            label="Registered accounts"
+            value={String(data.customers.registeredAccounts)}
+            note="Customers who made an account"
+          />
+          <StatCard
+            label="Guest orders (30 days)"
+            value={String(data.customers.guestOrdersLast30Days)}
+            note="Ordered without an account"
+          />
+        </div>
+      </section>
+
+      <TrendChart trend={data.trend} days={days} onDaysChange={setDays} busy={loading} />
+
+      <div className="grid gap-5 lg:grid-cols-2 sm:gap-6">
+        <RecentOrders orders={data.recentOrders} />
+        <div className="space-y-5 sm:space-y-6">
+          <LowStock products={data.lowStockProducts} />
+          <TopProducts products={data.topProducts} />
         </div>
       </div>
+
+      <section aria-labelledby="actions-heading" className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+        <h2 id="actions-heading" className="font-body mb-3 text-sm font-bold uppercase tracking-widest text-ibd-dark">
+          Quick actions
+        </h2>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+          <ActionLink href="/admin/orders" primary>
+            View orders
+          </ActionLink>
+          <ActionLink href="/admin/payment-verification" primary>
+            Verify payments
+          </ActionLink>
+          {isAdmin && <ActionLink href="/admin/products/new">Add a product</ActionLink>}
+          <ActionLink href="/admin/products">{isAdmin ? "Manage products" : "View products"}</ActionLink>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ─── Needs attention ──────────────────────────────────────────────────
+
+function NeedsAttention({ attention }: { attention: DashboardOverview["attention"] }) {
+  const rows = [
+    { count: attention.receiptsToVerify, label: "Bank-transfer receipts to verify", href: "/admin/payment-verification", cta: "Verify" },
+    { count: attention.newOrders, label: "Confirmed orders waiting to be packed", href: "/admin/orders", cta: "Open orders" },
+    { count: attention.giftWrapsToDo, label: "Orders with gift wrap still to do", href: "/admin/orders", cta: "Open orders" },
+    { count: attention.outOfStock, label: "Products out of stock", href: "/admin/products", cta: "View products" },
+    { count: attention.lowStock, label: "Products running low", href: "/admin/products", cta: "View products" },
+  ].filter((r) => r.count > 0);
+
+  return (
+    <section aria-labelledby="attention-heading" className="rounded-2xl border border-ibd-clay/30 bg-ibd-clay-soft p-4 sm:p-6">
+      <h2 id="attention-heading" className="font-body mb-3 text-sm font-bold uppercase tracking-widest text-ibd-clay-dark">
+        Needs your attention
+      </h2>
+      {rows.length === 0 ? (
+        <p className="font-body text-sm text-ibd-dark">Nothing needs your attention right now. 🎉</p>
+      ) : (
+        <ul className="divide-y divide-ibd-clay/20">
+          {rows.map((row) => (
+            <li key={row.label}>
+              <Link
+                href={row.href}
+                className="flex min-h-12 items-center gap-3 py-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy"
+              >
+                <span className="font-heading w-10 shrink-0 text-center text-2xl text-ibd-clay-dark">{row.count}</span>
+                <span className="font-body min-w-0 flex-1 text-sm text-ibd-dark">{row.label}</span>
+                <span className="font-body shrink-0 text-xs font-bold text-ibd-clay-dark">{row.cta} →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function StatCard({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
+      <p className="font-heading text-2xl text-ibd-navy sm:text-3xl">{value}</p>
+      <p className="font-body mt-1 text-xs font-bold uppercase tracking-widest text-gray-600">{label}</p>
+      <p className="font-body mt-1 text-xs text-gray-600">{note}</p>
+    </div>
+  );
+}
+
+// ─── Trend chart (plain SVG, no library) ──────────────────────────────
+
+function TrendChart({
+  trend,
+  days,
+  onDaysChange,
+  busy,
+}: {
+  trend: DashboardOverview["trend"];
+  days: 7 | 30;
+  onDaysChange: (d: 7 | 30) => void;
+  busy: boolean;
+}) {
+  const W = 600;
+  const H = 160;
+  const PAD = { top: 12, bottom: 4, left: 6, right: 6 };
+  const max = Math.max(...trend.map((d) => d.revenue), 0);
+  const total = trend.reduce((s, d) => s + d.revenue, 0);
+  const orders = trend.reduce((s, d) => s + d.orders, 0);
+  const slot = (W - PAD.left - PAD.right) / trend.length;
+  const barW = Math.max(slot * 0.62, 3);
+  const shortDate = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+  return (
+    <section aria-labelledby="trend-heading" className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="trend-heading" className="font-body text-sm font-bold uppercase tracking-widest text-ibd-dark">
+            Sales, last {days} days
+          </h2>
+          <p className="font-body mt-1 text-sm text-gray-600">
+            {formatRs(total)} from {orders} {orders === 1 ? "order" : "orders"}
+          </p>
+        </div>
+        <div role="group" aria-label="Time range" className="flex gap-1">
+          {([7, 30] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={days === d}
+              disabled={busy}
+              onClick={() => onDaysChange(d)}
+              className={`font-body min-h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-60 ${
+                days === d ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {d} days
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {max === 0 ? (
+        <p className="font-body rounded-xl bg-ibd-cream p-6 text-center text-sm text-gray-600">No sales in the last {days} days yet.</p>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Bar chart of daily sales for the last ${days} days. Best day ${formatRs(max)}.`}>
+            <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="#e5e7eb" />
+            {trend.map((d, i) => {
+              const h = max > 0 ? ((H - PAD.top - PAD.bottom) * d.revenue) / max : 0;
+              const x = PAD.left + i * slot + (slot - barW) / 2;
+              return (
+                <rect key={d.date} x={x} y={H - PAD.bottom - h} width={barW} height={Math.max(h, d.revenue > 0 ? 2 : 0)} rx={2} fill="#2d3473">
+                  <title>{`${shortDate(d.date)}: ${formatRs(d.revenue)} from ${d.orders} ${d.orders === 1 ? "order" : "orders"}`}</title>
+                </rect>
+              );
+            })}
+          </svg>
+          <div className="font-body mt-1 flex justify-between gap-2 text-xs text-gray-600" aria-hidden="true">
+            <span>{shortDate(trend[0]!.date)}</span>
+            <span>Best day {formatRs(max)}</span>
+            <span>{shortDate(trend[trend.length - 1]!.date)}</span>
+          </div>
+          {/* The same numbers for screen readers */}
+          <table className="sr-only">
+            <caption>Daily sales</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Orders</th>
+                <th scope="col">Sales</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trend.map((d) => (
+                <tr key={d.date}>
+                  <td>{shortDate(d.date)}</td>
+                  <td>{d.orders}</td>
+                  <td>{formatRs(d.revenue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}
+
+// ─── Lists ────────────────────────────────────────────────────────────
+
+function Panel({ id, title, action, children }: { id: string; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id={id} className="font-body text-sm font-bold uppercase tracking-widest text-ibd-dark">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function RecentOrders({ orders }: { orders: DashboardOverview["recentOrders"] }) {
+  return (
+    <Panel
+      id="recent-heading"
+      title="Latest orders"
+      action={
+        <Link href="/admin/orders" className="font-body inline-flex min-h-8 items-center text-xs font-bold text-ibd-navy hover:underline">
+          All orders →
+        </Link>
+      }
+    >
+      {orders.length === 0 ? (
+        <p className="font-body text-sm text-gray-600">No orders yet.</p>
+      ) : (
+        <ul className="divide-y divide-gray-100">
+          {orders.map((o) => (
+            <li key={o.id}>
+              <Link href="/admin/orders" className="flex items-center gap-3 py-3 hover:bg-ibd-cream focus-visible:outline-2 focus-visible:outline-ibd-navy sm:-mx-2 sm:px-2 sm:rounded-lg">
+                <div className="min-w-0 flex-1">
+                  <p className="font-body truncate text-sm font-bold text-ibd-dark">
+                    {humanOrderNumber(o)} <span className="font-normal text-gray-600">· {o.customerName}</span>
+                  </p>
+                  <p className="font-body text-xs text-gray-600">
+                    {o.itemCount} {o.itemCount === 1 ? "item" : "items"} ·{" "}
+                    {new Date(o.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Karachi" })}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="font-body text-sm font-bold text-ibd-navy">{formatRs(o.total)}</p>
+                  <span className={`font-body inline-block rounded-full border px-2 py-0.5 text-xs font-bold ${STATUS_BADGE[o.status] ?? "bg-gray-50 text-gray-700 border-gray-200"}`}>
+                    {STATUS_LABELS[o.status] ?? o.status}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function LowStock({ products }: { products: DashboardOverview["lowStockProducts"] }) {
+  return (
+    <Panel
+      id="lowstock-heading"
+      title="Running low"
+      action={
+        <Link href="/admin/products" className="font-body inline-flex min-h-8 items-center text-xs font-bold text-ibd-navy hover:underline">
+          Products →
+        </Link>
+      }
+    >
+      {products.length === 0 ? (
+        <p className="font-body text-sm text-ibd-sage">Every product is well stocked. ✓</p>
+      ) : (
+        <ul className="divide-y divide-gray-100">
+          {products.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
+              <Link href={`/admin/products/${p.id}`} className="font-body min-w-0 flex-1 truncate text-sm text-ibd-dark hover:underline">
+                {p.name}
+              </Link>
+              <span className={`font-body shrink-0 text-sm font-bold ${p.stockQuantity <= 0 ? "text-ibd-clay-dark" : "text-ibd-amber"}`}>
+                {p.stockQuantity <= 0 ? "Out of stock" : `${p.stockQuantity} left`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function TopProducts({ products }: { products: DashboardOverview["topProducts"] }) {
+  return (
+    <Panel id="top-heading" title="Best sellers, last 30 days">
+      {products.length === 0 ? (
+        <p className="font-body text-sm text-gray-600">No sales in the last 30 days yet.</p>
+      ) : (
+        <ol className="divide-y divide-gray-100">
+          {products.map((p, i) => (
+            <li key={p.productId} className="flex items-center gap-3 py-2.5">
+              <span className="font-heading w-5 shrink-0 text-center text-base text-gray-500">{i + 1}</span>
+              <span className="font-body min-w-0 flex-1 truncate text-sm text-ibd-dark">{p.name}</span>
+              <span className="font-body shrink-0 text-sm font-bold text-ibd-sage">{p.quantity} sold</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
+  );
+}
+
+function ActionLink({ href, primary, children }: { href: string; primary?: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className={`font-body flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold transition-colors ${
+        primary ? "bg-ibd-navy text-white hover:bg-ibd-dark" : "border-2 border-ibd-navy text-ibd-navy hover:bg-ibd-navy hover:text-white"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-5 sm:space-y-6" aria-busy="true" aria-label="Loading the dashboard">
+      <div className="h-9 w-48 animate-pulse rounded bg-gray-200" />
+      <div className="h-40 animate-pulse rounded-2xl bg-ibd-clay-soft" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />
+        ))}
+      </div>
+      <div className="h-56 animate-pulse rounded-2xl bg-white" />
     </div>
   );
 }

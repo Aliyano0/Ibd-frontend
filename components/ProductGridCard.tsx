@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { fadeUp } from "@/lib/animationVariants";
@@ -47,14 +48,16 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
       whileHover={cardHoverVariant}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="group bg-white rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform"
+      // Phones (two columns) use the same compact layout as the homepage cards: square photo, two-line title and a full-width
+      // Add to Cart row at the bottom. From `sm` up the roomier card below is unchanged.
+      className="group h-full bg-white rounded-xl sm:rounded-2xl overflow-hidden flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform"
     >
-      <div className="relative aspect-4/3 overflow-hidden bg-gray-50 block">
+      <div className="relative aspect-square sm:aspect-4/3 overflow-hidden bg-gray-50 block">
         {/* Image link is an overlay (not a wrapper) so the hover-action buttons are never nested inside an <a>; keyboard users use the title link below. */}
         <Link href={`/product/${product.slug}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-[1]" />
         {/* Badges */}
         {product.badges && product.badges.length > 0 && (
-          <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+          <div className="pointer-events-none absolute top-2 left-2 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5">
             {product.badges.slice(0, 2).map((badge, idx) => {
               const colorClass = badgeColorClass(badge);
 
@@ -68,7 +71,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
                     delay: 0.1 + idx * 0.1,
                     ease: [0.34, 1.56, 0.64, 1]
                   }}
-                  className={`${colorClass} text-white font-body font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm`}
+                  className={`${colorClass} text-white font-body font-bold text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-sm`}
                 >
                   {badge}
                 </motion.span>
@@ -99,7 +102,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
             loading={index < 4 ? "eager" : "lazy"}
             fetchPriority={index < 2 ? "high" : "auto"}
             className="object-contain transition-transform duration-700 ease-out group-hover:scale-110 will-change-transform"
-            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 50vw, 33vw"
           />
         </div>
 
@@ -120,7 +123,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
         </motion.div>
       </div>
 
-      <div className="p-4 flex flex-col gap-1.5 flex-1">
+      <div className="p-2.5 sm:p-4 flex flex-col gap-0.5 sm:gap-1.5 flex-1">
         {/* Categories */}
         <motion.div
           {...categoryVariant}
@@ -148,7 +151,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
         <Link href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
-            className="font-body font-bold text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
+            className="font-body font-bold text-sm sm:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2 h-10 sm:h-auto"
           >
             {product.name}
           </motion.h3>
@@ -166,13 +169,13 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
         {/* Price and Add to Cart */}
         <motion.div
           {...priceVariant}
-          className="flex items-center justify-between mt-auto pt-2"
+          className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mt-auto pt-1 sm:pt-2"
         >
           <div className="flex flex-col gap-0.5">
             {hasDiscount && (
-              <div className="flex items-center gap-2">
-                <span className="font-body text-xs text-gray-500 line-through">
-                  Rs. {displayOriginalPrice}
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-2">
+                <span className="font-body text-xs text-gray-500 line-through whitespace-nowrap">
+                  {formatRs(displayOriginalPrice)}
                 </span>
                 <motion.span
                   {...discountVariant}
@@ -183,10 +186,12 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
               </div>
             )}
 
-            <span className="font-body font-bold text-ibd-navy text-base">Rs. {displayPrice}</span>
+            <span className="font-body font-bold text-ibd-navy text-sm sm:text-base">{formatRs(displayPrice)}</span>
 
           </div>
-          <AddToCartButton product={product} type="grid" />
+          <div className="w-full sm:w-auto [&>button]:min-h-11 [&>button]:w-full sm:[&>button]:min-h-0 sm:[&>button]:w-auto">
+            <AddToCartButton product={product} type="grid" />
+          </div>
         </motion.div>
       </div>
     </motion.article>

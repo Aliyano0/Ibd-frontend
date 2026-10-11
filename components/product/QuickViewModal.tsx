@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { formatRs } from "@/lib/shipping";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
@@ -379,13 +380,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                   {/* Price */}
                   <div className="flex items-baseline gap-3">
                     <span className="text-2xl sm:text-3xl font-bold text-ibd-navy">
-                      Rs. {currentPrice.toFixed(2)}
+                      {formatRs(currentPrice)}
                     </span>
                     {!selectedVariant &&
                       product.originalPrice &&
                       Number(product.originalPrice) > currentPrice && (
                         <span className="text-lg text-gray-400 line-through">
-                          Rs. {Number(product.originalPrice).toFixed(2)}
+                          {formatRs(Number(product.originalPrice))}
                         </span>
                       )}
                   </div>

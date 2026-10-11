@@ -13,6 +13,8 @@ import { normalizePhone } from '@/lib/validators/checkout';
 import { logger } from '../utils/logger';
 import type { CheckoutFormData, OrderSubmissionResult } from '../types';
 import type { CreateOrderData } from '@/types/api';
+import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
+import { isLineWrapped } from '@/lib/giftWrap';
 
 /**
  * UI payment method → the value `POST /orders` validates (spec 041 §5.4).
@@ -41,9 +43,11 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, subtotal, clearCart } = useCartStore();
+  const { enabled: giftWrapEnabled, giftWrapTotal } = useGiftWrapTotals();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [displayNumber, setDisplayNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const submitOrder = useCallback(
@@ -173,7 +177,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           // Promo code and validation (use fresh discount)
           promoCode: promoCode || undefined,
           shippingMethodId: formData.shippingMethodId,
-          expectedTotal: subtotal() + shippingCost - freshDiscount,
+          expectedTotal: subtotal() + shippingCost - freshDiscount + giftWrapTotal,
 
           // Guest-specific fields
           ...(!isAuthenticated && {
@@ -183,6 +187,9 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             items: items.map((item) => ({
               productId: item.id,
               quantity: item.quantity,
+              ...(isLineWrapped(item, giftWrapEnabled)
+                ? { giftWrap: true, giftMessage: item.giftMessage || null }
+                : {}),
             })),
             createAccount: formData.guest.createAccount,
             password: formData.guest.createAccount ? formData.guest.password : undefined,
@@ -209,6 +216,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           // backend reports `PAID`.
           if (!isXpay) {
             setOrderNumber(response.data.orderNumber);
+            setDisplayNumber(response.data.displayNumber ?? null);
           }
 
           // Cart-clearing rules are explicit (spec 041 §6.5):
@@ -235,6 +243,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           return {
             success: true,
             orderNumber: response.data.orderNumber,
+            ...(response.data.displayNumber && { displayNumber: response.data.displayNumber }),
             orderId: response.data.id,
             // The caller opens the payment panel instead of a success screen
             ...(isXpay && { needsPayment: true }),
@@ -269,7 +278,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         setIsSubmitting(false);
       }
     },
-    [items, subtotal, isAuthenticated, csrfToken, csrfSignature, clearCart]
+    [items, subtotal, giftWrapEnabled, giftWrapTotal, isAuthenticated, csrfToken, csrfSignature, clearCart]
   );
 
   /**
@@ -279,14 +288,16 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
    * order exists long before it is paid, and only the caller that observes `PAID` knows
    * the success screen has become truthful (spec 041 §3.1, §6.5).
    */
-  const markOrderComplete = useCallback((placedOrderNumber: string) => {
+  const markOrderComplete = useCallback((placedOrderNumber: string, placedDisplayNumber?: string | null) => {
     setOrderNumber(placedOrderNumber);
+    setDisplayNumber(placedDisplayNumber ?? null);
   }, []);
 
   return {
     submitOrder,
     isSubmitting,
     orderNumber,
+    displayNumber,
     error,
     markOrderComplete,
   };

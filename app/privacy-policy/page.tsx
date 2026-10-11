@@ -20,11 +20,11 @@ export default function PrivacyPolicyPage() {
   const lastUpdated = 'July 25, 2026';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-ibd-cream">
       {/* Header */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Privacy Policy</h1>
+        <div className="max-w-300 mx-auto px-6 py-8 md:py-10">
+          <h1 className="font-heading text-3xl md:text-4xl text-ibd-dark">Privacy Policy</h1>
           <p className="mt-2 text-sm text-gray-600">
             Last Updated: <span className="font-medium">{lastUpdated}</span>
           </p>
@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <div className="max-w-300 mx-auto px-6 py-8 lg:py-12">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8">
           {/* Sidebar Navigation - Desktop */}
           <aside className="hidden lg:block lg:col-span-3">
@@ -52,8 +52,8 @@ export default function PrivacyPolicyPage() {
           </aside>
 
           {/* Main Content Area */}
-          <main className="lg:col-span-9">
-            <div className="bg-white rounded-lg shadow-sm p-6 md:p-8 lg:p-10 space-y-10">
+          <div className="lg:col-span-9">
+            <div className="bg-white rounded-3xl shadow-sm p-6 md:p-8 lg:p-10 space-y-10">
 
               {/* Introduction */}
               <Section id="introduction" title="1. Introduction">
@@ -420,7 +420,7 @@ export default function PrivacyPolicyPage() {
                 <div className="mt-6 text-center space-x-6">
                   <Link
                     href="/"
-                    className="text-primary hover:text-primary-dark font-medium transition-colors text-sm"
+                    className="tap-link text-primary hover:text-primary-dark font-medium transition-colors text-sm"
                   >
                     Return to Home
                   </Link>
@@ -434,7 +434,7 @@ export default function PrivacyPolicyPage() {
               </div>
 
             </div>
-          </main>
+          </div>
         </div>
       </div>
     </div>
@@ -446,7 +446,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   return (
     <a
       href={href}
-      className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md transition-colors"
+      className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-ibd-navy hover:bg-white rounded-md transition-colors"
     >
       {children}
     </a>
@@ -457,7 +457,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-8">
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{title}</h2>
+      <h2 className="font-heading text-2xl md:text-3xl text-ibd-dark mb-4">{title}</h2>
       <div className="space-y-4 text-gray-700 leading-relaxed">
         {children}
       </div>

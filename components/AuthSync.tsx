@@ -51,7 +51,7 @@ export function AuthSync() {
         email: session.user.email!,
         fullName: session.user.name || session.user.email!,
         phoneNumber: null, // Not in NextAuth session
-        role: session.user.role as "USER" | "ADMIN",
+        role: session.user.role as "USER" | "ADMIN" | "MODERATOR",
         isEmailVerified: true,
         isActive: true, // Assume active if logged in
         createdAt: new Date().toISOString(),
@@ -222,6 +222,9 @@ export function AuthSync() {
               quantity: backendItem.quantity,
               variantId: backendItem.variantId,
               variantLabel,
+              giftWrap: backendItem.giftWrap === true,
+              giftMessage: backendItem.giftMessage ?? undefined,
+              giftWrapAvailable: backendItem.product.giftWrapAvailable !== false,
             };
 
             if (existing) {
@@ -262,6 +265,9 @@ export function AuthSync() {
             cartItemId: item.cartItemId,
             variantId: item.variantId,
             variantLabel: item.variantLabel,
+            giftWrap: item.giftWrap,
+            giftMessage: item.giftMessage,
+            giftWrapAvailable: item.giftWrapAvailable,
           }, item.quantity);
         });
 

@@ -8,6 +8,7 @@
 'use client';
 
 import { useState } from 'react';
+import { formatRs } from "@/lib/shipping";
 import { signIn } from 'next-auth/react';
 import { motion } from 'motion/react';
 import { useCartStore } from '@/store/useCartStore';
@@ -95,7 +96,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
             Checkout
           </h1>
           <p className="font-body text-sm text-gray-600">
-            {items.length} {items.length === 1 ? 'item' : 'items'} • Rs. {subtotal().toLocaleString()}
+            {items.length} {items.length === 1 ? 'item' : 'items'} • {formatRs(subtotal())}
           </p>
         </div>
 

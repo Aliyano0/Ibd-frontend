@@ -1,5 +1,6 @@
 "use client";
-import ProductGridCard from "@/components/ProductGridCard";
+import ProductGridCard from "@/components/ProductGridCard";
+import { formatRs } from "@/lib/shipping";
 import ProductListCard from "@/components/ProductListCard";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -187,7 +188,7 @@ export default function ProductsPageClient() {
       {/* ── Page Header ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav className="flex items-center gap-2 text-white/60 text-xs font-body mb-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link text-white/60 text-xs font-body mb-3">
             <a href="/" className="hover:text-white transition-colors">Home</a>
             <span>/</span>
             <span className="text-white">{breadcrumbText}</span>
@@ -219,6 +220,7 @@ export default function ProductsPageClient() {
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
             <input
               type="text"
+              aria-label="Search products"
               placeholder="Search products..."
               value={filters.search}
               onChange={(e) => updateFilter("search", e.target.value)}
@@ -226,10 +228,12 @@ export default function ProductsPageClient() {
             />
             {filters.search && (
               <button
+                type="button"
                 onClick={() => updateFilter("search", "")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600"
               >
-                <XIcon className="w-4 h-4" />
+                <XIcon className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
             {isSearching && (
@@ -241,6 +245,7 @@ export default function ProductsPageClient() {
 
           {/* Sort */}
           <select
+            aria-label="Sort products"
             value={filters.sortBy}
             onChange={(e) => updateFilter("sortBy", e.target.value as SortOption)}
             className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all appearance-none cursor-pointer min-w-45"
@@ -253,6 +258,7 @@ export default function ProductsPageClient() {
           {/* Filter toggle (mobile) */}
           <button
             onClick={() => setMobileSidebarOpen(true)}
+            aria-haspopup="dialog"
             className="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark hover:border-ibd-navy transition-all relative"
           >
             <FilterIcon className="w-4 h-4" />
@@ -268,12 +274,16 @@ export default function ProductsPageClient() {
           <div className="hidden sm:flex items-center gap-1 bg-white border border-gray-200 rounded-xl p-1">
             <button
               onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
               className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-ibd-navy text-white" : "text-gray-400 hover:text-ibd-dark"}`}
             >
               <GridIcon className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode("list")}
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
               className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-ibd-navy text-white" : "text-gray-400 hover:text-ibd-dark"}`}
             >
               <ListIcon className="w-4 h-4" />
@@ -334,14 +344,15 @@ export default function ProductsPageClient() {
           </aside>
 
           {/* ── Product Grid ── */}
-          <main className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0">
+            <h2 className="sr-only">Products</h2>
             <AnimatePresence mode="wait">
               {loading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                   {Array.from({ length: 9 }).map((_, i) => (
                     <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
-                      <div className="aspect-4/3 bg-gray-100" />
-                      <div className="p-4 space-y-2">
+                      <div className="aspect-square sm:aspect-4/3 bg-gray-100" />
+                      <div className="p-2.5 sm:p-4 space-y-2">
                         <div className="h-3 w-16 bg-gray-100 rounded" />
                         <div className="h-4 w-3/4 bg-gray-100 rounded" />
                         <div className="h-3 w-24 bg-gray-100 rounded" />
@@ -371,7 +382,7 @@ export default function ProductsPageClient() {
                   exit="hidden"
                   className={
                     viewMode === "grid"
-                      ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+                      ? "grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5"
                       : "flex flex-col gap-4"
                   }
                 >
@@ -394,7 +405,7 @@ export default function ProductsPageClient() {
                 onPageChange={handlePageChange}
               />
             )}
-          </main>
+          </div>
         </div>
       </div>
 
@@ -518,8 +529,11 @@ function FilterSidebar({
           {/* Expand/Collapse button for parents */}
           {hasChildren ? (
             <button
+              type="button"
               onClick={() => toggleExpand(cat.id)}
-              className="shrink-0 w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label={`${isExpanded ? "Collapse" : "Expand"} ${cat.name}`}
+              aria-expanded={isExpanded}
+              className="shrink-0 w-6 h-6 -m-1 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
             >
               <ChevronIcon className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
             </button>
@@ -528,10 +542,11 @@ function FilterSidebar({
           )}
 
           {/* Checkbox */}
-          <label className="flex items-center gap-2 cursor-pointer group flex-1 min-w-0 py-1">
+          <label className="flex items-center gap-2 cursor-pointer group flex-1 min-w-0 min-h-8">
+            <input type="checkbox" className="peer sr-only" checked={isChecked} onChange={() => onToggleCategory(cat.id)} />
             <div
-              onClick={() => onToggleCategory(cat.id)}
-              className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+              aria-hidden="true"
+              className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy peer-focus-visible:ring-offset-1 ${
                 isChecked
                   ? "bg-ibd-navy border-ibd-navy"
                   : "border-gray-300 group-hover:border-ibd-navy"
@@ -604,8 +619,8 @@ function FilterSidebar({
       <FilterBlock title="Price Range">
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-body text-gray-500">
-            <span>Rs. {filters.priceRange[0]}</span>
-            <span>Rs. {filters.priceRange[1]}</span>
+            <span>{formatRs(filters.priceRange[0])}</span>
+            <span>{formatRs(filters.priceRange[1])}</span>
           </div>
           <div className="relative h-1.5 bg-gray-200 rounded-full">
             <div
@@ -653,15 +668,22 @@ function FilterSidebar({
       <FilterBlock title="Minimum Rating">
         <div className="space-y-2">
           {[4, 3, 2].map((r) => (
-            <label key={r} className="flex items-center gap-2.5 cursor-pointer group">
-              <div
-                onClick={() => {
+            <label key={r} className="flex items-center gap-2.5 cursor-pointer group min-h-8">
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                aria-label={`${r} stars and up`}
+                checked={filters.ratings.includes(r)}
+                onChange={() => {
                   const next = filters.ratings.includes(r)
                     ? filters.ratings.filter((x) => x !== r)
                     : [...filters.ratings, r];
                   onUpdateFilter("ratings", next);
                 }}
-                className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+              />
+              <div
+                aria-hidden="true"
+                className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy peer-focus-visible:ring-offset-1 ${
                   filters.ratings.includes(r)
                     ? "bg-ibd-navy border-ibd-navy"
                     : "border-gray-300 group-hover:border-ibd-navy"
@@ -678,10 +700,17 @@ function FilterSidebar({
 
       {/* Availability */}
       <FilterBlock title="Availability">
-        <label className="flex items-center gap-2.5 cursor-pointer group">
+        <label className="flex items-center gap-2.5 cursor-pointer group min-h-8">
+          <input
+            type="checkbox"
+            role="switch"
+            className="peer sr-only"
+            checked={filters.inStockOnly}
+            onChange={() => onUpdateFilter("inStockOnly", !filters.inStockOnly)}
+          />
           <div
-            onClick={() => onUpdateFilter("inStockOnly", !filters.inStockOnly)}
-            className={`w-10 h-5 rounded-full transition-all cursor-pointer relative shrink-0 ${
+            aria-hidden="true"
+            className={`w-10 h-5 rounded-full transition-all relative shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy peer-focus-visible:ring-offset-1 ${
               filters.inStockOnly ? "bg-ibd-navy" : "bg-gray-200"
             }`}
           >
@@ -807,8 +836,8 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       className="inline-flex items-center gap-1.5 bg-ibd-navy/10 text-ibd-navy font-body text-xs font-bold px-3 py-1.5 rounded-full"
     >
       {label}
-      <button onClick={onRemove} className="hover:text-ibd-dark transition-colors">
-        <XIcon className="w-3 h-3" />
+      <button type="button" onClick={onRemove} aria-label={`Remove filter: ${label}`} className="-mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full hover:text-ibd-dark transition-colors">
+        <XIcon className="w-3 h-3" aria-hidden="true" />
       </button>
     </motion.span>
   );

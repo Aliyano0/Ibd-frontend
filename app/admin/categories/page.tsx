@@ -236,7 +236,7 @@ export default function AdminCategoriesPage() {
             <div className="inline-flex rounded-xl border border-gray-200 p-0.5 bg-gray-50">
               <button
                 onClick={() => setViewMode('edit')}
-                className={`px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
+                className={`min-h-9 px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
                   viewMode === 'edit'
                     ? 'bg-ibd-navy text-white'
                     : 'text-gray-600 hover:text-ibd-navy'
@@ -246,7 +246,7 @@ export default function AdminCategoriesPage() {
               </button>
               <button
                 onClick={() => setViewMode('reorder')}
-                className={`px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
+                className={`min-h-9 px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
                   viewMode === 'reorder'
                     ? 'bg-ibd-navy text-white'
                     : 'text-gray-600 hover:text-ibd-navy'
@@ -348,10 +348,10 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleCreateSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-category-name" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Category Name *
                 </label>
-                <input
+                <input id="page-category-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -362,10 +362,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-parent-category" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Parent Category
                 </label>
-                <select
+                <select id="page-parent-category"
                   value={formData.parentId}
                   onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
@@ -383,10 +383,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-slug" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Slug
                 </label>
-                <input
+                <input id="page-slug"
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
@@ -399,10 +399,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-description" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Description
                 </label>
-                <textarea
+                <textarea id="page-description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
@@ -412,10 +412,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-display-order" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Display Order
                 </label>
-                <input
+                <input id="page-display-order"
                   type="number"
                   value={formData.displayOrder}
                   onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
@@ -428,10 +428,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label htmlFor="page-photo-url" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
                   Photo URL
                 </label>
-                <input
+                <input id="page-photo-url"
                   type="url"
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}

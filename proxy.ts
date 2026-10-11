@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from '@/auth';
 import { CONTENT_SECURITY_POLICY, cspHeaderName } from '@/lib/csp';
+import { canOpenAdminPath, isStaffRole, STAFF_HOME } from '@/lib/adminAccess';
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
@@ -39,7 +40,7 @@ async function proxy(request: NextRequest) {
 
   const session = await auth();
   const isLoggedIn = !!session?.user;
-  const isAdmin = session?.user?.role === 'ADMIN';
+  const role = session?.user?.role;
 
   const isAuthRoute = nextUrl.pathname === '/login' || nextUrl.pathname === '/register';
   const isProtectedRoute = nextUrl.pathname.startsWith('/user');
@@ -67,9 +68,14 @@ async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    if (!isAdmin) {
-      // Redirect non-admin users to home page
+    if (!isStaffRole(role)) {
+      // Customers never see the admin area
       return NextResponse.redirect(new URL('/', nextUrl));
+    }
+
+    // A moderator opens only the pages their rights cover (spec 048); the backend enforces the same on every call
+    if (!canOpenAdminPath(role, nextUrl.pathname)) {
+      return NextResponse.redirect(new URL(STAFF_HOME, nextUrl));
     }
   }
 
