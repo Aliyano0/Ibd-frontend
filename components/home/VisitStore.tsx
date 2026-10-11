@@ -3,9 +3,9 @@ import { GOOGLE_REVIEWS } from "@/lib/googleReviews";
 import { STORE } from "@/lib/business";
 
 /**
- * Visit the store (spec 043). Address, hours, phone and a link to the Google Maps listing.
- * There is deliberately no embedded map: an iframe would need the Content-Security-Policy opened to
- * Google, and the listing link is what customers actually use to navigate.
+ * Visit the store (spec 043). Address, hours, phone, a link to the Google Maps listing and, on the
+ * right, the embedded map. The embed is allowed by `frame-src` in `lib/csp.ts`; the button stays
+ * as the way to get directions in the Maps app.
  */
 export default function VisitStore() {
   return (
@@ -54,26 +54,17 @@ export default function VisitStore() {
           </a>
         </div>
 
-        <a
-          href={GOOGLE_REVIEWS.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open Iqbal Book Depot on Google Maps"
-          className="group relative hidden min-h-64 overflow-hidden rounded-3xl bg-ibd-navy lg:block"
-        >
-          <div aria-hidden="true" className="absolute inset-0">
-            <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-white/5" />
-            <div className="absolute -bottom-24 -left-16 h-96 w-96 rounded-full bg-white/5" />
-            <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/5" />
-          </div>
-          <div className="relative flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-white">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-ibd-navy shadow-lg transition-transform duration-300 group-hover:-translate-y-1">
-              <MapPin className="h-8 w-8" aria-hidden="true" />
-            </span>
-            <p className="font-heading text-2xl">Landhi 6, Karachi</p>
-            <p className="font-body text-sm text-white/80">Tap to see the shop on Google Maps</p>
-          </div>
-        </a>
+        {/* The map fills the right column on desktop and sits under the details on phones/tablets. */}
+        <div className="relative min-h-80 overflow-hidden rounded-3xl bg-white shadow-sm lg:min-h-0">
+          <iframe
+            src={STORE.mapEmbedUrl}
+            title="Map showing the location of Iqbal Book Depot, Landhi, Karachi"
+            className="absolute inset-0 h-full w-full border-0"
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
       </div>
     </section>
   );

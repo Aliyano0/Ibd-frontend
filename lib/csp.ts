@@ -151,6 +151,16 @@ export const XPAY_API_ORIGINS: readonly string[] = xpayApiOriginsFor(XPAY_MODE);
 export const MASTERCARD_3DS_ORIGIN = 'https://mtf.gateway.mastercard.com';
 
 /**
+ * Google Maps embed (spec 043, "Visit the store" map on the homepage).
+ *
+ * `frame-src` only — an embedded map needs nothing in `script-src`/`connect-src`, the frame runs its
+ * own scripts under Google's origin. Scoped to the `/maps/` **path** (a trailing slash makes it a
+ * prefix match), not the whole of `www.google.com`, so the rest of Google's site cannot be framed.
+ * Note the path is checked against the iframe's original URL only, not after a redirect.
+ */
+export const GOOGLE_MAPS_EMBED_ORIGIN = 'https://www.google.com/maps/';
+
+/**
  * Sentry's ingest host for this project's DSN (spec 042), the only origin the browser SDK posts to.
  *
  * Exact host, not `*.ingest.de.sentry.io`: the DSN names one, and `connect-src` carries a standing
@@ -253,8 +263,9 @@ export function buildCspDirectives(
     // page** (observation 2).
     `connect-src ${connectSrc.join(' ')}`,
     // The element iframe (js.xstak.com), the 3DS challenge (Mastercard MTF/ACS) and the API host
-    // that challenge frames back to. No `frame-ancestors` here — observation 4.
-    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${xpayOrigins.join(' ')}`,
+    // that challenge frames back to, plus the Google Maps embed on the homepage (spec 043).
+    // No `frame-ancestors` here — observation 4.
+    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${GOOGLE_MAPS_EMBED_ORIGIN} ${xpayOrigins.join(' ')}`,
     "object-src 'none'",
     "base-uri 'self'",
   ];

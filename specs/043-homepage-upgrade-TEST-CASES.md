@@ -23,6 +23,8 @@ How to run: backend `JOBS_ENABLED=false SENTRY_DSN= PORT=5000 npm run dev` (in `
 | H7 | Bulk band | two WhatsApp links with the generic messages; **no** "Request a quote" while the flag is off | ✅ |
 | H8 | Testimonials | 4 review images load, alt text verbatim, rating 4.6 · 95, link to the Google Maps listing | ✅ |
 | H9 | Visit the store | address, phone `tel:` link, hours, Google Maps link | ✅ |
+| H9b | Embedded map (CSP enforcing) | right column at 1440/1024 at the card's height, stacked below at 768/375, loads `google.com/maps/embed`, pin + rating visible, no CSP errors, no overflow | ✅ |
+| H9c | CSP | `frame-src` has `https://www.google.com/maps/` only (not the bare host, no wildcard); `script-src`/`connect-src` unchanged | ✅ unit test |
 | H10 | Backend down during page generation | popular lists retry in the browser, page never empty | ✅ by design (retry code path) · 🔎 not simulated |
 | H11 | Hero | 3 slides, one `<h1>`, pause/play, reduced-motion = no autoplay, swipe, inactive slides inert | ✅ (Phase 3) |
 | H12 | LCP / CLS on production build (throttled mobile) | LCP < 2.5 s, CLS < 0.1 | ✅ 1.2 s / 0.056 (local network — re-measure when deployed) |

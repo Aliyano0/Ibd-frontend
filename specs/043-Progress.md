@@ -116,5 +116,12 @@
 - Backend validation middleware now applies the cleaned body (order phones stored as `+92…`) — see backend spec 045 §8.
 - Verified: `tsc` clean, `vitest` 224 pass / 11 fail (baseline), production build passes (39 pages). Pushed as branch `043-homepage-upgrade` (commit `84d2bb4`), not merged.
 
+### Follow-up 3 — 2026-10-11 (embedded map)
+- **`components/home/VisitStore.tsx`:** the Google Maps embed fills the right column on desktop (same height as the details card) and sits under it on phones/tablets (min height 320 px); `title`, `loading="lazy"`, `referrerPolicy="strict-origin-when-cross-origin"`, full-screen allowed. The earlier decorative panel is gone; the "Open in Google Maps" button stays.
+- **`lib/csp.ts`:** `frame-src` now includes `https://www.google.com/maps/` (path-scoped, `frame-src` only). **`lib/business.ts`:** `STORE.mapEmbedUrl`. New test in `tests/unit/xpay-csp.test.ts` (21 tests pass): the origin is path-scoped, never the bare host or a wildcard, and absent from `script-src`/`connect-src`/`default-src`/`object-src`.
+- **Verified in a browser with the CSP set to enforcing (`CSP_ENFORCE=true`):** at 1440 / 1024 the map is right of the card at the same height; at 768 / 375 it stacks below; the frame navigates to `google.com/maps/embed` and renders the pin and the 4.6 ★ (95) card; no CSP errors; no horizontal overflow.
+- **Heads-up:** `lib/googleReviews.ts` has an uncommitted change that was **not** made by me — the Maps link was switched to `https://maps.app.goo.gl/f5ibeZweY364WUkm8`. Left as is.
+- **Production:** the CSP is report-only unless `CSP_ENFORCE=true` is set there; either way the map works. The change ships with the next deploy of this branch.
+
 ## Open items
 See spec §Open questions.

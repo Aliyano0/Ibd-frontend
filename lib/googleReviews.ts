@@ -8,5 +8,5 @@
 export const GOOGLE_REVIEWS = {
   rating: 4.6,
   count: 95,
-  url: "https://share.google/OL4GavrL9M03aWRV7",
+  url: "https://maps.app.goo.gl/f5ibeZweY364WUkm8",
 } as const;

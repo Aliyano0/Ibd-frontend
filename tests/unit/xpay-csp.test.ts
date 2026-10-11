@@ -7,6 +7,7 @@ import {
   CSP_DIRECTIVES,
   CSP_HEADER_ENFORCING,
   CSP_HEADER_REPORT_ONLY,
+  GOOGLE_MAPS_EMBED_ORIGIN,
   IS_PRODUCTION,
   MASTERCARD_3DS_ORIGIN,
   SENTRY_INGEST_ORIGIN,
@@ -18,6 +19,7 @@ import {
   cspHeaderName,
   xpayApiOriginsFor,
 } from '@/lib/csp';
+import { STORE } from '@/lib/business';
 
 /**
  * Spec 041 §7.4 (X5) + §7.8 — the CSP that fronts the embedded payment element.
@@ -93,6 +95,23 @@ describe('XPay CSP (spec 041 §7.4)', () => {
     // Still a host allow-list, never a blanket or a scheme wildcard.
     expect(connectSrc).not.toContain('*');
     expect(connectSrc.split(' ')).not.toContain('https:');
+  });
+
+  it('allows the Google Maps embed in frame-src only, scoped to the /maps/ path (spec 043)', () => {
+    expect(GOOGLE_MAPS_EMBED_ORIGIN).toBe('https://www.google.com/maps/');
+    for (const policy of [CONTENT_SECURITY_POLICY, ENFORCED_POLICY, DEV_SHAPE.join('; ')]) {
+      // Allowed to be framed...
+      expect(directive(policy, 'frame-src').split(' ')).toContain(GOOGLE_MAPS_EMBED_ORIGIN);
+      // ...but only that path: never the whole of google.com, a wildcard, or a bare scheme.
+      expect(directive(policy, 'frame-src').split(' ')).not.toContain('https://www.google.com');
+      expect(directive(policy, 'frame-src')).not.toContain('*');
+      // And nowhere else: an embedded map needs no script or network access from our page.
+      for (const name of ['script-src', 'connect-src', 'default-src', 'object-src']) {
+        expect(directive(policy, name)).not.toContain('google.com');
+      }
+    }
+    // The embed the page actually uses is on the allowed origin and path.
+    expect(STORE.mapEmbedUrl.startsWith(GOOGLE_MAPS_EMBED_ORIGIN)).toBe(true);
   });
 
   it('allows the 3DS2 frames: Mastercard MTF/ACS and the API return URL (FE-12)', () => {
