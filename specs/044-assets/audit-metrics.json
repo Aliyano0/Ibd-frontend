@@ -1,0 +1,2688 @@
+[
+ {
+  "path": "/",
+  "vp": "1440",
+  "status": 200,
+  "ms": 11049,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Iqbal Book Depot \u2014 stationery and office supplies "
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 4900,
+   "imgs": 18,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 9,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products",
+  "vp": "1440",
+  "status": 200,
+  "ms": 12832,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "All Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2205,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "button.shrink-0",
+    "button.shrink-0"
+   ],
+   "small": 30,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products?category=Office%20Supplies",
+  "vp": "1440",
+  "status": 200,
+  "ms": 6885,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "office supplies - Stationery Products | Iqbal Book Depot",
+   "h1": [
+    "Office Supplies"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2253,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "button.hover:text-ibd-dark",
+    "button.shrink-0"
+   ],
+   "small": 33,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products?collection=featured",
+  "vp": "1440",
+  "status": 200,
+  "ms": 6298,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "Featured Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2183,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "button.shrink-0",
+    "button.shrink-0"
+   ],
+   "small": 30,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/product/spiral-notebook-70g-indonesia-paper",
+  "vp": "1440",
+  "status": 200,
+  "ms": 15717,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Spiral Notebook 70g Indonesia paper \u2014 Buy Online at Best Price | Iqbal Book Depot",
+   "h1": [
+    "Spiral Notebook 70g Indonesia paper"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1669,
+   "imgs": 6,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 6,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/about",
+  "vp": "1440",
+  "status": 200,
+  "ms": 14706,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "About Us \u2014 Our Story & Values | Iqbal Book Depot",
+   "h1": [
+    "About IBD"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 3377,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 4,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/cart",
+  "vp": "1440",
+  "status": 200,
+  "ms": 9813,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1160,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/login",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5342,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Welcome Back"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute"
+   ],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/register",
+  "vp": "1440",
+  "status": 200,
+  "ms": 9866,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Create Account"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1521,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute",
+    "button.absolute"
+   ],
+   "small": 7,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/forgot-password",
+  "vp": "1440",
+  "status": 200,
+  "ms": 11296,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Reset Password"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/reset-password",
+  "vp": "1440",
+  "status": 200,
+  "ms": 11771,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Invalid Link"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/verify-email",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5867,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Verification Failed"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/track-order",
+  "vp": "1440",
+  "status": 200,
+  "ms": 8864,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Track Your Order"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/privacy-policy",
+  "vp": "1440",
+  "status": 200,
+  "ms": 14042,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Privacy Policy | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Privacy Policy"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 8551,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/terms-and-conditions",
+  "vp": "1440",
+  "status": 200,
+  "ms": 20518,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Terms and Conditions | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Terms and Conditions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 10848,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/faq",
+  "vp": "1440",
+  "status": 200,
+  "ms": 8928,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "FAQ | Iqbal Book Depot",
+   "h1": [
+    "Frequently asked questions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1574,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/shipping-and-returns",
+  "vp": "1440",
+  "status": 200,
+  "ms": 9574,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shipping & Returns | Iqbal Book Depot",
+   "h1": [
+    "Shipping & returns"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2215,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/bulk-order",
+  "vp": "1440",
+  "status": 404,
+  "ms": 5623,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "pageerror: TypeError: Failed to execute 'measure' on 'Performance': '\u200bBulkOrderPage' cannot have a negative time stamp.",
+   "warning: Image with src \"/_next/static/media/WhatsAppButtonGreenLarge.3tqxo_mbcd8cg.svg\" was detected as the Largest Contentful Paint (LCP). Please a"
+  ],
+  "bad": [
+   "404 /bulk-order"
+  ],
+  "m": {
+   "title": "Request a Quote \u2014 Bulk Orders & School Lists | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1250,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/does-not-exist",
+  "vp": "1440",
+  "status": 404,
+  "ms": 9159,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "bad": [
+   "404 /does-not-exist"
+  ],
+  "m": {
+   "title": "404 - Page Not Found | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1250,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user",
+  "vp": "1440",
+  "status": 200,
+  "ms": 8443,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Profile \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/orders",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5785,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Orders \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/addresses",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5796,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Addresses \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/settings",
+  "vp": "1440",
+  "status": 200,
+  "ms": 6614,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Account Settings \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2175,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full"
+   ],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/wishlist",
+  "vp": "1440",
+  "status": 200,
+  "ms": 8663,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Wishlist \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/orders/cmuouf2yt0019zwzp4ywnmms5/pending",
+  "vp": "1440",
+  "status": 200,
+  "ms": 14594,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Order Pending Verification | IBD | Iqbal Book Depot",
+   "h1": [
+    "Order Placed \u2014 Pending Verification"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/dashboard",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5172,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Dashboard Overview"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products",
+  "vp": "1440",
+  "status": 200,
+  "ms": 14391,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Product Management"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 4235,
+   "imgs": 89,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 88,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/new",
+  "vp": "1440",
+  "status": 200,
+  "ms": 7567,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Add New Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2739,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.p-2",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0"
+   ],
+   "small": 24,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/cmtyi4iy4000d011f5c6827zx",
+  "vp": "1440",
+  "status": 200,
+  "ms": 13996,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Edit Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2899,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full"
+   ],
+   "small": 28,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/categories",
+  "vp": "1440",
+  "status": 200,
+  "ms": 10085,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Categories"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 48,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/orders",
+  "vp": "1440",
+  "status": 200,
+  "ms": 6946,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Order Management"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2240,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 2,
+   "tiny": 18
+  }
+ },
+ {
+  "path": "/admin/payment-verification",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5693,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Payment Verification"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/promo-codes",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5937,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Promo Codes"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/shipping-methods",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5955,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Shipping Methods"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/users",
+  "vp": "1440",
+  "status": 200,
+  "ms": 5858,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "User Management"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 1520,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 7,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/",
+  "vp": "768",
+  "status": 200,
+  "ms": 15363,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Iqbal Book Depot \u2014 stationery and office supplies "
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 6001,
+   "imgs": 18,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products",
+  "vp": "768",
+  "status": 200,
+  "ms": 8889,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "All Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 3727,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 20,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products?category=Office%20Supplies",
+  "vp": "768",
+  "status": 200,
+  "ms": 7958,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "office supplies - Stationery Products | Iqbal Book Depot",
+   "h1": [
+    "Office Supplies"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 3775,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "button.hover:text-ibd-dark",
+    "a.absolute"
+   ],
+   "small": 22,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/products?collection=featured",
+  "vp": "768",
+  "status": 200,
+  "ms": 10560,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "Featured Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 3727,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.p-2",
+    "button.p-2",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 20,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/product/spiral-notebook-70g-indonesia-paper",
+  "vp": "768",
+  "status": 200,
+  "ms": 7922,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Spiral Notebook 70g Indonesia paper \u2014 Buy Online at Best Price | Iqbal Book Depot",
+   "h1": [
+    "Spiral Notebook 70g Indonesia paper"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2876,
+   "imgs": 6,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 6,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/about",
+  "vp": "768",
+  "status": 200,
+  "ms": 9269,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "About Us \u2014 Our Story & Values | Iqbal Book Depot",
+   "h1": [
+    "About IBD"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 4787,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 4,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/cart",
+  "vp": "768",
+  "status": 200,
+  "ms": 5420,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1770,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/login",
+  "vp": "768",
+  "status": 200,
+  "ms": 5759,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Welcome Back"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute"
+   ],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/register",
+  "vp": "768",
+  "status": 200,
+  "ms": 8965,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Create Account"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute",
+    "button.absolute"
+   ],
+   "small": 7,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/forgot-password",
+  "vp": "768",
+  "status": 200,
+  "ms": 5949,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Reset Password"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/reset-password",
+  "vp": "768",
+  "status": 200,
+  "ms": 5920,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Invalid Link"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/verify-email",
+  "vp": "768",
+  "status": 200,
+  "ms": 5974,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Verification Failed"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/track-order",
+  "vp": "768",
+  "status": 200,
+  "ms": 5866,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Track Your Order"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/privacy-policy",
+  "vp": "768",
+  "status": 200,
+  "ms": 16586,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Privacy Policy | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Privacy Policy"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 9469,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/terms-and-conditions",
+  "vp": "768",
+  "status": 200,
+  "ms": 13715,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Terms and Conditions | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Terms and Conditions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 12376,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/faq",
+  "vp": "768",
+  "status": 200,
+  "ms": 5610,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "FAQ | Iqbal Book Depot",
+   "h1": [
+    "Frequently asked questions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2110,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/shipping-and-returns",
+  "vp": "768",
+  "status": 200,
+  "ms": 9375,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shipping & Returns | Iqbal Book Depot",
+   "h1": [
+    "Shipping & returns"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2751,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/bulk-order",
+  "vp": "768",
+  "status": 404,
+  "ms": 5427,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "pageerror: TypeError: Failed to execute 'measure' on 'Performance': '\u200bBulkOrderPage' cannot have a negative time stamp.",
+   "warning: Image with src \"/_next/static/media/WhatsAppButtonGreenLarge.3tqxo_mbcd8cg.svg\" was detected as the Largest Contentful Paint (LCP). Please a"
+  ],
+  "bad": [
+   "404 /bulk-order"
+  ],
+  "m": {
+   "title": "Request a Quote \u2014 Bulk Orders & School Lists | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1873,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/does-not-exist",
+  "vp": "768",
+  "status": 404,
+  "ms": 5373,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "bad": [
+   "404 /does-not-exist"
+  ],
+  "m": {
+   "title": "404 - Page Not Found | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1873,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user",
+  "vp": "768",
+  "status": 200,
+  "ms": 6397,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Profile \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/orders",
+  "vp": "768",
+  "status": 200,
+  "ms": 6427,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Orders \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/addresses",
+  "vp": "768",
+  "status": 200,
+  "ms": 8609,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Addresses \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/settings",
+  "vp": "768",
+  "status": 200,
+  "ms": 6916,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Account Settings \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2981,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full"
+   ],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/wishlist",
+  "vp": "768",
+  "status": 200,
+  "ms": 5916,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Wishlist \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/orders/cmuouf2yt0019zwzp4ywnmms5/pending",
+  "vp": "768",
+  "status": 200,
+  "ms": 6001,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Order Pending Verification | IBD | Iqbal Book Depot",
+   "h1": [
+    "Order Placed \u2014 Pending Verification"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/dashboard",
+  "vp": "768",
+  "status": 200,
+  "ms": 6325,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Dashboard Overview"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2524,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products",
+  "vp": "768",
+  "status": 200,
+  "ms": 12941,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Product Management"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 5340,
+   "imgs": 89,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 88,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/new",
+  "vp": "768",
+  "status": 200,
+  "ms": 7610,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Add New Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 3275,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.p-2",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0"
+   ],
+   "small": 24,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/cmtyi4iy4000d011f5c6827zx",
+  "vp": "768",
+  "status": 200,
+  "ms": 6681,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Edit Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 3399,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full"
+   ],
+   "small": 28,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/categories",
+  "vp": "768",
+  "status": 200,
+  "ms": 6096,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Categories"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 48,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/orders",
+  "vp": "768",
+  "status": 200,
+  "ms": 10290,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Order Management"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 3020,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 2,
+   "tiny": 18
+  }
+ },
+ {
+  "path": "/admin/payment-verification",
+  "vp": "768",
+  "status": 200,
+  "ms": 5670,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Payment Verification"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/promo-codes",
+  "vp": "768",
+  "status": 200,
+  "ms": 5911,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Promo Codes"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/shipping-methods",
+  "vp": "768",
+  "status": 200,
+  "ms": 5827,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Shipping Methods"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/users",
+  "vp": "768",
+  "status": 200,
+  "ms": 5637,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "User Management"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2180,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 7,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/",
+  "vp": "375",
+  "status": 200,
+  "ms": 14960,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Iqbal Book Depot \u2014 stationery and office supplies "
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 6732,
+   "imgs": 18,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 1,
+   "tiny": 45
+  }
+ },
+ {
+  "path": "/products",
+  "vp": "375",
+  "status": 200,
+  "ms": 9724,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "All Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 5510,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 19,
+   "tiny": 19
+  }
+ },
+ {
+  "path": "/products?category=Office%20Supplies",
+  "vp": "375",
+  "status": 200,
+  "ms": 9671,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "office supplies - Stationery Products | Iqbal Book Depot",
+   "h1": [
+    "Office Supplies"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 5536,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "button.hover:text-ibd-dark",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 22,
+   "tiny": 19
+  }
+ },
+ {
+  "path": "/products?collection=featured",
+  "vp": "375",
+  "status": 200,
+  "ms": 12568,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shop All Products \u2014 Premium Stationery & Office Supplies | Iqbal Book Depot",
+   "h1": [
+    "Featured Products"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 5510,
+   "imgs": 12,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-4",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute",
+    "a.absolute"
+   ],
+   "small": 19,
+   "tiny": 19
+  }
+ },
+ {
+  "path": "/product/spiral-notebook-70g-indonesia-paper",
+  "vp": "375",
+  "status": 200,
+  "ms": 7384,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Spiral Notebook 70g Indonesia paper \u2014 Buy Online at Best Price | Iqbal Book Depot",
+   "h1": [
+    "Spiral Notebook 70g Indonesia paper"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2912,
+   "imgs": 6,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/about",
+  "vp": "375",
+  "status": 200,
+  "ms": 10433,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "About Us \u2014 Our Story & Values | Iqbal Book Depot",
+   "h1": [
+    "About IBD"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 6331,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/cart",
+  "vp": "375",
+  "status": 200,
+  "ms": 5233,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1709,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/login",
+  "vp": "375",
+  "status": 200,
+  "ms": 5609,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Welcome Back"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute"
+   ],
+   "small": 5,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/register",
+  "vp": "375",
+  "status": 200,
+  "ms": 8788,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Create Account"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2226,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.absolute",
+    "button.absolute"
+   ],
+   "small": 6,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/forgot-password",
+  "vp": "375",
+  "status": 200,
+  "ms": 5569,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Reset Password"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/reset-password",
+  "vp": "375",
+  "status": 200,
+  "ms": 5641,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Invalid Link"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/verify-email",
+  "vp": "375",
+  "status": 200,
+  "ms": 5619,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Verification Failed"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/track-order",
+  "vp": "375",
+  "status": 200,
+  "ms": 5652,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Track Your Order"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/privacy-policy",
+  "vp": "375",
+  "status": 200,
+  "ms": 16313,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Privacy Policy | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Privacy Policy"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 14157,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/terms-and-conditions",
+  "vp": "375",
+  "status": 200,
+  "ms": 13438,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Terms and Conditions | Iqbal Book Depot | Iqbal Book Depot",
+   "h1": [
+    "Terms and Conditions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 18848,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/faq",
+  "vp": "375",
+  "status": 200,
+  "ms": 5883,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "FAQ | Iqbal Book Depot",
+   "h1": [
+    "Frequently asked questions"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2256,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/shipping-and-returns",
+  "vp": "375",
+  "status": 200,
+  "ms": 10244,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Shipping & Returns | Iqbal Book Depot",
+   "h1": [
+    "Shipping & returns"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 3591,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/bulk-order",
+  "vp": "375",
+  "status": 404,
+  "ms": 5374,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "pageerror: TypeError: Failed to execute 'measure' on 'Performance': '\u200bBulkOrderPage' cannot have a negative time stamp."
+  ],
+  "bad": [
+   "404 /bulk-order"
+  ],
+  "m": {
+   "title": "Request a Quote \u2014 Bulk Orders & School Lists | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1834,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/does-not-exist",
+  "vp": "375",
+  "status": 404,
+  "ms": 5436,
+  "errs": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "bad": [
+   "404 /does-not-exist"
+  ],
+  "m": {
+   "title": "404 - Page Not Found | Iqbal Book Depot",
+   "h1": [
+    "Page Not Found"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 1834,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user",
+  "vp": "375",
+  "status": 200,
+  "ms": 6098,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Profile \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2260,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/orders",
+  "vp": "375",
+  "status": 200,
+  "ms": 5807,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Orders \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2046,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/addresses",
+  "vp": "375",
+  "status": 200,
+  "ms": 5748,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Addresses \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/settings",
+  "vp": "375",
+  "status": 200,
+  "ms": 10105,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Account Settings \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 3275,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full"
+   ],
+   "small": 4,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/user/wishlist",
+  "vp": "375",
+  "status": 200,
+  "ms": 5777,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "My Wishlist \u2014 IBD Stationery | Iqbal Book Depot",
+   "h1": [
+    "Admin Sajid"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2074,
+   "imgs": 4,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 3,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/orders/cmuouf2yt0019zwzp4ywnmms5/pending",
+  "vp": "375",
+  "status": 200,
+  "ms": 6141,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Order Pending Verification | IBD | Iqbal Book Depot",
+   "h1": [
+    "Order Placed \u2014 Pending Verification"
+   ],
+   "headingSkips": 0,
+   "main": 0,
+   "overflowX": false,
+   "height": 2252,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 2,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/dashboard",
+  "vp": "375",
+  "status": 200,
+  "ms": 6408,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Dashboard Overview"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2482,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products",
+  "vp": "375",
+  "status": 200,
+  "ms": 16905,
+  "errs": [
+   "warning: Image with src \"https://res.cloudinary.com/dcfbribvg/image/upload/v1789224616/ibd/products/scjnkjonuev9wcygaxtu.jpg\" was detected as the Lar"
+  ],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Product Management"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 9178,
+   "imgs": 89,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 87,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/new",
+  "vp": "375",
+  "status": 200,
+  "ms": 7723,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Add New Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 3625,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "button.p-2",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0",
+    "button.flex-shrink-0"
+   ],
+   "small": 23,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/products/cmtyi4iy4000d011f5c6827zx",
+  "vp": "375",
+  "status": 200,
+  "ms": 7930,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Edit Product"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 3803,
+   "imgs": 5,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full",
+    "input.w-full"
+   ],
+   "small": 27,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/categories",
+  "vp": "375",
+  "status": 200,
+  "ms": 6140,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Categories"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2254,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 47,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/orders",
+  "vp": "375",
+  "status": 200,
+  "ms": 11314,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Order Management"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 4218,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 1,
+   "tiny": 18
+  }
+ },
+ {
+  "path": "/admin/payment-verification",
+  "vp": "375",
+  "status": 200,
+  "ms": 5599,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Payment Verification"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [
+    "select.px-3"
+   ],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/promo-codes",
+  "vp": "375",
+  "status": 200,
+  "ms": 5653,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Promo Codes"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2034,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/shipping-methods",
+  "vp": "375",
+  "status": 200,
+  "ms": 5923,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "Shipping Methods"
+   ],
+   "headingSkips": 1,
+   "main": 1,
+   "overflowX": false,
+   "height": 2294,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ },
+ {
+  "path": "/admin/users",
+  "vp": "375",
+  "status": 200,
+  "ms": 6042,
+  "errs": [],
+  "bad": [],
+  "m": {
+   "title": "Premium Stationery & Office Supplies in Pakistan",
+   "h1": [
+    "User Management"
+   ],
+   "headingSkips": 0,
+   "main": 1,
+   "overflowX": false,
+   "height": 2386,
+   "imgs": 3,
+   "imgNoAlt": 0,
+   "imgBroken": 0,
+   "noName": [],
+   "small": 1,
+   "tiny": 0
+  }
+ }
+]
