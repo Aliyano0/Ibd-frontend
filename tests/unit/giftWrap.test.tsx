@@ -5,7 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { cleanGiftMessage, giftWrapTotalFor, isLineWrapped, GIFT_MESSAGE_MAX, GIFT_WRAP_NOTE } from '@/lib/giftWrap';
+import { cleanGiftMessage, giftWrapTotalFor, isLineWrapped, wrapProgress, GIFT_MESSAGE_MAX, GIFT_WRAP_NOTE } from '@/lib/giftWrap';
 import GiftWrapOption from '@/components/product/GiftWrapOption';
 
 describe('cleanGiftMessage', () => {
@@ -67,5 +67,25 @@ describe('<GiftWrapOption />', () => {
     const box = screen.getByLabelText(/message on the gift tag/i);
     expect(box).toHaveAttribute('maxlength', String(GIFT_MESSAGE_MAX));
     expect(screen.getByText(`14/${GIFT_MESSAGE_MAX}`)).toBeInTheDocument();
+  });
+});
+
+describe('wrapProgress (admin order list)', () => {
+  const line = (wrappedAt: string | null, giftWrap = true) => ({ giftWrap, wrappedAt });
+  it('is none without a wrapped line', () => {
+    expect(wrapProgress({ status: 'CONFIRMED', items: [line(null, false)] })).toBe('none');
+    expect(wrapProgress({ status: 'CONFIRMED', items: [] })).toBe('none');
+    expect(wrapProgress({ status: 'CONFIRMED' })).toBe('none');
+  });
+  it('is done only when every wrapped line is wrapped, whatever the status', () => {
+    expect(wrapProgress({ status: 'SHIPPED', items: [line('2026-10-12'), line('2026-10-12'), line(null, false)] })).toBe('done');
+    expect(wrapProgress({ status: 'CONFIRMED', items: [line('2026-10-12'), line(null)] })).toBe('todo');
+  });
+  it('is todo for confirmed/processing, waiting for pending, missed once it left or was cancelled', () => {
+    expect(wrapProgress({ status: 'PROCESSING', items: [line(null)] })).toBe('todo');
+    expect(wrapProgress({ status: 'PENDING', items: [line(null)] })).toBe('waiting');
+    for (const status of ['SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED', 'PAYMENT_REJECTED']) {
+      expect(wrapProgress({ status, items: [line(null)] })).toBe('missed');
+    }
   });
 });

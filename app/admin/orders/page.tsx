@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Gift } from "lucide-react";
 import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus, setOrderItemWrapped } from "@/app/actions/admin";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
+import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
@@ -29,6 +32,25 @@ const PAYMENT_ACCOUNT_LABELS: Record<string, string> = {
  * Guest orders have no linked user account — the customer is identified by the
  * email/phone captured at checkout (spec 027/033/039). Badge marks them at a glance.
  */
+const WRAP_BADGE: Record<Exclude<WrapProgress, "none">, { label: string; cls: string }> = {
+  todo: { label: "Gift wrap · to wrap", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+  done: { label: "Gift wrap · wrapped", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  waiting: { label: "Gift wrap", cls: "bg-gray-50 text-gray-600 border-gray-200" },
+  missed: { label: "Gift wrap · not wrapped", cls: "bg-gray-50 text-gray-500 border-gray-200" },
+};
+
+/** Where this order stands on gift wrap, so a finished or missed wrap can still be spotted in the list. */
+function WrapBadge({ progress }: { progress: WrapProgress }) {
+  if (progress === "none") return null;
+  const { label, cls } = WRAP_BADGE[progress];
+  return (
+    <span className={`inline-flex items-center gap-1 font-body text-[11px] font-bold px-2 py-0.5 rounded-full border ${cls}`}>
+      <Gift className="h-3 w-3" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
 function GuestBadge() {
   return (
     <span className="font-body text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
@@ -80,10 +102,29 @@ function rangeStart(range: DateRange): number | null {
 /** Statuses shown on the tracking timeline (linear flow) */
 const TIMELINE: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
+/** `useSearchParams` (the dashboard links here with `?giftWrap=pending`) needs a Suspense boundary at build time. */
 export default function AdminOrdersPage() {
+  return (
+    <Suspense fallback={<div className="p-12 text-center font-body text-sm text-gray-500">Loading orders...</div>}>
+      <AdminOrdersContent />
+    </Suspense>
+  );
+}
+
+function AdminOrdersContent() {
+  const searchParams = useSearchParams();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  /** Orders with a gift wrap still to do, loaded from the server so none is missed (spec 045 Phase 7b) */
+  const [wrapPending, setWrapPending] = useState<Order[]>([]);
+  /** Every order placed with gift wrap, wrapped or not — so finished ones can still be found */
+  const [wrapAny, setWrapAny] = useState<Order[]>([]);
+  /** none = all orders · pending = wrap still to do · done = all wrapped · any = every gift-wrapped order */
+  const [wrapView, setWrapView] = useState<"none" | "pending" | "done" | "any">(
+    searchParams.get("giftWrap") === "pending" ? "pending" : "none"
+  );
+  const wrapOnly = wrapView === "pending";
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortValue>("newest");
   const [dateRange, setDateRange] = useState<DateRange>("all");
@@ -99,11 +140,17 @@ export default function AdminOrdersPage() {
       if (!options?.silent) setLoading(true);
       setError("");
       try {
-        const response = await getAllOrders(
-          statusFilter === "all" ? undefined : (statusFilter as any)
-        );
+        // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
+        // of the server separately, so a pending wrap is never hidden by the page size.
+        const [response, wraps, wrapsAll] = await Promise.all([
+          getAllOrders({ limit: 100 }),
+          getAllOrders({ giftWrap: "pending", limit: 100 }),
+          getAllOrders({ giftWrap: "any", limit: 100 }),
+        ]);
         if (response.success && response.data) {
           setOrders(response.data.orders);
+          setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
+          setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
           setLastUpdated(new Date());
         } else {
           setError(response.message || "Failed to load orders");
@@ -117,7 +164,7 @@ export default function AdminOrdersPage() {
         setLoading(false);
       }
     },
-    [statusFilter]
+    []
   );
 
   useEffect(() => {
@@ -144,8 +191,11 @@ export default function AdminOrdersPage() {
   const statuses = ["all", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "PAYMENT_REJECTED"];
 
   // Filter orders by search query (Order number, ID, customer name, or email)
+  const wrapDone = useMemo(() => wrapAny.filter((o) => wrapProgress(o) === "done"), [wrapAny]);
+  const baseOrders =
+    wrapView === "pending" ? wrapPending : wrapView === "any" ? wrapAny : wrapView === "done" ? wrapDone : orders;
   const filteredOrders = useMemo(() => {
-    let result = orders;
+    let result = statusFilter === "all" ? baseOrders : baseOrders.filter((o) => o.status === statusFilter);
     const from = rangeStart(dateRange);
     if (from !== null) result = result.filter((order) => new Date(order.createdAt).getTime() >= from);
     if (searchQuery.trim()) {
@@ -175,20 +225,20 @@ export default function AdminOrdersPage() {
       case "amount-asc":
         return [...result].sort((a, b) => num(a.total) - num(b.total));
     }
-  }, [orders, searchQuery, sortBy, dateRange]);
+  }, [baseOrders, statusFilter, searchQuery, sortBy, dateRange]);
 
   // Memoize status counts to avoid recalculating on every render
   const statusCounts = useMemo(() => {
     return {
-      PENDING: orders.filter((o) => o.status === "PENDING").length,
-      CONFIRMED: orders.filter((o) => o.status === "CONFIRMED").length,
-      PROCESSING: orders.filter((o) => o.status === "PROCESSING").length,
-      SHIPPED: orders.filter((o) => o.status === "SHIPPED").length,
-      DELIVERED: orders.filter((o) => o.status === "DELIVERED").length,
-      CANCELLED: orders.filter((o) => o.status === "CANCELLED").length,
-      PAYMENT_REJECTED: orders.filter((o) => o.status === "PAYMENT_REJECTED").length,
+      PENDING: baseOrders.filter((o) => o.status === "PENDING").length,
+      CONFIRMED: baseOrders.filter((o) => o.status === "CONFIRMED").length,
+      PROCESSING: baseOrders.filter((o) => o.status === "PROCESSING").length,
+      SHIPPED: baseOrders.filter((o) => o.status === "SHIPPED").length,
+      DELIVERED: baseOrders.filter((o) => o.status === "DELIVERED").length,
+      CANCELLED: baseOrders.filter((o) => o.status === "CANCELLED").length,
+      PAYMENT_REJECTED: baseOrders.filter((o) => o.status === "PAYMENT_REJECTED").length,
     };
-  }, [orders]);
+  }, [baseOrders]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -201,6 +251,38 @@ export default function AdminOrdersPage() {
           View and manage customer orders
         </p>
       </div>
+
+      {/* Gift wraps waiting — spec 045 Phase 7b */}
+      {(wrapPending.length > 0 || wrapOnly) && !loading && (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="font-body text-sm text-amber-900">
+            <Gift className="mr-1.5 inline h-4 w-4 align-[-2px]" aria-hidden="true" />
+            {wrapPending.length > 0 ? (
+              <>
+                <strong>
+                  {wrapPending.length} {wrapPending.length === 1 ? "order has" : "orders have"} gift wraps pending
+                </strong>
+                {wrapOnly ? " — showing only these." : " — wrap them before they ship."}
+              </>
+            ) : (
+              <strong>All gift wraps are done.</strong>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setWrapView((v) => (v === "pending" ? "none" : "pending"));
+              setExpandedId(null);
+            }}
+            className="font-body min-h-11 shrink-0 rounded-xl bg-amber-700 px-4 text-sm font-bold text-white transition-colors hover:bg-amber-800 sm:min-h-10"
+          >
+            {wrapOnly ? "Show all orders" : "Show only these"}
+          </button>
+        </div>
+      )}
 
       {/* Filters */}
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
@@ -230,6 +312,22 @@ export default function AdminOrdersPage() {
               </button>
             )}
           </div>
+          {wrapAny.length > 0 && (
+            <select
+              aria-label="Gift wrap"
+              value={wrapView}
+              onChange={(e) => {
+                setWrapView(e.target.value as typeof wrapView);
+                setExpandedId(null);
+              }}
+              className="px-3 py-2.5 rounded-xl font-body text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all shrink-0"
+            >
+              <option value="none">Gift wrap: any order</option>
+              <option value="pending">To wrap ({wrapPending.length})</option>
+              <option value="done">Wrapped ({wrapDone.length})</option>
+              <option value="any">All gift-wrapped ({wrapAny.length})</option>
+            </select>
+          )}
           <select
             aria-label="Date range"
             value={dateRange}
@@ -326,7 +424,7 @@ export default function AdminOrdersPage() {
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <p className="font-body text-sm text-gray-400">
-            {searchQuery ? "No orders found matching your search." : "No orders found."}
+            {searchQuery ? "No orders found matching your search." : wrapView === "pending" ? "No gift wraps pending." : wrapView !== "none" ? "No gift-wrapped orders here." : "No orders found."}
           </p>
         </div>
       ) : (
@@ -347,6 +445,7 @@ export default function AdminOrdersPage() {
                       }`}>
                         {STATUS_LABELS[order.status] ?? order.status}
                       </span>
+                      <WrapBadge progress={wrapProgress(order)} />
                       {/* Payment method chip (COD vs Bank Transfer + account) */}
                       {order.paymentMethod === "BANK_TRANSFER" ? (
                         <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
@@ -494,6 +593,7 @@ export default function AdminOrdersPage() {
                           key="details"
                           order={order}
                           updating={updating}
+                          onWrapChanged={() => void fetchOrders({ silent: true })}
                           onStatusUpdate={async (newStatus) => {
                             setUpdating(true);
                             try {
@@ -755,6 +855,7 @@ function AdminOrderDetailsTab({
   onSaveNote,
   onPaymentStatusUpdate,
   onPaymentRejected,
+  onWrapChanged,
 }: {
   order: Order;
   updating: boolean;
@@ -765,6 +866,8 @@ function AdminOrderDetailsTab({
   onPaymentStatusUpdate: (paymentStatus: 'PAID' | 'REFUNDED') => void;
   /** Mirrors a rejected bank-transfer payment (new status + reason) locally */
   onPaymentRejected: (reason: string) => void;
+  /** A gift wrap was marked done / undone — the page refreshes its pending count */
+  onWrapChanged: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(order.status);
@@ -784,6 +887,7 @@ function AdminOrderDetailsTab({
       if (res.success && res.data) {
         setWrappedOverride((prev) => ({ ...prev, [itemId]: res.data!.wrappedAt }));
         toast.success(wrapped ? "Marked as wrapped" : "Marked as not wrapped");
+        onWrapChanged();
       } else {
         toast.error(res.message || "Could not update gift wrap");
       }

@@ -28,6 +28,18 @@ export const features = {
    * Disable: NEXT_PUBLIC_ENABLE_QUOTE_FORM=false (default)
    */
   quoteForm: process.env.NEXT_PUBLIC_ENABLE_QUOTE_FORM === 'true',
+
+  /**
+   * Homepage "Pay online, safely" section (spec 047)
+   *
+   * Shows a small band about secure online payments (cards and JazzCash through XPay by PostEX; card details are
+   * never seen or stored by us). Turn it on when online payment is live in production.
+   * NEXT_PUBLIC_* values are fixed at build time: change it, then rebuild/restart the frontend.
+   *
+   * Enable: NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true
+   * Disable: NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=false (default)
+   */
+  securePayments: process.env.NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS === 'true',
 } as const;
 
 /** Shorthand for the quote-form flag used by the hero and the homepage bulk band. */

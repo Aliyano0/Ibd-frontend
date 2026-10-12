@@ -6,6 +6,7 @@ import QuickCategoryRow from "@/components/home/QuickCategoryRow";
 import TrustBar from "@/components/home/TrustBar";
 import PopularProducts from "@/components/home/PopularProducts";
 import BulkAndSchoolBand from "@/components/home/BulkAndSchoolBand";
+import SecurePayments from "@/components/home/SecurePayments";
 import HeritageSection from "@/components/home/HeritageSection";
 import Testimonials from "@/components/home/Testimonials";
 import VisitStore from "@/components/home/VisitStore";
@@ -16,6 +17,9 @@ import {
   getNewArrivals,
 } from "@/app/actions/products";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { getXpayAvailability } from "@/app/actions/payment";
+import { onlineMethodsToShow } from "@/lib/securePayments";
+import { features } from "@/lib/features";
 import { getFreeDeliveryThreshold } from "@/lib/shipping";
 
 // The homepage is generated once and refreshed in the background every 5 minutes (ISR), so visitors
@@ -54,12 +58,14 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   // Every loader returns `{ success: false }` instead of throwing, so one failing endpoint can
   // never take the whole page down — the product tabs even retry in the browser.
-  const [categories, featured, newArrivals, locallyMade, shipping] = await Promise.all([
+  const [categories, featured, newArrivals, locallyMade, shipping, xpay] = await Promise.all([
     getCategoryTreeView(REVALIDATE_SECONDS),
     getFeaturedProducts(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
     getNewArrivals(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
     getLocallyManufactured(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
     getShippingMethods(REVALIDATE_SECONDS),
+    // Only asked for when the owner has the section switched on (NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS)
+    features.securePayments ? getXpayAvailability(REVALIDATE_SECONDS) : Promise.resolve(null),
   ]);
 
   const toList = (res: typeof featured) => ({ items: res.success && res.data ? res.data : [], ok: res.success });
@@ -83,6 +89,8 @@ export default async function HomePage() {
           }}
         />
         <BulkAndSchoolBand />
+        {/* Spec 047: shown only when NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true */}
+        {features.securePayments && <SecurePayments methods={onlineMethodsToShow(xpay)} />}
         {/* Deals section: intentionally absent until expiring discounts ship (spec 043 §Page structure #7). */}
         <HeritageSection />
         <Testimonials />

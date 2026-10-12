@@ -623,6 +623,8 @@ export interface OrderFilters extends PaginationParams {
   startDate?: string;
   endDate?: string;
   userId?: string;
+  /** `pending`: a gift wrap still to do; `any`: has gift wrap at all (spec 045 Phase 7b) */
+  giftWrap?: 'pending' | 'any';
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }

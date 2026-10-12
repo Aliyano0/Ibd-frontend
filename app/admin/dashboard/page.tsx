@@ -128,7 +128,7 @@ function NeedsAttention({ attention }: { attention: DashboardOverview["attention
   const rows = [
     { count: attention.receiptsToVerify, label: "Bank-transfer receipts to verify", href: "/admin/payment-verification", cta: "Verify" },
     { count: attention.newOrders, label: "Confirmed orders waiting to be packed", href: "/admin/orders", cta: "Open orders" },
-    { count: attention.giftWrapsToDo, label: "Orders with gift wrap still to do", href: "/admin/orders", cta: "Open orders" },
+    { count: attention.giftWrapsToDo, label: "Orders with gift wrap still to do", href: "/admin/orders?giftWrap=pending", cta: "Wrap them" },
     { count: attention.outOfStock, label: "Products out of stock", href: "/admin/products", cta: "View products" },
     { count: attention.lowStock, label: "Products running low", href: "/admin/products", cta: "View products" },
   ].filter((r) => r.count > 0);

@@ -29,3 +29,22 @@ export function isLineWrapped(
 ): boolean {
   return featureEnabled && item.giftWrap === true && item.giftWrapAvailable !== false;
 }
+
+export type WrapProgress = 'none' | 'done' | 'todo' | 'waiting' | 'missed';
+
+/**
+ * Where an order stands on gift wrap, for the admin order list (spec 045 Phase 7b):
+ * `done` every wrapped line is wrapped · `todo` waiting for staff (confirmed / processing) · `waiting` not paid or
+ * confirmed yet · `missed` went out, was cancelled or refunded without being wrapped · `none` no gift wrap.
+ */
+export function wrapProgress(order: {
+  status: string;
+  items?: ReadonlyArray<{ giftWrap?: boolean; wrappedAt?: string | null }>;
+}): WrapProgress {
+  const lines = (order.items ?? []).filter((i) => i.giftWrap);
+  if (lines.length === 0) return 'none';
+  if (lines.every((i) => i.wrappedAt)) return 'done';
+  if (order.status === 'CONFIRMED' || order.status === 'PROCESSING') return 'todo';
+  if (order.status === 'PENDING') return 'waiting';
+  return 'missed';
+}

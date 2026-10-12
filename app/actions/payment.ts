@@ -324,6 +324,30 @@ export async function getXpayConfig(): Promise<ApiResponse<XpayConfigResponse>> 
 
 
 /**
+ * Which online payment methods are switched on, to name them in the homepage "Pay online, safely" section
+ * (spec 047; the section itself is shown by NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS).
+ *
+ * Same endpoint as `getXpayConfig`, but cached for 5 minutes so the statically generated homepage stays static.
+ * That is fine for a marketing section: checkout itself always asks `getXpayConfig` (no cache), so a kill switch
+ * still takes effect there immediately. Any failure returns `null` and the section falls back to naming cards and JazzCash.
+ */
+export async function getXpayAvailability(
+  revalidate = 300
+): Promise<Pick<XpayConfigResponse, 'enabled' | 'unavailable' | 'methods'> | null> {
+  try {
+    const res = await apiClient<XpayConfigResponse>('/payments/xpay/config', {
+      requireAuth: false,
+      next: { revalidate },
+    });
+    if (!res.success || !res.data) return null;
+    const { enabled, unavailable, methods } = res.data;
+    return { enabled, unavailable, methods };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Create a PaymentIntent for an order (spec 041 §5.1).
  *
  * This is the only request that starts a payment and it runs on the explicit Pay
