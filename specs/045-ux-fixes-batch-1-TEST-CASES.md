@@ -13,7 +13,8 @@ Backend tests live in `ibd-backend/specs/046-…`, `047-…`, `048-…-TEST-CASE
 | A6 | Admin access: staff roles; moderator opens only dashboard/orders/payment verification/product list; look-alike paths and customers refused | `tests/unit/adminAccess.test.ts` |
 | A7 | Checkout payload/XPay path still correct with the gift-wrap hooks (settings mocked "all off" in `tests/setup.tsx`) | `checkout-order-payment-method.test.tsx`, `checkout-xpay-path.test.tsx` |
 | A8 | Updated for lower-case URLs / `Rs. 250` | `CategoryBar.test.tsx`, `VariantSelector.test.tsx` |
-| A9 | `tsc --noEmit` clean; `npm run build` OK (all admin pages listed) | — |
+| A9 | Secure-payments section: methods from the backend (cards first, unknown ignored, fallback card + JazzCash), copy and link, empty list renders nothing, env switch off unless exactly `"true"` | `tests/unit/securePayments.test.tsx` |
+| A10 | `tsc --noEmit` clean; `npm run build` OK (all admin pages listed) | — |
 
 ## B. Manual / browser (dev DB + local backend; Playwright where noted)
 ### Phase 1 — content & consistency
@@ -55,5 +56,30 @@ Backend tests live in `ibd-backend/specs/046-…`, `047-…`, `048-…-TEST-CASE
 | B29 | Orders: search a guest by name/phone/email; date range; expanded view buttons | works; Copy address / Maps / WhatsApp / Call |
 | B30 | Sweep of 10 admin pages × 375 and 1440 | unique titles, one `<h1>`, no heading jumps, no unnamed controls, targets ≥ 32 px, no overflow, no console errors |
 
+### Phase 7 — homepage "Pay online, safely"
+| # | Steps | Expected |
+|---|---|---|
+| B31 | Start with `NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true`, open `/` | band appears after the bulk/school section with Debit & credit cards + JazzCash chips |
+| B32 | 320 / 375 / 768 / 1440 px | stacks on phones, two columns on desktop, no horizontal scroll |
+| B33 | Variable missing or `false` (rebuild/restart) | section absent from the page HTML; no `/payments/xpay/config` request from the homepage |
+| B34 | Click "How payment works" | opens `/faq` |
+| B35 | Keyboard / screen reader | one h2 "Pay online, safely", list announced as "Online payment methods", link focusable |
+
+### Phase 7b — gift wraps pending in Orders
+| # | Steps | Expected |
+|---|---|---|
+| B36 | Gift wrap on; place/flag an order with a wrap, confirm it | `/admin/orders` shows the amber banner "N orders have gift wraps pending" |
+| B37 | Click **Show only these** | only those orders; counts on the status buttons describe them; **Show all orders** returns |
+| B38 | Dashboard → "Orders with gift wrap still to do" | opens `/admin/orders?giftWrap=pending` already filtered |
+| B39 | Expand an order, **Mark as wrapped** | banner count drops; when the last one is done the banner says all done / disappears on reload |
+| B40 | Shipped / delivered / cancelled orders with an unwrapped line | not counted, not listed |
+| B41 | No gift wraps pending | no banner at all |
+| B42 | Orders page with more than 10 orders | all (up to 100) listed; status buttons filter and counts are real |
+| B43 | Moderator account | can see and use the banner and filter |
+| B44 | Wrap every pending order | banner says "All gift wraps are done"; the **Gift wrap** filter stays and **Wrapped (n)** lists them |
+| B45 | Filter **All gift-wrapped** | pending, wrapped and also shipped/cancelled orders that had gift wrap |
+| B46 | Order list (any filter) | gift-wrapped orders carry a badge: to wrap / wrapped / not wrapped; orders without gift wrap have none |
+| B47 | Gift wrap switched off and no gift-wrapped orders ever | no filter, no banner, no badges |
+
 ## C. Before going live (owner)
-Production `prisma migrate deploy` for backend specs 046, 047, 048 (together with the backend); set Standard Delivery Description **and** Estimated delivery to "2-4 business days"; decide when to switch **Gift wrap** on in Admin → Features; promote staff to **Moderator** in Admin → Users; remove the leftover dev test account `mod-test-spec048@example.test` from the dev DB (done at the end of this batch).
+Production `prisma migrate deploy` for backend specs 046, 047, 048 (together with the backend); set Standard Delivery Description **and** Estimated delivery to "2-4 business days"; decide when to switch **Gift wrap** on in Admin → Features; promote staff to **Moderator** in Admin → Users; when online payment is live set `NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true` and rebuild; remove the leftover dev test account `mod-test-spec048@example.test` from the dev DB (done at the end of this batch).

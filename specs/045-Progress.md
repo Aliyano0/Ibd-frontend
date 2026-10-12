@@ -82,3 +82,16 @@ Spec: [045-ux-fixes-batch-1.md](./045-ux-fixes-batch-1.md)
 - **Deferred (small, listed in spec §8.5):** printable packing slip, inline status change from the order row, inline stock edit, bulk product actions.
 - **Final test file:** `045-ux-fixes-batch-1-TEST-CASES.md`.
 
+## 2026-10-12 — Phase 7 built: homepage "Pay online, safely" section with an env switch (uncommitted)
+- New small homepage section: cards and JazzCash through **XPay by PostEX**, "you type your details into XPay's form, not ours", "we never see or store your card details", 3-D Secure "may", cash on delivery / bank transfer always available. Wording matches the FAQ, About and Privacy pages.
+- **Switch:** `NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS` (default off, `.env.example` updated, build-time). Off → section absent and no XPay request from the homepage. See spec §8b.
+- Checked at 320/375/768/1440 px on and off; `securePayments` unit tests (8) pass.
+- Copy fix from review: "Pay by Debit & credit cards" → "Pay by debit or credit card or JazzCash".
+- **Owner action:** set the variable to `true` and rebuild when online payment goes live in production.
+
+## 2026-10-12 — Phase 7b built: gift wraps pending in Admin → Orders (uncommitted)
+- Owner suggested a gift-wrap area in admin; built as a **filter + amber "N orders have gift wraps pending" banner in `/admin/orders`** (where the *Mark as wrapped* button already is). Dashboard card now links to `/admin/orders?giftWrap=pending`. Backend: `GET /admin/orders?giftWrap=pending` (spec 047 addendum), shared "still to do" rule with the dashboard count.
+- **Pre-existing bug fixed:** the orders page only ever showed the latest 10 orders and the status buttons didn't filter on the server. Now loads up to 100 and filters in the browser; wraps pending come from the server.
+- Verified in the browser (dev DB, 375 px): dashboard card → filtered view → "Show all orders" (85 listed, was 10) → mark one wrapped → count 3 → 2. Backend DB test added (green). Test rows restored afterwards.
+- Gift icon instead of an emoji in the banner (emoji font missing in the test browser).
+- **Follow-up (same day): finding wrapped orders.** When nothing is pending the banner disappears, so added a permanent *Gift wrap* filter (any order / To wrap / Wrapped / All gift-wrapped, with counts) and a per-order badge (to wrap / wrapped / not wrapped). Backend `giftWrap=any`. Verified at 375 px: wrapped the last pending orders → banner "All gift wraps are done", filter and "Wrapped (3)" list remain. Unit tests for `wrapProgress` (3).

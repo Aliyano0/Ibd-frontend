@@ -36,6 +36,8 @@
 | 4 | **Short order numbers** `IBD-AB000`, random unique (D2) — backend + frontend + emails | ✅ built 2026-10-11 (backend spec 046, dev DB migrated; production migration pending) |
 | 5 | **Gift wrap option** (D7) + **Admin → Features on/off switches** (D13) — backend + frontend | ✅ built 2026-10-11 (backend spec 047, dev DB migrated; production migration pending; ships **off**) |
 | 6 | **Admin: shell without storefront chrome + every dashboard improvement + orders/products polish + MODERATOR role** (D5, D12) | ✅ built 2026-10-12 (backend spec 048, dev DB migrated; production migration pending) |
+| 7b | **Gift-wrap filter + "pending" banner in Admin → Orders** (owner suggestion) | ✅ built 2026-10-12 (§8c) |
+| 7 | **Homepage "Pay online, safely" section**, switchable by an env variable (owner request 2026-10-12) | ✅ built 2026-10-12 (§8b); ships **off** |
 
 Each phase: update `045-Progress.md`; after the last phase write `045-ux-fixes-batch-1-TEST-CASES.md`; run `tsc`, `vitest`, `npm run build` before any push; no co-author trailers.
 
@@ -231,6 +233,30 @@ Admin heading levels (orders, shipping), 32 px+ Edit/Delete/row-action targets, 
 **Accessibility (§8.4).** Heading order fixed (h1→h2) on orders, products and shipping; icon-only buttons named (back, expand/collapse, edit/delete category), the In-stock toggle is a real `role="switch"`; targets ≥ 32 px on Categories, Users and Products. **Sweep result:** all 10 admin pages × 375 and 1440 px — unique title, one `<h1>`, no heading jumps, no unnamed controls, no targets under 32 px, no horizontal overflow, no console errors.
 **Bug found on the way (backend):** one order row whose address was stored as a JSON object made the **whole admin order list answer 500**; parsing is now tolerant (spec 048 §5). Dev-DB cause: leftovers from test runs.
 **Tests:** `tests/unit/adminAccess.test.ts` (6); backend `role-permissions.http.test.ts` (69), `admin-role-change.test.ts` (5), `dashboard-overview.test.ts` (7).
+
+## 8b. Phase 7 — homepage "Pay online, safely" section (owner, 2026-10-12)
+**Request:** a small homepage section saying transactions are secure, card details aren't stored, and that online payment (bank cards and JazzCash) goes through XPay — and it must be an **on/off switch controlled by a frontend environment variable**.
+**What it says, and why each line is true**
+| Line | Source of truth |
+|---|---|
+| "You type your details into XPay's secure form, not ours." | Card fields are served by XPay in a cross-origin iframe (`js.xstak.com`), observed on staging — backend `DOCUMENTATION.md` "PCI scope", Privacy §2.4 |
+| "We never see or store your card details." | Our servers receive no card number/CVC/expiry — FAQ "Is it safe to pay by card?", Privacy §2.4, About |
+| "Your bank may ask you to confirm the payment (3-D Secure)." | Privacy §2.4 ("where your bank requires it") — worded as *may*, not always |
+| "XPay by PostEX, a PCI-DSS certified payment gateway in Pakistan" | Existing owner-approved wording, Privacy §2.4 |
+| "Cash on delivery and bank transfer are always available." | Checkout payment step |
+Deliberately **not** claimed: that *no* personal data is stored (name, address, phone and orders are — see the Privacy Policy), and no XPay logo (none supplied). Methods named: those the backend reports on (`GET /payments/xpay/config` → `methods`; card, JazzCash, Easypaisa, Google Pay are known); if there is no usable answer, "debit or credit card" and "JazzCash".
+**The switch:** `NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true` shows it; anything else (default) hides it — `lib/features.ts` (`features.securePayments`), documented in `.env.example`, same pattern as `NEXT_PUBLIC_ENABLE_QUOTE_FORM`. `NEXT_PUBLIC_*` values are fixed at **build** time, so changing it needs a rebuild/restart. When off, the page doesn't call the XPay config endpoint at all. **The switch is authoritative:** it does not check whether XPay is live, so turn it on only when online payment is on in production (go-live order: flip `XPAY_ENABLED`, then this variable, then rebuild).
+**Built:** `components/home/SecurePayments.tsx` (server component, after the bulk/school band and before the heritage section; stacks on phones, two columns on desktop; one `<h2>`, labelled method list, ≥44 px link); `lib/securePayments.ts` (`onlineMethodsToShow`: stable order, unknown methods ignored, default card + JazzCash); `getXpayAvailability()` server action in `app/actions/payment.ts` (5-minute cache so the homepage stays static — checkout still asks `getXpayConfig` uncached, so a kill switch takes effect there at once); `app/page.tsx`. Tests: `tests/unit/securePayments.test.tsx` (8). Checked in the browser with the switch on and off at 320/375/768/1440 px: on → visible, no horizontal overflow; off → absent from the page HTML.
+
+### 8c. Phase 7b — gift-wrap view in Admin → Orders (owner suggestion, 2026-10-12)
+**Idea:** a gift-wrap section at `/admin`, or a filter in `/admin/orders` with a "gift wraps pending" header. **Decision: the filter + header in Orders** — the *Mark as wrapped* button and the packer's message already live on the order, so the job is done in one place instead of a second screen.
+- **Header:** an amber banner at the top of `/admin/orders` — "3 orders have gift wraps pending — wrap them before they ship." with **Show only these / Show all orders**; shown only while something is pending (or while the view is on, then "All gift wraps are done."). Hidden entirely when nothing is pending, so shops that never switch gift wrap on never see it.
+- **Dashboard:** the "Orders with gift wrap still to do" card now opens `/admin/orders?giftWrap=pending` (the filtered view) instead of the full list.
+- **Marking a wrap** refreshes the banner count straight away; an order drops out of the filtered view once its last wrap is done. Moderators can use it (same orders permission).
+- **Finding wrapped orders afterwards (owner follow-up):** once the last wrap is done the banner is gone, so a permanent **Gift wrap** filter sits in the filter row (shown whenever any order was placed with gift wrap): *any order · To wrap (n) · Wrapped (n) · All gift-wrapped (n)*. Every gift-wrapped order also carries a badge in the list — *to wrap* (amber), *wrapped* (green), *not wrapped* (grey, for orders that shipped or were cancelled without it) or plain *Gift wrap* while still unpaid. "Wrapped" = every wrapped line on the order is marked wrapped. Backend: `giftWrap=any`.
+- **"Still to do"** = a wrapped-gift line not yet marked wrapped, on an order that is **Confirmed or Processing** (shipped, delivered and cancelled orders don't nag). The backend uses one definition for both this filter and the dashboard count, so the two numbers always agree.
+- **Bug fixed on the way (pre-existing):** the orders page asked the backend for orders with a malformed filter and the backend's default page size is 10, so the page only ever showed the **latest 10 orders** and the status buttons did not filter on the server (counts were of those 10). It now loads up to 100 orders (newest first) and filters by status in the browser, so the counts are real. **Limit:** beyond 100 orders the older ones are not listed; gift wraps pending are asked of the server separately, so they are never hidden by that limit. Real paging for the orders list is a candidate for a later batch.
+- Files: `app/admin/orders/page.tsx`, `app/admin/dashboard/page.tsx` (link), `types/api.ts` (`OrderFilters.giftWrap`). Backend: spec 047 addendum.
 
 ## 9. Not in this batch
 SALE badge policy and empty-star handling (D4, listed in 046) · any homepage category carousels (waiting for products) · school-lists hero photo · photography standard (D8) · everything in 046.
