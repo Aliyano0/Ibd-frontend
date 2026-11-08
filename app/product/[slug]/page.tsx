@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/app/actions/products";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { getProductVariants } from "@/app/actions/variants";
+import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import { getFreeDeliveryThreshold } from "@/lib/shipping";
 import ProductDetailClient from "./ProductDetailClient";
 import ProductSchema from "@/components/structured-data/ProductSchema";
@@ -112,6 +113,16 @@ export default async function ProductPage({ params }: Props) {
   ]);
   // `undefined` (not `[]`) when the request failed, so the page falls back to loading them itself.
   const initialVariants = variantsResponse.success ? variantsResponse.data?.variants ?? [] : undefined;
+
+  // Photos of the variants that have any (spec 047 Phase 10), loaded with the page and cached with it.
+  // Variants whose `imageCount` is 0 are skipped, so most products make no extra request at all.
+  const withPhotos = (initialVariants ?? []).filter((v) => (v.imageCount ?? 0) > 0);
+  const photoResponses = await Promise.all(withPhotos.map((v) => getVariantImages(v.id)));
+  const initialVariantImages: Record<string, VariantImage[]> = {};
+  withPhotos.forEach((v, i) => {
+    const res = photoResponses[i];
+    if (res?.success && res.data) initialVariantImages[v.id] = res.data;
+  });
   const freeDeliveryThreshold = getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null);
 
   const related = relatedResponse.success && relatedResponse.data
@@ -138,6 +149,7 @@ export default async function ProductPage({ params }: Props) {
         related={related}
         freeDeliveryThreshold={freeDeliveryThreshold}
         initialVariants={initialVariants}
+        initialVariantImages={initialVariantImages}
       />
     </>
   );

@@ -31,6 +31,11 @@ interface Props {
    * them again; `undefined` means the server could not load them, so the browser tries.
    */
   initialVariants?: ProductVariant[];
+  /**
+   * Photos of the variants that have any, keyed by variant id, loaded with the page on the server
+   * (spec 047 Phase 10). Variants with no photos are absent and are never fetched.
+   */
+  initialVariantImages?: Record<string, VariantImage[]>;
 }
 
 interface VariantAttribute {
@@ -158,7 +163,7 @@ function buildVariantLabel(variant: ProductVariant | null): string | undefined {
 type Tab = "description" | "details" | "reviews";
 
 // ── Main component ────────────────────────────────────────────
-export default function ProductDetailClient({ product, related, freeDeliveryThreshold = null, initialVariants }: Props) {
+export default function ProductDetailClient({ product, related, freeDeliveryThreshold = null, initialVariants, initialVariantImages }: Props) {
   const [activeImage, setActiveImage]   = useState(0);
   const [quantity, setQuantity]         = useState(1);
   const [giftWrap, setGiftWrap]         = useState(false);
@@ -172,7 +177,6 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
   const [loading, setLoading] = useState(initialVariants === undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
-  const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
 
   // Use variant price/stock if a variant is selected, otherwise use product defaults
   const displayPrice = selectedVariant?.price ?? product.price;
@@ -180,9 +184,18 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
   const displaySKU = selectedVariant?.sku ?? product.sku;
 
   // Normalize images to always be strings (handle API ProductImage[] type)
-  const allImages = product.images?.length
+  const productImages = product.images?.length
     ? product.images.map(img => img.url)
     : ['/placeholder-product.svg'];
+
+  // Spec 047 Phase 10: a selected variant with its own photos shows those; otherwise the product's.
+  const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>(initialVariantImages ?? {});
+  const variantPhotos = selectedVariant ? variantImagesMap[selectedVariant.id] : undefined;
+  const showVariantPhotos = Boolean(variantPhotos && variantPhotos.length > 0);
+  const allImages = showVariantPhotos ? variantPhotos!.map((img) => img.url) : productImages;
+  // Changes only when the photo set changes, so picking between variants without photos keeps the
+  // shopper's chosen thumbnail, as before.
+  const gallerySource = showVariantPhotos ? selectedVariant!.id : 'product';
 
   // Fetch variants on mount — only when the server did not send them (spec 047)
   useEffect(() => {
@@ -302,33 +315,31 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
     setQuantity(1);
   }, [selectedAttributes, variants, product.id]);
 
-  // Image synchronization: switch the main image to the selected variant's image
+  // Spec 047 Phase 10 — variant photos.
+  //
+  // This effect used to fetch the selected variant's images for every variant, and nothing displayed
+  // them. Now the photos of variants that have any arrive with the page (`initialVariantImages`), the
+  // gallery shows them, and a variant whose `imageCount` is 0 is never fetched. The browser fetch
+  // below is only a fallback when the server could not load a variant's photos.
   useEffect(() => {
-    if (!selectedVariant) {
-      setActiveImage(0);
-      return;
-    }
+    if (!selectedVariant || !(selectedVariant.imageCount && selectedVariant.imageCount > 0)) return;
+    if (variantImagesMap[selectedVariant.id] !== undefined) return;
 
-    // Check if we already have variant images cached
-    const variantImages = variantImagesMap[selectedVariant.id];
-
-    if (variantImages && variantImages.length > 0) {
-      // Use cached variant image
-      return;
-    }
-
-    // Lazy fetch variant images on first selection
     const variantId = selectedVariant.id;
     getVariantImages(variantId)
       .then((response) => {
-        const images = response.data ?? [];
-        // Cache so we don't re-fetch on every toggle
-        setVariantImagesMap((prev) => ({ ...prev, [variantId]: images }));
+        setVariantImagesMap((prev) => ({ ...prev, [variantId]: response.data ?? [] }));
       })
       .catch(() => {
-        // Keep product images on error
+        // Keep the product images on error
       });
-  }, [selectedVariant, product.images]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the map only to skip a known entry
+  }, [selectedVariant]);
+
+  // Start at the first photo whenever the photo set changes (variant photos ↔ product photos).
+  useEffect(() => {
+    setActiveImage(0);
+  }, [gallerySource]);
 
   // For each attribute, the set of values that have NO in-stock variant
   // matching the currently-selected attributes (combination-based disabling).

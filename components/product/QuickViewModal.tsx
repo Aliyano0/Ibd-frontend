@@ -220,6 +220,12 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       return;
     }
 
+    // A variant the backend reports as having no photos is never fetched (spec 047 Phase 10)
+    if (selectedVariant.imageCount === 0) {
+      setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
+      return;
+    }
+
     // Lazy fetch variant images on first selection
     const variantId = selectedVariant.id;
     getVariantImages(variantId)

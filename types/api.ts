@@ -193,6 +193,8 @@ export interface ProductVariant {
   isActive?: boolean;
   isDefault?: boolean;
   sortOrder?: number;
+  /** How many photos the variant has (backend spec 050 Phase 2). The storefront fetches them only when > 0. */
+  imageCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }

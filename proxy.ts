@@ -38,13 +38,18 @@ async function proxy(request: NextRequest) {
 
   // ─── Authentication & Authorization ─────────────────────────────
 
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
-  const role = session?.user?.role;
-
   const isAuthRoute = nextUrl.pathname === '/login' || nextUrl.pathname === '/register';
   const isProtectedRoute = nextUrl.pathname.startsWith('/user');
   const isAdminRoute = nextUrl.pathname.startsWith('/admin');
+
+  // Spec 047 Phase 9: read the session only where a decision depends on it. The proxy runs on every
+  // page request — including product pages served from Vercel's cache — and `auth()` decrypts the
+  // session cookie and may run the token-refresh callback, whose result the proxy cannot save anyway
+  // (the client's /api/auth/session call does that). Everywhere else the answer was unused.
+  const needsSession = isAuthRoute || isProtectedRoute || isAdminRoute;
+  const session = needsSession ? await auth() : null;
+  const isLoggedIn = !!session?.user;
+  const role = session?.user?.role;
 
   // Redirect logged-in users away from auth pages
   if (isAuthRoute && isLoggedIn) {
