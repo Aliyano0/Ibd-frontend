@@ -1,0 +1,19 @@
+# 047 — Progress: Vercel usage and storefront caching
+
+Spec: [047-vercel-usage-and-storefront-caching.md](./047-vercel-usage-and-storefront-caching.md) · Backend: `ibd-backend/specs/050-Progress.md`
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Tags, lifetimes, `cachedFetch`; public server-action reads cached and tagged | ✅ 2026-11-08 |
+| 2 | Invalidation in `apiClient` + both image uploads | ✅ 2026-11-08 |
+| 3 | Product page ISR (24 h), server-loaded variants, never-cache-a-false-404 | ✅ 2026-11-08 |
+| 4 | Category tree (permanent) and store settings loaded in the root layout; Header, `useStoreSettings`, `/products` use them | ✅ 2026-11-08 |
+| 5 | Refresh intervals (homepage / FAQ / shipping → 1 h; layout data long-lived) | ✅ 2026-11-08 |
+| 6 | Hover-only prefetch on product cards | ✅ 2026-11-08 |
+| 7 | Tests, production build, browser check | ✅ 2026-11-08 — see test cases; the browser check found `/products` sending its request 3× → fixed (spec §4.5) |
+| 8 | Deploy and watch Vercel usage + Neon for 24–48 h | ⏳ owner |
+
+## 2026-11-08
+- Owner decisions recorded (spec §3): product pages 24 h, category tree permanent, `/products` option 2a, intervals, hover prefetch, backend cache, bots left alone.
+- All phases implemented in one pass; backend spec 050 implemented alongside.
+- **Before deploy:** deploy backend 050 too. The frontend cuts calls to the API, the backend stops the remaining ones reaching Neon.
