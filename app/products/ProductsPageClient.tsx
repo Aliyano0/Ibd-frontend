@@ -15,6 +15,23 @@ interface CategoryWithChildren extends Category {
   children?: CategoryWithChildren[];
 }
 
+/** Active top-level categories (the tree-view answer as the sidebar shows it). */
+const activeTree = (tree: CategoryWithChildren[]): CategoryWithChildren[] =>
+  tree.filter((c: any) => c.isActive);
+
+/** Tree → flat list, for the filter logic. */
+const flattenTree = (tree: CategoryWithChildren[]): Category[] => {
+  const result: Category[] = [];
+  const walk = (items: CategoryWithChildren[]) => {
+    items.forEach((item) => {
+      result.push(item);
+      if (item.children && item.children.length > 0) walk(item.children);
+    });
+  };
+  walk(tree);
+  return result;
+};
+
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "featured", label: "Featured" },
   { value: "newest", label: "Newest" },
@@ -23,11 +40,23 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "price-desc", label: "Price: High → Low" },
 ];
 
-export default function ProductsPageClient() {
+interface ProductsPageClientProps {
+  /**
+   * The category tree, loaded with the page on the server (spec 047). When present the browser does
+   * not fetch it again; `undefined` means the server could not load it, so the browser tries.
+   */
+  initialCategories?: CategoryWithChildren[];
+}
+
+export default function ProductsPageClient({ initialCategories }: ProductsPageClientProps = {}) {
   // Categories state
-  const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
-  const [allCategories, setAllCategories] = useState<Category[]>([]); // Flat list for filter logic
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categories, setCategories] = useState<CategoryWithChildren[]>(() =>
+    initialCategories ? activeTree(initialCategories) : []
+  );
+  const [allCategories, setAllCategories] = useState<Category[]>(() =>
+    initialCategories ? flattenTree(activeTree(initialCategories)) : []
+  ); // Flat list for filter logic
+  const [categoriesLoading, setCategoriesLoading] = useState(initialCategories === undefined);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
 
   // Product filters hook (centralized state management)
@@ -55,8 +84,9 @@ export default function ProductsPageClient() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // Fetch categories once on mount
+  // Fetch categories once on mount — only when the server did not send them (spec 047)
   useEffect(() => {
+    if (initialCategories) return;
     let retryCount = 0;
     const maxRetries = 3;
 
@@ -91,7 +121,7 @@ export default function ProductsPageClient() {
       }
     }
     fetchCategories();
-  }, []);
+  }, [initialCategories]);
 
   // Flatten tree structure to flat list
   const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
@@ -108,7 +138,10 @@ export default function ProductsPageClient() {
     return result;
   };
 
-  // Fetch products when apiParams change
+  // Fetch products when the query *content* changes (spec 047). `apiParams` gets a new identity on
+  // mount (URL sync) and again when the price debounce settles, with identical content; keying on
+  // the object sent the same request three times per visit — three Vercel function calls.
+  const apiParamsKey = JSON.stringify(apiParams);
   useEffect(() => {
     let cancelled = false;
 
@@ -150,7 +183,8 @@ export default function ProductsPageClient() {
     return () => {
       cancelled = true; // Cleanup to prevent memory leaks
     };
-  }, [apiParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content, see above
+  }, [apiParamsKey]);
 
   // Page change handler with scroll
   const handlePageChange = useCallback((newPage: number) => {

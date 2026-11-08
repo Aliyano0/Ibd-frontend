@@ -22,10 +22,11 @@ import { onlineMethodsToShow } from "@/lib/securePayments";
 import { features } from "@/lib/features";
 import { getFreeDeliveryThreshold } from "@/lib/shipping";
 
-// The homepage is generated once and refreshed in the background every 5 minutes (ISR), so visitors
-// get server-rendered content without every request hitting the backend.
-export const revalidate = 300;
-const REVALIDATE_SECONDS = 300;
+// The homepage is generated once and refreshed in the background every hour (ISR, spec 047). Its
+// catalogue data is cached separately for a day and cleared by admin edits, so an hourly refresh
+// re-renders the page without calling the backend.
+export const revalidate = 3600;
+const XPAY_AVAILABILITY_SECONDS = 3600;
 const PRODUCTS_PER_TAB = 8;
 
 export const metadata: Metadata = {
@@ -59,13 +60,13 @@ export default async function HomePage() {
   // Every loader returns `{ success: false }` instead of throwing, so one failing endpoint can
   // never take the whole page down — the product tabs even retry in the browser.
   const [categories, featured, newArrivals, locallyMade, shipping, xpay] = await Promise.all([
-    getCategoryTreeView(REVALIDATE_SECONDS),
-    getFeaturedProducts(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
-    getNewArrivals(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
-    getLocallyManufactured(PRODUCTS_PER_TAB, REVALIDATE_SECONDS),
-    getShippingMethods(REVALIDATE_SECONDS),
+    getCategoryTreeView(),
+    getFeaturedProducts(PRODUCTS_PER_TAB),
+    getNewArrivals(PRODUCTS_PER_TAB),
+    getLocallyManufactured(PRODUCTS_PER_TAB),
+    getShippingMethods(),
     // Only asked for when the owner has the section switched on (NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS)
-    features.securePayments ? getXpayAvailability(REVALIDATE_SECONDS) : Promise.resolve(null),
+    features.securePayments ? getXpayAvailability(XPAY_AVAILABILITY_SECONDS) : Promise.resolve(null),
   ]);
 
   const toList = (res: typeof featured) => ({ items: res.success && res.data ? res.data : [], ok: res.success });

@@ -3,18 +3,42 @@ import { categoryPath } from "@/lib/collections";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/app/actions/products";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { getProductVariants } from "@/app/actions/variants";
 import { getFreeDeliveryThreshold } from "@/lib/shipping";
 import ProductDetailClient from "./ProductDetailClient";
 import ProductSchema from "@/components/structured-data/ProductSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
-import type { Product } from "@/types/api";
+import type { ApiResponse, Product } from "@/types/api";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 // export const instant = false;
 
+// Spec 047 — each product page is rendered on its first visit and then served from Vercel's cache
+// for up to a day, with no function call and no backend request. Every write that changes a product
+// (admin edits, image uploads, orders moving stock) clears the `catalog` tag, which refreshes the page
+// on its next visit, so the day is only a safety net.
+export const revalidate = 86400;
+
+/** No pages at build time: each one is built on its first visit, then cached (ISR). */
+export async function generateStaticParams() {
+  return [];
+}
+
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+/**
+ * Not-found only when the backend says so. A timeout or a 5xx must throw instead: a cached 404 would
+ * hide a real product for a day, while a thrown error keeps serving the last good page.
+ */
+const PERMANENT_ERRORS = new Set(["NOT_FOUND", "VALIDATION_ERROR"]);
+
+function productOrThrow(response: ApiResponse<Product>): Product {
+  if (response.success && response.data) return response.data;
+  if (PERMANENT_ERRORS.has(response.error?.code ?? "")) notFound();
+  throw new Error(`Product could not be loaded (${response.error?.code ?? "unknown error"})`);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -72,50 +96,49 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
 
-  try {
-    const response = await getProductBySlug(slug);
-    if (!response.success || !response.data) {
-      notFound();
-    }
+  const product = productOrThrow(await getProductBySlug(slug));
 
-    const product = response.data;
+  // Related products, the free-delivery amount and the variants, fetched together. Variants used to
+  // be fetched by the browser after load, which cost one more function call per product view.
+  const [relatedResponse, shipping, variantsResponse] = await Promise.all([
+    getProducts({
+      categoryId: product.categories && product.categories.length > 0
+        ? product.categories[0].category.id
+        : undefined,
+      limit: 5,
+    }),
+    getShippingMethods(),
+    getProductVariants(product.id),
+  ]);
+  // `undefined` (not `[]`) when the request failed, so the page falls back to loading them itself.
+  const initialVariants = variantsResponse.success ? variantsResponse.data?.variants ?? [] : undefined;
+  const freeDeliveryThreshold = getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null);
 
-    // Related products from the same category (first one if several) and the free-delivery amount, fetched together
-    const [relatedResponse, shipping] = await Promise.all([
-      getProducts({
-        categoryId: product.categories && product.categories.length > 0
-          ? product.categories[0].category.id
-          : undefined,
-        limit: 5,
-      }),
-      getShippingMethods(300),
-    ]);
-    const freeDeliveryThreshold = getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null);
+  const related = relatedResponse.success && relatedResponse.data
+    ? relatedResponse.data.products
+        .filter(p => p.id !== product.id)
+        .slice(0, 4)
+    : [];
 
-    const related = relatedResponse.success && relatedResponse.data
-      ? relatedResponse.data.products
-          .filter(p => p.id !== product.id)
-          .slice(0, 4)
-      : [];
+  // Build breadcrumbs
+  const categoryName = product.categories?.[0]?.category.name || "Products";
+  const breadcrumbs = [
+    { name: "Home", url: "https://iqbalbookdepot.com" },
+    { name: "Products", url: "https://iqbalbookdepot.com/products" },
+    { name: categoryName, url: `https://iqbalbookdepot.com${categoryPath(categoryName)}` },
+    { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` }
+  ];
 
-    // Build breadcrumbs
-    const categoryName = product.categories?.[0]?.category.name || "Products";
-    const breadcrumbs = [
-      { name: "Home", url: "https://iqbalbookdepot.com" },
-      { name: "Products", url: "https://iqbalbookdepot.com/products" },
-      { name: categoryName, url: `https://iqbalbookdepot.com${categoryPath(categoryName)}` },
-      { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` }
-    ];
-
-    return (
-      <>
-        <ProductSchema product={product} />
-        <BreadcrumbSchema items={breadcrumbs} />
-        <ProductDetailClient product={product} related={related} freeDeliveryThreshold={freeDeliveryThreshold} />
-      </>
-    );
-  } catch (error) {
-    console.error('Failed to fetch product:', error);
-    notFound();
-  }
+  return (
+    <>
+      <ProductSchema product={product} />
+      <BreadcrumbSchema items={breadcrumbs} />
+      <ProductDetailClient
+        product={product}
+        related={related}
+        freeDeliveryThreshold={freeDeliveryThreshold}
+        initialVariants={initialVariants}
+      />
+    </>
+  );
 }

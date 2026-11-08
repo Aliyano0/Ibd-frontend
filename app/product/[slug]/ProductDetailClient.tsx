@@ -26,6 +26,11 @@ interface Props {
   related: Product[];
   /** Order total above which delivery is free (from the standard shipping method); `null` = no such offer. */
   freeDeliveryThreshold?: number | null;
+  /**
+   * Variants loaded with the page on the server (spec 047). When present the browser does not fetch
+   * them again; `undefined` means the server could not load them, so the browser tries.
+   */
+  initialVariants?: ProductVariant[];
 }
 
 interface VariantAttribute {
@@ -153,7 +158,7 @@ function buildVariantLabel(variant: ProductVariant | null): string | undefined {
 type Tab = "description" | "details" | "reviews";
 
 // ── Main component ────────────────────────────────────────────
-export default function ProductDetailClient({ product, related, freeDeliveryThreshold = null }: Props) {
+export default function ProductDetailClient({ product, related, freeDeliveryThreshold = null, initialVariants }: Props) {
   const [activeImage, setActiveImage]   = useState(0);
   const [quantity, setQuantity]         = useState(1);
   const [giftWrap, setGiftWrap]         = useState(false);
@@ -163,8 +168,8 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
   const [tab, setTab]                   = useState<Tab>("description");
   const [imageZoomed, setImageZoomed]   = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-  const [variants, setVariants] = useState<ProductVariant[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [variants, setVariants] = useState<ProductVariant[]>(initialVariants ?? []);
+  const [loading, setLoading] = useState(initialVariants === undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
@@ -179,8 +184,14 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
     ? product.images.map(img => img.url)
     : ['/placeholder-product.svg'];
 
-  // Fetch variants on mount
+  // Fetch variants on mount — only when the server did not send them (spec 047)
   useEffect(() => {
+    if (initialVariants !== undefined) {
+      setVariants(initialVariants);
+      setLoading(false);
+      return;
+    }
+
     const fetchVariants = async () => {
       setLoading(true);
       setLoadError(null);
@@ -199,7 +210,7 @@ export default function ProductDetailClient({ product, related, freeDeliveryThre
     };
 
     fetchVariants();
-  }, [product.id]);
+  }, [product.id, initialVariants]);
 
   // Extract selectable attribute values from the fetched variants
   const availableAttributes = useMemo<AvailableAttributes>(() => {

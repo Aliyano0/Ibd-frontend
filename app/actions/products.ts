@@ -2,6 +2,7 @@
 
 import { apiClient } from '@/lib/api-client';
 import { handleApiError } from '@/lib/errors';
+import { CACHE_TAGS, CATALOG_SECONDS, cachedFetch } from '@/lib/cache';
 import type {
   ApiResponse,
   Product,
@@ -28,8 +29,10 @@ export async function getProducts(
     const endpoint = `/products${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
     // `includeInactive` (soft-deleted products) is admin-only on the backend, which reads the token
     // to decide. Send it for that request only; the public storefront stays anonymous and cacheable.
+    // Spec 047: the public list is cached (a write clears it); the admin's list never is.
     const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(endpoint, {
       requireAuth: Boolean(filters.includeInactive),
+      ...(filters.includeInactive ? {} : cachedFetch([CACHE_TAGS.catalog])),
     });
 
     return response;
@@ -55,7 +58,10 @@ export async function getProductById(
   options: { admin?: boolean } = {}
 ): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient<Product>(`/products/${id}`, { requireAuth: Boolean(options.admin) });
+    const response = await apiClient<Product>(`/products/${id}`, {
+      requireAuth: Boolean(options.admin),
+      ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])),
+    });
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -73,7 +79,7 @@ export async function getProductById(
  */
 export async function getProductBySlug(slug: string): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient<Product>(`/products/slug/${slug}`);
+    const response = await apiClient<Product>(`/products/slug/${slug}`, cachedFetch([CACHE_TAGS.catalog]));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -102,10 +108,10 @@ export async function searchProducts(
  */
 export async function getFeaturedProducts(
   limit = 8,
-  revalidate?: number
+  revalidate: number = CATALOG_SECONDS
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
+    const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -123,10 +129,10 @@ export async function getFeaturedProducts(
  */
 export async function getNewArrivals(
   limit = 8,
-  revalidate?: number
+  revalidate: number = CATALOG_SECONDS
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
+    const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -143,10 +149,10 @@ export async function getNewArrivals(
  */
 export async function getLocallyManufactured(
   limit = 8,
-  revalidate?: number
+  revalidate: number = CATALOG_SECONDS
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`, revalidate ? { next: { revalidate } } : undefined);
+    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -175,7 +181,8 @@ export async function getCategories(
     });
 
     const response = await apiClient<{ categories: Category[]; pagination: PaginationMeta }>(
-      `/categories?${queryParams.toString()}`
+      `/categories?${queryParams.toString()}`,
+      cachedFetch([CACHE_TAGS.categories])
     );
 
     return response;
@@ -191,11 +198,17 @@ export async function getCategories(
 }
 
 /**
- * Get category tree view (hierarchical structure)
+ * Get category tree view (hierarchical structure).
+ *
+ * Cached until an admin changes a category (spec 047): the tree changes rarely and every change goes
+ * through the admin screens, which clear the `categories` tag.
  */
-export async function getCategoryTreeView(revalidate?: number): Promise<ApiResponse<{ categories: Category[] }>> {
+export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: Category[] }>> {
   try {
-    const response = await apiClient<{ categories: Category[] }>('/categories/tree-view', revalidate ? { next: { revalidate } } : undefined);
+    const response = await apiClient<{ categories: Category[] }>(
+      '/categories/tree-view',
+      cachedFetch([CACHE_TAGS.categories], false)
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -213,7 +226,7 @@ export async function getCategoryTreeView(revalidate?: number): Promise<ApiRespo
  */
 export async function getCategoryById(id: string): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient<Category>(`/categories/${id}`);
+    const response = await apiClient<Category>(`/categories/${id}`, cachedFetch([CACHE_TAGS.categories]));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -231,7 +244,7 @@ export async function getCategoryById(id: string): Promise<ApiResponse<Category>
  */
 export async function getCategoryBySlug(slug: string): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient<Category>(`/categories/slug/${slug}`);
+    const response = await apiClient<Category>(`/categories/slug/${slug}`, cachedFetch([CACHE_TAGS.categories]));
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -269,7 +282,8 @@ export async function getProductsByCategorySlug(
     });
 
     const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(
-      `/categories/slug/${categorySlug}/products?${queryParams.toString()}`
+      `/categories/slug/${categorySlug}/products?${queryParams.toString()}`,
+      cachedFetch([CACHE_TAGS.catalog, CACHE_TAGS.categories])
     );
 
     return response;

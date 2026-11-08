@@ -1,5 +1,6 @@
 import { auth } from '@/auth';
 import { getErrorMessage, parseRetryAfterHeader } from '@/lib/errors';
+import { invalidateAfterWrite } from '@/lib/cache';
 import type { ApiResponse, ApiClientError as ApiClientErrorType } from '@/types/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
@@ -117,6 +118,10 @@ export async function apiClient<T>(
         'The server returned an unexpected response. Please try again.'
       );
     }
+
+    // Spec 047: a successful write clears the cached storefront data it affects (an admin edit,
+    // an order moving stock). Reads and unrelated writes clear nothing — see lib/cache.ts.
+    invalidateAfterWrite(endpoint, restOptions.method ?? 'GET');
 
     return data;
   } catch (error) {

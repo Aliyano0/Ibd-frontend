@@ -1,6 +1,7 @@
 "use server";
 
 import { apiClient } from "@/lib/api-client";
+import { CACHE_TAGS, cachedFetch, invalidateAfterWrite } from "@/lib/cache";
 import { handleApiError } from "@/lib/errors";
 import type { ApiResponse } from "@/types/api";
 
@@ -37,6 +38,7 @@ export async function getVariantImages(
     // Images of an inactive variant are admin-only; admin screens pass `{ admin: true }`.
     const response = await apiClient<VariantImage[]>(`/variants/${variantId}/images`, {
       requireAuth: Boolean(options.admin),
+      ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])),
     });
     return response;
   } catch (error: any) {
@@ -73,6 +75,9 @@ export async function uploadVariantImages(variantId: string, formData: FormData)
         data: undefined,
       };
     }
+
+    // Raw fetch (multipart), so the apiClient hook does not see it: clear the product cache here.
+    invalidateAfterWrite(`/admin/variants/${variantId}/images`, 'POST');
 
     return {
       success: true,

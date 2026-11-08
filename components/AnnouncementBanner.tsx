@@ -11,7 +11,7 @@ import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
 export default async function AnnouncementBanner() {
   let threshold: number | null = null;
   try {
-    const res = await getShippingMethods(300);
+    const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
   } catch {
     threshold = null;

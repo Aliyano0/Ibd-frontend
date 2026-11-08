@@ -28,10 +28,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   // proxy.ts lower-cases `?category=` for canonical URLs ("Office Supplies" → "office supplies"),
-  // so the display name is looked up from the real category list (cached 5 minutes).
+  // so the display name is looked up from the real category list (cached until an admin edits it).
   let categoryName = '';
   if (params.category) {
-    const tree = await getCategoryTreeView(300).catch(() => null);
+    const tree = await getCategoryTreeView().catch(() => null);
     categoryName = displayCategoryName(params.category, tree?.data?.categories ?? []);
   }
 
@@ -86,7 +86,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-export default function ProductsPage({ searchParams }: Props) {
+export default async function ProductsPage() {
+  // Spec 047: the category tree comes from Vercel's cache (cleared by admin edits) and is handed to the
+  // client, which used to fetch it from the browser on every visit — one more function call each time.
+  const tree = await getCategoryTreeView().catch(() => null);
+  const initialCategories = tree?.success && tree.data ? tree.data.categories : undefined;
+
   return (
     <>
       {/*
@@ -94,7 +99,7 @@ export default function ProductsPage({ searchParams }: Props) {
         Without it Next.js throws during SSR / static generation.
       */}
       <Suspense fallback={<ProductsLoadingSkeleton />}>
-        <ProductsPageClient />
+        <ProductsPageClient initialCategories={initialCategories} />
       </Suspense>
     </>
   );

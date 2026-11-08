@@ -13,6 +13,9 @@ import OrganizationSchema from "@/components/structured-data/OrganizationSchema"
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Toaster } from "sonner";
+import { getCategoryTreeView } from "@/app/actions/products";
+import { getStoreSettings } from "@/app/actions/storeSettings";
+import { StoreSettingsProvider } from "@/hooks/useStoreSettings";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -147,11 +150,16 @@ export const metadata: Metadata = {
   // },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Spec 047: loaded once on the server from Vercel's cache (cleared by admin edits) and handed down.
+  // The header and the gift-wrap option used to ask for these from the browser on every page load,
+  // and each of those calls was a separate function invocation.
+  const [categories, settings] = await Promise.all([getCategoryTreeView(), getStoreSettings()]);
+
   return (
     <html lang="en">
       <head>
@@ -163,6 +171,7 @@ export default function RootLayout({
         className={`${fraunces.variable} ${dmSans.variable} ${jacquesFrancois.variable} ${italianno.variable}`}
       >
         <SessionProvider>
+          <StoreSettingsProvider settings={settings.success && settings.data ? settings.data : null}>
           <SessionErrorHandler />
           <AuthSync />
           <Toaster position="top-right" richColors />
@@ -177,7 +186,7 @@ export default function RootLayout({
             <HideOnFocusPages>
               <AnnouncementBanner />
             </HideOnFocusPages>
-            <Header/>
+            <Header initialCategories={categories.success && categories.data ? categories.data.categories : undefined} />
           </HideOnAdmin>
           <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
@@ -187,6 +196,7 @@ export default function RootLayout({
               <Footer/>
             </HideOnFocusPages>
           </HideOnAdmin>
+          </StoreSettingsProvider>
         </SessionProvider>
       </body>
     </html>

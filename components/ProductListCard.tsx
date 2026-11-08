@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
-import Link from "next/link";
+// Spec 047: product links prefetch on hover only, not for every card in view.
+import HoverPrefetchLink from "@/components/HoverPrefetchLink";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types/api";
 import { fadeUp } from "@/lib/animationVariants";
@@ -35,7 +36,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
       onHoverEnd={() => setIsHovered(false)}
       className="group bg-white rounded-2xl overflow-hidden flex shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform"
     >
-      <Link href={`/product/${product.slug}`} className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50 block">
+      <HoverPrefetchLink href={`/product/${product.slug}`} className="relative w-44 sm:w-56 shrink-0 overflow-hidden bg-gray-50 block">
         {/* Badges */}
         {product.badges && product.badges.length > 0 && (
           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
@@ -83,7 +84,7 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
             sizes="224px"
           />
         </div>
-      </Link>
+      </HoverPrefetchLink>
 
       <div className="flex flex-col flex-1 p-5 gap-2">
         {/* Categories */}
@@ -110,14 +111,14 @@ export default memo(function ProductListCard({ product, index }: { product: Prod
         </motion.div>
 
         {/* Product Name */}
-        <Link href={`/product/${product.slug}`}>
+        <HoverPrefetchLink href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
             className="font-body font-bold text-lg text-ibd-dark hover:text-ibd-navy transition-colors duration-300 line-clamp-2"
           >
             {product.name}
           </motion.h3>
-        </Link>
+        </HoverPrefetchLink>
 
         {/* Ratings */}
         <motion.div

@@ -2,6 +2,7 @@
 
 import { auth } from '@/auth';
 import { apiClient } from '@/lib/api-client';
+import { invalidateAfterWrite } from '@/lib/cache';
 import { handleApiError } from '@/lib/errors';
 import type {
   ApiResponse,
@@ -435,6 +436,9 @@ export async function uploadProductImages(
       console.error('[uploadProductImages] Upload failed:', data);
       throw new Error(data.message || `Failed to upload images (${response.status})`);
     }
+
+    // Raw fetch (multipart), so the apiClient hook does not see it: clear the product cache here.
+    invalidateAfterWrite(`/admin/products/${productId}/images`, 'POST');
 
     return data;
   } catch (error: any) {

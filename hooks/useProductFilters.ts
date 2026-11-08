@@ -25,45 +25,57 @@ const DEFAULT_FILTERS: FilterState = {
   ratings: [],
 };
 
+/**
+ * What the URL asks for: the `?category=` (matched case-insensitively by name or slug — proxy.ts
+ * lower-cases it, so 'PVC Tapes' arrives as 'pvc tapes') and the `?search=` text.
+ * `unknownCategory` is the name when the URL names a category that doesn't exist (spec 043 H-15).
+ */
+function readUrlFilters(
+  searchParams: URLSearchParams | { get(name: string): string | null },
+  categories: Category[]
+): { categoryId: string[]; search: string; unknownCategory: string | null } {
+  const catName = searchParams.get('category');
+  const search = searchParams.get('search') || '';
+  if (!catName) return { categoryId: [], search, unknownCategory: null };
+
+  const needle = catName.trim().toLowerCase();
+  const found = categories.find(
+    (c) => c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle
+  );
+  return { categoryId: found ? [found.id] : [], search, unknownCategory: found ? null : catName.trim() };
+}
+
 export function useProductFilters(categories: Category[]) {
   const searchParams = useSearchParams();
   const collectionParam = searchParams.get('collection');
   const collection: Collection | null =
     collectionParam && collectionParam in COLLECTIONS ? (collectionParam as Collection) : null;
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  // Spec 047: when the categories are known on the first render (the page now passes them from the
+  // server), start from the URL's filters. Starting from the defaults and correcting them in the
+  // effect below sent an unfiltered product request before the filtered one on every category link.
+  const initialUrl = categories.length ? readUrlFilters(searchParams, categories) : null;
+  const [filters, setFilters] = useState<FilterState>(() =>
+    initialUrl ? { ...DEFAULT_FILTERS, categories: initialUrl.categoryId, search: initialUrl.search } : DEFAULT_FILTERS
+  );
   const [page, setPage] = useState(1);
   // Set when the URL names a category that doesn't exist, so the page can say so (spec 043 H-15)
-  const [unknownCategory, setUnknownCategory] = useState<string | null>(null);
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [unknownCategory, setUnknownCategory] = useState<string | null>(() => initialUrl?.unknownCategory ?? null);
+  const [debouncedSearch, setDebouncedSearch] = useState(() => initialUrl?.search ?? '');
   const [debouncedPriceRange, setDebouncedPriceRange] = useState<[number, number]>([0, PRICE_MAX]);
 
   // Sync URL params to filters (only on mount or when categories change)
   useEffect(() => {
-    const catName = searchParams.get('category');
-    const search = searchParams.get('search');
-
     if (!categories.length) return;
 
-    let categoryId: string[] = [];
-    if (catName) {
-      // Case-insensitive match by name or slug — the URL param is normalized
-      // to lowercase by proxy.ts (SEO), so 'PVC Tapes' arrives as 'pvc tapes'
-      const needle = catName.trim().toLowerCase();
-      const foundCat = categories.find(
-        (c) => c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle
-      );
-      if (foundCat) categoryId = [foundCat.id];
-      setUnknownCategory(foundCat ? null : catName.trim());
-    } else {
-      setUnknownCategory(null);
-    }
+    const { categoryId, search, unknownCategory: unknown } = readUrlFilters(searchParams, categories);
+    setUnknownCategory(unknown);
 
     setFilters((prev) => ({
       ...prev,
       categories: categoryId,
-      search: search || '',
+      search,
     }));
-    setDebouncedSearch(search || '');
+    setDebouncedSearch(search);
     setDebouncedPriceRange([0, PRICE_MAX]);
     setPage(1);
   }, [searchParams, categories]);

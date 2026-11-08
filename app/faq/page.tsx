@@ -5,7 +5,7 @@ import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
 import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 
-export const revalidate = 300;
+export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -23,7 +23,7 @@ interface Faq {
 export default async function FaqPage() {
   let threshold: number | null = null;
   try {
-    const res = await getShippingMethods(300);
+    const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
   } catch {
     threshold = null;

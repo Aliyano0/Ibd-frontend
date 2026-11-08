@@ -6,7 +6,7 @@ import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
 import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { whatsAppUrl } from "@/lib/whatsapp";
 
-export const revalidate = 300;
+export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function ShippingAndReturnsPage() {
   let threshold: number | null = null;
   try {
-    const res = await getShippingMethods(300);
+    const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
   } catch {
     threshold = null;

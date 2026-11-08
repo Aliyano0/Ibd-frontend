@@ -2,6 +2,7 @@
 
 import { apiClient } from '@/lib/api-client';
 import { handleApiError } from '@/lib/errors';
+import { CACHE_TAGS, cachedFetch } from '@/lib/cache';
 import type { ApiResponse, ProductVariant } from '@/types/api';
 
 /**
@@ -15,7 +16,8 @@ export async function getProductVariants(
     // Visitors only receive active variants; an admin token (admin screens) also gets inactive ones.
     const response = await apiClient<{ variants: ProductVariant[] }>(
       `/products/${productId}/variants`,
-      { requireAuth: Boolean(options.admin) }
+      // Spec 047: the shopper's answer is cached (a product write clears it); the admin's never is.
+      { requireAuth: Boolean(options.admin), ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])) }
     );
     return response;
   } catch (error: any) {

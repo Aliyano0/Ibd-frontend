@@ -30,10 +30,27 @@ const NAV_LINKS: NavLink[] = [
 ];
 
 
-export default function Header() {
+/** Top-level categories for the bar: active ones only, in the order the owner set in admin (displayOrder). */
+function parentCategories(tree: Category[]): Category[] {
+  return tree
+    .filter((c: any) => c.isActive)
+    .sort((a: any, b: any) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+}
+
+interface HeaderProps {
+  /**
+   * The category tree, loaded with the page on the server (spec 047). When present the browser does
+   * not fetch it again; `undefined` means the server could not load it, so the browser tries.
+   */
+  initialCategories?: Category[];
+}
+
+export default function Header({ initialCategories }: HeaderProps = {}) {
   const [menuOpen, setMenuOpen]     = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(() =>
+    initialCategories ? parentCategories(initialCategories) : []
+  );
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const cartItems = useCartStore((state) => state.items);
@@ -46,26 +63,22 @@ export default function Header() {
   const isLoggedIn = status === "authenticated";
   const isLoading = status === "loading";
 
-  // Fetch categories for the category bar (tree-view for parent categories with children)
+  // Fetch categories for the category bar — only when the server did not send them (spec 047)
   useEffect(() => {
+    if (initialCategories) return;
     async function fetchCategories() {
       try {
         const response = await getCategoryTreeView();
 
         if (response.success && response.data) {
-          // Get parent categories only (tree-view returns hierarchical structure)
-          // In the order the owner set in admin (displayOrder), not the order the API happens to return.
-          const parentCategories = response.data.categories
-            .filter((c: any) => c.isActive)
-            .sort((a: any, b: any) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-          setCategories(parentCategories);
+          setCategories(parentCategories(response.data.categories));
         }
       } catch (error) {
         console.error('Failed to fetch categories:', error);
       }
     }
     fetchCategories();
-  }, []);
+  }, [initialCategories]);
 
   const isNavActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href) && href !== "/";

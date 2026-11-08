@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
-import Link from "next/link";
+// Spec 047: product links prefetch on hover only, not for every card in view.
+import HoverPrefetchLink from "@/components/HoverPrefetchLink";
 import { fadeUp } from "@/lib/animationVariants";
 import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Buttons";
 import type { Product } from "@/types/api";
@@ -54,7 +55,7 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
     >
       <div className="relative aspect-square sm:aspect-4/3 overflow-hidden bg-gray-50 block">
         {/* Image link is an overlay (not a wrapper) so the hover-action buttons are never nested inside an <a>; keyboard users use the title link below. */}
-        <Link href={`/product/${product.slug}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-[1]" />
+        <HoverPrefetchLink href={`/product/${product.slug}`} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-[1]" />
         {/* Badges */}
         {product.badges && product.badges.length > 0 && (
           <div className="pointer-events-none absolute top-2 left-2 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5">
@@ -148,14 +149,14 @@ export default memo(function ProductGridCard({ product, index }: { product: Prod
         </motion.div>
 
         {/* Product Name */}
-        <Link href={`/product/${product.slug}`}>
+        <HoverPrefetchLink href={`/product/${product.slug}`}>
           <motion.h3
             {...nameVariant}
             className="font-body font-bold text-sm sm:text-base text-ibd-dark leading-snug hover:text-ibd-navy transition-colors duration-300 line-clamp-2 h-10 sm:h-auto"
           >
             {product.name}
           </motion.h3>
-        </Link>
+        </HoverPrefetchLink>
 
         {/* Ratings */}
         <motion.div
