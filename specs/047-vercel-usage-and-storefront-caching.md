@@ -1,6 +1,6 @@
 # 047 — Vercel usage and storefront caching
 
-**Status:** ✅ Implemented 2026-11-08 (uncommitted, not deployed) — see [Progress](./047-Progress.md) · [Test cases](./047-vercel-usage-and-storefront-caching-TEST-CASES.md)
+**Status:** ✅ Phases 1–7 implemented 2026-11-08 (committed `f7cd2f1`, not deployed); Phases 9–10 implemented 2026-11-09 (uncommitted) — see [Progress](./047-Progress.md) · [Test cases](./047-vercel-usage-and-storefront-caching-TEST-CASES.md)
 **Backend:** `ibd-backend/specs/050-public-catalogue-cache.md` (the API answers public reads from memory)
 
 ---
@@ -84,9 +84,22 @@ Result: one request per visit, already filtered (test cases C4–C5).
 - The abandoned-order sweep returns stock on the backend without going through the frontend. Product pages can show that stock as still taken for up to 24 h (or until the next catalogue write). XPay is not live, so this does not happen today.
 - Order-driven stock refreshes use stale-while-revalidate: the first visitor after an order sees the old figure once while the page refreshes in the background. Cart and checkout always check stock live (`/products/:id/stock` is uncached on both sides).
 
+### 4.6 Phase 9 (2026-11-09): the proxy reads the session only where it decides something
+`proxy.ts` runs on every page request, including product pages served from Vercel's cache, and called `auth()` every time. That decrypts the session cookie and runs the `jwt` callback, which can call the backend's `/auth/refresh` when a logged-in shopper's access token has expired. The proxy cannot save a refreshed token (it returns its own response), so on public pages the work was always thrown away. The client's `/api/auth/session` call refreshes and saves the token, as before.
+
+`auth()` now runs only for `/login`, `/register`, `/user*` and `/admin*`, the only paths whose redirects use the session. Redirects are unchanged (test cases E5).
+
+### 4.7 Phase 10 (2026-11-09): variant photos, fetched only when they exist (owner: option 2)
+The product page fetched the selected variant's images from the browser on every variant product view, but **nothing displayed them**: the gallery always showed the product's photos, and had since the variant selector was added (2026-09-09). Quick View, by contrast, does show variant photos.
+
+- Backend (spec 050 Phase 2): `GET /products/:id/variants` now returns `imageCount` per variant, from a `_count` in the same query.
+- Product page (server): loads photos only for variants with `imageCount > 0`, cached and tagged like the rest, and passes them as `initialVariantImages`. Most products make no extra request.
+- Product page (client): a selected variant with photos shows them in the gallery and zoom view; a variant without photos shows the product's. The gallery returns to the first image only when the photo set changes, so switching between variants without photos keeps the chosen thumbnail. The browser fetches a variant's photos only as a fallback, and only when `imageCount > 0`.
+- Quick View: no fetch for a variant whose `imageCount` is 0.
+
+**Deploy order:** backend first. A frontend that caches variants from an older backend (no `imageCount`) would show no variant photos until the next catalogue edit (at most 24 h).
+
 ## 6. Not done (deliberately)
-- **Variant images** on auto-select are still fetched from the browser (the variants API does not include images). One call, only on products with variants, now cached on Vercel and the backend.
-- **`proxy.ts`** decrypts the session (`auth()`) on every page request, including pages served from cache. Anonymous visitors have no cookie, so the cost is small. Possible follow-up: call `auth()` only for `/login`, `/register`, `/user*`, `/admin*`.
 - **Cache Components** (`cacheComponents: true`) stays off. This spec uses the previous caching model, which Next 16 still supports.
 
 ## 7. Files
@@ -106,8 +119,11 @@ Result: one request per visit, already filtered (test cases C4–C5).
 | `components/HoverPrefetchLink.tsx` | **new**; used by `ProductGridCard`, `ProductCarouselCard`, `ProductListCard` |
 | `app/products/ProductsPageClient.tsx`, `hooks/useProductFilters.ts` | fetch on content change; start from the URL's filters (§4.5) |
 | `tests/unit/cache-invalidation.test.ts` | **new**: 27 cases |
+| `proxy.ts` | Phase 9: `auth()` only on login/register/user/admin paths |
+| `types/api.ts`, `app/product/[slug]/page.tsx`, `ProductDetailClient.tsx`, `components/product/QuickViewModal.tsx` | Phase 10: `imageCount`, server-loaded variant photos shown in the gallery, no fetch for photo-less variants |
 
 ## 8. Change log
 | Date | Change |
 |---|---|
 | 2026-11-08 | Spec written with the owner's decisions; all phases implemented. Browser check found and fixed the triple `/products` request (§4.5). |
+| 2026-11-09 | Phase 9 (proxy session only where needed) and Phase 10 (variant photos shown, fetched only when they exist), §4.6–4.7. |

@@ -47,3 +47,24 @@ Counted: server-action POSTs (each is a Vercel function call) and `x-nextjs-cach
 | D5 | Admin: change the standard shipping free-delivery amount | Banner and product page show the new amount |
 | D6 | Open a product URL that does not exist | 404 page |
 | D7 | Neon → Monitoring, 24–48 h after frontend 047 + backend 050 | No 10-minute wake cycle; long suspended stretches |
+
+## E. Phases 9–10 (2026-11-09) — production build + local backend on the dev database
+A temporary photo was added to the Whiteboard **2x3** variant in the dev database for E1–E3 and removed afterwards.
+
+| # | Check (375 and 1440 px) | Result |
+|---|---|---|
+| E1 | `/product/whiteboard` loads with 2x3 (default, has a photo) | Gallery shows the **variant photo**; SKU 2X3; **0** server actions |
+| E2 | Pick 3x4 (no photo) | Gallery shows the **product photo**; price Rs. 4,500, SKU 3X4; **0** server actions (no fetch for `imageCount: 0`) |
+| E3 | Pick 2x3 again | Variant photo again; still **0** server actions |
+| E4 | `GET /products/:id/variants` | Each variant has `imageCount` (2x3: 1, others: 0); no `_count` in the response |
+| E5 | Logged out: `/admin`, `/admin/products`, `/user`, `/user/orders` | Redirect to `/login?callbackUrl=<path>`; `/login`, `/products`, `/product/whiteboard` load normally |
+| E6 | Layout | No sideways overflow; no page errors |
+| E7 | Full vitest | 287 pass / the same 11 pre-existing failures |
+
+**Found during E1:** a variants answer cached before `imageCount` existed hid the photo until the cache was cleared. In production that means **deploy the backend before the frontend** (spec §4.7).
+
+### Manual — after deploying (owner)
+| # | Steps | Expected |
+|---|---|---|
+| E8 | Admin: upload a photo to one variant, open the product page and pick that variant | The variant's photo shows; other variants show the product photos |
+| E9 | Log in as a customer, browse product pages for a while, then open `/user/orders` | Still logged in; orders load (session refresh unaffected by the proxy change) |
