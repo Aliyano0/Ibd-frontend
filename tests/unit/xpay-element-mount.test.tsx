@@ -33,17 +33,17 @@
  * so the real shape can be logged.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act } from '@testing-library/react';
-import { renderWithProviders } from '@/tests/utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act } from "@testing-library/react";
+import { renderWithProviders } from "@/tests/utils";
 import {
   XPayElementMount,
   XPAY_ELEMENT_CONTAINER_ID,
   XPAY_ELEMENT_READY_BUDGET_MS,
   XPAY_IFRAME_ORIGIN,
   interpretReadinessEvent,
-} from '@/app/(protected)/checkout/components/XPayElementMount';
-import type { XPayInstance, XPayReadinessEvent } from '@/types/xpay';
+} from "@/app/(protected)/checkout/components/XPayElementMount";
+import type { XPayInstance, XPayReadinessEvent } from "@/types/xpay";
 
 /** What the fake SDK recorded, so the imperative calls can be asserted on. */
 interface ElementCall {
@@ -77,22 +77,22 @@ class FakeXPay {
 
   element(selector: string, options?: Record<string, unknown>) {
     const container = document.querySelector(selector);
-    elementCalls.push({ selector, options, htmlBefore: container?.innerHTML ?? '' });
+    elementCalls.push({ selector, options, htmlBefore: container?.innerHTML ?? "" });
 
     // The SDK's own handshake, which is where the callback used to blow up.
-    structuredClone({ event: 'xpay-init', config: { ...(options ?? {}), domNode: selector } });
+    structuredClone({ event: "xpay-init", config: { ...(options ?? {}), domNode: selector } });
 
     // Stand in for the iframe the real SDK injects, so teardown is observable.
     if (container) {
-      const frame = document.createElement('iframe');
-      frame.setAttribute('data-testid', 'xpay-iframe');
-      frame.setAttribute('src', 'https://js.xstak.com/v5/core-stage/index.html');
+      const frame = document.createElement("iframe");
+      frame.setAttribute("data-testid", "xpay-iframe");
+      frame.setAttribute("src", "https://js.xstak.com/v5/core-stage/index.html");
       // jsdom does not always spin up a browsing context for a cross-origin `src`, and the
       // provenance check needs something to compare the message's source against.
       if (!frame.contentWindow) {
-        Object.defineProperty(frame, 'contentWindow', { value: {}, configurable: true });
+        Object.defineProperty(frame, "contentWindow", { value: {}, configurable: true });
       }
-      container.innerHTML = '';
+      container.innerHTML = "";
       container.append(frame);
     }
 
@@ -100,7 +100,7 @@ class FakeXPay {
   }
 
   confirmPayment() {
-    return Promise.resolve({ error: false, message: 'ok' });
+    return Promise.resolve({ error: false, message: "ok" });
   }
 }
 
@@ -114,7 +114,7 @@ interface MountProps {
   sdkReady: boolean;
   publishableKey: string;
   accountId: string;
-  method: 'card' | 'jazzcash';
+  method: "card" | "jazzcash";
   onReadiness: (ready: boolean) => void;
   instanceRef?: React.MutableRefObject<XPayInstance | null>;
   attempt?: number;
@@ -134,7 +134,7 @@ function renderMount(overrides: Partial<MountProps> = {}) {
       onReadiness={onReadiness}
       instanceRef={instanceRef}
       {...overrides}
-    />
+    />,
   );
 
   return { ...view, onReadiness, instanceRef };
@@ -150,11 +150,11 @@ function renderMount(overrides: Partial<MountProps> = {}) {
  */
 const fireElementReady = (data: Record<string, unknown> = {}) => {
   window.dispatchEvent(
-    new MessageEvent('message', {
+    new MessageEvent("message", {
       origin: XPAY_IFRAME_ORIGIN,
       source: (mountedFrame()?.contentWindow ?? null) as MessageEventSource | null,
-      data: { event: 'xpay-ready', domNode: `#${XPAY_ELEMENT_CONTAINER_ID}`, ...data },
-    })
+      data: { event: "xpay-ready", domNode: `#${XPAY_ELEMENT_CONTAINER_ID}`, ...data },
+    }),
   );
 };
 
@@ -168,8 +168,8 @@ afterEach(() => {
   vi.useRealTimers();
   delete (window as unknown as { xpayIsReady?: unknown }).xpayIsReady;
 });
-describe('interpretReadinessEvent — tolerating an unconfirmed payload (FE-Q4)', () => {
-  it('reads every plausible boolean flag', () => {
+describe("interpretReadinessEvent — tolerating an unconfirmed payload (FE-Q4)", () => {
+  it("reads every plausible boolean flag", () => {
     expect(interpretReadinessEvent({ valid: true })).toBe(true);
     expect(interpretReadinessEvent({ valid: false })).toBe(false);
     expect(interpretReadinessEvent({ isValid: true })).toBe(true);
@@ -178,66 +178,66 @@ describe('interpretReadinessEvent — tolerating an unconfirmed payload (FE-Q4)'
     expect(interpretReadinessEvent({ complete: false })).toBe(false);
   });
 
-  it('prefers the first recognised flag and skips non-boolean values', () => {
+  it("prefers the first recognised flag and skips non-boolean values", () => {
     // `valid` wins over the others; a string is not a flag, so `complete` is read.
     expect(interpretReadinessEvent({ valid: true, complete: false })).toBe(true);
-    expect(
-      interpretReadinessEvent({ valid: 'yes' as unknown as boolean, complete: true })
-    ).toBe(true);
+    expect(interpretReadinessEvent({ valid: "yes" as unknown as boolean, complete: true })).toBe(
+      true,
+    );
   });
 
-  it('returns null when no flag is recognised, so the shape can be logged', () => {
+  it("returns null when no flag is recognised, so the shape can be logged", () => {
     expect(interpretReadinessEvent({})).toBe(null);
     expect(interpretReadinessEvent(undefined)).toBe(null);
     expect(interpretReadinessEvent({ someUnknownFlag: true })).toBe(null);
-    expect(interpretReadinessEvent('ready' as unknown as XPayReadinessEvent)).toBe(null);
+    expect(interpretReadinessEvent("ready" as unknown as XPayReadinessEvent)).toBe(null);
     expect(interpretReadinessEvent(null as unknown as XPayReadinessEvent)).toBe(null);
   });
 });
 
-describe('XPayElementMount — the SDK call it is allowed to make', () => {
-  it('constructs the SDK with publishable credentials only (S1/S2)', () => {
+describe("XPayElementMount — the SDK call it is allowed to make", () => {
+  it("constructs the SDK with publishable credentials only (S1/S2)", () => {
     renderMount();
 
     expect(ctorArgs).toHaveLength(1);
-    expect(Object.keys(ctorArgs[0]).sort()).toEqual(['accountId', 'publishableKey']);
+    expect(Object.keys(ctorArgs[0]).sort()).toEqual(["accountId", "publishableKey"]);
     expect(ctorArgs[0]).toMatchObject({
-      publishableKey: 'pk_test_publishable',
-      accountId: 'acct_1',
+      publishableKey: "pk_test_publishable",
+      accountId: "acct_1",
     });
     // The HMAC/API secret is server-side; nothing here may carry it.
     expect(JSON.stringify(ctorArgs[0])).not.toMatch(/secret|hmac|apiKey/i);
   });
 
-  it('mounts the element on the reserved container with an explicit method list', () => {
+  it("mounts the element on the reserved container with an explicit method list", () => {
     renderMount();
 
     expect(elementCalls).toHaveLength(1);
     expect(elementCalls[0].selector).toBe(`#${XPAY_ELEMENT_CONTAINER_ID}`);
     // Omitting `paymentMethods` would render every configured method and ignore the
     // customer's toggle, so the list is always explicit.
-    expect(elementCalls[0].options?.paymentMethods).toEqual(['card']);
-    expect(container()?.querySelector('iframe')).not.toBeNull();
+    expect(elementCalls[0].options?.paymentMethods).toEqual(["card"]);
+    expect(container()?.querySelector("iframe")).not.toBeNull();
   });
 
-  it('hands the live instance to the state machine', () => {
+  it("hands the live instance to the state machine", () => {
     const { instanceRef } = renderMount();
 
     expect(instanceRef.current).not.toBeNull();
-    expect(typeof instanceRef.current?.confirmPayment).toBe('function');
+    expect(typeof instanceRef.current?.confirmPayment).toBe("function");
   });
 
-  it('does nothing until the script is loaded, and nothing without credentials', () => {
+  it("does nothing until the script is loaded, and nothing without credentials", () => {
     renderMount({ sdkReady: false });
     expect(ctorArgs).toHaveLength(0);
     expect(elementCalls).toHaveLength(0);
 
-    renderMount({ publishableKey: '' });
-    renderMount({ accountId: '' });
+    renderMount({ publishableKey: "" });
+    renderMount({ accountId: "" });
     expect(ctorArgs).toHaveLength(0);
   });
 
-  it('does nothing when the SDK global is missing entirely', () => {
+  it("does nothing when the SDK global is missing entirely", () => {
     delete (window as unknown as { XPay?: unknown }).XPay;
 
     renderMount();
@@ -245,8 +245,8 @@ describe('XPayElementMount — the SDK call it is allowed to make', () => {
     expect(ctorArgs).toHaveLength(0);
   });
 });
-describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
-  it('maps the readiness message to a boolean, treating the message as the signal', () => {
+describe("XPayElementMount — re-mount rules (§4.2, §4.6)", () => {
+  it("maps the readiness message to a boolean, treating the message as the signal", () => {
     const { onReadiness } = renderMount();
 
     act(() => fireElementReady({ valid: true }));
@@ -257,11 +257,13 @@ describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
 
     // FE-Q4: an unrecognised payload still means "the form can be submitted" — posting the
     // message is the documented meaning, and the flag is the tolerated extra.
-    act(() => fireElementReady({ somethingNew: 'yes' } as XPayReadinessEvent as Record<string, unknown>));
+    act(() =>
+      fireElementReady({ somethingNew: "yes" } as XPayReadinessEvent as Record<string, unknown>),
+    );
     expect(onReadiness).toHaveBeenLastCalledWith(true);
   });
 
-  it('does not re-mount when the parent re-renders with a new callback identity', () => {
+  it("does not re-mount when the parent re-renders with a new callback identity", () => {
     const { rerender, onReadiness, instanceRef } = renderMount();
     const replacement = vi.fn();
 
@@ -275,7 +277,7 @@ describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
         method="card"
         onReadiness={replacement}
         instanceRef={instanceRef}
-      />
+      />,
     );
 
     // Still one element: re-mounting would have wiped a half-typed card number.
@@ -288,7 +290,7 @@ describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
     expect(replacement).toHaveBeenCalledWith(true);
   });
 
-  it('re-mounts on a method switch and tears the previous element down first', () => {
+  it("re-mounts on a method switch and tears the previous element down first", () => {
     const { rerender, instanceRef } = renderMount();
 
     rerender(
@@ -299,19 +301,19 @@ describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
         method="jazzcash"
         onReadiness={vi.fn()}
         instanceRef={instanceRef}
-      />
+      />,
     );
 
     expect(ctorArgs).toHaveLength(2);
     expect(elementCalls).toHaveLength(2);
-    expect(elementCalls[1].options?.paymentMethods).toEqual(['jazzcash']);
+    expect(elementCalls[1].options?.paymentMethods).toEqual(["jazzcash"]);
     // The new mount saw an empty container, i.e. the old iframe was removed rather
     // than left behind the new one.
-    expect(elementCalls[1].htmlBefore).toBe('');
-    expect(container()?.querySelectorAll('iframe')).toHaveLength(1);
+    expect(elementCalls[1].htmlBefore).toBe("");
+    expect(container()?.querySelectorAll("iframe")).toHaveLength(1);
   });
 
-  it('leaves no iframe behind and forgets the instance on unmount', () => {
+  it("leaves no iframe behind and forgets the instance on unmount", () => {
     const { unmount, instanceRef } = renderMount();
     expect(document.querySelector('[data-testid="xpay-iframe"]')).not.toBeNull();
 
@@ -322,8 +324,8 @@ describe('XPayElementMount — re-mount rules (§4.2, §4.6)', () => {
     expect(instanceRef.current).toBeNull();
   });
 });
-describe('XPayElementMount — the iframe handshake that broke production (§4.2)', () => {
-  it('mounts with element options its own postMessage can carry', () => {
+describe("XPayElementMount — the iframe handshake that broke production (§4.2)", () => {
+  it("mounts with element options its own postMessage can carry", () => {
     renderMount();
 
     const options = elementCalls[0].options ?? {};
@@ -333,57 +335,57 @@ describe('XPayElementMount — the iframe handshake that broke production (§4.2
     // callback: the SDK merges these options into the `xpay-init` message it posts into its
     // iframe, and a function there throws `DataCloneError` — the element then never
     // initialises, and its skeleton overlay shimmers over an empty box forever.
-    expect(Object.values(options).some((value) => typeof value === 'function')).toBe(false);
+    expect(Object.values(options).some((value) => typeof value === "function")).toBe(false);
     expect(() =>
-      structuredClone({ ...options, domNode: `#${XPAY_ELEMENT_CONTAINER_ID}` })
+      structuredClone({ ...options, domNode: `#${XPAY_ELEMENT_CONTAINER_ID}` }),
     ).not.toThrow();
-    expect(options).toEqual({ paymentMethods: ['card'] });
+    expect(options).toEqual({ paymentMethods: ["card"] });
   });
 
-  it('ignores a readiness message that did not come from its own iframe', () => {
+  it("ignores a readiness message that did not come from its own iframe", () => {
     const { onReadiness } = renderMount();
 
     // A different origin — S8's allow-list, in message form.
     act(() =>
       window.dispatchEvent(
-        new MessageEvent('message', {
-          origin: 'https://evil.example.com',
+        new MessageEvent("message", {
+          origin: "https://evil.example.com",
           source: mountedFrame()?.contentWindow as MessageEventSource,
-          data: { event: 'xpay-ready' },
-        })
-      )
+          data: { event: "xpay-ready" },
+        }),
+      ),
     );
 
     // The right origin, but another frame: a second XPay element elsewhere on the page must
     // not be able to mark *our* form ready.
     act(() =>
       window.dispatchEvent(
-        new MessageEvent('message', {
+        new MessageEvent("message", {
           origin: XPAY_IFRAME_ORIGIN,
           source: {} as unknown as MessageEventSource,
-          data: { event: 'xpay-ready' },
-        })
-      )
+          data: { event: "xpay-ready" },
+        }),
+      ),
     );
 
     // Our frame, but ordinary element chatter rather than readiness.
-    act(() => fireElementReady({ event: 'height', height: 150 }));
+    act(() => fireElementReady({ event: "height", height: 150 }));
 
     // Our frame, with a payload we cannot read at all.
     act(() =>
       window.dispatchEvent(
-        new MessageEvent('message', {
+        new MessageEvent("message", {
           origin: XPAY_IFRAME_ORIGIN,
           source: mountedFrame()?.contentWindow as MessageEventSource,
-          data: 'ready',
-        })
-      )
+          data: "ready",
+        }),
+      ),
     );
 
     expect(onReadiness).not.toHaveBeenCalled();
   });
 
-  it('honours the SDK own readiness hook, window.xpayIsReady', () => {
+  it("honours the SDK own readiness hook, window.xpayIsReady", () => {
     const { onReadiness } = renderMount();
 
     // The artefact's static `XPay.onReady` calls this when it exists. Current builds never
@@ -393,7 +395,7 @@ describe('XPayElementMount — the iframe handshake that broke production (§4.2
     expect(onReadiness).toHaveBeenLastCalledWith(true);
   });
 
-  it('mounts a fresh element when the panel retries (§4.2)', () => {
+  it("mounts a fresh element when the panel retries (§4.2)", () => {
     const { rerender, instanceRef } = renderMount();
 
     rerender(
@@ -405,17 +407,17 @@ describe('XPayElementMount — the iframe handshake that broke production (§4.2
         onReadiness={vi.fn()}
         instanceRef={instanceRef}
         attempt={1}
-      />
+      />,
     );
 
     expect(elementCalls).toHaveLength(2);
     // The previous element was torn down first, so a retry cannot stack two forms.
-    expect(elementCalls[1].htmlBefore).toBe('');
-    expect(container()?.querySelectorAll('iframe')).toHaveLength(1);
+    expect(elementCalls[1].htmlBefore).toBe("");
+    expect(container()?.querySelectorAll("iframe")).toHaveLength(1);
   });
 });
-describe('XPayElementMount — a form that never reports (§8.5)', () => {
-  it('reports the element as unavailable instead of shimmering forever', () => {
+describe("XPayElementMount — a form that never reports (§8.5)", () => {
+  it("reports the element as unavailable instead of shimmering forever", () => {
     vi.useFakeTimers();
     const onUnavailable = vi.fn();
     renderMount({ onUnavailable });
@@ -431,7 +433,7 @@ describe('XPayElementMount — a form that never reports (§8.5)', () => {
     expect(onUnavailable).toHaveBeenCalledTimes(1);
   });
 
-  it('stays silent when the element did report, and after it is unmounted', () => {
+  it("stays silent when the element did report, and after it is unmounted", () => {
     vi.useFakeTimers();
     const onUnavailable = vi.fn();
     const { unmount, onReadiness } = renderMount({ onUnavailable });

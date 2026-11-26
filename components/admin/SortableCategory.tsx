@@ -64,11 +64,7 @@ export function SortableCategory({
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`mb-1 ${isSortableDragging ? "z-50" : ""}`}
-    >
+    <div ref={setNodeRef} style={style} className={`mb-1 ${isSortableDragging ? "z-50" : ""}`}>
       <div
         className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors group"
         style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}
@@ -93,9 +89,7 @@ export function SortableCategory({
             aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             <ChevronDown
-              className={`w-4 h-4 transition-transform ${
-                isExpanded ? "rotate-0" : "-rotate-90"
-              }`}
+              className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-0" : "-rotate-90"}`}
             />
           </button>
         ) : (

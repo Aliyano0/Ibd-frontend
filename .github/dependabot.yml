@@ -1,0 +1,41 @@
+# Weekly update pull requests (frontend spec 048), the same policy as the eventplanner repositories: a release is
+# adopted only once it is at least two weeks old (cooldown). Security updates are not delayed by the cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      # The Node types follow the Node major we run (24, .nvmrc); a newer major comes with a Node upgrade.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
+      # eslint-plugin-react (via eslint-config-next) still calls an API ESLint 10 removed, so ESLint 10 crashes on the
+      # first React file. Lift this when eslint-plugin-react supports ESLint 10 (see eslint.config.mjs).
+      - dependency-name: "eslint"
+        versions: [">=10"]
+      # TypeScript 7 comes through its own review once typescript-eslint and Next.js support it.
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      # Held majors: each needs its own migration and a look at the tests that depend on it.
+      - dependency-name: "vitest"
+        versions: [">=5"]
+      - dependency-name: "jsdom"
+        versions: [">=30"]
+      - dependency-name: "@testing-library/jest-dom"
+        versions: [">=8"]
+      - dependency-name: "motion"
+        versions: [">=13"]
+    # Minor and patch updates arrive as one pull request; each major stays its own, since it needs a review.
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

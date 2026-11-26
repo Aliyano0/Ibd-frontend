@@ -8,10 +8,10 @@
  *    updates, auto-removed out-of-stock items, promo and shipping changes.
  */
 
-'use client';
+"use client";
 
-import { AnimatePresence, motion } from 'motion/react';
-import type { ResumeNotice } from '../hooks/useDraftOrder';
+import { AnimatePresence, motion } from "motion/react";
+import type { ResumeNotice } from "../hooks/useDraftOrder";
 
 interface ResumeExpiredBannerProps {
   message: string;
@@ -27,8 +27,8 @@ interface ResumeExpiredBannerProps {
 
 export function ResumeExpiredBanner({
   message,
-  title = 'This checkout link has expired',
-  actionLabel = 'Start Fresh Checkout',
+  title = "This checkout link has expired",
+  actionLabel = "Start Fresh Checkout",
   onStartFresh,
 }: ResumeExpiredBannerProps) {
   return (
@@ -63,12 +63,12 @@ export function ResumeExpiredBanner({
   );
 }
 
-const NOTICE_STYLES: Record<ResumeNotice['kind'], { label: string; classes: string }> = {
-  price: { label: 'Price updated', classes: 'text-blue-800' },
-  stock: { label: 'Stock changed', classes: 'text-amber-800' },
-  unavailable: { label: 'Item removed', classes: 'text-red-800' },
-  promo: { label: 'Promo code', classes: 'text-amber-800' },
-  shipping: { label: 'Shipping', classes: 'text-amber-800' },
+const NOTICE_STYLES: Record<ResumeNotice["kind"], { label: string; classes: string }> = {
+  price: { label: "Price updated", classes: "text-blue-800" },
+  stock: { label: "Stock changed", classes: "text-amber-800" },
+  unavailable: { label: "Item removed", classes: "text-red-800" },
+  promo: { label: "Promo code", classes: "text-amber-800" },
+  shipping: { label: "Shipping", classes: "text-amber-800" },
 };
 
 interface ResumeChangesBannerProps {
@@ -111,7 +111,7 @@ export function ResumeChangesBanner({ notices, onDismiss }: ResumeChangesBannerP
                     key={notice.message}
                     className={`font-body text-xs ${NOTICE_STYLES[notice.kind].classes}`}
                   >
-                    <span className="font-bold">{NOTICE_STYLES[notice.kind].label}:</span>{' '}
+                    <span className="font-bold">{NOTICE_STYLES[notice.kind].label}:</span>{" "}
                     {notice.message}
                   </li>
                 ))}

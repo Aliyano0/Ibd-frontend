@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Shared confirmation modal.
@@ -22,14 +22,14 @@
  *   />
  */
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
-type ConfirmTone = 'green' | 'red' | 'navy';
+type ConfirmTone = "green" | "red" | "navy";
 
 const CONFIRM_CLASSES: Record<ConfirmTone, string> = {
-  green: 'bg-green-600 text-white hover:bg-green-700',
-  red: 'bg-red-600 text-white hover:bg-red-700',
-  navy: 'bg-ibd-navy text-white hover:bg-ibd-dark',
+  green: "bg-green-600 text-white hover:bg-green-700",
+  red: "bg-red-600 text-white hover:bg-red-700",
+  navy: "bg-ibd-navy text-white hover:bg-ibd-dark",
 };
 
 interface ConfirmDialogProps {
@@ -51,9 +51,9 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
-  tone = 'navy',
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  tone = "navy",
   busy = false,
   onConfirm,
   onCancel,
@@ -62,10 +62,10 @@ export function ConfirmDialog({
   useEffect(() => {
     if (!open || busy) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === "Escape") onCancel();
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
   }, [open, busy, onCancel]);
 
   if (!open) return null;
@@ -82,10 +82,7 @@ export function ConfirmDialog({
         className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3
-          id="confirm-dialog-title"
-          className="font-heading text-base text-ibd-dark mb-2"
-        >
+        <h3 id="confirm-dialog-title" className="font-heading text-base text-ibd-dark mb-2">
           {title}
         </h3>
         <p className="font-body text-sm text-gray-600 mb-5">{message}</p>
@@ -109,7 +106,7 @@ export function ConfirmDialog({
             {busy && (
               <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
             )}
-            {busy ? 'Working…' : confirmLabel}
+            {busy ? "Working…" : confirmLabel}
           </button>
         </div>
       </div>

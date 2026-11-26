@@ -1,21 +1,15 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import { CACHE_TAGS, CATALOG_SECONDS, cachedFetch } from '@/lib/cache';
-import type {
-  ApiResponse,
-  Product,
-  Category,
-  ProductFilters,
-  PaginationMeta,
-} from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import { CACHE_TAGS, CATALOG_SECONDS, cachedFetch } from "@/lib/cache";
+import type { ApiResponse, Product, Category, ProductFilters, PaginationMeta } from "@/types/api";
 
 /**
  * Get all products with optional filters
  */
 export async function getProducts(
-  filters: ProductFilters = {}
+  filters: ProductFilters = {},
 ): Promise<ApiResponse<{ products: Product[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -26,14 +20,17 @@ export async function getProducts(
       }
     });
 
-    const endpoint = `/products${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/products${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     // `includeInactive` (soft-deleted products) is admin-only on the backend, which reads the token
     // to decide. Send it for that request only; the public storefront stays anonymous and cacheable.
     // Spec 047: the public list is cached (a write clears it); the admin's list never is.
-    const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(endpoint, {
-      requireAuth: Boolean(filters.includeInactive),
-      ...(filters.includeInactive ? {} : cachedFetch([CACHE_TAGS.catalog])),
-    });
+    const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(
+      endpoint,
+      {
+        requireAuth: Boolean(filters.includeInactive),
+        ...(filters.includeInactive ? {} : cachedFetch([CACHE_TAGS.catalog])),
+      },
+    );
 
     return response;
   } catch (error: any) {
@@ -55,7 +52,7 @@ export async function getProducts(
  */
 export async function getProductById(
   id: string,
-  options: { admin?: boolean } = {}
+  options: { admin?: boolean } = {},
 ): Promise<ApiResponse<Product>> {
   try {
     const response = await apiClient<Product>(`/products/${id}`, {
@@ -79,7 +76,10 @@ export async function getProductById(
  */
 export async function getProductBySlug(slug: string): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient<Product>(`/products/slug/${slug}`, cachedFetch([CACHE_TAGS.catalog]));
+    const response = await apiClient<Product>(
+      `/products/slug/${slug}`,
+      cachedFetch([CACHE_TAGS.catalog]),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -98,7 +98,7 @@ export async function getProductBySlug(slug: string): Promise<ApiResponse<Produc
 export async function searchProducts(
   query: string,
   page = 1,
-  limit = 20
+  limit = 20,
 ): Promise<ApiResponse<{ products: Product[]; pagination: PaginationMeta }>> {
   return getProducts({ search: query, page, limit });
 }
@@ -108,10 +108,13 @@ export async function searchProducts(
  */
 export async function getFeaturedProducts(
   limit = 8,
-  revalidate: number = CATALOG_SECONDS
+  revalidate: number = CATALOG_SECONDS,
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/featured?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
+    const response = await apiClient<Product[]>(
+      `/products/featured?limit=${limit}`,
+      cachedFetch([CACHE_TAGS.catalog], revalidate),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -129,10 +132,13 @@ export async function getFeaturedProducts(
  */
 export async function getNewArrivals(
   limit = 8,
-  revalidate: number = CATALOG_SECONDS
+  revalidate: number = CATALOG_SECONDS,
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/new-arrivals?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
+    const response = await apiClient<Product[]>(
+      `/products/new-arrivals?limit=${limit}`,
+      cachedFetch([CACHE_TAGS.catalog], revalidate),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -149,10 +155,13 @@ export async function getNewArrivals(
  */
 export async function getLocallyManufactured(
   limit = 8,
-  revalidate: number = CATALOG_SECONDS
+  revalidate: number = CATALOG_SECONDS,
 ): Promise<ApiResponse<Product[]>> {
   try {
-    const response = await apiClient<Product[]>(`/products/locally-manufactured?limit=${limit}`, cachedFetch([CACHE_TAGS.catalog], revalidate));
+    const response = await apiClient<Product[]>(
+      `/products/locally-manufactured?limit=${limit}`,
+      cachedFetch([CACHE_TAGS.catalog], revalidate),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -165,14 +174,12 @@ export async function getLocallyManufactured(
   }
 }
 
-
-
 /**
  * Get all categories
  */
 export async function getCategories(
   page = 1,
-  limit = 50
+  limit = 50,
 ): Promise<ApiResponse<{ categories: Category[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams({
@@ -182,7 +189,7 @@ export async function getCategories(
 
     const response = await apiClient<{ categories: Category[]; pagination: PaginationMeta }>(
       `/categories?${queryParams.toString()}`,
-      cachedFetch([CACHE_TAGS.categories])
+      cachedFetch([CACHE_TAGS.categories]),
     );
 
     return response;
@@ -206,8 +213,8 @@ export async function getCategories(
 export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: Category[] }>> {
   try {
     const response = await apiClient<{ categories: Category[] }>(
-      '/categories/tree-view',
-      cachedFetch([CACHE_TAGS.categories], false)
+      "/categories/tree-view",
+      cachedFetch([CACHE_TAGS.categories], false),
     );
     return response;
   } catch (error: any) {
@@ -226,7 +233,10 @@ export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: C
  */
 export async function getCategoryById(id: string): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient<Category>(`/categories/${id}`, cachedFetch([CACHE_TAGS.categories]));
+    const response = await apiClient<Category>(
+      `/categories/${id}`,
+      cachedFetch([CACHE_TAGS.categories]),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -244,7 +254,10 @@ export async function getCategoryById(id: string): Promise<ApiResponse<Category>
  */
 export async function getCategoryBySlug(slug: string): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient<Category>(`/categories/slug/${slug}`, cachedFetch([CACHE_TAGS.categories]));
+    const response = await apiClient<Category>(
+      `/categories/slug/${slug}`,
+      cachedFetch([CACHE_TAGS.categories]),
+    );
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -262,7 +275,7 @@ export async function getCategoryBySlug(slug: string): Promise<ApiResponse<Categ
  */
 export async function getProductsByCategory(
   categoryId: string,
-  filters: Omit<ProductFilters, 'categoryId'> = {}
+  filters: Omit<ProductFilters, "categoryId"> = {},
 ): Promise<ApiResponse<{ products: Product[]; pagination: PaginationMeta }>> {
   return getProducts({ ...filters, categoryId });
 }
@@ -273,7 +286,7 @@ export async function getProductsByCategory(
 export async function getProductsByCategorySlug(
   categorySlug: string,
   page = 1,
-  limit = 20
+  limit = 20,
 ): Promise<ApiResponse<{ products: Product[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams({
@@ -283,7 +296,7 @@ export async function getProductsByCategorySlug(
 
     const response = await apiClient<{ products: Product[]; pagination: PaginationMeta }>(
       `/categories/slug/${categorySlug}/products?${queryParams.toString()}`,
-      cachedFetch([CACHE_TAGS.catalog, CACHE_TAGS.categories])
+      cachedFetch([CACHE_TAGS.catalog, CACHE_TAGS.categories]),
     );
 
     return response;
@@ -302,16 +315,18 @@ export async function getProductsByCategorySlug(
  * Check product stock availability
  * Returns current stock level and availability status
  */
-export async function checkStock(productId: string): Promise<ApiResponse<{
-  available: number;
-  inStock: boolean;
-}>> {
+export async function checkStock(productId: string): Promise<
+  ApiResponse<{
+    available: number;
+    inStock: boolean;
+  }>
+> {
   try {
     const response = await apiClient<{ available: number; inStock: boolean }>(
       `/products/${productId}/stock`,
       {
         requireAuth: false,
-      }
+      },
     );
 
     return response;

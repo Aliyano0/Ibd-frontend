@@ -107,7 +107,9 @@ export default function CategoryBarScroller({ children }: { children: React.Reac
           aria-hidden="true"
           className="xl:hidden pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-white/25 text-white"
           animate={reduceMotion ? undefined : { x: [0, 4, 0] }}
-          transition={reduceMotion ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+          transition={
+            reduceMotion ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
+          }
         >
           <Chevron direction="right" small />
         </motion.span>
@@ -126,7 +128,11 @@ function Chevron({ direction, small = false }: { direction: "left" | "right"; sm
       viewBox="0 0 24 24"
       aria-hidden="true"
     >
-      <path strokeLinecap="round" strokeLinejoin="round" d={direction === "left" ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"} />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d={direction === "left" ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"}
+      />
     </svg>
   );
 }

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { signOut } from 'next-auth/react';
-import { logoutUserAction } from '@/app/actions/auth-nextauth';
+import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
+import { logoutUserAction } from "@/app/actions/auth-nextauth";
 
 /**
  * Custom hook for handling logout with NextAuth
@@ -20,13 +20,13 @@ export function useLogout() {
       await signOut({ redirect: false });
 
       // Redirect to home
-      router.push('/');
+      router.push("/");
       router.refresh();
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
       // Even on error, clear NextAuth session
       await signOut({ redirect: false });
-      router.push('/');
+      router.push("/");
       router.refresh();
     }
   }

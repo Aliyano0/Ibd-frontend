@@ -9,20 +9,21 @@ import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
 type Fields = "name" | "phone" | "email" | "message" | "quantity" | "deliveryArea";
 type Errors = Partial<Record<Fields, string>>;
 
-const TYPES: ReadonlyArray<{ id: InquiryType; label: string; hint: string; placeholder: string }> = [
-  {
-    id: "BULK_ORDER",
-    label: "Bulk order",
-    hint: "Items and quantities you need",
-    placeholder: "e.g. 50 reams of A4 paper, 20 registers, 10 boxes of pens",
-  },
-  {
-    id: "SCHOOL_LIST",
-    label: "School list",
-    hint: "School, class, and what is on the list",
-    placeholder: "e.g. Class 5, Beaconhouse Landhi. I will send the list on WhatsApp.",
-  },
-];
+const TYPES: ReadonlyArray<{ id: InquiryType; label: string; hint: string; placeholder: string }> =
+  [
+    {
+      id: "BULK_ORDER",
+      label: "Bulk order",
+      hint: "Items and quantities you need",
+      placeholder: "e.g. 50 reams of A4 paper, 20 registers, 10 boxes of pens",
+    },
+    {
+      id: "SCHOOL_LIST",
+      label: "School list",
+      hint: "School, class, and what is on the list",
+      placeholder: "e.g. Class 5, Beaconhouse Landhi. I will send the list on WhatsApp.",
+    },
+  ];
 
 /** Same rules as the backend (spec 045) so most mistakes are caught before a request is sent. */
 function validate(v: Record<Fields, string>): Errors {
@@ -30,8 +31,10 @@ function validate(v: Record<Fields, string>): Errors {
   if (v.name.trim().length < 2) errors.name = "Please enter your name";
   const digits = v.phone.replace(/[\s\-().+]/g, "");
   if (!/^\d{10,15}$/.test(digits)) errors.phone = "Please enter a valid phone number";
-  if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) errors.email = "Please enter a valid email address";
-  if (v.message.trim().length < 10) errors.message = "Please tell us a little more about what you need";
+  if (v.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()))
+    errors.email = "Please enter a valid email address";
+  if (v.message.trim().length < 10)
+    errors.message = "Please tell us a little more about what you need";
   return errors;
 }
 
@@ -42,7 +45,12 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
   const uid = useId();
   const [type, setType] = useState<InquiryType>(initialType);
   const [values, setValues] = useState<Record<Fields, string>>({
-    name: "", phone: "", email: "", message: "", quantity: "", deliveryArea: "",
+    name: "",
+    phone: "",
+    email: "",
+    message: "",
+    quantity: "",
+    deliveryArea: "",
   });
   const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -115,7 +123,10 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
 
   const field = (id: Fields, label: string, el: React.ReactNode, optional = false) => (
     <div>
-      <label htmlFor={`${uid}-${id}`} className="font-body mb-1.5 block text-sm font-bold text-ibd-dark">
+      <label
+        htmlFor={`${uid}-${id}`}
+        className="font-body mb-1.5 block text-sm font-bold text-ibd-dark"
+      >
         {label} {optional && <span className="font-normal text-gray-500">(optional)</span>}
       </label>
       {el}
@@ -138,55 +149,128 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-3xl bg-white p-6 shadow-sm md:p-8">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="space-y-5 rounded-3xl bg-white p-6 shadow-sm md:p-8"
+    >
       <fieldset>
-        <legend className="font-body mb-2 text-sm font-bold text-ibd-dark">What is this for?</legend>
+        <legend className="font-body mb-2 text-sm font-bold text-ibd-dark">
+          What is this for?
+        </legend>
         <div className="flex gap-2" role="radiogroup">
           {TYPES.map((t) => (
             <label
               key={t.id}
               className={`font-body flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-semibold transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ibd-navy ${
-                type === t.id ? "border-ibd-navy bg-ibd-navy text-white" : "border-gray-300 bg-white text-ibd-dark hover:border-ibd-navy"
+                type === t.id
+                  ? "border-ibd-navy bg-ibd-navy text-white"
+                  : "border-gray-300 bg-white text-ibd-dark hover:border-ibd-navy"
               }`}
             >
-              <input type="radio" name="type" value={t.id} checked={type === t.id} onChange={() => setType(t.id)} className="sr-only" />
+              <input
+                type="radio"
+                name="type"
+                value={t.id}
+                checked={type === t.id}
+                onChange={() => setType(t.id)}
+                className="sr-only"
+              />
               {t.label}
             </label>
           ))}
         </div>
       </fieldset>
 
-      {field("name", "Your name", <input {...props("name")} type="text" autoComplete="name" maxLength={100} />)}
-      {field("phone", "WhatsApp / phone number", <input {...props("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="03xx xxxxxxx" />)}
-      {field("email", "Email", <input {...props("email")} type="email" autoComplete="email" placeholder="name@example.com" />, true)}
+      {field(
+        "name",
+        "Your name",
+        <input {...props("name")} type="text" autoComplete="name" maxLength={100} />,
+      )}
+      {field(
+        "phone",
+        "WhatsApp / phone number",
+        <input
+          {...props("phone")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="03xx xxxxxxx"
+        />,
+      )}
+      {field(
+        "email",
+        "Email",
+        <input
+          {...props("email")}
+          type="email"
+          autoComplete="email"
+          placeholder="name@example.com"
+        />,
+        true,
+      )}
       {field(
         "message",
         current.hint,
-        <textarea {...props("message")} rows={4} maxLength={2000} placeholder={current.placeholder} />,
+        <textarea
+          {...props("message")}
+          rows={4}
+          maxLength={2000}
+          placeholder={current.placeholder}
+        />,
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        {field("quantity", "Approx. quantity", <input {...props("quantity")} type="text" maxLength={100} placeholder="e.g. 50 reams" />, true)}
-        {field("deliveryArea", "Delivery area", <input {...props("deliveryArea")} type="text" maxLength={150} placeholder="e.g. Landhi, Karachi" />, true)}
+        {field(
+          "quantity",
+          "Approx. quantity",
+          <input {...props("quantity")} type="text" maxLength={100} placeholder="e.g. 50 reams" />,
+          true,
+        )}
+        {field(
+          "deliveryArea",
+          "Delivery area",
+          <input
+            {...props("deliveryArea")}
+            type="text"
+            maxLength={150}
+            placeholder="e.g. Landhi, Karachi"
+          />,
+          true,
+        )}
       </div>
 
       {/* Honeypot: invisible to people, tempting to bots. Anything typed here is discarded server-side. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Website
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
         </label>
       </div>
 
       <div aria-live="polite">
         {formError && (
-          <p role="alert" className="font-body rounded-xl bg-ibd-clay-soft px-4 py-3 text-sm text-ibd-clay-dark">
+          <p
+            role="alert"
+            className="font-body rounded-xl bg-ibd-clay-soft px-4 py-3 text-sm text-ibd-clay-dark"
+          >
             {formError}
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <button type="submit" disabled={sending} className="btn-primary min-h-12 flex-1 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:px-10">
+        <button
+          type="submit"
+          disabled={sending}
+          className="btn-primary min-h-12 flex-1 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:px-10"
+        >
           {sending ? "Sending…" : "Send request"}
         </button>
         <a
@@ -199,7 +283,9 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
           Or use WhatsApp
         </a>
       </div>
-      <p className="font-body text-xs text-gray-500">We only use your details to reply to this request.</p>
+      <p className="font-body text-xs text-gray-500">
+        We only use your details to reply to this request.
+      </p>
     </form>
   );
 }

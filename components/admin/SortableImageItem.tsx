@@ -33,14 +33,9 @@ export function SortableImageItem({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -52,9 +47,7 @@ export function SortableImageItem({
     <div ref={setNodeRef} style={style} className="relative group">
       <div
         className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
-          isDragging
-            ? "border-ibd-navy shadow-lg"
-            : "border-gray-200 hover:border-gray-300"
+          isDragging ? "border-ibd-navy shadow-lg" : "border-gray-200 hover:border-gray-300"
         } ${imageError ? "bg-gray-100" : "bg-white"}`}
       >
         {/* Drag Handle */}
@@ -84,11 +77,7 @@ export function SortableImageItem({
           aria-label="Delete image"
           style={{ top: showPrimaryBadge && image.isPrimary ? "2.75rem" : "0.5rem" }}
         >
-          {isDeleting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <X className="w-4 h-4" />
-          )}
+          {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
         </button>
 
         {/* Set as Primary Button */}
@@ -128,12 +117,7 @@ export function SortableImageItem({
           </>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
-            <svg
-              className="w-12 h-12 mb-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"

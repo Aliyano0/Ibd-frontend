@@ -18,21 +18,21 @@
  * are dropped when the panel unmounts or settles (S3) — never logged, never stored.
  */
 
-'use client';
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createXpayIntent, getOrderPaymentStatus, getXpayStatus } from '@/app/actions/payment';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createXpayIntent, getOrderPaymentStatus, getXpayStatus } from "@/app/actions/payment";
 import type {
   XpayConfigResponse,
   XpayIntentResponse,
   XpayMethod,
   XpayStatusResponse,
-} from '@/types/api';
-import type { XPayInstance } from '@/types/xpay';
-import { classifyXpayFailure, XPAY_MESSAGES } from '../utils/xpayMessages';
-import { logger } from '../utils/logger';
-import { useXPaySdk } from './useXPaySdk';
-import type { XPayPanelState } from '../types';
+} from "@/types/api";
+import type { XPayInstance } from "@/types/xpay";
+import { classifyXpayFailure, XPAY_MESSAGES } from "../utils/xpayMessages";
+import { logger } from "../utils/logger";
+import { useXPaySdk } from "./useXPaySdk";
+import type { XPayPanelState } from "../types";
 
 // ── Timing (§4.5, D3) ────────────────────────────────────────────────────────
 /** Poll cadence: the webhook usually lands within seconds. */
@@ -45,13 +45,13 @@ const REFRESH_AFTER_MS = 20_000;
 const CONFIRM_TIMEOUT_MS = 90_000;
 
 const XPAY_SDK_METHODS: readonly XpayMethod[] = [
-  'card',
-  'jazzcash',
-  'easypaisa',
-  'googlepay',
-  'bnpl',
-  'rtp',
-  'dqr',
+  "card",
+  "jazzcash",
+  "easypaisa",
+  "googlepay",
+  "bnpl",
+  "rtp",
+  "dqr",
 ];
 
 /**
@@ -59,7 +59,7 @@ const XPAY_SDK_METHODS: readonly XpayMethod[] = [
  * integrationMode === 'embedded'`), so this only sorts what it sends back — it can
  * never surface a method the backend did not report.
  */
-const METHOD_PRIORITY: readonly XpayMethod[] = ['card', 'jazzcash'];
+const METHOD_PRIORITY: readonly XpayMethod[] = ["card", "jazzcash"];
 
 const asXpayMethod = (value: string): XpayMethod | null =>
   (XPAY_SDK_METHODS as readonly string[]).includes(value) ? (value as XpayMethod) : null;
@@ -72,7 +72,7 @@ const asXpayMethod = (value: string): XpayMethod | null =>
  */
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('confirm_timeout')), ms);
+    const timer = setTimeout(() => reject(new Error("confirm_timeout")), ms);
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -81,7 +81,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       (error) => {
         clearTimeout(timer);
         reject(error);
-      }
+      },
     );
   });
 }
@@ -158,9 +158,9 @@ export function useXPayPayment({
     return fromConfig.sort((a, b) => METHOD_PRIORITY.indexOf(a) - METHOD_PRIORITY.indexOf(b));
   }, [config]);
 
-  const [method, setMethodState] = useState<XpayMethod>('card');
+  const [method, setMethodState] = useState<XpayMethod>("card");
   const [elementReady, setElementReady] = useState(false);
-  const [state, setState] = useState<XPayPanelState>({ kind: 'initializing' });
+  const [state, setState] = useState<XPayPanelState>({ kind: "initializing" });
   const [elementAttempt, setElementAttempt] = useState(0);
 
   const elementInstanceRef = useRef<XPayInstance | null>(null);
@@ -195,9 +195,9 @@ export function useXPayPayment({
    */
   const reportElementUnavailable = useCallback(() => {
     setState((current) =>
-      current.kind === 'initializing' || current.kind === 'ready'
-        ? { kind: 'unavailable', reason: 'sdk' }
-        : current
+      current.kind === "initializing" || current.kind === "ready"
+        ? { kind: "unavailable", reason: "sdk" }
+        : current,
     );
   }, []);
 
@@ -219,9 +219,9 @@ export function useXPayPayment({
     // the same rule as a method switch below, and for the same reason (§4.3, §6.20).
     setElementReady(false);
     setState((current) =>
-      current.kind === 'unavailable' && current.reason === 'sdk'
-        ? { kind: 'ready', intent: null }
-        : current
+      current.kind === "unavailable" && current.reason === "sdk"
+        ? { kind: "ready", intent: null }
+        : current,
     );
   }, [retryLoad]);
 
@@ -247,25 +247,25 @@ export function useXPayPayment({
   useEffect(() => {
     setState((current) => {
       if (
-        current.kind !== 'initializing' &&
-        current.kind !== 'ready' &&
-        current.kind !== 'unavailable'
+        current.kind !== "initializing" &&
+        current.kind !== "ready" &&
+        current.kind !== "unavailable"
       ) {
         return current;
       }
 
       const target = ((): XPayPanelState => {
-        if (!config) return { kind: 'initializing' };
+        if (!config) return { kind: "initializing" };
         // Disabled, breaker open, or nothing embedded+enabled to offer (§8.2).
         if (!config.enabled || config.unavailable || methods.length === 0) {
-          return { kind: 'unavailable', reason: 'gateway' };
+          return { kind: "unavailable", reason: "gateway" };
         }
         // Config was fresh when the page loaded, but the CDN may have failed since:
         // the one case where the option was selectable and the panel still cannot
         // work (§8.2, third row).
-        if (sdk.failed) return { kind: 'unavailable', reason: 'sdk' };
-        if (sdk.ready) return { kind: 'ready', intent: null };
-        return { kind: 'initializing' };
+        if (sdk.failed) return { kind: "unavailable", reason: "sdk" };
+        if (sdk.ready) return { kind: "ready", intent: null };
+        return { kind: "initializing" };
       })();
 
       return current.kind === target.kind ? current : target;
@@ -288,7 +288,7 @@ export function useXPayPayment({
    */
   const beginConfirming = useCallback((intent: XpayIntentResponse | null) => {
     intentRef.current = intent;
-    setState({ kind: 'confirming', intent });
+    setState({ kind: "confirming", intent });
   }, []);
 
   /**
@@ -299,7 +299,7 @@ export function useXPayPayment({
    */
   const retryAfterFrom = useCallback((details: unknown): number | undefined => {
     const value = (details as { retryAfter?: unknown } | undefined)?.retryAfter;
-    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+    return typeof value === "number" && Number.isFinite(value) ? value : undefined;
   }, []);
 
   /**
@@ -316,7 +316,7 @@ export function useXPayPayment({
       if (!xpay) {
         // The element is gone (SDK unloaded mid-flow). Nothing was submitted, so this
         // is an availability problem rather than a payment failure.
-        setState({ kind: 'unavailable', reason: 'sdk' });
+        setState({ kind: "unavailable", reason: "sdk" });
         return;
       }
 
@@ -327,19 +327,19 @@ export function useXPayPayment({
             paymentMethodType: method,
             clientSecret: intent.clientSecret,
             // The docs require a customer name; the shipping name is what we have.
-            customer: { name: customerName || 'Guest customer' },
+            customer: { name: customerName || "Guest customer" },
             encryptionKey: intent.encryptionKey,
           }),
-          CONFIRM_TIMEOUT_MS
+          CONFIRM_TIMEOUT_MS,
         );
 
         if (result.error) {
           // We deliberately do not surface `result.message` (S6): it can name
           // gateway internals, and the customer gets curated copy instead.
           setState({
-            kind: 'failed',
+            kind: "failed",
             intent,
-            failureCode: 'SUBMISSION_FAILED',
+            failureCode: "SUBMISSION_FAILED",
             message: XPAY_MESSAGES.GENERIC,
           });
           return;
@@ -352,11 +352,11 @@ export function useXPayPayment({
         // A4/D1 — the single most important branch in this file. A thrown or timed-out
         // `confirmPayment` means the outcome is unknown. "Failed" here would tell a
         // customer who has already been charged that their payment did not work.
-        logger.warn('XPay confirmPayment did not resolve — treating as indeterminate');
+        logger.warn("XPay confirmPayment did not resolve — treating as indeterminate");
         beginConfirming(intent);
       }
     },
-    [method, customerName, beginConfirming]
+    [method, customerName, beginConfirming],
   );
 
   /**
@@ -386,7 +386,7 @@ export function useXPayPayment({
     // was on `ready` (`payNow` guards on it), and the button is disabled throughout
     // `preparing` / `submitting`.
     intentRef.current = null;
-    setState({ kind: 'preparing' });
+    setState({ kind: "preparing" });
 
     const response = await createXpayIntent({
       orderId,
@@ -401,37 +401,37 @@ export function useXPayPayment({
       const code = response.error?.code ?? null;
       const copy = classifyXpayFailure(code, method);
 
-      if (code === 'INTENT_IN_PROGRESS') {
+      if (code === "INTENT_IN_PROGRESS") {
         // Another tab (or a retried request) holds the per-order intent lock, so an
         // intent is being created right now. Erroring would tell the customer their
         // payment failed while it is actively being prepared — stay in the flow and
         // resolve by ORDER, because we were never given an intent id.
-        logger.info('XPay intent already in progress — resolving by order');
+        logger.info("XPay intent already in progress — resolving by order");
         beginConfirming(null);
         return;
       }
 
-      if (code === 'INDETERMINATE_OUTCOME' || copy.outcome === 'indeterminate') {
+      if (code === "INDETERMINATE_OUTCOME" || copy.outcome === "indeterminate") {
         // Never a failure: the outcome is unknown, so we reconcile instead of judging.
         beginConfirming(null);
         return;
       }
 
-      if (copy.outcome === 'already-paid') {
+      if (copy.outcome === "already-paid") {
         // Already paid — learn that from the order instead of creating another intent.
         beginConfirming(null);
         return;
       }
 
-      if (copy.outcome === 'gateway-unavailable') {
-        setState({ kind: 'unavailable', reason: 'gateway' });
+      if (copy.outcome === "gateway-unavailable") {
+        setState({ kind: "unavailable", reason: "gateway" });
         return;
       }
 
       setState({
-        kind: 'failed',
+        kind: "failed",
         intent: null,
-        failureCode: code ?? 'INTENT_FAILED',
+        failureCode: code ?? "INTENT_FAILED",
         message: copy.message,
         reference: response.error?.reference,
         retryAfter: retryAfterFrom(response.error?.details),
@@ -441,7 +441,7 @@ export function useXPayPayment({
 
     const intent = response.data;
     intentRef.current = intent;
-    setState({ kind: 'submitting', intent });
+    setState({ kind: "submitting", intent });
     await submitIntent(intent);
   }, [
     orderId,
@@ -470,7 +470,7 @@ export function useXPayPayment({
    */
   const applyStatusView = useCallback(
     (view: XpayStatusResponse): boolean => {
-      if (view.paymentStatus === 'PAID') {
+      if (view.paymentStatus === "PAID") {
         // Guard against a second in-flight response flipping us twice (React may run
         // two polls if a tab is toggled), and against clearing the cart twice.
         if (paidRef.current) return true;
@@ -478,7 +478,7 @@ export function useXPayPayment({
 
         const amount = intentRef.current?.amount ?? total;
         setState({
-          kind: 'paid',
+          kind: "paid",
           intent: intentRef.current,
           orderNumber: view.orderNumber,
           amount,
@@ -487,12 +487,12 @@ export function useXPayPayment({
         return true;
       }
 
-      if (view.paymentStatus === 'FAILED') {
+      if (view.paymentStatus === "FAILED") {
         const copy = classifyXpayFailure(view.failureCode, method);
         setState({
-          kind: 'failed',
+          kind: "failed",
           intent: intentRef.current,
-          failureCode: view.failureCode ?? 'PAYMENT_FAILED',
+          failureCode: view.failureCode ?? "PAYMENT_FAILED",
           message: copy.message,
         });
         return true;
@@ -522,7 +522,7 @@ export function useXPayPayment({
       if (!view.hasLiveAttempt && view.failureCode) {
         const copy = classifyXpayFailure(view.failureCode, method);
         setState({
-          kind: 'failed',
+          kind: "failed",
           intent: intentRef.current,
           failureCode: view.failureCode,
           message: copy.message,
@@ -534,15 +534,15 @@ export function useXPayPayment({
       // and is waiting on a human (G6). Showing the generic spinner there is wrong:
       // it implies *we* are working, so the customer waits passively instead of
       // completing the prompt. It is a display state only — never terminal.
-      if (view.piStatus === 'requires_action') {
+      if (view.piStatus === "requires_action") {
         const intent = intentRef.current;
-        if (intent) setState({ kind: 'actionRequired', intent, method });
+        if (intent) setState({ kind: "actionRequired", intent, method });
         return false; // keep polling: the prompt may complete at any moment
       }
 
       return false;
     },
-    [method, total]
+    [method, total],
   );
 
   /**
@@ -553,8 +553,8 @@ export function useXPayPayment({
    * intent) does **not** restart the loop and reset the attempt cap.
    */
   const pollKey = useMemo(() => {
-    if (state.kind !== 'confirming' && state.kind !== 'actionRequired') return null;
-    return state.intent?.paymentIntentId ?? `order:${orderId ?? ''}`;
+    if (state.kind !== "confirming" && state.kind !== "actionRequired") return null;
+    return state.intent?.paymentIntentId ?? `order:${orderId ?? ""}`;
   }, [state, orderId]);
 
   useEffect(() => {
@@ -580,8 +580,8 @@ export function useXPayPayment({
       if (cancelled) return;
       // Pause while the tab is hidden and resume with an immediate poll on return
       // (§4.5): there is no point spending requests the customer cannot see.
-      if (typeof document !== 'undefined' && document.hidden) {
-        document.addEventListener('visibilitychange', onVisible, { once: true });
+      if (typeof document !== "undefined" && document.hidden) {
+        document.addEventListener("visibilitychange", onVisible, { once: true });
         return;
       }
       timer = setTimeout(pollOnce, POLL_INTERVAL_MS);
@@ -620,7 +620,7 @@ export function useXPayPayment({
       if (attempts >= POLL_ATTEMPT_CAP) {
         // Out of polling budget, not out of hope: a webhook may still arrive, so this
         // is "still confirming" — never a failure (§4.5).
-        setState({ kind: 'pending', intent: intentRef.current, orderNumber: orderNumber ?? '' });
+        setState({ kind: "pending", intent: intentRef.current, orderNumber: orderNumber ?? "" });
         return;
       }
 
@@ -632,7 +632,7 @@ export function useXPayPayment({
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [pollKey, orderId, orderNumber, guestEmail, applyStatusView]);
 
@@ -644,7 +644,7 @@ export function useXPayPayment({
    * per-order lock is the second line of defence, not the first.
    */
   const payNow = useCallback(() => {
-    if (state.kind !== 'ready' || !elementReady) return;
+    if (state.kind !== "ready" || !elementReady) return;
     void startAttempt();
   }, [state.kind, elementReady, startAttempt]);
 
@@ -680,9 +680,9 @@ export function useXPayPayment({
    */
   const showPaymentForm = useCallback((afterFailure = false) => {
     setState((current) =>
-      current.kind === 'pending' || current.kind === 'failed'
-        ? { kind: 'ready', intent: null, afterFailure }
-        : current
+      current.kind === "pending" || current.kind === "failed"
+        ? { kind: "ready", intent: null, afterFailure }
+        : current,
     );
   }, []);
 
@@ -762,7 +762,7 @@ export function useXPayPayment({
       // unknown is never a failure. Keep watching, resolved by order.
       beginConfirming(null);
     },
-    [orderId, guestEmail, applyStatusView, beginConfirming, showPaymentForm]
+    [orderId, guestEmail, applyStatusView, beginConfirming, showPaymentForm],
   );
 
   /**
@@ -789,7 +789,7 @@ export function useXPayPayment({
    */
   const cancelPrompt = useCallback(() => {
     setState((current) =>
-      current.kind === 'actionRequired' ? { kind: 'confirming', intent: current.intent } : current
+      current.kind === "actionRequired" ? { kind: "confirming", intent: current.intent } : current,
     );
   }, []);
 
@@ -801,7 +801,7 @@ export function useXPayPayment({
       intentRef.current = null;
       elementInstanceRef.current = null;
     },
-    []
+    [],
   );
 
   return {
@@ -823,9 +823,3 @@ export function useXPayPayment({
     refreshFromOrder: resumeFromOrder,
   };
 }
-
-
-
-
-
-

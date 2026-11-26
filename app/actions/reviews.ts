@@ -1,7 +1,7 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   Review,
@@ -9,15 +9,15 @@ import type {
   UpdateReviewData,
   ReviewFilters,
   PaginationMeta,
-} from '@/types/api';
+} from "@/types/api";
 
 /**
  * Create a new review for a product
  */
 export async function createReview(data: CreateReviewData): Promise<ApiResponse<Review>> {
   try {
-    const response = await apiClient<Review>('/reviews', {
-      method: 'POST',
+    const response = await apiClient<Review>("/reviews", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -39,7 +39,7 @@ export async function createReview(data: CreateReviewData): Promise<ApiResponse<
  */
 export async function getProductReviews(
   productId: string,
-  filters: ReviewFilters = {}
+  filters: ReviewFilters = {},
 ): Promise<ApiResponse<{ reviews: Review[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -50,7 +50,7 @@ export async function getProductReviews(
       }
     });
 
-    const endpoint = `/products/${productId}/reviews${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/products/${productId}/reviews${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     const response = await apiClient<{ reviews: Review[]; pagination: PaginationMeta }>(endpoint);
 
     return response;
@@ -71,11 +71,11 @@ export async function getProductReviews(
 export async function addProductReview(
   productId: string,
   rating: number,
-  comment: string
+  comment: string,
 ): Promise<ApiResponse<Review>> {
   try {
     const response = await apiClient<Review>(`/products/${productId}/reviews`, {
-      method: 'POST',
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify({ rating, comment }),
     });
@@ -96,7 +96,7 @@ export async function addProductReview(
  * Get current user's reviews
  */
 export async function getMyReviews(
-  filters: ReviewFilters = {}
+  filters: ReviewFilters = {},
 ): Promise<ApiResponse<{ reviews: Review[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -107,7 +107,7 @@ export async function getMyReviews(
       }
     });
 
-    const endpoint = `/reviews/my-reviews${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/reviews/my-reviews${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     const response = await apiClient<{ reviews: Review[]; pagination: PaginationMeta }>(endpoint, {
       requireAuth: true,
     });
@@ -150,11 +150,11 @@ export async function getReviewById(reviewId: string): Promise<ApiResponse<Revie
  */
 export async function updateReview(
   reviewId: string,
-  data: UpdateReviewData
+  data: UpdateReviewData,
 ): Promise<ApiResponse<Review>> {
   try {
     const response = await apiClient<Review>(`/reviews/${reviewId}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -177,7 +177,7 @@ export async function updateReview(
 export async function deleteReview(reviewId: string): Promise<ApiResponse<null>> {
   try {
     const response = await apiClient<null>(`/reviews/${reviewId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 

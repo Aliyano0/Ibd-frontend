@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
 import { formatRs } from "@/lib/shipping";
 import type { ProductVariant } from "@/types/api";
@@ -11,7 +12,11 @@ interface VariantSelectorProps {
   className?: string;
 }
 
-export function VariantSelector({ productId, onVariantChange, className = "" }: VariantSelectorProps) {
+export function VariantSelector({
+  productId,
+  onVariantChange,
+  className = "",
+}: VariantSelectorProps) {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,29 +54,32 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
   };
 
   const parseAttributes = (attrs: any) => {
-    return typeof attrs === 'string' ? JSON.parse(attrs) : attrs || {};
+    return typeof attrs === "string" ? JSON.parse(attrs) : attrs || {};
   };
 
   // Group variants by primary attribute (size, color, etc.)
-  const groupedVariants = variants.reduce((acc, variant) => {
-    const attrs = parseAttributes(variant.attributes);
+  const groupedVariants = variants.reduce(
+    (acc, variant) => {
+      const attrs = parseAttributes(variant.attributes);
 
-    // Determine primary grouping attribute
-    const primaryAttr = attrs.size || attrs.color || attrs.bindingType || 'default';
+      // Determine primary grouping attribute
+      const primaryAttr = attrs.size || attrs.color || attrs.bindingType || "default";
 
-    if (!acc[primaryAttr]) {
-      acc[primaryAttr] = [];
-    }
-    acc[primaryAttr].push(variant);
-    return acc;
-  }, {} as Record<string, ProductVariant[]>);
+      if (!acc[primaryAttr]) {
+        acc[primaryAttr] = [];
+      }
+      acc[primaryAttr].push(variant);
+      return acc;
+    },
+    {} as Record<string, ProductVariant[]>,
+  );
 
   if (loading) {
     return (
-      <div className={`animate-pulse space-y-3 ${className}`}>
-        <div className="h-4 bg-gray-200 rounded w-20"></div>
-        <div className="h-10 bg-gray-200 rounded"></div>
-      </div>
+      <SkeletonRegion label="Loading options" className={`space-y-3 ${className}`}>
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-10 w-full" />
+      </SkeletonRegion>
     );
   }
 
@@ -84,21 +92,25 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
       <div className="space-y-4">
         {/* Variant Selection */}
         <div>
-          <label htmlFor="variantselector-select-variant" className="block font-body font-bold text-sm text-gray-700 mb-2">
+          <label
+            htmlFor="variantselector-select-variant"
+            className="block font-body font-bold text-sm text-gray-700 mb-2"
+          >
             Select Variant
           </label>
 
           {/* Simple dropdown for now (Phase 1 MVP) */}
-          <select id="variantselector-select-variant"
+          <select
+            id="variantselector-select-variant"
             value={selectedVariant?.id || ""}
             onChange={(e) => {
-              const variant = variants.find(v => v.id === e.target.value);
+              const variant = variants.find((v) => v.id === e.target.value);
               if (variant) handleVariantSelect(variant);
             }}
             className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
           >
             {variants
-              .filter(v => v.isActive)
+              .filter((v) => v.isActive)
               .map((variant) => {
                 const attrs = parseAttributes(variant.attributes);
                 const attrStr = Object.entries(attrs)
@@ -125,9 +137,7 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
                 <p className="font-body font-bold text-base text-ibd-dark">
                   {formatRs(Number(selectedVariant.price))}
                 </p>
-                <p className="font-body text-xs text-gray-500">
-                  SKU: {selectedVariant.sku}
-                </p>
+                <p className="font-body text-xs text-gray-500">SKU: {selectedVariant.sku}</p>
               </div>
 
               {/* Stock Status */}
@@ -179,10 +189,8 @@ export function VariantSelector({ productId, onVariantChange, className = "" }: 
         )}
 
         {/* Info Message */}
-        {variants.some(v => !v.isActive) && (
-          <p className="font-body text-xs text-gray-400">
-            * Some variants may be unavailable
-          </p>
+        {variants.some((v) => !v.isActive) && (
+          <p className="font-body text-xs text-gray-400">* Some variants may be unavailable</p>
         )}
       </div>
     </div>

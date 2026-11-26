@@ -1,22 +1,18 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import type {
-  ApiResponse,
-  PromoCodeValidationResult,
-  ValidatePromoCodeData,
-} from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import type { ApiResponse, PromoCodeValidationResult, ValidatePromoCodeData } from "@/types/api";
 
 /**
  * Validate promo code with backend
  */
 export async function validatePromoCode(
-  data: ValidatePromoCodeData
+  data: ValidatePromoCodeData,
 ): Promise<ApiResponse<PromoCodeValidationResult>> {
   try {
-    const response = await apiClient<PromoCodeValidationResult>('/promo-codes/validate', {
-      method: 'POST',
+    const response = await apiClient<PromoCodeValidationResult>("/promo-codes/validate", {
+      method: "POST",
       requireAuth: false,
       body: JSON.stringify(data),
     });

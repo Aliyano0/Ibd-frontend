@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
 import CategoryTreeWithInlineEdit from "@/components/admin/CategoryTreeWithInlineEdit";
 import CategoryTreeWithDragDrop from "@/components/admin/CategoryTreeWithDragDrop";
@@ -14,7 +15,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import type { Category } from "@/types/api";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -37,7 +38,7 @@ export default function AdminCategoriesPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Tree interaction mode: inline editing or drag-and-drop reordering
-  const [viewMode, setViewMode] = useState<'edit' | 'reorder'>('edit');
+  const [viewMode, setViewMode] = useState<"edit" | "reorder">("edit");
 
   useEffect(() => {
     fetchCategories();
@@ -51,8 +52,8 @@ export default function AdminCategoriesPage() {
       // Filter out inactive categories recursively
       const filterActive = (cats: Category[]): Category[] => {
         return cats
-          .filter(cat => cat.isActive)
-          .map(cat => ({
+          .filter((cat) => cat.isActive)
+          .map((cat) => ({
             ...cat,
             children: cat.children ? filterActive(cat.children) : undefined,
           }));
@@ -66,10 +67,7 @@ export default function AdminCategoriesPage() {
     setLoading(false);
   };
 
-  const findCategoryById = (
-    cats: Category[],
-    categoryId: string
-  ): Category | null => {
+  const findCategoryById = (cats: Category[], categoryId: string): Category | null => {
     for (const cat of cats) {
       if (cat.id === categoryId) {
         return cat;
@@ -105,7 +103,7 @@ export default function AdminCategoriesPage() {
   const handleReorder = async (
     categoryId: string,
     _newParentId: string | null,
-    newOrder: number
+    newOrder: number,
   ) => {
     const response = await reorderCategories([{ id: categoryId, displayOrder: newOrder }]);
 
@@ -174,10 +172,12 @@ export default function AdminCategoriesPage() {
     setModalLoading(true);
 
     try {
-      const slug = formData.slug || formData.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+      const slug =
+        formData.slug ||
+        formData.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
 
       const categoryData = {
         name: formData.name.trim(),
@@ -206,14 +206,7 @@ export default function AdminCategoriesPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-body text-sm text-gray-500 mt-3">Loading categories...</p>
-        </div>
-      </div>
-    );
+    return <DetailPageSkeleton label="Loading categories" panels={[120, 320]} />;
   }
 
   return (
@@ -226,30 +219,30 @@ export default function AdminCategoriesPage() {
               Categories
             </h1>
             <p className="font-body text-xs sm:text-sm text-gray-500">
-              {viewMode === 'edit'
-                ? 'Click category names to edit inline. Manage product categories hierarchy.'
-                : 'Drag categories (or use arrow keys) to reorder them within their level.'}
+              {viewMode === "edit"
+                ? "Click category names to edit inline. Manage product categories hierarchy."
+                : "Drag categories (or use arrow keys) to reorder them within their level."}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0">
             {/* Mode toggle */}
             <div className="inline-flex rounded-xl border border-gray-200 p-0.5 bg-gray-50">
               <button
-                onClick={() => setViewMode('edit')}
+                onClick={() => setViewMode("edit")}
                 className={`min-h-9 px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
-                  viewMode === 'edit'
-                    ? 'bg-ibd-navy text-white'
-                    : 'text-gray-600 hover:text-ibd-navy'
+                  viewMode === "edit"
+                    ? "bg-ibd-navy text-white"
+                    : "text-gray-600 hover:text-ibd-navy"
                 }`}
               >
                 ✏️ Edit
               </button>
               <button
-                onClick={() => setViewMode('reorder')}
+                onClick={() => setViewMode("reorder")}
                 className={`min-h-9 px-3 py-1.5 rounded-lg font-body font-bold text-xs transition-colors ${
-                  viewMode === 'reorder'
-                    ? 'bg-ibd-navy text-white'
-                    : 'text-gray-600 hover:text-ibd-navy'
+                  viewMode === "reorder"
+                    ? "bg-ibd-navy text-white"
+                    : "text-gray-600 hover:text-ibd-navy"
                 }`}
               >
                 ⇅ Reorder
@@ -277,7 +270,7 @@ export default function AdminCategoriesPage() {
               Create your first category
             </button>
           </div>
-        ) : viewMode === 'reorder' ? (
+        ) : viewMode === "reorder" ? (
           <CategoryTreeWithDragDrop
             categories={categories}
             onUpdate={handleUpdate}
@@ -298,18 +291,36 @@ export default function AdminCategoriesPage() {
 
       {/* Photo Modal */}
       {photoCategory && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
-          <form onSubmit={handleSavePhoto} className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="photo-modal-title"
+        >
+          <form
+            onSubmit={handleSavePhoto}
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4"
+          >
             <h2 id="photo-modal-title" className="font-heading text-lg text-ibd-dark">
               Photo for &ldquo;{photoCategory.name}&rdquo;
             </h2>
             {photoUrl.trim().startsWith("https://res.cloudinary.com/") && (
               <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-2xl bg-ibd-cream">
-                <Image src={photoUrl.trim()} alt="" fill sizes="96px" className="object-cover" unoptimized />
+                <Image
+                  src={photoUrl.trim()}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  className="object-cover"
+                  unoptimized
+                />
               </div>
             )}
             <div>
-              <label htmlFor="category-photo-url" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="category-photo-url"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Photo URL
               </label>
               <input
@@ -325,10 +336,18 @@ export default function AdminCategoriesPage() {
               </p>
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setPhotoCategory(null)} className="px-4 py-2.5 rounded-xl font-body font-bold text-sm text-gray-600 hover:bg-gray-100">
+              <button
+                type="button"
+                onClick={() => setPhotoCategory(null)}
+                className="px-4 py-2.5 rounded-xl font-body font-bold text-sm text-gray-600 hover:bg-gray-100"
+              >
                 Cancel
               </button>
-              <button type="submit" disabled={modalLoading} className="bg-ibd-navy text-white px-5 py-2.5 rounded-xl font-body font-bold text-sm hover:bg-ibd-dark disabled:opacity-60">
+              <button
+                type="submit"
+                disabled={modalLoading}
+                className="bg-ibd-navy text-white px-5 py-2.5 rounded-xl font-body font-bold text-sm hover:bg-ibd-dark disabled:opacity-60"
+              >
                 {modalLoading ? "Saving…" : "Save"}
               </button>
             </div>
@@ -341,17 +360,19 @@ export default function AdminCategoriesPage() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-0 sm:p-4">
           <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-lg w-full h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white p-4 sm:p-6 border-b border-gray-100 z-10">
-              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">
-                Add Category
-              </h2>
+              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">Add Category</h2>
             </div>
 
             <form onSubmit={handleCreateSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
-                <label htmlFor="page-category-name" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-category-name"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Category Name *
                 </label>
-                <input id="page-category-name"
+                <input
+                  id="page-category-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -362,10 +383,14 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label htmlFor="page-parent-category" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-parent-category"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Parent Category
                 </label>
-                <select id="page-parent-category"
+                <select
+                  id="page-parent-category"
                   value={formData.parentId}
                   onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
@@ -383,10 +408,14 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label htmlFor="page-slug" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-slug"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Slug
                 </label>
-                <input id="page-slug"
+                <input
+                  id="page-slug"
                   type="text"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
@@ -399,10 +428,14 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label htmlFor="page-description" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-description"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Description
                 </label>
-                <textarea id="page-description"
+                <textarea
+                  id="page-description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
@@ -412,26 +445,34 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label htmlFor="page-display-order" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-display-order"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Display Order
                 </label>
-                <input id="page-display-order"
+                <input
+                  id="page-display-order"
                   type="number"
                   value={formData.displayOrder}
-                  onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })
+                  }
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                   placeholder="0"
                 />
-                <p className="font-body text-xs text-gray-400 mt-1">
-                  Lower numbers appear first
-                </p>
+                <p className="font-body text-xs text-gray-400 mt-1">Lower numbers appear first</p>
               </div>
 
               <div>
-                <label htmlFor="page-photo-url" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-photo-url"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   Photo URL
                 </label>
-                <input id="page-photo-url"
+                <input
+                  id="page-photo-url"
                   type="url"
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
@@ -488,20 +529,27 @@ export default function AdminCategoriesPage() {
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
             <div className="flex items-start gap-4 mb-4">
               <div className="shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                <svg
+                  className="w-6 h-6 text-red-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="font-heading text-lg text-ibd-dark mb-2">
-                  Delete Category
-                </h3>
+                <h3 className="font-heading text-lg text-ibd-dark mb-2">Delete Category</h3>
                 <p className="font-body text-sm text-gray-600 mb-1">
-                  Are you sure you want to delete <span className="font-bold text-ibd-dark">"{categoryToDelete.name}"</span>?
+                  Are you sure you want to delete{" "}
+                  <span className="font-bold text-ibd-dark">"{categoryToDelete.name}"</span>?
                 </p>
-                <p className="font-body text-xs text-red-600">
-                  This action cannot be undone.
-                </p>
+                <p className="font-body text-xs text-red-600">This action cannot be undone.</p>
               </div>
             </div>
 

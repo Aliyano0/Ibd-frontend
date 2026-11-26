@@ -68,7 +68,9 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
                   // Phones: when the slide has its own primary button the WhatsApp one is dropped (the floating
                   // WhatsApp button is always on screen) — two stacked buttons collide with the slide dots.
                   className={`font-body items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6 ${
-                    slide.cta ? "hidden border border-white/50 hover:bg-white/10 lg:inline-flex" : "inline-flex bg-ibd-whatsapp shadow-md hover:brightness-110"
+                    slide.cta
+                      ? "hidden border border-white/50 hover:bg-white/10 lg:inline-flex"
+                      : "inline-flex bg-ibd-whatsapp shadow-md hover:brightness-110"
                   }`}
                 >
                   <FaWhatsapp className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -94,7 +96,10 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
 /** Calm decorative panel used until a real school-supplies photo is added to the slide config. */
 function SchoolArtwork() {
   return (
-    <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-ibd-light via-ibd-cream to-ibd-light">
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-ibd-light via-ibd-cream to-ibd-light"
+    >
       <div className="absolute h-[70%] aspect-square rounded-full bg-ibd-navy/5" />
       <div className="relative flex items-center gap-4 md:gap-6">
         <ArtCard className="h-14 w-14 -rotate-6 md:h-20 md:w-20">
@@ -117,7 +122,9 @@ function SchoolArtwork() {
 
 function ArtCard({ className, children }: { className: string; children: React.ReactNode }) {
   return (
-    <div className={`flex items-center justify-center rounded-2xl bg-white shadow-[0_8px_24px_rgba(45,52,115,0.12)] ${className}`}>
+    <div
+      className={`flex items-center justify-center rounded-2xl bg-white shadow-[0_8px_24px_rgba(45,52,115,0.12)] ${className}`}
+    >
       <svg
         viewBox="0 0 24 24"
         fill="none"

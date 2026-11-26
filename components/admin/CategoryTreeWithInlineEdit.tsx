@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
 import { ChevronDown, Edit2, ImageIcon, Trash2, Check, X } from "lucide-react";
@@ -237,11 +238,11 @@ export default function CategoryTreeWithInlineEdit({
 
   if (loading) {
     return (
-      <div className="space-y-2">
+      <SkeletonRegion label="Loading categories" className="space-y-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-12 bg-gray-100 rounded-lg animate-pulse" />
+          <Skeleton key={i} className="h-12 rounded-lg bg-gray-100" />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   }
 
@@ -269,9 +270,7 @@ export default function CategoryTreeWithInlineEdit({
 
   return (
     <div className="border border-gray-200 rounded-xl p-4 bg-white">
-      <div className="space-y-0.5">
-        {categories.map((cat) => renderCategory(cat))}
-      </div>
+      <div className="space-y-0.5">{categories.map((cat) => renderCategory(cat))}</div>
     </div>
   );
 }

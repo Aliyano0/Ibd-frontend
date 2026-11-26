@@ -1,5 +1,6 @@
 "use client";
 
+import { formatRs } from "@/lib/shipping";
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/userStore";
@@ -134,7 +135,7 @@ export function AuthSync() {
             id: item.productId,
             name: item.name,
             slug: item.slug,
-            price: `Rs. ${item.price}`,
+            price: formatRs(item.price),
             priceValue: item.price,
             image: item.image ?? "/placeholder-product.svg",
             // Wishlist cards render `images[0].url`, so the hydrated projection must
@@ -166,24 +167,25 @@ export function AuthSync() {
           const merged = new Map();
 
           // Add local items first
-          localItems.forEach(item => {
+          localItems.forEach((item) => {
             merged.set(item.id, {
               ...item,
-              source: 'local',
-              needsBackendSync: true
+              source: "local",
+              needsBackendSync: true,
             });
           });
 
           // Merge backend items (keep higher quantity)
-          backendItems.forEach(backendItem => {
+          backendItems.forEach((backendItem) => {
             const productId = backendItem.product.id;
             const existing = merged.get(productId);
 
             // Use variant price if available, otherwise product price
             const effectivePrice = backendItem.variant?.price ?? backendItem.product.price;
-            const priceValue = typeof effectivePrice === 'number'
-              ? effectivePrice
-              : parseFloat(String(effectivePrice));
+            const priceValue =
+              typeof effectivePrice === "number"
+                ? effectivePrice
+                : parseFloat(String(effectivePrice));
 
             // Build variant label if variant exists
             let variantLabel: string | undefined;
@@ -192,11 +194,12 @@ export function AuthSync() {
               let attributes: Record<string, string> = {};
               if (backendItem.variant.attributes) {
                 try {
-                  attributes = typeof backendItem.variant.attributes === 'string'
-                    ? JSON.parse(backendItem.variant.attributes)
-                    : backendItem.variant.attributes;
+                  attributes =
+                    typeof backendItem.variant.attributes === "string"
+                      ? JSON.parse(backendItem.variant.attributes)
+                      : backendItem.variant.attributes;
                 } catch (e) {
-                  console.error('[AuthSync] Failed to parse variant attributes:', e);
+                  console.error("[AuthSync] Failed to parse variant attributes:", e);
                 }
               }
 
@@ -204,7 +207,7 @@ export function AuthSync() {
               if (Object.keys(attributes).length > 0) {
                 variantLabel = Object.entries(attributes)
                   .map(([key, value]) => `${key}: ${value}`)
-                  .join(', ');
+                  .join(", ");
               } else if (backendItem.variant.name) {
                 variantLabel = backendItem.variant.name;
               }
@@ -214,10 +217,10 @@ export function AuthSync() {
               id: productId,
               slug: backendItem.product.slug,
               name: backendItem.product.name,
-              price: `Rs. ${priceValue}`,
+              price: formatRs(priceValue),
               priceValue,
-              image: backendItem.product.images?.[0]?.url || '/placeholder-product.svg',
-              category: backendItem.product.categories?.[0]?.category.name || 'Uncategorized',
+              image: backendItem.product.images?.[0]?.url || "/placeholder-product.svg",
+              category: backendItem.product.categories?.[0]?.category.name || "Uncategorized",
               cartItemId: backendItem.id,
               quantity: backendItem.quantity,
               variantId: backendItem.variantId,
@@ -233,14 +236,14 @@ export function AuthSync() {
               merged.set(productId, {
                 ...backendCartItem,
                 quantity: mergedQuantity,
-                source: 'merged',
+                source: "merged",
                 needsBackendSync: mergedQuantity !== backendItem.quantity,
               });
             } else {
               // Item only in backend
               merged.set(productId, {
                 ...backendCartItem,
-                source: 'backend',
+                source: "backend",
                 needsBackendSync: false,
               });
             }
@@ -254,28 +257,31 @@ export function AuthSync() {
         // Clear and repopulate with merged items
         clearCart();
         mergedItems.forEach((item) => {
-          addItem({
-            id: item.id,
-            slug: item.slug,
-            name: item.name,
-            price: item.price,
-            priceValue: item.priceValue,
-            image: item.image,
-            category: item.category,
-            cartItemId: item.cartItemId,
-            variantId: item.variantId,
-            variantLabel: item.variantLabel,
-            giftWrap: item.giftWrap,
-            giftMessage: item.giftMessage,
-            giftWrapAvailable: item.giftWrapAvailable,
-          }, item.quantity);
+          addItem(
+            {
+              id: item.id,
+              slug: item.slug,
+              name: item.name,
+              price: item.price,
+              priceValue: item.priceValue,
+              image: item.image,
+              category: item.category,
+              cartItemId: item.cartItemId,
+              variantId: item.variantId,
+              variantLabel: item.variantLabel,
+              giftWrap: item.giftWrap,
+              giftMessage: item.giftMessage,
+              giftWrapAvailable: item.giftWrapAvailable,
+            },
+            item.quantity,
+          );
         });
 
         // Sync items that need backend update (merged or local-only)
-        const itemsNeedingSync = mergedItems.filter(item => item.needsBackendSync);
+        const itemsNeedingSync = mergedItems.filter((item) => item.needsBackendSync);
         if (itemsNeedingSync.length > 0) {
           // Import cart actions dynamically
-          const { addToCart, updateCartItem } = await import('@/app/actions/cart');
+          const { addToCart, updateCartItem } = await import("@/app/actions/cart");
 
           for (const item of itemsNeedingSync) {
             try {
@@ -290,13 +296,13 @@ export function AuthSync() {
                 });
               }
             } catch (error) {
-              console.error('[AuthSync] Failed to sync item to backend:', item.name, error);
+              console.error("[AuthSync] Failed to sync item to backend:", item.name, error);
             }
           }
         }
       }
     } catch (error) {
-      console.error('[AuthSync] Failed to sync backend cart:', error);
+      console.error("[AuthSync] Failed to sync backend cart:", error);
     }
   };
 

@@ -36,7 +36,7 @@ export function measureRenderTime(componentName: string, callback: () => void) {
  */
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
 
@@ -58,7 +58,7 @@ export function debounce<T extends (...args: any[]) => any>(
  */
 export function throttle<T extends (...args: any[]) => any>(
   func: T,
-  limit: number
+  limit: number,
 ): (...args: Parameters<T>) => void {
   let inThrottle: boolean;
 
@@ -74,10 +74,7 @@ export function throttle<T extends (...args: any[]) => any>(
 /**
  * Lazy load images with Intersection Observer
  */
-export function useLazyImage(
-  ref: React.RefObject<HTMLImageElement>,
-  src: string
-) {
+export function useLazyImage(ref: React.RefObject<HTMLImageElement>, src: string) {
   if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
     return;
   }
@@ -93,7 +90,7 @@ export function useLazyImage(
     },
     {
       rootMargin: "50px", // Start loading 50px before visible
-    }
+    },
   );
 
   if (ref.current) {
@@ -196,7 +193,7 @@ export function calculateVisibleRange(
   containerHeight: number,
   itemHeight: number,
   totalItems: number,
-  overscan: number = 3
+  overscan: number = 3,
 ): { start: number; end: number } {
   const start = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
   const visibleCount = Math.ceil(containerHeight / itemHeight);
@@ -208,11 +205,7 @@ export function calculateVisibleRange(
 /**
  * Image optimization helper
  */
-export function getOptimizedImageUrl(
-  url: string,
-  width: number,
-  quality: number = 75
-): string {
+export function getOptimizedImageUrl(url: string, width: number, quality: number = 75): string {
   // For Next.js Image component - let it handle optimization
   // This is a placeholder for custom CDN optimization if needed
   return url;
@@ -223,9 +216,7 @@ export function getOptimizedImageUrl(
  */
 export function logBundleSize(componentName: string, size: number) {
   if (process.env.NODE_ENV === "development") {
-    console.log(
-      `[Bundle Size] ${componentName}: ${(size / 1024).toFixed(2)} KB`
-    );
+    console.log(`[Bundle Size] ${componentName}: ${(size / 1024).toFixed(2)} KB`);
   }
 }
 

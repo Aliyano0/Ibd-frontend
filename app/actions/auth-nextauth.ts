@@ -1,14 +1,10 @@
-'use server';
+"use server";
 
-import { signIn, signOut } from '@/auth';
-import { AuthError } from 'next-auth';
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import type {
-  ApiResponse,
-  User,
-  RegisterData,
-} from '@/types/api';
+import { signIn, signOut } from "@/auth";
+import { AuthError } from "next-auth";
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import type { ApiResponse, User, RegisterData } from "@/types/api";
 
 /**
  * Login user with NextAuth
@@ -16,10 +12,10 @@ import type {
 export async function loginUserAction(
   email: string,
   password: string,
-  rememberMe: boolean = false
+  rememberMe: boolean = false,
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    await signIn('credentials', {
+    await signIn("credentials", {
       email,
       password,
       rememberMe,
@@ -30,10 +26,10 @@ export async function loginUserAction(
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {
-        case 'CredentialsSignin':
-          return { success: false, error: 'Invalid email or password' };
+        case "CredentialsSignin":
+          return { success: false, error: "Invalid email or password" };
         default:
-          return { success: false, error: 'Something went wrong' };
+          return { success: false, error: "Something went wrong" };
       }
     }
     throw error;
@@ -52,10 +48,12 @@ export async function logoutUserAction(): Promise<{ success: boolean }> {
  * Register a new user
  * This still uses the backend API directly as NextAuth doesn't handle registration
  */
-export async function registerUser(data: RegisterData): Promise<ApiResponse<{ user: User; message: string }>> {
+export async function registerUser(
+  data: RegisterData,
+): Promise<ApiResponse<{ user: User; message: string }>> {
   try {
-    const response = await apiClient<{ user: User; message: string }>('/auth/register', {
-      method: 'POST',
+    const response = await apiClient<{ user: User; message: string }>("/auth/register", {
+      method: "POST",
       body: JSON.stringify(data),
     });
 
@@ -76,8 +74,8 @@ export async function registerUser(data: RegisterData): Promise<ApiResponse<{ us
  */
 export async function verifyEmail(token: string): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/verify-email', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/verify-email", {
+      method: "POST",
       body: JSON.stringify({ token }),
     });
 
@@ -85,7 +83,7 @@ export async function verifyEmail(token: string): Promise<ApiResponse<{ message:
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Email verification failed',
+      message: error.message || "Email verification failed",
     };
   }
 }
@@ -93,10 +91,12 @@ export async function verifyEmail(token: string): Promise<ApiResponse<{ message:
 /**
  * Resend verification email
  */
-export async function resendVerificationEmail(email: string): Promise<ApiResponse<{ message: string }>> {
+export async function resendVerificationEmail(
+  email: string,
+): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/resend-verification', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/resend-verification", {
+      method: "POST",
       body: JSON.stringify({ email }),
     });
 
@@ -104,7 +104,7 @@ export async function resendVerificationEmail(email: string): Promise<ApiRespons
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to resend verification email',
+      message: error.message || "Failed to resend verification email",
     };
   }
 }
@@ -112,10 +112,12 @@ export async function resendVerificationEmail(email: string): Promise<ApiRespons
 /**
  * Request password reset
  */
-export async function requestPasswordReset(email: string): Promise<ApiResponse<{ message: string }>> {
+export async function requestPasswordReset(
+  email: string,
+): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/forgot-password', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
       body: JSON.stringify({ email }),
     });
 
@@ -123,7 +125,7 @@ export async function requestPasswordReset(email: string): Promise<ApiResponse<{
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to send password reset email',
+      message: error.message || "Failed to send password reset email",
     };
   }
 }
@@ -131,10 +133,13 @@ export async function requestPasswordReset(email: string): Promise<ApiResponse<{
 /**
  * Reset password with token
  */
-export async function resetPassword(token: string, newPassword: string): Promise<ApiResponse<{ message: string }>> {
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/reset-password', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/reset-password", {
+      method: "POST",
       body: JSON.stringify({ token, password: newPassword }),
     });
 
@@ -142,7 +147,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Password reset failed',
+      message: error.message || "Password reset failed",
     };
   }
 }
@@ -152,11 +157,11 @@ export async function resetPassword(token: string, newPassword: string): Promise
  */
 export async function changePassword(
   currentPassword: string,
-  newPassword: string
+  newPassword: string,
 ): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/change-password', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/change-password", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify({ currentPassword, newPassword }),
     });
@@ -165,7 +170,7 @@ export async function changePassword(
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to change password',
+      message: error.message || "Failed to change password",
     };
   }
 }
@@ -175,8 +180,8 @@ export async function changePassword(
  */
 export async function logoutAllDevices(): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/logout-all', {
-      method: 'POST',
+    const response = await apiClient<{ message: string }>("/auth/logout-all", {
+      method: "POST",
       requireAuth: true,
     });
 
@@ -187,7 +192,7 @@ export async function logoutAllDevices(): Promise<ApiResponse<{ message: string 
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to logout from all devices',
+      message: error.message || "Failed to logout from all devices",
     };
   }
 }
@@ -195,12 +200,10 @@ export async function logoutAllDevices(): Promise<ApiResponse<{ message: string 
 /**
  * Delete user account (soft delete)
  */
-export async function deleteAccount(
-  password?: string
-): Promise<ApiResponse<{ message: string }>> {
+export async function deleteAccount(password?: string): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/auth/account', {
-      method: 'DELETE',
+    const response = await apiClient<{ message: string }>("/auth/account", {
+      method: "DELETE",
       requireAuth: true,
       body: password ? JSON.stringify({ password }) : undefined,
     });
@@ -209,7 +212,7 @@ export async function deleteAccount(
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to delete account',
+      message: error.message || "Failed to delete account",
     };
   }
 }

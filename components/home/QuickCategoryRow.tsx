@@ -41,7 +41,8 @@ function iconFor(name: string): LucideIcon {
   return Tag;
 }
 
-const tileLabel = "font-body line-clamp-2 text-center text-[13px] font-medium leading-tight text-ibd-dark";
+const tileLabel =
+  "font-body line-clamp-2 text-center text-[13px] font-medium leading-tight text-ibd-dark";
 const tileBox =
   "flex h-19 w-19 items-center justify-center overflow-hidden rounded-[18px] bg-ibd-light text-ibd-navy transition-colors duration-200 group-hover:bg-ibd-navy group-hover:text-white";
 const tileLink =
@@ -50,16 +51,27 @@ const tileLink =
 export default function QuickCategoryRow({ categories }: { categories: Category[] }) {
   const top = categories
     .filter((c) => c.isActive)
-    .sort((a, b) => (a.displayOrder ?? a.order ?? 0) - (b.displayOrder ?? b.order ?? 0) || a.name.localeCompare(b.name))
+    .sort(
+      (a, b) =>
+        (a.displayOrder ?? a.order ?? 0) - (b.displayOrder ?? b.order ?? 0) ||
+        a.name.localeCompare(b.name),
+    )
     .slice(0, MAX_TILES);
 
   if (top.length === 0) return null;
 
   return (
-    <section id="categories" aria-labelledby="quick-categories-heading" className="relative scroll-mt-24 bg-white py-6 md:py-8">
+    <section
+      id="categories"
+      aria-labelledby="quick-categories-heading"
+      className="relative scroll-mt-24 bg-white py-6 md:py-8"
+    >
       <div className="mx-auto max-w-300 px-6">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="quick-categories-heading" className="font-body text-base font-bold tracking-normal text-ibd-dark">
+          <h2
+            id="quick-categories-heading"
+            className="font-body text-base font-bold tracking-normal text-ibd-dark"
+          >
             Shop by category
           </h2>
           <Link
@@ -80,7 +92,13 @@ export default function QuickCategoryRow({ categories }: { categories: Category[
                   <Link href={categoryPath(c.name)} className={tileLink}>
                     <span className={tileBox}>
                       {c.imageUrl ? (
-                        <Image src={c.imageUrl} alt="" width={76} height={76} className="h-full w-full object-cover" />
+                        <Image
+                          src={c.imageUrl}
+                          alt=""
+                          width={76}
+                          height={76}
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         <Icon className="h-7 w-7" strokeWidth={1.6} aria-hidden="true" />
                       )}

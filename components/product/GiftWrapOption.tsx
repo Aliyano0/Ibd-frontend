@@ -51,7 +51,10 @@ export default function GiftWrapOption({
 
       {checked && (
         <div className="mt-2 pl-8">
-          <label htmlFor={`${id}-msg`} className="font-body mb-1 block text-xs font-semibold text-ibd-dark">
+          <label
+            htmlFor={`${id}-msg`}
+            className="font-body mb-1 block text-xs font-semibold text-ibd-dark"
+          >
             Message on the gift tag <span className="font-normal text-gray-500">(optional)</span>
           </label>
           <textarea

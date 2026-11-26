@@ -46,14 +46,20 @@ export default function Testimonials() {
     <section aria-labelledby="testimonials-heading" className="bg-ibd-cream py-14 md:py-20">
       <div className="mx-auto grid max-w-300 gap-8 px-6 lg:grid-cols-[minmax(0,300px)_1fr] lg:gap-12">
         <div className="lg:pt-4">
-          <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy">What customers say</p>
-          <h2 id="testimonials-heading" className="font-heading mb-4 text-[1.7rem] leading-tight text-ibd-dark md:text-4xl">
+          <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy">
+            What customers say
+          </p>
+          <h2
+            id="testimonials-heading"
+            className="font-heading mb-4 text-[1.7rem] leading-tight text-ibd-dark md:text-4xl"
+          >
             Loved on Google Maps
           </h2>
           <p className="font-body mb-6 flex items-center gap-2 text-base text-gray-700">
             <Star className="h-5 w-5 fill-amber-500 text-amber-500" aria-hidden="true" />
             <span>
-              <strong className="font-bold text-ibd-dark">{GOOGLE_REVIEWS.rating}</strong> from {GOOGLE_REVIEWS.count} Google reviews
+              <strong className="font-bold text-ibd-dark">{GOOGLE_REVIEWS.rating}</strong> from{" "}
+              {GOOGLE_REVIEWS.count} Google reviews
             </span>
           </p>
           <a

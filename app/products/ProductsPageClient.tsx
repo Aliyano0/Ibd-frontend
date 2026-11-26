@@ -1,12 +1,26 @@
 "use client";
-import ProductGridCard from "@/components/ProductGridCard";
+import { ProductGridSkeleton, Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import Link from "next/link";
+import ProductGridCard from "@/components/ProductGridCard";
+
 import { formatRs } from "@/lib/shipping";
 import ProductListCard from "@/components/ProductListCard";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
-import { StarRow, SearchIcon, XIcon, FilterIcon, ChevronIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, GridIcon, ListIcon } from "@/components/SVGs";
+import {
+  StarRow,
+  SearchIcon,
+  XIcon,
+  FilterIcon,
+  ChevronIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  GridIcon,
+  ListIcon,
+} from "@/components/SVGs";
 import { getProducts, getCategoryTreeView } from "@/app/actions/products";
 import type { Product, Category } from "@/types/api";
 import { useProductFilters, PRICE_MAX } from "@/hooks/useProductFilters";
@@ -51,10 +65,10 @@ interface ProductsPageClientProps {
 export default function ProductsPageClient({ initialCategories }: ProductsPageClientProps = {}) {
   // Categories state
   const [categories, setCategories] = useState<CategoryWithChildren[]>(() =>
-    initialCategories ? activeTree(initialCategories) : []
+    initialCategories ? activeTree(initialCategories) : [],
   );
   const [allCategories, setAllCategories] = useState<Category[]>(() =>
-    initialCategories ? flattenTree(activeTree(initialCategories)) : []
+    initialCategories ? flattenTree(activeTree(initialCategories)) : [],
   ); // Flat list for filter logic
   const [categoriesLoading, setCategoriesLoading] = useState(initialCategories === undefined);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
@@ -104,17 +118,19 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
           const flatList = flattenCategories(treeData);
           setAllCategories(flatList);
         } else {
-          throw new Error(response.message || 'Failed to load categories');
+          throw new Error(response.message || "Failed to load categories");
         }
       } catch (error: any) {
-        console.error('Failed to fetch categories:', error);
+        console.error("Failed to fetch categories:", error);
 
         // Retry logic
         if (retryCount < maxRetries) {
           retryCount++;
           setTimeout(fetchCategories, 1000 * retryCount); // Exponential backoff
         } else {
-          setCategoriesError(error.message || 'Failed to load categories. Please refresh the page.');
+          setCategoriesError(
+            error.message || "Failed to load categories. Please refresh the page.",
+          );
         }
       } finally {
         setCategoriesLoading(false);
@@ -127,7 +143,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
   const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
     const result: Category[] = [];
     const flatten = (items: CategoryWithChildren[]) => {
-      items.forEach(item => {
+      items.forEach((item) => {
         result.push(item);
         if (item.children && item.children.length > 0) {
           flatten(item.children);
@@ -161,7 +177,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
         }
       } catch (error) {
         if (!cancelled) {
-          console.error('Failed to fetch products:', error);
+          console.error("Failed to fetch products:", error);
         }
       } finally {
         if (!cancelled) {
@@ -187,14 +203,17 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
   }, [apiParamsKey]);
 
   // Page change handler with scroll
-  const handlePageChange = useCallback((newPage: number) => {
-    setPage(newPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [setPage]);
+  const handlePageChange = useCallback(
+    (newPage: number) => {
+      setPage(newPage);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [setPage],
+  );
 
   // Generate dynamic page title based on active filters (memoized)
   const pageTitle = useMemo(() => {
-    const activeCategory = allCategories.find(c => filters.categories.includes(c.id));
+    const activeCategory = allCategories.find((c) => filters.categories.includes(c.id));
 
     if (filters.search) {
       if (activeCategory) {
@@ -211,7 +230,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
   }, [allCategories, filters.categories, filters.search, collectionLabel]);
 
   const breadcrumbText = useMemo(() => {
-    const activeCategory = allCategories.find(c => filters.categories.includes(c.id));
+    const activeCategory = allCategories.find((c) => filters.categories.includes(c.id));
     if (activeCategory) return activeCategory.name;
     if (filters.search) return "Search";
     return collectionLabel ?? "Products";
@@ -222,14 +241,17 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
       {/* ── Page Header ── */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link text-white/60 text-xs font-body mb-3">
-            <a href="/" className="hover:text-white transition-colors">Home</a>
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 [&_a]:tap-link text-white/60 text-xs font-body mb-3"
+          >
+            <Link href="/" className="hover:text-white transition-colors">
+              Home
+            </Link>
             <span>/</span>
             <span className="text-white">{breadcrumbText}</span>
           </nav>
-          <h1 className="font-heading text-white text-3xl md:text-4xl">
-            {pageTitle}
-          </h1>
+          <h1 className="font-heading text-white text-3xl md:text-4xl">{pageTitle}</h1>
           <p className="font-body text-white/70 mt-1 text-sm">
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
@@ -242,8 +264,8 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             role="status"
             className="mb-5 rounded-xl border border-ibd-clay/30 bg-ibd-clay-soft px-4 py-3 text-sm font-body text-ibd-clay-dark"
           >
-            We couldn&apos;t find a category called &ldquo;{unknownCategory}&rdquo;, so you&apos;re seeing all products.
-            Try the category bar at the top or the filters.
+            We couldn&apos;t find a category called &ldquo;{unknownCategory}&rdquo;, so you&apos;re
+            seeing all products. Try the category bar at the top or the filters.
           </div>
         )}
 
@@ -285,7 +307,9 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-body text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all appearance-none cursor-pointer min-w-45"
           >
             {SORT_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>Sort by: {o.label}</option>
+              <option key={o.value} value={o.value}>
+                Sort by: {o.label}
+              </option>
             ))}
           </select>
 
@@ -333,7 +357,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             className="flex flex-wrap gap-2 mb-5"
           >
             {filters.categories.map((catId) => {
-              const cat = allCategories.find(c => c.id === catId);
+              const cat = allCategories.find((c) => c.id === catId);
               return cat ? (
                 <FilterChip key={catId} label={cat.name} onRemove={() => toggleCategory(catId)} />
               ) : null;
@@ -343,7 +367,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             )}
             {(filters.priceRange[0] > 0 || filters.priceRange[1] < PRICE_MAX) && (
               <FilterChip
-                label={`Rs. ${filters.priceRange[0]} – ${filters.priceRange[1]}`}
+                label={`${formatRs(filters.priceRange[0])} – ${formatRs(filters.priceRange[1])}`}
                 onRemove={() => updateFilter("priceRange", [0, PRICE_MAX])}
               />
             )}
@@ -382,19 +406,12 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             <h2 className="sr-only">Products</h2>
             <AnimatePresence mode="wait">
               {loading ? (
-                <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
-                  {Array.from({ length: 9 }).map((_, i) => (
-                    <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
-                      <div className="aspect-square sm:aspect-4/3 bg-gray-100" />
-                      <div className="p-2.5 sm:p-4 space-y-2">
-                        <div className="h-3 w-16 bg-gray-100 rounded" />
-                        <div className="h-4 w-3/4 bg-gray-100 rounded" />
-                        <div className="h-3 w-24 bg-gray-100 rounded" />
-                        <div className="h-8 w-full bg-gray-100 rounded mt-2" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <SkeletonRegion key="loading" label="Loading products">
+                  <ProductGridSkeleton
+                    count={9}
+                    className="grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3"
+                  />
+                </SkeletonRegion>
               ) : products.length === 0 ? (
                 <motion.div
                   key="empty"
@@ -405,8 +422,12 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
                 >
                   <span className="text-5xl mb-4">🔍</span>
                   <h3 className="font-heading text-xl text-ibd-dark mb-2">No products found</h3>
-                  <p className="font-body text-gray-500 text-sm mb-6">Try adjusting your filters or search query.</p>
-                  <button onClick={resetFilters} className="btn-primary">Clear Filters</button>
+                  <p className="font-body text-gray-500 text-sm mb-6">
+                    Try adjusting your filters or search query.
+                  </p>
+                  <button onClick={resetFilters} className="btn-primary">
+                    Clear Filters
+                  </button>
                 </motion.div>
               ) : (
                 <motion.div
@@ -425,7 +446,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
                       <ProductGridCard key={product.id} product={product} index={i} />
                     ) : (
                       <ProductListCard key={product.id} product={product} index={i} />
-                    )
+                    ),
                   )}
                 </motion.div>
               )}
@@ -433,11 +454,7 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
 
             {/* ── Pagination ── */}
             {totalPages > 1 && (
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
+              <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
             )}
           </div>
         </div>
@@ -508,12 +525,16 @@ function FilterSidebar({
   activeCount,
   categories,
   categoriesLoading,
-  categoriesError
-}: FilterSidebarProps & { categories: CategoryWithChildren[]; categoriesLoading: boolean; categoriesError: string | null }) {
+  categoriesError,
+}: FilterSidebarProps & {
+  categories: CategoryWithChildren[];
+  categoriesLoading: boolean;
+  categoriesError: string | null;
+}) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
   const toggleExpand = (categoryId: string) => {
-    setExpandedCategories(prev => {
+    setExpandedCategories((prev) => {
       const next = new Set(prev);
       if (next.has(categoryId)) {
         next.delete(categoryId);
@@ -532,7 +553,7 @@ function FilterSidebar({
     if (categories.length === 0 || filters.categories.length === 0) return;
 
     const selected = new Set(filters.categories);
-    setExpandedCategories(prev => {
+    setExpandedCategories((prev) => {
       let changed = false;
       const next = new Set(prev);
 
@@ -569,7 +590,9 @@ function FilterSidebar({
               aria-expanded={isExpanded}
               className="shrink-0 w-6 h-6 -m-1 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
             >
-              <ChevronIcon className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+              <ChevronIcon
+                className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+              />
             </button>
           ) : (
             <div className="w-4 shrink-0" />
@@ -577,7 +600,12 @@ function FilterSidebar({
 
           {/* Checkbox */}
           <label className="flex items-center gap-2 cursor-pointer group flex-1 min-w-0 min-h-8">
-            <input type="checkbox" className="peer sr-only" checked={isChecked} onChange={() => onToggleCategory(cat.id)} />
+            <input
+              type="checkbox"
+              className="peer sr-only"
+              checked={isChecked}
+              onChange={() => onToggleCategory(cat.id)}
+            />
             <div
               aria-hidden="true"
               className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy peer-focus-visible:ring-offset-1 ${
@@ -597,7 +625,7 @@ function FilterSidebar({
         {/* Render children if expanded */}
         {hasChildren && isExpanded && (
           <div className="mt-1 space-y-1">
-            {cat.children!.map(child => renderCategory(child, depth + 1))}
+            {cat.children!.map((child) => renderCategory(child, depth + 1))}
           </div>
         )}
       </div>
@@ -619,17 +647,15 @@ function FilterSidebar({
       {/* Categories */}
       <FilterBlock title="Category">
         {categoriesLoading ? (
-          <div className="space-y-2">
+          <SkeletonRegion label="Loading categories" className="space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
+              <Skeleton key={i} className="h-5 w-full bg-gray-100" />
             ))}
-          </div>
+          </SkeletonRegion>
         ) : categoriesError ? (
           <div className="space-y-3">
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="font-body text-xs text-red-600">
-                {categoriesError}
-              </p>
+              <p className="font-body text-xs text-red-600">{categoriesError}</p>
             </div>
             <button
               onClick={() => window.location.reload()}
@@ -643,9 +669,7 @@ function FilterSidebar({
             No categories available
           </p>
         ) : (
-          <div className="space-y-1">
-            {categories.map((cat) => renderCategory(cat))}
-          </div>
+          <div className="space-y-1">{categories.map((cat) => renderCategory(cat))}</div>
         )}
       </FilterBlock>
 
@@ -772,8 +796,12 @@ function FilterBlock({ title, children }: { title: string; children: React.React
         onClick={() => setOpen((p) => !p)}
         className="flex items-center justify-between w-full mb-3"
       >
-        <span className="font-body font-bold text-sm text-ibd-dark uppercase tracking-wide">{title}</span>
-        <ChevronIcon className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+        <span className="font-body font-bold text-sm text-ibd-dark uppercase tracking-wide">
+          {title}
+        </span>
+        <ChevronIcon
+          className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -793,39 +821,57 @@ function FilterBlock({ title, children }: { title: string; children: React.React
 }
 
 // ─── Pagination ───────────────────────────────────────────────
-function Pagination({ page, totalPages, onPageChange }: { page: number; totalPages: number; onPageChange: (p: number) => void }) {
+function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+}: {
+  page: number;
+  totalPages: number;
+  onPageChange: (p: number) => void;
+}) {
   const visible = useMemo(() => {
     const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
-    return pages.filter(
-      (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1
-    );
+    return pages.filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1);
   }, [page, totalPages]);
 
   return (
     <div className="flex items-center justify-center gap-2 mt-10">
-      <PaginationBtn onClick={() => onPageChange(page - 1)} disabled={page === 1} aria-label="Previous">
+      <PaginationBtn
+        onClick={() => onPageChange(page - 1)}
+        disabled={page === 1}
+        aria-label="Previous"
+      >
         <ChevronLeftIcon className="w-4 h-4" />
       </PaginationBtn>
 
-      {visible.reduce<(number | "...")[]>((acc, p, i, arr) => {
-        if (i > 0 && p - (arr[i - 1] as number) > 1) acc.push("...");
-        acc.push(p);
-        return acc;
-      }, []).map((item, i) =>
-        item === "..." ? (
-          <span key={`dots-${i}`} className="font-body text-gray-400 px-1">…</span>
-        ) : (
-          <PaginationBtn
-            key={item}
-            onClick={() => onPageChange(item as number)}
-            active={item === page}
-          >
-            {item}
-          </PaginationBtn>
-        )
-      )}
+      {visible
+        .reduce<(number | "...")[]>((acc, p, i, arr) => {
+          if (i > 0 && p - (arr[i - 1] as number) > 1) acc.push("...");
+          acc.push(p);
+          return acc;
+        }, [])
+        .map((item, i) =>
+          item === "..." ? (
+            <span key={`dots-${i}`} className="font-body text-gray-400 px-1">
+              …
+            </span>
+          ) : (
+            <PaginationBtn
+              key={item}
+              onClick={() => onPageChange(item as number)}
+              active={item === page}
+            >
+              {item}
+            </PaginationBtn>
+          ),
+        )}
 
-      <PaginationBtn onClick={() => onPageChange(page + 1)} disabled={page === totalPages} aria-label="Next">
+      <PaginationBtn
+        onClick={() => onPageChange(page + 1)}
+        disabled={page === totalPages}
+        aria-label="Next"
+      >
         <ChevronRightIcon className="w-4 h-4" />
       </PaginationBtn>
     </div>
@@ -833,7 +879,11 @@ function Pagination({ page, totalPages, onPageChange }: { page: number; totalPag
 }
 
 function PaginationBtn({
-  children, onClick, disabled, active, "aria-label": ariaLabel,
+  children,
+  onClick,
+  disabled,
+  active,
+  "aria-label": ariaLabel,
 }: {
   children: React.ReactNode;
   onClick: () => void;
@@ -851,8 +901,8 @@ function PaginationBtn({
         active
           ? "bg-ibd-navy text-white border-ibd-navy shadow-md"
           : disabled
-          ? "text-gray-300 border-gray-200 cursor-not-allowed"
-          : "text-gray-600 border-gray-200 hover:border-ibd-navy hover:text-ibd-navy bg-white"
+            ? "text-gray-300 border-gray-200 cursor-not-allowed"
+            : "text-gray-600 border-gray-200 hover:border-ibd-navy hover:text-ibd-navy bg-white"
       }`}
     >
       {children}
@@ -870,7 +920,12 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       className="inline-flex items-center gap-1.5 bg-ibd-navy/10 text-ibd-navy font-body text-xs font-bold px-3 py-1.5 rounded-full"
     >
       {label}
-      <button type="button" onClick={onRemove} aria-label={`Remove filter: ${label}`} className="-mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full hover:text-ibd-dark transition-colors">
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove filter: ${label}`}
+        className="-mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full hover:text-ibd-dark transition-colors"
+      >
         <XIcon className="w-3 h-3" aria-hidden="true" />
       </button>
     </motion.span>

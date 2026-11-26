@@ -26,11 +26,11 @@
  * (Retry / Cash on Delivery), not `ready`.
  */
 
-'use client';
+"use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 
-export type XPaySdkState = 'idle' | 'loading' | 'ready' | 'failed';
+export type XPaySdkState = "idle" | "loading" | "ready" | "failed";
 
 /** §4.1: 10 s. Long enough for a slow mobile connection, short enough to be honest. */
 export const SDK_LOAD_TIMEOUT_MS = 10_000;
@@ -46,9 +46,9 @@ export function isAllowedXPaySdkUrl(rawUrl: string | null | undefined): boolean 
   if (!rawUrl) return false;
   try {
     const url = new URL(rawUrl);
-    if (url.protocol !== 'https:') return false;
+    if (url.protocol !== "https:") return false;
     const host = url.hostname.toLowerCase();
-    return host === 'js.xstak.com' || host.endsWith('.js.xstak.com');
+    return host === "js.xstak.com" || host.endsWith(".js.xstak.com");
   } catch {
     return false;
   }
@@ -59,14 +59,14 @@ let loadPromise: Promise<void> | null = null;
 let loadPromiseUrl: string | null = null;
 
 function loadXPayScript(url: string): Promise<void> {
-  if (typeof window === 'undefined') return Promise.reject(new Error('sdk_no_window'));
+  if (typeof window === "undefined") return Promise.reject(new Error("sdk_no_window"));
   if (window.XPay) return Promise.resolve();
 
   if (loadPromise && loadPromiseUrl === url) return loadPromise;
 
   loadPromiseUrl = url;
   loadPromise = new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script');
+    const script = document.createElement("script");
     script.src = url;
     script.async = true;
 
@@ -75,7 +75,7 @@ function loadXPayScript(url: string): Promise<void> {
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      reject(new Error('sdk_timeout'));
+      reject(new Error("sdk_timeout"));
     }, SDK_LOAD_TIMEOUT_MS);
 
     script.onload = () => {
@@ -88,7 +88,7 @@ function loadXPayScript(url: string): Promise<void> {
       if (!window.XPay) {
         settled = true;
         clearTimeout(timer);
-        reject(new Error('sdk_global_missing'));
+        reject(new Error("sdk_global_missing"));
         return;
       }
 
@@ -101,7 +101,7 @@ function loadXPayScript(url: string): Promise<void> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      reject(new Error('sdk_error'));
+      reject(new Error("sdk_error"));
     };
 
     // The tag is intentionally never removed: other mounts reuse `window.XPay`.
@@ -114,36 +114,36 @@ function loadXPayScript(url: string): Promise<void> {
 export function useXPaySdk(sdkUrl: string | null | undefined, enabled: boolean) {
   const allowed = isAllowedXPaySdkUrl(sdkUrl);
   const [state, setState] = useState<XPaySdkState>(() =>
-    typeof window !== 'undefined' && window.XPay ? 'ready' : 'idle'
+    typeof window !== "undefined" && window.XPay ? "ready" : "idle",
   );
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!enabled) {
-      setState('idle');
+      setState("idle");
       return;
     }
 
     // An un-allow-listed URL is a failure, not a load: never inject it (S8).
     if (!sdkUrl || !allowed) {
-      setState('failed');
+      setState("failed");
       return;
     }
 
     if (window.XPay) {
-      setState('ready');
+      setState("ready");
       return;
     }
 
     let cancelled = false;
-    setState('loading');
+    setState("loading");
 
     loadXPayScript(sdkUrl)
       .then(() => {
-        if (!cancelled) setState('ready');
+        if (!cancelled) setState("ready");
       })
       .catch(() => {
-        if (!cancelled) setState('failed');
+        if (!cancelled) setState("failed");
       });
 
     return () => {
@@ -159,5 +159,5 @@ export function useXPaySdk(sdkUrl: string | null | undefined, enabled: boolean) 
     setAttempt((n) => n + 1);
   }, []);
 
-  return { state, ready: state === 'ready', failed: state === 'failed', retryLoad };
+  return { state, ready: state === "ready", failed: state === "failed", retryLoad };
 }

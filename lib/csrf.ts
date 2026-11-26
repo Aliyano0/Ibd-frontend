@@ -31,7 +31,7 @@
  */
 
 /** The key the pre-F3 build wrote. Never reuse this name for anything else. */
-const LEGACY_CSRF_STORAGE_KEY = 'csrf-signature';
+const LEGACY_CSRF_STORAGE_KEY = "csrf-signature";
 
 /**
  * Remove a harvestable CSRF signature left in `sessionStorage` by an older build.
@@ -40,7 +40,7 @@ const LEGACY_CSRF_STORAGE_KEY = 'csrf-signature';
  * storage can be disabled or partitioned, and the purge must never break checkout.
  */
 export function purgeLegacyCsrfSignature(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     sessionStorage.removeItem(LEGACY_CSRF_STORAGE_KEY);
   } catch {

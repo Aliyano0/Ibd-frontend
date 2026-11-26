@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { uploadProductImages, deleteProductImage } from '@/app/actions/admin';
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import type { ProductImage } from '@/types/api';
+import { useState, useEffect } from "react";
+import { uploadProductImages, deleteProductImage } from "@/app/actions/admin";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import type { ProductImage } from "@/types/api";
 
 interface ProductImageUploadProps {
   productId: string;
@@ -37,7 +37,7 @@ export function ProductImageUpload({
     // Validate total count (existing + new)
     if (images.length + files.length > 5) {
       const errorMsg = `Maximum 5 images allowed. You have ${images.length} existing image(s).`;
-      console.error('[ProductImageUpload]', errorMsg);
+      console.error("[ProductImageUpload]", errorMsg);
       setError(errorMsg);
       return;
     }
@@ -47,23 +47,20 @@ export function ProductImageUpload({
     const previews: string[] = [];
 
     for (const file of files) {
-      const isValidType = [
-        'image/jpeg',
-        'image/jpg',
-        'image/png',
-        'image/webp',
-      ].includes(file.type);
+      const isValidType = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+        file.type,
+      );
       const isValidSize = file.size <= 10 * 1024 * 1024; // 10MB
 
       if (!isValidType) {
         const errorMsg = `${file.name} is not a valid image type (JPEG, PNG, WebP only). Type: ${file.type}`;
-        console.error('[ProductImageUpload]', errorMsg);
+        console.error("[ProductImageUpload]", errorMsg);
         setError(errorMsg);
         continue;
       }
       if (!isValidSize) {
         const errorMsg = `${file.name} exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(2)}MB)`;
-        console.error('[ProductImageUpload]', errorMsg);
+        console.error("[ProductImageUpload]", errorMsg);
         setError(errorMsg);
         continue;
       }
@@ -81,7 +78,7 @@ export function ProductImageUpload({
 
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
-      setError('Please select at least one image');
+      setError("Please select at least one image");
       return;
     }
 
@@ -92,13 +89,13 @@ export function ProductImageUpload({
     try {
       const formData = new FormData();
       selectedFiles.forEach((file) => {
-        formData.append('images', file);
+        formData.append("images", file);
       });
 
       const result = await uploadProductImages(productId, formData);
 
       if (!result.success) {
-        throw new Error(result.message || 'Upload failed');
+        throw new Error(result.message || "Upload failed");
       }
 
       // Cleanup preview URLs
@@ -115,19 +112,19 @@ export function ProductImageUpload({
       // Call callback if provided
       onUploadComplete?.();
     } catch (err) {
-      console.error('[ProductImageUpload] Upload error:', {
+      console.error("[ProductImageUpload] Upload error:", {
         error: err,
         message: err instanceof Error ? err.message : String(err),
-        stack: err instanceof Error ? err.stack : undefined
+        stack: err instanceof Error ? err.stack : undefined,
       });
-      setError(err instanceof Error ? err.message : 'Upload failed');
+      setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
     }
   };
 
   const handleDeleteImage = async (imageId: string) => {
-    if (!confirm('Are you sure you want to delete this image?')) return;
+    if (!confirm("Are you sure you want to delete this image?")) return;
 
     setDeletingId(imageId);
     setError(null);
@@ -137,15 +134,15 @@ export function ProductImageUpload({
       const result = await deleteProductImage(productId, imageId);
 
       if (!result.success) {
-        throw new Error(result.message || 'Delete failed');
+        throw new Error(result.message || "Delete failed");
       }
 
       // Update local state immediately for instant UI feedback
-      setImages(prevImages => prevImages.filter(img => img.id !== imageId));
-      setSuccess('Image deleted successfully');
+      setImages((prevImages) => prevImages.filter((img) => img.id !== imageId));
+      setSuccess("Image deleted successfully");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Delete failed');
+      setError(err instanceof Error ? err.message : "Delete failed");
     } finally {
       setDeletingId(null);
     }
@@ -162,7 +159,7 @@ export function ProductImageUpload({
               <div key={image.id} className="relative group border rounded-lg overflow-hidden">
                 <Image
                   src={image.url}
-                  alt={image.altText || 'Product image'}
+                  alt={image.altText || "Product image"}
                   width={200}
                   height={200}
                   className="w-full h-40 object-cover"
@@ -175,7 +172,7 @@ export function ProductImageUpload({
                   disabled={deletingId === image.id}
                   className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded hover:bg-red-700 transition disabled:opacity-50 shadow-md"
                 >
-                  {deletingId === image.id ? 'Deleting...' : 'Delete'}
+                  {deletingId === image.id ? "Deleting..." : "Delete"}
                 </button>
                 {image.aiAnalysis?.qualityScore && (
                   <div className="absolute bottom-2 left-2 bg-green-600 text-white text-xs px-2 py-1 rounded">
@@ -217,9 +214,7 @@ export function ProductImageUpload({
           {/* Preview Selected Files */}
           {previewUrls.length > 0 && (
             <div>
-              <p className="text-sm font-medium mb-2">
-                Selected: {selectedFiles.length} image(s)
-              </p>
+              <p className="text-sm font-medium mb-2">Selected: {selectedFiles.length} image(s)</p>
               <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
                 {previewUrls.map((url, idx) => (
                   <div key={idx} className="relative border rounded overflow-hidden">
@@ -256,12 +251,10 @@ export function ProductImageUpload({
           {/* Upload Button */}
           <button
             onClick={handleUpload}
-            disabled={
-              uploading || selectedFiles.length === 0 || images.length >= 5
-            }
+            disabled={uploading || selectedFiles.length === 0 || images.length >= 5}
             className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            {uploading ? 'Uploading...' : 'Upload Images'}
+            {uploading ? "Uploading..." : "Upload Images"}
           </button>
         </div>
       </div>

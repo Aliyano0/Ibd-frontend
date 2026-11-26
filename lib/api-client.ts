@@ -1,9 +1,10 @@
-import { auth } from '@/auth';
-import { getErrorMessage, parseRetryAfterHeader } from '@/lib/errors';
-import { invalidateAfterWrite } from '@/lib/cache';
-import type { ApiResponse, ApiClientError as ApiClientErrorType } from '@/types/api';
+import { auth } from "@/auth";
+import { getErrorMessage, parseRetryAfterHeader } from "@/lib/errors";
+import { invalidateAfterWrite } from "@/lib/cache";
+import type { ApiResponse, ApiClientError as ApiClientErrorType } from "@/types/api";
+import { backendFetch } from "@/lib/backend-fetch";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 // Custom error class for API errors
 export class ApiClientError extends Error implements ApiClientErrorType {
@@ -11,10 +12,10 @@ export class ApiClientError extends Error implements ApiClientErrorType {
     public statusCode: number,
     public code: string,
     message: string,
-    public details?: any
+    public details?: any,
   ) {
     super(message);
-    this.name = 'ApiClientError';
+    this.name = "ApiClientError";
   }
 }
 
@@ -29,12 +30,12 @@ interface RequestOptions extends RequestInit {
  */
 export async function apiClient<T>(
   endpoint: string,
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<ApiResponse<T>> {
   const { requireAuth = false, headers = {}, ...restOptions } = options;
 
   const requestHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
     ...(headers as Record<string, string>),
   };
 
@@ -43,25 +44,25 @@ export async function apiClient<T>(
     const session = await auth();
 
     // Check if session has error (token refresh failed)
-    if (session?.error === 'RefreshAccessTokenError') {
-      console.error('[API Client] Session has refresh error, redirecting to login');
+    if (session?.error === "RefreshAccessTokenError") {
+      console.error("[API Client] Session has refresh error, redirecting to login");
       // Force client-side redirect to login
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?error=SessionExpired';
+      if (typeof window !== "undefined") {
+        window.location.href = "/login?error=SessionExpired";
       }
-      throw new ApiClientError(401, 'UNAUTHORIZED', 'Session expired, please login again');
+      throw new ApiClientError(401, "UNAUTHORIZED", "Session expired, please login again");
     }
 
     if (session?.accessToken) {
-      requestHeaders['Authorization'] = `Bearer ${session.accessToken}`;
+      requestHeaders["Authorization"] = `Bearer ${session.accessToken}`;
     } else {
-      console.error('[API Client] No access token in session');
-      throw new ApiClientError(401, 'UNAUTHORIZED', 'Not authenticated');
+      console.error("[API Client] No access token in session");
+      throw new ApiClientError(401, "UNAUTHORIZED", "Not authenticated");
     }
   }
 
   try {
-    const response = await fetch(`${API_URL}${endpoint}`, {
+    const response = await backendFetch(`${API_URL}${endpoint}`, {
       ...restOptions,
       headers: requestHeaders,
     });
@@ -84,8 +85,8 @@ export async function apiClient<T>(
       const isRateLimited = response.status === 429;
 
       const retryAfter = isRateLimited
-        ? parseRetryAfterHeader(response.headers.get('retry-after')) ??
-          data?.error?.details?.retryAfter
+        ? (parseRetryAfterHeader(response.headers.get("retry-after")) ??
+          data?.error?.details?.retryAfter)
         : undefined;
 
       // D2 (spec 041 §5.2c): surface a support correlation id so a failed payment
@@ -94,40 +95,36 @@ export async function apiClient<T>(
       // to a body-supplied value. Kept in `details` rather than a new top-level
       // field so existing consumers (which read `details.retryAfter` / `details.field`)
       // are unaffected.
-      const reference =
-        response.headers.get('x-request-id') ?? data?.error?.reference ?? undefined;
+      const reference = response.headers.get("x-request-id") ?? data?.error?.reference ?? undefined;
 
       const details =
-        data?.error?.details ??
-        (retryAfter !== undefined ? { retryAfter } : undefined);
+        data?.error?.details ?? (retryAfter !== undefined ? { retryAfter } : undefined);
 
       throw new ApiClientError(
         response.status,
-        data?.error?.code || (isRateLimited ? 'RATE_LIMIT_EXCEEDED' : 'UNKNOWN_ERROR'),
-        data?.message || getErrorMessage(isRateLimited ? 'RATE_LIMIT_EXCEEDED' : undefined),
-        reference !== undefined
-          ? { ...(details ?? {}), reference }
-          : details
+        data?.error?.code || (isRateLimited ? "RATE_LIMIT_EXCEEDED" : "UNKNOWN_ERROR"),
+        data?.message || getErrorMessage(isRateLimited ? "RATE_LIMIT_EXCEEDED" : undefined),
+        reference !== undefined ? { ...(details ?? {}), reference } : details,
       );
     }
 
     if (!data) {
       throw new ApiClientError(
         response.status,
-        'INVALID_RESPONSE',
-        'The server returned an unexpected response. Please try again.'
+        "INVALID_RESPONSE",
+        "The server returned an unexpected response. Please try again.",
       );
     }
 
     // Spec 047: a successful write clears the cached storefront data it affects (an admin edit,
     // an order moving stock). Reads and unrelated writes clear nothing — see lib/cache.ts.
-    invalidateAfterWrite(endpoint, restOptions.method ?? 'GET');
+    invalidateAfterWrite(endpoint, restOptions.method ?? "GET");
 
     return data;
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw error;
     }
-    throw new ApiClientError(500, 'NETWORK_ERROR', 'Network error occurred');
+    throw new ApiClientError(500, "NETWORK_ERROR", "Network error occurred");
   }
 }

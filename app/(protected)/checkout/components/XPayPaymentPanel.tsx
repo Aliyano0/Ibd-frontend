@@ -18,16 +18,17 @@
  *    hearing nothing after pressing Pay Now.
  */
 
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { motion } from 'motion/react';
-import type { XpayConfigResponse, XpayMethod } from '@/types/api';
-import { classifyXpayFailure, XPAY_MESSAGES } from '../utils/xpayMessages';
-import { useXPayMotion } from '../utils/xpayMotion';
-import { useXPayPayment } from '../hooks/useXPayPayment';
-import { XPayElementMount } from './XPayElementMount';
-import { XPayFailureView } from './XPayFailureView';
+import { formatNumber } from "@/lib/currency";
+import { useEffect } from "react";
+import { motion } from "motion/react";
+import type { XpayConfigResponse, XpayMethod } from "@/types/api";
+import { classifyXpayFailure, XPAY_MESSAGES } from "../utils/xpayMessages";
+import { useXPayMotion } from "../utils/xpayMotion";
+import { useXPayPayment } from "../hooks/useXPayPayment";
+import { XPayElementMount } from "./XPayElementMount";
+import { XPayFailureView } from "./XPayFailureView";
 
 interface XPayPaymentPanelProps {
   config: XpayConfigResponse | null;
@@ -44,25 +45,25 @@ interface XPayPaymentPanelProps {
   /** The backend confirmed PAID — the caller clears the cart and shows success */
   onPaid: () => void;
   /** Escape hatch from every failure: switch to a method that cannot fail this way */
-  onSwitchMethod: (method: 'cod' | 'bank_transfer') => void;
+  onSwitchMethod: (method: "cod" | "bank_transfer") => void;
 }
 
 const METHOD_LABELS: Partial<Record<XpayMethod, string>> = {
-  card: 'Card',
-  jazzcash: 'JazzCash',
-  easypaisa: 'Easypaisa',
-  googlepay: 'Google Pay',
+  card: "Card",
+  jazzcash: "JazzCash",
+  easypaisa: "Easypaisa",
+  googlepay: "Google Pay",
 };
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 /** Method-aware copy for the G6 prompt (§6.2): a card 3DS prompt and a wallet app
  *  step are different actions, and telling the customer which one to take is the
  *  whole point of not collapsing them into a spinner. */
 const actionRequiredCopy = (method: XpayMethod): string =>
-  method === 'jazzcash' || method === 'easypaisa'
-    ? 'Approve the payment in the JazzCash app or enter the OTP you received.'
-    : 'Your bank needs to verify this payment — complete the prompt to finish.';
+  method === "jazzcash" || method === "easypaisa"
+    ? "Approve the payment in the JazzCash app or enter the OTP you received."
+    : "Your bank needs to verify this payment — complete the prompt to finish.";
 
 /** Inline spinner for the busy/confirming states (§9.4). */
 function Spinner() {
@@ -135,7 +136,7 @@ export function XPayPaymentPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
-  const isBusy = state.kind === 'preparing' || state.kind === 'submitting';
+  const isBusy = state.kind === "preparing" || state.kind === "submitting";
 
   // FE-10: the panel's entrance fade and press-scale are decoration, so they are
   // skipped for a visitor who asked for less movement — see `xpayMotion.ts`.
@@ -149,17 +150,17 @@ export function XPayPaymentPanel({
    * the customer is being asked to complete.
    */
   const hideElement =
-    state.kind === 'confirming' ||
-    state.kind === 'failed' ||
-    state.kind === 'pending' ||
-    state.kind === 'unavailable';
+    state.kind === "confirming" ||
+    state.kind === "failed" ||
+    state.kind === "pending" ||
+    state.kind === "unavailable";
 
   const mountElement =
     !!config &&
     config.enabled &&
     !config.unavailable &&
-    state.kind !== 'unavailable' &&
-    state.kind !== 'paid';
+    state.kind !== "unavailable" &&
+    state.kind !== "paid";
 
   const isGuest = !!guestEmail;
 
@@ -192,10 +193,14 @@ export function XPayPaymentPanel({
           </h2>
           <div className="text-right shrink-0">
             <p className="font-body text-[11px] text-gray-500">Amount to pay</p>
-            <p className="font-body font-bold text-base text-ibd-dark">
-              PKR {total.toLocaleString('en-PK')}
+            {/* The amount is labelled "PKR" here (the gateway's own currency code, as on the card form) while the rest of
+                the storefront says "Rs.". The number still goes through formatNumber, so grouping matches everywhere.
+                To use "Rs." here too, replace both "PKR {formatNumber(total)}" spots (this one and the Pay Now button)
+                with {formatRs(total)} — documented in the frontend spec, "Price formatting". */}
+            <p className="font-body font-bold text-base text-ibd-dark">PKR {formatNumber(total)}</p>
+            <p className="font-body text-[11px] text-gray-400">
+              Order {displayNumber || orderNumber}
             </p>
-            <p className="font-body text-[11px] text-gray-400">Order {displayNumber || orderNumber}</p>
           </div>
         </div>
 
@@ -211,9 +216,9 @@ export function XPayPaymentPanel({
                 onClick={() => setMethod(option)}
                 className={`px-4 py-2 font-body font-bold text-xs rounded-lg border-2 transition-all ${
                   method === option
-                    ? 'border-ibd-navy bg-ibd-navy/5 text-ibd-navy'
-                    : 'border-gray-100 text-gray-600 hover:border-gray-200'
-                } ${isBusy ? 'opacity-60 cursor-not-allowed' : ''}`}
+                    ? "border-ibd-navy bg-ibd-navy/5 text-ibd-navy"
+                    : "border-gray-100 text-gray-600 hover:border-gray-200"
+                } ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
               >
                 {METHOD_LABELS[option] ?? option}
               </button>
@@ -224,21 +229,21 @@ export function XPayPaymentPanel({
         {/* §8.4 — the retry lands *here*, not at XPay. One line of explanation, because the
             form has just replaced an apologetic view the customer acted on; it is a `status`
             region so a screen-reader user learns why the panel changed under them. */}
-        {state.kind === 'ready' && state.afterFailure && (
+        {state.kind === "ready" && state.afterFailure && (
           <p
             role="status"
             aria-live="polite"
             className="mb-4 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 font-body text-xs text-gray-600"
           >
-            Your last attempt didn&apos;t go through. Check your details — or switch method —
-            then press <span className="font-bold">Pay Now</span> to try again.
+            Your last attempt didn&apos;t go through. Check your details — or switch method — then
+            press <span className="font-bold">Pay Now</span> to try again.
           </p>
         )}
 
         {/* Element mount area — reserved height while the SDK loads (§8.5) */}
         {mountElement && (
-          <div className={hideElement ? 'hidden' : ''}>
-            {state.kind === 'initializing' ? (
+          <div className={hideElement ? "hidden" : ""}>
+            {state.kind === "initializing" ? (
               <div
                 className="min-h-42 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center"
                 aria-live="polite"
@@ -248,8 +253,8 @@ export function XPayPaymentPanel({
             ) : (
               <XPayElementMount
                 sdkReady={sdkReady}
-                publishableKey={config?.publishableKey ?? ''}
-                accountId={config?.accountId ?? ''}
+                publishableKey={config?.publishableKey ?? ""}
+                accountId={config?.accountId ?? ""}
                 method={method}
                 onReadiness={reportReadiness}
                 instanceRef={elementInstanceRef}
@@ -262,7 +267,7 @@ export function XPayPaymentPanel({
 
         {/* Pay Now — enabled only when the SDK says the form is submittable (§4.3).
             Never a silently dead button: the helper text says why. */}
-        {(state.kind === 'initializing' || state.kind === 'ready' || isBusy) && (
+        {(state.kind === "initializing" || state.kind === "ready" || isBusy) && (
           <div className="mt-4">
             <motion.button
               {...motionPresets.tap()}
@@ -272,23 +277,23 @@ export function XPayPaymentPanel({
               aria-describedby="xpay-pay-hint"
               className={`w-full px-8 py-3 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                 isBusy || !elementReady
-                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  : 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
+                  ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  : "bg-ibd-navy text-white hover:bg-ibd-navy/90"
               }`}
             >
               {isBusy ? (
                 <>
                   <Spinner />
-                  {state.kind === 'preparing' ? 'Preparing secure payment…' : 'Confirming…'}
+                  {state.kind === "preparing" ? "Preparing secure payment…" : "Confirming…"}
                 </>
               ) : (
-                <>Pay Now · PKR {total.toLocaleString('en-PK')}</>
+                <>Pay Now · PKR {formatNumber(total)}</>
               )}
             </motion.button>
             <p id="xpay-pay-hint" className="font-body text-xs text-gray-400 mt-2 text-center">
               {elementReady
-                ? 'Your card details are collected by XPay and never reach our servers.'
-                : 'Enter your payment details'}
+                ? "Your card details are collected by XPay and never reach our servers."
+                : "Enter your payment details"}
             </p>
           </div>
         )}
@@ -296,7 +301,7 @@ export function XPayPaymentPanel({
 
       {/* ── Result views ─────────────────────────────────────────────────── */}
 
-      {state.kind === 'confirming' && (
+      {state.kind === "confirming" && (
         <div className={sectionCls} role="status" aria-live="polite">
           <div className="flex items-start gap-3">
             <Spinner />
@@ -312,7 +317,7 @@ export function XPayPaymentPanel({
 
       {/* G6 — waiting on a human, not on us. The element above stays visible because
           the bank/issuer prompt renders inside it. */}
-      {state.kind === 'actionRequired' && (
+      {state.kind === "actionRequired" && (
         <div
           className={`${sectionCls} border-amber-200 bg-amber-50`}
           role="status"
@@ -330,7 +335,7 @@ export function XPayPaymentPanel({
         </div>
       )}
 
-      {state.kind === 'failed' && (
+      {state.kind === "failed" && (
         <div className={sectionCls}>
           <XPayFailureView
             failureCode={state.failureCode}
@@ -340,12 +345,12 @@ export function XPayPaymentPanel({
             canRetry={classifyXpayFailure(state.failureCode, method).canRetry}
             orderNumber={displayNumber || orderNumber}
             onRetry={tryAgain}
-            onChooseAnother={() => onSwitchMethod('cod')}
+            onChooseAnother={() => onSwitchMethod("cod")}
           />
         </div>
       )}
 
-      {state.kind === 'pending' && (
+      {state.kind === "pending" && (
         <div className={sectionCls} role="status" aria-live="polite">
           <p className="font-body font-bold text-sm text-ibd-dark">Still confirming your payment</p>
           <p className="font-body text-xs text-gray-500 mt-1.5">
@@ -362,18 +367,20 @@ export function XPayPaymentPanel({
             </button>
             <a
               href={
-                isGuest ? `/track-order?orderNumber=${encodeURIComponent(displayNumber || orderNumber)}` : '/orders'
+                isGuest
+                  ? `/track-order?orderNumber=${encodeURIComponent(displayNumber || orderNumber)}`
+                  : "/orders"
               }
               rel="noopener noreferrer"
               className="font-body text-xs font-bold text-ibd-navy underline"
             >
-              {isGuest ? 'Track this order' : 'View my orders'}
+              {isGuest ? "Track this order" : "View my orders"}
             </a>
           </div>
         </div>
       )}
 
-      {state.kind === 'unavailable' && (
+      {state.kind === "unavailable" && (
         <div className={`${sectionCls} border-amber-200 bg-amber-50`} role="alert">
           <p className="font-body font-bold text-sm text-amber-900 mb-1">
             Online payment is temporarily unavailable
@@ -383,7 +390,7 @@ export function XPayPaymentPanel({
             Your order is saved as {displayNumber || orderNumber} and nothing has been charged.
           </p>
           <div className="flex flex-wrap items-center gap-3 mt-4">
-            {state.reason === 'sdk' && (
+            {state.reason === "sdk" && (
               <button
                 type="button"
                 onClick={retrySdkLoad}
@@ -394,14 +401,14 @@ export function XPayPaymentPanel({
             )}
             <button
               type="button"
-              onClick={() => onSwitchMethod('cod')}
+              onClick={() => onSwitchMethod("cod")}
               className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
             >
               Use Cash on Delivery
             </button>
             <button
               type="button"
-              onClick={() => onSwitchMethod('bank_transfer')}
+              onClick={() => onSwitchMethod("bank_transfer")}
               className="px-5 py-2.5 bg-white border border-gray-200 text-ibd-dark font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all"
             >
               Use Bank Transfer
@@ -412,5 +419,3 @@ export function XPayPaymentPanel({
     </motion.div>
   );
 }
-
-

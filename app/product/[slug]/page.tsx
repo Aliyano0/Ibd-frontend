@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     return {
       title: `${product.name} — Buy Online at Best Price`,
-      description: `${product.description.slice(0, 155)}. ${product.inStock ? 'In stock' : 'Out of stock'} • PKR ${price} • Delivery across Karachi, nationwide coming soon • ${category}`,
+      description: `${product.description.slice(0, 155)}. ${product.inStock ? "In stock" : "Out of stock"} • PKR ${price} • Delivery across Karachi, nationwide coming soon • ${category}`,
       keywords: [
         product.name,
         category,
@@ -65,25 +65,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         `buy ${product.name}`,
         `${category} Pakistan`,
         "Iqbal Book Depot",
-        "stationery Pakistan"
+        "stationery Pakistan",
       ],
       openGraph: {
         title: `${product.name} — Iqbal Book Depot`,
         description: product.description,
-        images: product.images?.[0]?.url ? [{
-          url: product.images[0].url,
-          width: 800,
-          height: 600,
-          alt: product.name
-        }] : [],
+        images: product.images?.[0]?.url
+          ? [
+              {
+                url: product.images[0].url,
+                width: 800,
+                height: 600,
+                alt: product.name,
+              },
+            ]
+          : [],
         type: "website",
-        url: `https://iqbalbookdepot.com/product/${product.slug}`
+        url: `https://iqbalbookdepot.com/product/${product.slug}`,
       },
       twitter: {
         card: "summary_large_image",
         title: product.name,
         description: product.description,
-        images: product.images?.[0]?.url ? [product.images[0].url] : []
+        images: product.images?.[0]?.url ? [product.images[0].url] : [],
       },
       alternates: {
         canonical: `/product/${product.slug}`,
@@ -103,16 +107,19 @@ export default async function ProductPage({ params }: Props) {
   // be fetched by the browser after load, which cost one more function call per product view.
   const [relatedResponse, shipping, variantsResponse] = await Promise.all([
     getProducts({
-      categoryId: product.categories && product.categories.length > 0
-        ? product.categories[0].category.id
-        : undefined,
+      categoryId:
+        product.categories && product.categories.length > 0
+          ? product.categories[0].category.id
+          : undefined,
       limit: 5,
     }),
     getShippingMethods(),
     getProductVariants(product.id),
   ]);
   // `undefined` (not `[]`) when the request failed, so the page falls back to loading them itself.
-  const initialVariants = variantsResponse.success ? variantsResponse.data?.variants ?? [] : undefined;
+  const initialVariants = variantsResponse.success
+    ? (variantsResponse.data?.variants ?? [])
+    : undefined;
 
   // Photos of the variants that have any (spec 047 Phase 10), loaded with the page and cached with it.
   // Variants whose `imageCount` is 0 are skipped, so most products make no extra request at all.
@@ -123,13 +130,14 @@ export default async function ProductPage({ params }: Props) {
     const res = photoResponses[i];
     if (res?.success && res.data) initialVariantImages[v.id] = res.data;
   });
-  const freeDeliveryThreshold = getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null);
+  const freeDeliveryThreshold = getFreeDeliveryThreshold(
+    shipping.success ? shipping.data?.shippingMethods : null,
+  );
 
-  const related = relatedResponse.success && relatedResponse.data
-    ? relatedResponse.data.products
-        .filter(p => p.id !== product.id)
-        .slice(0, 4)
-    : [];
+  const related =
+    relatedResponse.success && relatedResponse.data
+      ? relatedResponse.data.products.filter((p) => p.id !== product.id).slice(0, 4)
+      : [];
 
   // Build breadcrumbs
   const categoryName = product.categories?.[0]?.category.name || "Products";
@@ -137,12 +145,15 @@ export default async function ProductPage({ params }: Props) {
     { name: "Home", url: "https://iqbalbookdepot.com" },
     { name: "Products", url: "https://iqbalbookdepot.com/products" },
     { name: categoryName, url: `https://iqbalbookdepot.com${categoryPath(categoryName)}` },
-    { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` }
+    { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` },
   ];
 
   return (
     <>
-      <ProductSchema product={product} />
+      <ProductSchema
+        product={product}
+        shippingMethods={shipping.success ? shipping.data?.shippingMethods : null}
+      />
       <BreadcrumbSchema items={breadcrumbs} />
       <ProductDetailClient
         product={product}

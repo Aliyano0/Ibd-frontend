@@ -9,7 +9,8 @@ export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers to common questions about ordering, delivery, payment, returns and bulk orders at Iqbal Book Depot.",
+  description:
+    "Answers to common questions about ordering, delivery, payment, returns and bulk orders at Iqbal Book Depot.",
   alternates: { canonical: "/faq" },
 };
 
@@ -40,9 +41,10 @@ export default async function FaqPage() {
     },
     {
       q: "Is delivery free?",
-      a: threshold !== null
-        ? `Yes, on orders over ${formatRs(threshold)}. Below that, the delivery charge is shown at checkout before you pay.`
-        : "The delivery charge is shown at checkout before you pay.",
+      a:
+        threshold !== null
+          ? `Yes, on orders over ${formatRs(threshold)}. Below that, the delivery charge is shown at checkout before you pay.`
+          : "The delivery charge is shown at checkout before you pay.",
     },
     {
       q: "How can I pay?",
@@ -79,18 +81,34 @@ export default async function FaqPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
   };
 
   return (
-    <InfoPage eyebrow="Help" title="Frequently asked questions" intro="Quick answers about ordering, delivery, payment and returns. Can’t find yours? Message us on WhatsApp.">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+    <InfoPage
+      eyebrow="Help"
+      title="Frequently asked questions"
+      intro="Quick answers about ordering, delivery, payment and returns. Can’t find yours? Message us on WhatsApp."
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="divide-y divide-gray-100 rounded-3xl bg-white shadow-sm">
         {faqs.map((f) => (
           <details key={f.q} className="group px-6 py-1 md:px-8">
             <summary className="font-heading flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg text-ibd-dark marker:hidden [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy">
               {f.q}
-              <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-ibd-navy transition-transform group-open:rotate-45">+</span>
+              <span
+                aria-hidden="true"
+                className="shrink-0 text-2xl leading-none text-ibd-navy transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
             </summary>
             <div className="font-body pb-5 text-base leading-relaxed text-gray-700">
               <p className="m-0">{f.a}</p>

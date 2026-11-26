@@ -1,0 +1,100 @@
+# Frontend CI (frontend spec 048). Runs on every push and pull request. Vercel builds and deploys `main`; branch
+# protection should require every job here before a merge, so a red check blocks the deploy.
+#
+# Modeled on the eventplanner CI: format, lint, typecheck, tests and a production build, then the supply-chain jobs
+# (npm audit gate, gitleaks, Semgrep). Actions are pinned by commit SHA; Dependabot keeps the pins current.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      # Errors fail the build; warnings may not grow past the baseline in package.json (`lint:ci`).
+      - run: npm run lint:ci
+      - run: npm run typecheck
+      - run: npm test
+      # The build needs a session secret and an API URL, and nothing else. Both are stand-ins made for this run:
+      # the secret is random and masked, and the API address never resolves, so the build cannot reach a real
+      # backend (pages that read it fall back to their empty states, which is also what a cold API does).
+      - name: Build settings for this run only
+        run: |
+          secret="$(openssl rand -base64 32)"
+          echo "::add-mask::$secret"
+          echo "AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          echo "AUTH_URL=http://localhost:3000" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_API_URL=http://api.ci.invalid/api/v1" >> "$GITHUB_ENV"
+      - run: npm run build
+
+  audit:
+    name: npm audit (high and critical, named exceptions only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # npm audit exits non-zero whenever it finds anything; the gate decides, and fails when there is no report.
+      - run: npm audit --json > "$RUNNER_TEMP/audit.json" || true
+      - name: Fail on any high or critical advisory not in .github/audit-exceptions.json
+        run: node .github/scripts/audit-gate.mjs < "$RUNNER_TEMP/audit.json"
+
+  gitleaks:
+    name: gitleaks (pushed commits)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+      # Fails closed: the script checks that gitleaks read every commit in the range.
+      - name: Scan the commits this push or pull request adds
+        run: bash .github/scripts/gitleaks-scan.sh
+        env:
+          GITLEAKS: ${{ runner.temp }}/gitleaks
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+
+  semgrep:
+    name: Semgrep CE (TypeScript, React, Next.js; fails on ERROR)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: >-
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.179.0
+          semgrep scan --config p/typescript --config p/react --config p/nextjs
+          --severity ERROR --error --metrics off --disable-version-check

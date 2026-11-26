@@ -3,49 +3,49 @@
  * Manages checkout flow with modular components and custom hooks
  */
 
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import { AnimatePresence } from 'motion/react';
-import { useCartStore } from '@/store/useCartStore';
-import { getCSRFTokenPair } from '@/app/actions/csrf';
-import { purgeLegacyCsrfSignature } from '@/lib/csrf';
-import { getXpayConfig } from '@/app/actions/payment';
-import { features } from '@/lib/features';
-import type { XpayConfigResponse } from '@/types/api';
-import { useCheckoutForm } from './hooks/useCheckoutForm';
-import { useShippingMethods } from './hooks/useShippingMethods';
-import { useOrderSubmission } from './hooks/useOrderSubmission';
-import { useDraftOrder } from './hooks/useDraftOrder';
-import { logger } from './utils/logger';
-import { CheckoutHeader } from './components/CheckoutHeader';
-import { CheckoutGate } from './components/CheckoutGate';
-import { ErrorRecoveryModal, type ErrorDetails } from './components/ErrorRecoveryModal';
-import { ShippingStep } from './components/ShippingStep';
-import { ShippingMethodSelect } from './components/ShippingMethodSelect';
-import { FreeShippingProgress } from './components/FreeShippingProgress';
-import { PaymentStep } from './components/PaymentStep';
-import { ReviewStep } from './components/ReviewStep';
-import { XPayPaymentPanel } from './components/XPayPaymentPanel';
-import { OrderSummary } from './components/OrderSummary';
-import { OrderSuccess } from './components/OrderSuccess';
-import { GuestAccountCreation } from './components/GuestAccountCreation';
-import { ResumeExpiredBanner, ResumeChangesBanner } from './components/ResumeBanners';
-import { toast } from 'sonner';
-import type { CheckoutStep } from './types';
-import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { AnimatePresence } from "motion/react";
+import { useCartStore } from "@/store/useCartStore";
+import { getCSRFTokenPair } from "@/app/actions/csrf";
+import { purgeLegacyCsrfSignature } from "@/lib/csrf";
+import { getXpayConfig } from "@/app/actions/payment";
+import { features } from "@/lib/features";
+import type { XpayConfigResponse } from "@/types/api";
+import { useCheckoutForm } from "./hooks/useCheckoutForm";
+import { useShippingMethods } from "./hooks/useShippingMethods";
+import { useOrderSubmission } from "./hooks/useOrderSubmission";
+import { useDraftOrder } from "./hooks/useDraftOrder";
+import { logger } from "./utils/logger";
+import { CheckoutHeader } from "./components/CheckoutHeader";
+import { CheckoutGate } from "./components/CheckoutGate";
+import { ErrorRecoveryModal, type ErrorDetails } from "./components/ErrorRecoveryModal";
+import { ShippingStep } from "./components/ShippingStep";
+import { ShippingMethodSelect } from "./components/ShippingMethodSelect";
+import { FreeShippingProgress } from "./components/FreeShippingProgress";
+import { PaymentStep } from "./components/PaymentStep";
+import { ReviewStep } from "./components/ReviewStep";
+import { XPayPaymentPanel } from "./components/XPayPaymentPanel";
+import { OrderSummary } from "./components/OrderSummary";
+import { OrderSuccess } from "./components/OrderSuccess";
+import { GuestAccountCreation } from "./components/GuestAccountCreation";
+import { ResumeExpiredBanner, ResumeChangesBanner } from "./components/ResumeBanners";
+import { toast } from "sonner";
+import type { CheckoutStep } from "./types";
+import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 
 export default function CheckoutClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const resumeToken = searchParams.get('resume');
+  const resumeToken = searchParams.get("resume");
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, subtotal, isHydrated, promoValidation, clearCart } = useCartStore();
 
-  const [step, setStep] = useState<CheckoutStep>('shipping');
+  const [step, setStep] = useState<CheckoutStep>("shipping");
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
   const [csrfSignature, setCSRFSignature] = useState<string | null>(null);
   const [csrfLoading, setCsrfLoading] = useState(false);
@@ -54,7 +54,7 @@ export default function CheckoutClient() {
 
   // Error recovery modal state
   const [showErrorModal, setShowErrorModal] = useState(false);
-  const [modalError, setModalError] = useState('');
+  const [modalError, setModalError] = useState("");
   const [errorDetails, setErrorDetails] = useState<ErrorDetails | undefined>();
 
   // Snapshot of the placed order for the success screen (cart is cleared on success)
@@ -137,34 +137,30 @@ export default function CheckoutClient() {
 
   // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
   // payment step onward and restores a saved checkout from ?resume={token}
-  const {
-    resumeStatus,
-    resumeMessage,
-    resumePatch,
-    resumeNotices,
-    dismissNotices,
-  } = useDraftOrder({
-    resumeToken,
-    step,
-    formData,
-    totals: {
-      subtotal: subtotal(),
-      shippingCost,
-      discount,
-      total,
+  const { resumeStatus, resumeMessage, resumePatch, resumeNotices, dismissNotices } = useDraftOrder(
+    {
+      resumeToken,
+      step,
+      formData,
+      totals: {
+        subtotal: subtotal(),
+        shippingCost,
+        discount,
+        total,
+      },
+      isAuthenticated,
+      csrfToken,
+      csrfSignature,
+      enabled: !orderNumber && !bankTransferPlaced,
     },
-    isAuthenticated,
-    csrfToken,
-    csrfSignature,
-    enabled: !orderNumber && !bankTransferPlaced,
-  });
+  );
 
   // Apply the resumed draft to the form (prefill + revalidated totals) and send
   // the customer straight to the payment step — all checkout data is present
   useEffect(() => {
-    if (resumeStatus !== 'ready' || !resumePatch) return;
+    if (resumeStatus !== "ready" || !resumePatch) return;
     applyDraftResume(resumePatch);
-    setStep('payment');
+    setStep("payment");
     if (resumePatch.shippingMethodId) {
       setShippingId(resumePatch.shippingMethodId);
     }
@@ -173,8 +169,8 @@ export default function CheckoutClient() {
 
   // Drop the resume param so a refresh does not re-trigger the restore
   const clearResumeParam = () => {
-    if (typeof window !== 'undefined' && resumeToken) {
-      router.replace('/checkout');
+    if (typeof window !== "undefined" && resumeToken) {
+      router.replace("/checkout");
     }
   };
 
@@ -182,11 +178,11 @@ export default function CheckoutClient() {
   useEffect(() => {
     // While a resume link is being restored (or its cart could not be rebuilt),
     // don't bounce the customer to the cart — the banner is shown instead
-    if (resumeToken && resumeStatus !== 'idle') {
+    if (resumeToken && resumeStatus !== "idle") {
       return;
     }
     if (isHydrated && items.length === 0 && !orderNumber) {
-      router.push('/cart');
+      router.push("/cart");
     }
   }, [isHydrated, items, orderNumber, router, resumeToken, resumeStatus]);
 
@@ -234,25 +230,28 @@ export default function CheckoutClient() {
         if (result) {
           setCSRFToken(result.token);
           setCSRFSignature(result.signature);
-          logger.debug('CSRF token and signature fetched for guest checkout');
+          logger.debug("CSRF token and signature fetched for guest checkout");
         } else {
-          logger.warn('Failed to fetch CSRF token');
+          logger.warn("Failed to fetch CSRF token");
         }
         setCsrfLoading(false);
       });
 
       // Auto-refresh every 50 minutes (before 60-minute expiry)
-      const refreshInterval = setInterval(() => {
-        getCSRFTokenPair().then((result) => {
-          if (result) {
-            setCSRFToken(result.token);
-            setCSRFSignature(result.signature);
-            logger.debug('CSRF token auto-refreshed');
-          } else {
-            logger.warn('CSRF token refresh failed');
-          }
-        });
-      }, 50 * 60 * 1000); // 50 minutes
+      const refreshInterval = setInterval(
+        () => {
+          getCSRFTokenPair().then((result) => {
+            if (result) {
+              setCSRFToken(result.token);
+              setCSRFSignature(result.signature);
+              logger.debug("CSRF token auto-refreshed");
+            } else {
+              logger.warn("CSRF token refresh failed");
+            }
+          });
+        },
+        50 * 60 * 1000,
+      ); // 50 minutes
 
       // Cleanup interval on unmount
       return () => clearInterval(refreshInterval);
@@ -269,12 +268,12 @@ export default function CheckoutClient() {
   // Step navigation handlers
   const handleShippingNext = async (): Promise<boolean> => {
     setIsValidating(true);
-    const isValid = await validateStep('shipping');
+    const isValid = await validateStep("shipping");
     setIsValidating(false);
 
     if (isValid) {
-      setStep('payment');
-      logger.info('Moved to payment step');
+      setStep("payment");
+      logger.info("Moved to payment step");
     }
 
     // Reported back to ShippingStep so it only persists a validated address
@@ -282,32 +281,32 @@ export default function CheckoutClient() {
   };
 
   const handlePaymentNext = async () => {
-    const isValid = await validateStep('payment');
+    const isValid = await validateStep("payment");
     if (isValid) {
-      setStep('review');
-      logger.info('Moved to review step');
+      setStep("review");
+      logger.info("Moved to review step");
     }
   };
 
   const handleSubmitOrder = async () => {
-    logger.info('Starting order submission');
+    logger.info("Starting order submission");
 
     // Prevent guest checkout if CSRF token is still loading
     if (!isAuthenticated && csrfLoading) {
-      toast.error('Please wait while we prepare your checkout...');
+      toast.error("Please wait while we prepare your checkout...");
       return;
     }
 
     // Prevent guest checkout if CSRF token failed to load
     if (!isAuthenticated && !csrfToken) {
-      toast.error('Unable to process guest checkout. Please refresh the page and try again.');
+      toast.error("Unable to process guest checkout. Please refresh the page and try again.");
       return;
     }
 
     // Final validation
-    const isValid = await validateStep('review');
+    const isValid = await validateStep("review");
     if (!isValid) {
-      toast.error('Please fix the errors before submitting');
+      toast.error("Please fix the errors before submitting");
       return;
     }
 
@@ -325,16 +324,16 @@ export default function CheckoutClient() {
       formData,
       shippingCost,
       discount,
-      promoValidation?.valid ? promoValidation.code : null
+      promoValidation?.valid ? promoValidation.code : null,
     );
 
     if (result.success) {
       // Bank transfer → pending-verification page (auth) or /track-order (guest)
-      if (formData.payment.method === 'bank_transfer') {
+      if (formData.payment.method === "bank_transfer") {
         const snapshot = {
-          orderId: result.orderId ?? '',
-          orderNumber: result.orderNumber ?? '',
-          displayNumber: result.displayNumber ?? '',
+          orderId: result.orderId ?? "",
+          orderNumber: result.orderNumber ?? "",
+          displayNumber: result.displayNumber ?? "",
           account: formData.payment.account,
           total,
         };
@@ -345,14 +344,16 @@ export default function CheckoutClient() {
           const params = new URLSearchParams({
             orderNumber: snapshot.orderNumber,
             displayNumber: snapshot.displayNumber,
-            account: snapshot.account ?? '',
+            account: snapshot.account ?? "",
             total: String(snapshot.total),
           });
           router.replace(`/orders/${snapshot.orderId}/pending?${params.toString()}`);
         } else if (snapshot.orderNumber) {
-          router.replace(`/track-order?orderNumber=${encodeURIComponent(snapshot.displayNumber || snapshot.orderNumber)}`);
+          router.replace(
+            `/track-order?orderNumber=${encodeURIComponent(snapshot.displayNumber || snapshot.orderNumber)}`,
+          );
         }
-        logger.info('Bank transfer order placed', { orderNumber: snapshot.orderNumber });
+        logger.info("Bank transfer order placed", { orderNumber: snapshot.orderNumber });
         return;
       }
 
@@ -367,7 +368,7 @@ export default function CheckoutClient() {
           ...(result.displayNumber && { displayNumber: result.displayNumber }),
           total: orderSnapshot.orderTotal,
         });
-        logger.info('XPay order created — awaiting embedded payment', {
+        logger.info("XPay order created — awaiting embedded payment", {
           orderNumber: result.orderNumber,
         });
         return;
@@ -375,27 +376,27 @@ export default function CheckoutClient() {
 
       setPlacedOrder(orderSnapshot);
       clearForm();
-      logger.info('Order placed successfully', { orderNumber: result.orderNumber });
+      logger.info("Order placed successfully", { orderNumber: result.orderNumber });
     } else {
       // Expired/invalid receipt token — return the customer to the payment step
       // with receipt state cleared (shipping and other data stay intact)
       if (result.receiptExpired) {
         setReceipt(null);
-        setStep('payment');
-        toast.error('Your receipt upload expired — please upload it again');
-        logger.warn('Receipt token rejected at order placement — returned to payment step');
+        setStep("payment");
+        toast.error("Your receipt upload expired — please upload it again");
+        logger.warn("Receipt token rejected at order placement — returned to payment step");
         return;
       }
 
       // Show error recovery modal for order failures
-      const errorMessage = result.error || 'Order placement failed. Please try again.';
+      const errorMessage = result.error || "Order placement failed. Please try again.";
       setModalError(errorMessage);
       setErrorDetails({
         // Error code would come from backend response, not available in current result
         retryable: true,
       });
       setShowErrorModal(true);
-      logger.error('Order submission failed', { error: errorMessage });
+      logger.error("Order submission failed", { error: errorMessage });
     }
   };
 
@@ -406,7 +407,8 @@ export default function CheckoutClient() {
         <div className="text-center">
           <div className="w-10 h-10 border-[3px] border-ibd-navy border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="font-body text-sm text-gray-500">
-            Order {bankTransferPlaced.displayNumber || bankTransferPlaced.orderNumber} placed — taking you to your order status…
+            Order {bankTransferPlaced.displayNumber || bankTransferPlaced.orderNumber} placed —
+            taking you to your order status…
           </p>
         </div>
       </div>
@@ -457,8 +459,8 @@ export default function CheckoutClient() {
 
     clearCart();
     clearForm();
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('checkout-form');
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("checkout-form");
     }
 
     setPlacedOrder(snapshot);
@@ -466,7 +468,7 @@ export default function CheckoutClient() {
     if (paid?.orderNumber) {
       markOrderComplete(paid.orderNumber, xpayOrder?.displayNumber);
     }
-    logger.info('XPay payment confirmed — checkout complete', { orderNumber: paid?.orderNumber });
+    logger.info("XPay payment confirmed — checkout complete", { orderNumber: paid?.orderNumber });
   };
 
   /**
@@ -477,11 +479,11 @@ export default function CheckoutClient() {
    * whatever is abandoned. Cart, address and receipt are all untouched, so switching
    * costs one tap and no re-typing.
    */
-  const handleSwitchFromXPay = (method: 'cod' | 'bank_transfer') => {
+  const handleSwitchFromXPay = (method: "cod" | "bank_transfer") => {
     setXpayOrder(null);
-    updateField('payment', 'method', method);
-    setStep('payment');
-    logger.info('Switched off XPay', { method });
+    updateField("payment", "method", method);
+    setStep("payment");
+    logger.info("Switched off XPay", { method });
   };
 
   /**
@@ -517,7 +519,7 @@ export default function CheckoutClient() {
               shippingCost={shippingCost}
               discount={discount}
               total={total}
-              onPromoApplied={() => toast.success('Promo code applied')}
+              onPromoApplied={() => toast.success("Promo code applied")}
             />
           </div>
         </div>
@@ -531,29 +533,29 @@ export default function CheckoutClient() {
 
       <div className="max-w-300 mx-auto px-6 py-10">
         {/* Abandoned-checkout recovery banners (Spec 039 — Feature 8) */}
-        {resumeStatus === 'expired' && (
+        {resumeStatus === "expired" && (
           <ResumeExpiredBanner
             message={
               resumeMessage ??
-              'This checkout link has expired (links last 72 hours). Start a fresh checkout to continue.'
+              "This checkout link has expired (links last 72 hours). Start a fresh checkout to continue."
             }
             onStartFresh={clearResumeParam}
           />
         )}
 
-        {resumeStatus === 'empty' && (
+        {resumeStatus === "empty" && (
           <ResumeExpiredBanner
             title="Nothing left to restore"
             actionLabel="Back to Cart"
             message={
               resumeMessage ??
-              'All items in this saved checkout are no longer available. Add new items to your cart to continue.'
+              "All items in this saved checkout are no longer available. Add new items to your cart to continue."
             }
-            onStartFresh={() => router.replace('/cart')}
+            onStartFresh={() => router.replace("/cart")}
           />
         )}
 
-        {resumeStatus === 'ready' && (
+        {resumeStatus === "ready" && (
           <ResumeChangesBanner notices={resumeNotices} onDismiss={dismissNotices} />
         )}
 
@@ -562,7 +564,7 @@ export default function CheckoutClient() {
           <div>
             <AnimatePresence mode="wait">
               {/* Step 1: Shipping */}
-              {step === 'shipping' && (
+              {step === "shipping" && (
                 <>
                   <ShippingStep
                     data={formData.shipping}
@@ -570,15 +572,15 @@ export default function CheckoutClient() {
                     isAuthenticated={isAuthenticated}
                     guestCreateAccount={formData.guest.createAccount}
                     honeypot={formData.guest.honeypot}
-                    setHoneypot={(value) => updateField('guest', 'honeypot', value)}
-                    onChange={(field, value) => updateField('shipping', field, value)}
+                    setHoneypot={(value) => updateField("guest", "honeypot", value)}
+                    onChange={(field, value) => updateField("shipping", field, value)}
                     onNext={handleShippingNext}
                     isValidating={isValidating}
                     useSeparateBilling={formData.useSeparateBilling}
-                    setUseSeparateBilling={(value) => updateSection('useSeparateBilling', value)}
+                    setUseSeparateBilling={(value) => updateSection("useSeparateBilling", value)}
                     billingData={formData.billing}
                     billingErrors={errors.billing || {}}
-                    onBillingChange={(field, value) => updateField('billing', field, value)}
+                    onBillingChange={(field, value) => updateField("billing", field, value)}
                   />
 
                   {/* Free Shipping Progress */}
@@ -612,7 +614,7 @@ export default function CheckoutClient() {
                     <div className="mt-5">
                       <GuestAccountCreation
                         data={formData.guest}
-                        onChange={(field, value) => updateField('guest', field, value)}
+                        onChange={(field, value) => updateField("guest", field, value)}
                       />
                     </div>
                   )}
@@ -620,40 +622,40 @@ export default function CheckoutClient() {
               )}
 
               {/* Step 2: Payment */}
-              {step === 'payment' && (
+              {step === "payment" && (
                 <PaymentStep
                   data={formData.payment}
                   receipt={formData.receipt}
                   total={total}
                   showXpay={!!xpayConfig?.enabled}
                   gatewayUnavailable={!!xpayConfig?.unavailable}
-                  onChange={(method) => updateField('payment', 'method', method)}
-                  onAccountChange={(account) => updateField('payment', 'account', account)}
+                  onChange={(method) => updateField("payment", "method", method)}
+                  onAccountChange={(account) => updateField("payment", "account", account)}
                   onReceiptUpload={(token, meta) =>
                     setReceipt({
                       token,
                       fileType: meta.fileType,
-                      fileName: '',
+                      fileName: "",
                       uploadedAt: new Date().toISOString(),
                     })
                   }
                   onReceiptRemove={() => setReceipt(null)}
-                  onBack={() => setStep('shipping')}
+                  onBack={() => setStep("shipping")}
                   onNext={handlePaymentNext}
                 />
               )}
 
               {/* Step 3: Review */}
-              {step === 'review' && (
+              {step === "review" && (
                 <ReviewStep
                   formData={formData}
                   isAuthenticated={isAuthenticated}
                   isSubmitting={isSubmitting}
                   error={submitError}
-                  shippingMethodName={selectedMethod?.name || 'Standard'}
-                  onBack={() => setStep('payment')}
-                  onEditShipping={() => setStep('shipping')}
-                  onEditPayment={() => setStep('payment')}
+                  shippingMethodName={selectedMethod?.name || "Standard"}
+                  onBack={() => setStep("payment")}
+                  onEditShipping={() => setStep("shipping")}
+                  onEditPayment={() => setStep("payment")}
                   onSubmit={handleSubmitOrder}
                 />
               )}
@@ -665,7 +667,7 @@ export default function CheckoutClient() {
             shippingCost={shippingCost}
             discount={discount}
             total={total}
-            onPromoApplied={() => toast.success('Promo code applied')}
+            onPromoApplied={() => toast.success("Promo code applied")}
           />
         </div>
       </div>

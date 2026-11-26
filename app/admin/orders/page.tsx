@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminCardListSkeleton } from "@/components/ui/skeleton";
+import { formatRs } from "@/lib/shipping";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion, AnimatePresence } from "motion/react";
@@ -7,7 +9,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Gift } from "lucide-react";
-import { getAllOrders, updateOrderStatus, updateOrderPaymentStatus, setOrderItemWrapped } from "@/app/actions/admin";
+import {
+  getAllOrders,
+  updateOrderStatus,
+  updateOrderPaymentStatus,
+  setOrderItemWrapped,
+} from "@/app/actions/admin";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
@@ -17,7 +24,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Order, OrderStatus } from "@/types/api";
 import { toast } from "sonner";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // ─── Shared helpers (admin orders UI) ─────────────────────────────────
 
@@ -44,7 +51,9 @@ function WrapBadge({ progress }: { progress: WrapProgress }) {
   if (progress === "none") return null;
   const { label, cls } = WRAP_BADGE[progress];
   return (
-    <span className={`inline-flex items-center gap-1 font-body text-[11px] font-bold px-2 py-0.5 rounded-full border ${cls}`}>
+    <span
+      className={`inline-flex items-center gap-1 font-body text-[11px] font-bold px-2 py-0.5 rounded-full border ${cls}`}
+    >
       <Gift className="h-3 w-3" aria-hidden="true" />
       {label}
     </span>
@@ -105,7 +114,7 @@ const TIMELINE: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED"
 /** `useSearchParams` (the dashboard links here with `?giftWrap=pending`) needs a Suspense boundary at build time. */
 export default function AdminOrdersPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center font-body text-sm text-gray-500">Loading orders...</div>}>
+    <Suspense fallback={<AdminCardListSkeleton label="Loading orders" rows={5} />}>
       <AdminOrdersContent />
     </Suspense>
   );
@@ -122,7 +131,7 @@ function AdminOrdersContent() {
   const [wrapAny, setWrapAny] = useState<Order[]>([]);
   /** none = all orders · pending = wrap still to do · done = all wrapped · any = every gift-wrapped order */
   const [wrapView, setWrapView] = useState<"none" | "pending" | "done" | "any">(
-    searchParams.get("giftWrap") === "pending" ? "pending" : "none"
+    searchParams.get("giftWrap") === "pending" ? "pending" : "none",
   );
   const wrapOnly = wrapView === "pending";
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,37 +144,34 @@ function AdminOrdersContent() {
   /** Shown next to the refresh button so the admin can trust the list */
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  const fetchOrders = useCallback(
-    async (options?: { silent?: boolean }) => {
-      if (!options?.silent) setLoading(true);
-      setError("");
-      try {
-        // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
-        // of the server separately, so a pending wrap is never hidden by the page size.
-        const [response, wraps, wrapsAll] = await Promise.all([
-          getAllOrders({ limit: 100 }),
-          getAllOrders({ giftWrap: "pending", limit: 100 }),
-          getAllOrders({ giftWrap: "any", limit: 100 }),
-        ]);
-        if (response.success && response.data) {
-          setOrders(response.data.orders);
-          setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
-          setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
-          setLastUpdated(new Date());
-        } else {
-          setError(response.message || "Failed to load orders");
-          setOrders([]);
-        }
-      } catch (error: any) {
-        console.error('Failed to fetch orders:', error);
-        setError(error.message || "An error occurred while loading orders");
+  const fetchOrders = useCallback(async (options?: { silent?: boolean }) => {
+    if (!options?.silent) setLoading(true);
+    setError("");
+    try {
+      // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
+      // of the server separately, so a pending wrap is never hidden by the page size.
+      const [response, wraps, wrapsAll] = await Promise.all([
+        getAllOrders({ limit: 100 }),
+        getAllOrders({ giftWrap: "pending", limit: 100 }),
+        getAllOrders({ giftWrap: "any", limit: 100 }),
+      ]);
+      if (response.success && response.data) {
+        setOrders(response.data.orders);
+        setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
+        setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
+        setLastUpdated(new Date());
+      } else {
+        setError(response.message || "Failed to load orders");
         setOrders([]);
-      } finally {
-        setLoading(false);
       }
-    },
-    []
-  );
+    } catch (error: any) {
+      console.error("Failed to fetch orders:", error);
+      setError(error.message || "An error occurred while loading orders");
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     void fetchOrders();
@@ -188,38 +194,69 @@ function AdminOrdersContent() {
     };
   }, [fetchOrders]);
 
-  const statuses = ["all", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "PAYMENT_REJECTED"];
+  const statuses = [
+    "all",
+    "PENDING",
+    "CONFIRMED",
+    "PROCESSING",
+    "SHIPPED",
+    "DELIVERED",
+    "CANCELLED",
+    "PAYMENT_REJECTED",
+  ];
 
   // Filter orders by search query (Order number, ID, customer name, or email)
   const wrapDone = useMemo(() => wrapAny.filter((o) => wrapProgress(o) === "done"), [wrapAny]);
   const baseOrders =
-    wrapView === "pending" ? wrapPending : wrapView === "any" ? wrapAny : wrapView === "done" ? wrapDone : orders;
+    wrapView === "pending"
+      ? wrapPending
+      : wrapView === "any"
+        ? wrapAny
+        : wrapView === "done"
+          ? wrapDone
+          : orders;
   const filteredOrders = useMemo(() => {
-    let result = statusFilter === "all" ? baseOrders : baseOrders.filter((o) => o.status === statusFilter);
+    let result =
+      statusFilter === "all" ? baseOrders : baseOrders.filter((o) => o.status === statusFilter);
     const from = rangeStart(dateRange);
-    if (from !== null) result = result.filter((order) => new Date(order.createdAt).getTime() >= from);
+    if (from !== null)
+      result = result.filter((order) => new Date(order.createdAt).getTime() >= from);
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       result = result.filter((order) => {
         const matchesId = order.id.toLowerCase().includes(query);
         const matchesNumber =
-          order.displayNumber?.toLowerCase().includes(query) || order.orderNumber?.toLowerCase().includes(query);
+          order.displayNumber?.toLowerCase().includes(query) ||
+          order.orderNumber?.toLowerCase().includes(query);
         const matchesName = order.user?.fullName?.toLowerCase().includes(query);
         const matchesEmail = order.user?.email?.toLowerCase().includes(query);
         // Guest orders have no account: match the name, email and phone typed at checkout too
         const matchesShippingName = order.shippingAddress?.fullName?.toLowerCase().includes(query);
-        const matchesGuest = order.guestEmail?.toLowerCase().includes(query) || order.guestPhone?.includes(query);
+        const matchesGuest =
+          order.guestEmail?.toLowerCase().includes(query) || order.guestPhone?.includes(query);
         const matchesPhone = order.shippingAddress?.phoneNumber?.includes(query);
-        return matchesId || matchesNumber || matchesName || matchesEmail || matchesShippingName || matchesGuest || matchesPhone;
+        return (
+          matchesId ||
+          matchesNumber ||
+          matchesName ||
+          matchesEmail ||
+          matchesShippingName ||
+          matchesGuest ||
+          matchesPhone
+        );
       });
     }
 
     const num = (v: string | number | undefined) => Number(v ?? 0);
     switch (sortBy) {
       case "newest":
-        return [...result].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        return [...result].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
       case "oldest":
-        return [...result].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        return [...result].sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        );
       case "amount-desc":
         return [...result].sort((a, b) => num(b.total) - num(a.total));
       case "amount-asc":
@@ -263,7 +300,8 @@ function AdminOrdersContent() {
             {wrapPending.length > 0 ? (
               <>
                 <strong>
-                  {wrapPending.length} {wrapPending.length === 1 ? "order has" : "orders have"} gift wraps pending
+                  {wrapPending.length} {wrapPending.length === 1 ? "order has" : "orders have"} gift
+                  wraps pending
                 </strong>
                 {wrapOnly ? " — showing only these." : " — wrap them before they ship."}
               </>
@@ -285,7 +323,7 @@ function AdminOrdersContent() {
       )}
 
       {/* Filters */}
-        <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
         {/* Search + Sort row */}
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
@@ -297,8 +335,18 @@ function AdminOrdersContent() {
               placeholder="Order #, name, phone, email"
               className="w-full px-4 py-2.5 pl-10 font-body text-sm rounded-xl border border-gray-200 focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20 outline-none transition-all"
             />
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+              />
             </svg>
             {searchQuery && (
               <button
@@ -306,7 +354,13 @@ function AdminOrdersContent() {
                 aria-label="Clear search"
                 className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-gray-500 hover:text-gray-700"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -389,7 +443,7 @@ function AdminOrdersContent() {
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
-              {status === "all" ? "All" : STATUS_LABELS[status] ?? status}
+              {status === "all" ? "All" : (STATUS_LABELS[status] ?? status)}
               {status !== "all" && (
                 <span className="ml-1.5 opacity-70">
                   ({statusCounts[status as keyof typeof statusCounts] ?? 0})
@@ -404,8 +458,18 @@ function AdminOrdersContent() {
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            <svg
+              className="w-5 h-5 text-red-500 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+              />
             </svg>
             <div>
               <p className="font-body font-bold text-sm text-red-700">Error Loading Orders</p>
@@ -417,20 +481,26 @@ function AdminOrdersContent() {
 
       {/* Orders List with Accordion */}
       {loading ? (
-        <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-body text-sm text-gray-500 mt-3">Loading orders...</p>
-        </div>
+        <AdminCardListSkeleton label="Loading orders" rows={5} />
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <p className="font-body text-sm text-gray-400">
-            {searchQuery ? "No orders found matching your search." : wrapView === "pending" ? "No gift wraps pending." : wrapView !== "none" ? "No gift-wrapped orders here." : "No orders found."}
+            {searchQuery
+              ? "No orders found matching your search."
+              : wrapView === "pending"
+                ? "No gift wraps pending."
+                : wrapView !== "none"
+                  ? "No gift-wrapped orders here."
+                  : "No orders found."}
           </p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredOrders.map((order) => (
-            <div key={order.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div
+              key={order.id}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+            >
               {/* Order Header */}
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -440,19 +510,34 @@ function AdminOrdersContent() {
                       <h2 className="font-body font-bold text-base text-ibd-dark">
                         {humanOrderNumber(order) || order.id.slice(0, 8)}
                       </h2>
-                      <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full border ${
-                        STATUS_BADGE[order.status] ?? "bg-gray-50 text-gray-600 border-gray-200"
-                      }`}>
+                      <span
+                        className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full border ${
+                          STATUS_BADGE[order.status] ?? "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                      >
                         {STATUS_LABELS[order.status] ?? order.status}
                       </span>
                       <WrapBadge progress={wrapProgress(order)} />
                       {/* Payment method chip (COD vs Bank Transfer + account) */}
                       {order.paymentMethod === "BANK_TRANSFER" ? (
                         <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                          <svg
+                            className="w-3 h-3"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"
+                            />
                           </svg>
-                          Bank · {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "—"}
+                          Bank ·{" "}
+                          {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ??
+                            order.payment?.accountUsed ??
+                            "—"}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
@@ -471,8 +556,8 @@ function AdminOrdersContent() {
                             order.paymentStatus === "PAID"
                               ? "text-green-700 bg-green-50 border-green-200"
                               : order.paymentStatus === "FAILED"
-                              ? "text-red-700 bg-red-50 border-red-200"
-                              : "text-gray-600 bg-gray-50 border-gray-200"
+                                ? "text-red-700 bg-red-50 border-red-200"
+                                : "text-gray-600 bg-gray-50 border-gray-200"
                           }`}
                         >
                           {order.paymentStatus === "PAID"
@@ -480,8 +565,8 @@ function AdminOrdersContent() {
                               ? "Verified"
                               : "Payment Collected"
                             : order.paymentStatus === "FAILED"
-                            ? "Rejected"
-                            : "Unverified"}
+                              ? "Rejected"
+                              : "Unverified"}
                         </span>
                       )}
                     </div>
@@ -503,7 +588,9 @@ function AdminOrdersContent() {
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
                       <div className="shrink-0">
-                        <span className="font-body text-gray-500">{order.items.length} {order.items.length === 1 ? "item" : "items"}</span>
+                        <span className="font-body text-gray-500">
+                          {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                        </span>
                         <span className="font-body text-gray-300"> · </span>
                         <span
                           className="font-body text-gray-400"
@@ -520,7 +607,7 @@ function AdminOrdersContent() {
                     <div className="text-right">
                       <p className="font-body text-xs text-gray-500">Total</p>
                       <p className="font-heading text-xl text-ibd-navy">
-                        Rs. {Number(order.total).toLocaleString()}
+                        {formatRs(Number(order.total))}
                       </p>
                     </div>
                     <button
@@ -599,15 +686,19 @@ function AdminOrdersContent() {
                             try {
                               const response = await updateOrderStatus(order.id, newStatus);
                               if (response.success) {
-                                setOrders(orders.map(o =>
-                                  o.id === order.id ? { ...o, status: newStatus } : o
-                                ));
-                                toast.success(`Status updated to ${STATUS_LABELS[newStatus] ?? newStatus}`);
+                                setOrders(
+                                  orders.map((o) =>
+                                    o.id === order.id ? { ...o, status: newStatus } : o,
+                                  ),
+                                );
+                                toast.success(
+                                  `Status updated to ${STATUS_LABELS[newStatus] ?? newStatus}`,
+                                );
                               } else {
                                 toast.error(response.message || "Could not update the status");
                               }
                             } catch (error) {
-                              console.error('Failed to update order status:', error);
+                              console.error("Failed to update order status:", error);
                               toast.error("Could not update the status");
                             } finally {
                               setUpdating(false);
@@ -620,54 +711,60 @@ function AdminOrdersContent() {
                               const response = await updateOrderStatus(
                                 order.id,
                                 order.status,
-                                value
+                                value,
                               );
                               if (response.success) {
-                                setOrders(orders.map(o =>
-                                  o.id === order.id ? { ...o, adminNotes: value } : o
-                                ));
+                                setOrders(
+                                  orders.map((o) =>
+                                    o.id === order.id ? { ...o, adminNotes: value } : o,
+                                  ),
+                                );
                                 return { success: true };
                               }
                               return { success: false, message: response.message };
                             } catch (error) {
-                              console.error('Failed to save admin note:', error);
+                              console.error("Failed to save admin note:", error);
                               return { success: false, message: "Could not save the note" };
                             } finally {
                               setUpdating(false);
                             }
                           }}
                           onPaymentStatusUpdate={(paymentStatus) => {
-                            setOrders(orders.map(o =>
-                              o.id === order.id
-                                ? {
-                                    ...o,
-                                    paymentStatus,
-                                    // Mirror the backend stamp so the collected
-                                    // date renders without waiting for a refetch
-                                    paymentCollectedAt:
-                                      paymentStatus === "PAID"
-                                        ? o.paymentCollectedAt ?? new Date().toISOString()
-                                        : o.paymentCollectedAt,
-                                  }
-                                : o
-                            ));
+                            setOrders(
+                              orders.map((o) =>
+                                o.id === order.id
+                                  ? {
+                                      ...o,
+                                      paymentStatus,
+                                      // Mirror the backend stamp so the collected
+                                      // date renders without waiting for a refetch
+                                      paymentCollectedAt:
+                                        paymentStatus === "PAID"
+                                          ? (o.paymentCollectedAt ?? new Date().toISOString())
+                                          : o.paymentCollectedAt,
+                                    }
+                                  : o,
+                              ),
+                            );
                           }}
                           onPaymentRejected={(reason) => {
                             // Local mirror of a successful rejection: the row moves
                             // to PAYMENT_REJECTED with the reason the admin chose,
                             // so both tables render it without a refetch.
-                            setOrders(orders.map(o =>
-                              o.id === order.id
-                                ? {
-                                    ...o,
-                                    status: "PAYMENT_REJECTED",
-                                    paymentStatus: "FAILED",
-                                    payment: o.payment
-                                      ? { ...o.payment, rejectedReason: reason }
-                                      : o.payment,
-                                  }
-                                : o
-                            ));
+                            setOrders(
+                              orders.map((o) =>
+                                o.id === order.id
+                                  ? {
+                                      ...o,
+                                      status: "PAYMENT_REJECTED",
+                                      paymentStatus: "FAILED",
+                                      payment: o.payment
+                                        ? { ...o.payment, rejectedReason: reason }
+                                        : o.payment,
+                                    }
+                                  : o,
+                              ),
+                            );
                           }}
                         />
                       ) : (
@@ -712,8 +809,18 @@ function AdminOrdersContent() {
                                         }`}
                                       >
                                         {done && (
-                                          <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                          <svg
+                                            className="w-3 h-3 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth={3}
+                                            viewBox="0 0 24 24"
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              d="M5 13l4 4L19 7"
+                                            />
                                           </svg>
                                         )}
                                       </span>
@@ -732,8 +839,8 @@ function AdminOrdersContent() {
                                           current
                                             ? "text-ibd-navy"
                                             : done
-                                            ? "text-ibd-dark"
-                                            : "text-gray-400"
+                                              ? "text-ibd-dark"
+                                              : "text-gray-400"
                                         }`}
                                       >
                                         {STATUS_LABELS[status]}
@@ -803,10 +910,18 @@ function whatsAppDigits(phone: string): string {
 function AddressActions({ order }: { order: Order }) {
   const a = order.shippingAddress;
   const phone = a?.phoneNumber || order.guestPhone || "";
-  const text = [a?.fullName, a?.addressLine1, a?.addressLine2, [a?.city, a?.postalCode].filter(Boolean).join(" "), phone]
+  const text = [
+    a?.fullName,
+    a?.addressLine1,
+    a?.addressLine2,
+    [a?.city, a?.postalCode].filter(Boolean).join(" "),
+    phone,
+  ]
     .filter(Boolean)
     .join("\n");
-  const mapsQuery = [a?.addressLine1, a?.addressLine2, a?.city, a?.country].filter(Boolean).join(", ");
+  const mapsQuery = [a?.addressLine1, a?.addressLine2, a?.city, a?.country]
+    .filter(Boolean)
+    .join(", ");
   const cls =
     "inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 font-body text-xs font-semibold text-ibd-dark hover:bg-gray-100";
 
@@ -826,7 +941,12 @@ function AddressActions({ order }: { order: Order }) {
       >
         Copy address
       </button>
-      <a className={cls} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}>
+      <a
+        className={cls}
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}
+      >
         Open in Maps
       </a>
       {phone && (
@@ -863,7 +983,7 @@ function AdminOrderDetailsTab({
   /** Persists an admin note onto the order (backend `adminNotes` field) */
   onSaveNote: (note: string) => Promise<{ success: boolean; message?: string }>;
   /** Mirrors a manual payment-status change locally after a successful save */
-  onPaymentStatusUpdate: (paymentStatus: 'PAID' | 'REFUNDED') => void;
+  onPaymentStatusUpdate: (paymentStatus: "PAID" | "REFUNDED") => void;
   /** Mirrors a rejected bank-transfer payment (new status + reason) locally */
   onPaymentRejected: (reason: string) => void;
   /** A gift wrap was marked done / undone — the page refreshes its pending count */
@@ -906,8 +1026,7 @@ function AdminOrderDetailsTab({
    * rejection email (spec 023/039 · TC-038/TC-039). Every other chip is a normal
    * selection.
    */
-  const canRejectPayment =
-    order.paymentMethod === "BANK_TRANSFER" && order.status === "PENDING";
+  const canRejectPayment = order.paymentMethod === "BANK_TRANSFER" && order.status === "PENDING";
   const statuses: OrderStatus[] = [
     "PENDING",
     "CONFIRMED",
@@ -949,7 +1068,7 @@ function AdminOrderDetailsTab({
 
       if (response.success) {
         toast.success(
-          `Payment rejected for ${humanOrderNumber(order) || order.id} — customer notified`
+          `Payment rejected for ${humanOrderNumber(order) || order.id} — customer notified`,
         );
         setRejectOpen(false);
         setRejectReason("");
@@ -1018,15 +1137,31 @@ function AdminOrderDetailsTab({
         >
           {copied ? (
             <span className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
               Copied!
             </span>
           ) : (
             <span className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                />
               </svg>
               Copy ID
             </span>
@@ -1069,8 +1204,7 @@ function AdminOrderDetailsTab({
           )}
           {!order.user && (
             <p className="font-body text-[11px] text-gray-400 pt-1 border-t border-gray-200">
-              Guest order — no account. Contact the customer by email or phone for any
-              follow-up.
+              Guest order — no account. Contact the customer by email or phone for any follow-up.
             </p>
           )}
         </div>
@@ -1117,8 +1251,18 @@ function AdminOrderDetailsTab({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                    <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <svg
+                      className="w-6 h-6 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
                     </svg>
                   </div>
                 )}
@@ -1131,26 +1275,37 @@ function AdminOrderDetailsTab({
                   {item.productName}
                 </Link>
                 <p className="font-body text-xs text-gray-500 mt-1">
-                  Qty: {item.quantity} × Rs. {item.price}
+                  Qty: {item.quantity} × {formatRs(item.price)}
                 </p>
                 <GiftWrapLine
                   audience="admin"
-                  item={{ ...item, wrappedAt: item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt }}
+                  item={{
+                    ...item,
+                    wrappedAt:
+                      item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt,
+                  }}
                 >
                   {order.status !== "CANCELLED" && (
                     <button
                       type="button"
                       disabled={wrapBusy === item.id}
-                      onClick={() => toggleWrapped(item.id, !(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt))}
+                      onClick={() =>
+                        toggleWrapped(
+                          item.id,
+                          !(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt),
+                        )
+                      }
                       className="mt-2 min-h-8 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
                     >
-                      {(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt) ? "Undo: not wrapped" : "Mark as wrapped"}
+                      {(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt)
+                        ? "Undo: not wrapped"
+                        : "Mark as wrapped"}
                     </button>
                   )}
                 </GiftWrapLine>
               </div>
               <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
-                Rs. {item.totalPrice}
+                {formatRs(item.totalPrice)}
               </p>
             </div>
           ))}
@@ -1162,14 +1317,12 @@ function AdminOrderDetailsTab({
         <div className="space-y-2">
           <div className="flex justify-between font-body text-sm">
             <span className="text-gray-500">Subtotal:</span>
-            <span className="text-ibd-dark">
-              Rs. {Number(order.subtotal ?? subtotal).toLocaleString()}
-            </span>
+            <span className="text-ibd-dark">{formatRs(Number(order.subtotal ?? subtotal))}</span>
           </div>
           {Number(order.giftWrapTotal) > 0 && (
             <div className="flex justify-between font-body text-sm">
               <span className="text-gray-500">Gift wrap:</span>
-              <span className="text-ibd-dark">Rs. {Number(order.giftWrapTotal).toLocaleString()}</span>
+              <span className="text-ibd-dark">{formatRs(Number(order.giftWrapTotal))}</span>
             </div>
           )}
           <div className="flex justify-between font-body text-sm">
@@ -1178,14 +1331,14 @@ function AdminOrderDetailsTab({
               {Number(order.shippingCost ?? 0) === 0 ? (
                 <span className="text-green-600 font-bold">FREE</span>
               ) : (
-                `Rs. ${Number(order.shippingCost).toLocaleString()}`
+                formatRs(Number(order.shippingCost))
               )}
             </span>
           </div>
           <div className="flex justify-between font-body text-base pt-2 border-t border-gray-200">
             <span className="font-bold text-gray-700">Total:</span>
             <span className="font-heading text-xl text-ibd-navy">
-              Rs. {Number(order.total).toLocaleString()}
+              {formatRs(Number(order.total))}
             </span>
           </div>
         </div>
@@ -1219,16 +1372,35 @@ function AdminOrderDetailsTab({
         <div className="p-4 bg-ibd-navy/5 border border-ibd-navy/20 rounded-xl">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
-              <svg className="w-5 h-5 text-ibd-navy shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+              <svg
+                className="w-5 h-5 text-ibd-navy shrink-0 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"
+                />
               </svg>
               <div className="min-w-0">
                 <p className="font-body font-bold text-sm text-ibd-dark">
-                  Bank Transfer — {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ?? order.payment?.accountUsed ?? "Unknown account"}
+                  Bank Transfer —{" "}
+                  {PAYMENT_ACCOUNT_LABELS[order.payment?.accountUsed ?? ""] ??
+                    order.payment?.accountUsed ??
+                    "Unknown account"}
                 </p>
                 <p className="font-body text-xs text-gray-600 mt-0.5">
-                  Payment {order.paymentStatus === "PAID" ? "verified" : order.paymentStatus === "FAILED" ? "rejected" : "awaiting verification"}
-                  {order.payment?.paidAt && ` on ${new Date(order.payment.paidAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
+                  Payment{" "}
+                  {order.paymentStatus === "PAID"
+                    ? "verified"
+                    : order.paymentStatus === "FAILED"
+                      ? "rejected"
+                      : "awaiting verification"}
+                  {order.payment?.paidAt &&
+                    ` on ${new Date(order.payment.paidAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`}
                 </p>
                 {order.payment?.rejectedReason && (
                   <p className="font-body text-xs text-red-700 mt-1.5 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
@@ -1252,8 +1424,18 @@ function AdminOrderDetailsTab({
         /* Collected COD — the "collect on delivery" notice must not linger */
         <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
           <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-green-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="w-5 h-5 text-green-700 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div>
               <p className="font-body font-bold text-sm text-green-700">Cash on Delivery (COD)</p>
@@ -1269,8 +1451,18 @@ function AdminOrderDetailsTab({
       ) : (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
           <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="w-5 h-5 text-amber-600 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div>
               <p className="font-body font-bold text-sm text-amber-900">Cash on Delivery (COD)</p>
@@ -1309,13 +1501,13 @@ function AdminOrderDetailsTab({
                     ? status === "DELIVERED"
                       ? "bg-green-500 text-white"
                       : status === "CANCELLED"
-                      ? "bg-red-500 text-white"
-                      : status === "SHIPPED"
-                      ? "bg-blue-500 text-white"
-                      : "bg-amber-500 text-white"
+                        ? "bg-red-500 text-white"
+                        : status === "SHIPPED"
+                          ? "bg-blue-500 text-white"
+                          : "bg-amber-500 text-white"
                     : status === "PAYMENT_REJECTED"
-                    ? "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
-                    : "bg-gray-200 text-gray-600 hover:bg-gray-300"
+                      ? "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                      : "bg-gray-200 text-gray-600 hover:bg-gray-300"
                 }`}
               >
                 {status}
@@ -1421,7 +1613,13 @@ function AdminOrderDetailsTab({
                 }}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl font-body font-bold text-sm text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 {order.adminNotes ? "Edit Note" : "Add Note"}
@@ -1471,11 +1669,25 @@ function AdminOrderDetailsTab({
                 : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-60"
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               {order.paymentStatus === "PAID" ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               )}
             </svg>
             {order.paymentStatus === "PAID" ? "Payment Collected" : "Mark Payment Collected"}

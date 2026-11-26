@@ -23,7 +23,9 @@ export default function GiftWrapLine({
     <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 font-body text-xs text-amber-900">
       <p className="font-semibold">
         🎁 Gift wrap · {formatRs(item.giftWrapFee ?? 0)}
-        <span className={`ml-2 rounded-full px-2 py-0.5 font-semibold ${wrapped ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"}`}>
+        <span
+          className={`ml-2 rounded-full px-2 py-0.5 font-semibold ${wrapped ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"}`}
+        >
           {wrapped ? "Wrapped" : "Not wrapped yet"}
         </span>
       </p>

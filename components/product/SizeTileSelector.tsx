@@ -16,7 +16,7 @@ export default function SizeTileSelector({
   selectedSize,
   onSizeSelect,
   disabled = false,
-  disabledValues = []
+  disabledValues = [],
 }: SizeTileSelectorProps) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -34,9 +34,10 @@ export default function SizeTileSelector({
             whileTap={!isDisabled ? { scale: 0.95 } : {}}
             className={`
               min-w-[3rem] px-4 py-2 rounded-md font-medium text-sm transition-all
-              ${isSelected
-                ? "bg-ibd-navy text-white ring-2 ring-ibd-navy ring-offset-2"
-                : "bg-white text-gray-700 border border-gray-300 hover:border-ibd-navy"
+              ${
+                isSelected
+                  ? "bg-ibd-navy text-white ring-2 ring-ibd-navy ring-offset-2"
+                  : "bg-white text-gray-700 border border-gray-300 hover:border-ibd-navy"
               }
               ${isDisabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}
             `}

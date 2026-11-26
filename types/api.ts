@@ -48,7 +48,7 @@ export interface PaginationParams {
 
 // ─── User Types ────────────────────────────────────────────────────────
 
-export type UserRole = 'USER' | 'ADMIN' | 'MODERATOR';
+export type UserRole = "USER" | "ADMIN" | "MODERATOR";
 
 export interface User {
   id: string;
@@ -241,7 +241,7 @@ export interface ProductFilters extends PaginationParams {
   isFeatured?: boolean;
   isNewArrival?: boolean;
   includeInactive?: boolean; // Allow admins to see soft-deleted products
-  sortBy?: 'price_asc' | 'price_desc' | 'newest' | 'popular' | 'rating';
+  sortBy?: "price_asc" | "price_desc" | "newest" | "popular" | "rating";
 }
 
 // ─── Review Types ──────────────────────────────────────────────────────
@@ -286,7 +286,7 @@ export interface ReviewFilters extends PaginationParams {
   rating?: number;
   isVerifiedPurchase?: boolean;
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 // ─── Cart Types ────────────────────────────────────────────────────────
@@ -354,14 +354,14 @@ export interface CartResponse {
 // ─── Order Types ───────────────────────────────────────────────────────
 
 export type OrderStatus =
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'PROCESSING'
-  | 'SHIPPED'
-  | 'DELIVERED'
-  | 'CANCELLED'
-  | 'REFUNDED'
-  | 'PAYMENT_REJECTED';
+  | "PENDING"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED"
+  | "PAYMENT_REJECTED";
 
 /**
  * Payment methods accepted by the backend (`prisma/schema.prisma` enum
@@ -369,9 +369,9 @@ export type OrderStatus =
  * (spec 041 §4.1) — PayFast was never implemented, so keeping the old value here
  * would leave a dead member that no backend can ever return.
  */
-export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'XPAY_ONLINE';
+export type PaymentMethod = "COD" | "BANK_TRANSFER" | "XPAY_ONLINE";
 
-export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 
 // ─── XPay Embedded Gateway Types (Spec 041) ────────────────────────────
 
@@ -384,14 +384,7 @@ export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
  * `enabled && integrationMode === 'embedded'`), so enabling another one later is
  * a backend config change rather than a frontend release.
  */
-export type XpayMethod =
-  | 'card'
-  | 'jazzcash'
-  | 'easypaisa'
-  | 'googlepay'
-  | 'bnpl'
-  | 'rtp'
-  | 'dqr';
+export type XpayMethod = "card" | "jazzcash" | "easypaisa" | "googlepay" | "bnpl" | "rtp" | "dqr";
 
 /**
  * Payment codes the panel branches on. Mirrors the backend `ERROR_CODES` payment
@@ -405,31 +398,31 @@ export type XpayMethod =
  */
 export type XpayFailureCode =
   // Gateway availability
-  | 'PAYMENT_GATEWAY_DISABLED'
-  | 'PAYMENT_GATEWAY_UNAVAILABLE'
-  | 'PAYMENT_GATEWAY_ERROR'
-  | 'PAYMENT_GATEWAY_MISCONFIGURED'
-  | 'PAYMENT_ENVIRONMENT_MISMATCH'
+  | "PAYMENT_GATEWAY_DISABLED"
+  | "PAYMENT_GATEWAY_UNAVAILABLE"
+  | "PAYMENT_GATEWAY_ERROR"
+  | "PAYMENT_GATEWAY_MISCONFIGURED"
+  | "PAYMENT_ENVIRONMENT_MISMATCH"
   // Order / flow
-  | 'ORDER_NOT_PAYABLE'
-  | 'ALREADY_PAID'
-  | 'INVALID_PAYMENT_METHOD'
-  | 'UNSUPPORTED_PAYMENT_METHOD'
-  | 'ATTEMPT_LIMIT_REACHED'
-  | 'INTENT_IN_PROGRESS'
-  | 'INDETERMINATE_OUTCOME'
-  | 'AMOUNT_MISMATCH'
+  | "ORDER_NOT_PAYABLE"
+  | "ALREADY_PAID"
+  | "INVALID_PAYMENT_METHOD"
+  | "UNSUPPORTED_PAYMENT_METHOD"
+  | "ATTEMPT_LIMIT_REACHED"
+  | "INTENT_IN_PROGRESS"
+  | "INDETERMINATE_OUTCOME"
+  | "AMOUNT_MISMATCH"
   // Granular provider errors (G1)
-  | 'INVALID_AUTHENTICATION'
-  | 'INVALID_SIGNATURE'
-  | 'INVALID_REQUEST'
-  | 'PROVIDER_METHOD_NOT_ENABLED'
-  | 'INVALID_PAYMENT_INTENT'
-  | 'PROVIDER_RESPONSE_MALFORMED'
-  | 'PROVIDER_TIMEOUT'
-  | 'NETWORK_ERROR'
-  | 'INTERNAL_PAYMENT_ERROR'
-  | 'AMOUNT_REJECTED_BY_PROVIDER';
+  | "INVALID_AUTHENTICATION"
+  | "INVALID_SIGNATURE"
+  | "INVALID_REQUEST"
+  | "PROVIDER_METHOD_NOT_ENABLED"
+  | "INVALID_PAYMENT_INTENT"
+  | "PROVIDER_RESPONSE_MALFORMED"
+  | "PROVIDER_TIMEOUT"
+  | "NETWORK_ERROR"
+  | "INTERNAL_PAYMENT_ERROR"
+  | "AMOUNT_REJECTED_BY_PROVIDER";
 
 /**
  * `GET /payments/xpay/config` — publishable client configuration.
@@ -446,10 +439,10 @@ export interface XpayConfigResponse {
   publishableKey: string;
   accountId: string;
   sdkUrl: string;
-  mode: 'test' | 'live';
+  mode: "test" | "live";
   /** SDK values (`XpayMethod`-compatible) this deployment may offer */
   methods: string[];
-  currency: 'PKR';
+  currency: "PKR";
 }
 
 /**
@@ -626,15 +619,15 @@ export interface OrderFilters extends PaginationParams {
   endDate?: string;
   userId?: string;
   /** `pending`: a gift wrap still to do; `any`: has gift wrap at all (spec 045 Phase 7b) */
-  giftWrap?: 'pending' | 'any';
+  giftWrap?: "pending" | "any";
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 // ─── Bank Transfer Payment Types (Spec 023/039) ────────────────────────
 
 /** Wallet/bank account selectable at checkout */
-export type PaymentAccount = 'bank' | 'easypaisa' | 'jazzcash' | 'nayapay';
+export type PaymentAccount = "bank" | "easypaisa" | "jazzcash" | "nayapay";
 
 export interface PaymentAccountsResponse {
   bank: {
@@ -666,7 +659,7 @@ export interface ReceiptReUploadResponse {
 /** Response of GET /api/orders/:orderId/receipt/thumbnail */
 export interface ReceiptThumbnailResponse {
   receiptUrl: string;
-  resourceType: 'image' | 'raw';
+  resourceType: "image" | "raw";
   accountUsed: PaymentAccount | null;
   uploadedAt: string;
 }
@@ -687,7 +680,7 @@ export interface CreateDraftOrderData {
   billingAddress: OrderAddress;
   sameAsShipping?: boolean;
   items: DraftOrderItem[];
-  paymentMethod: 'COD' | 'BANK_TRANSFER';
+  paymentMethod: "COD" | "BANK_TRANSFER";
   paymentAccountSelected?: PaymentAccount;
   subtotal: number;
   shippingCost?: number;
@@ -718,7 +711,7 @@ export interface ResumedDraftItem {
 }
 
 export interface DraftResumeChange {
-  type: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping' | 'giftWrap';
+  type: "price" | "stock" | "unavailable" | "promo" | "shipping" | "giftWrap";
   productId?: string;
   variantId?: string;
   available?: boolean;
@@ -733,7 +726,7 @@ export interface DraftResumeResponse {
     shippingAddress: OrderAddress;
     billingAddress: OrderAddress;
     items: DraftOrderItem[];
-    paymentMethod: 'COD' | 'BANK_TRANSFER';
+    paymentMethod: "COD" | "BANK_TRANSFER";
     paymentAccountSelected: PaymentAccount | null;
     promoCode: string | null;
     shippingMethodId: string | null;
@@ -798,7 +791,7 @@ export interface VerificationHistoryEntry {
     isGuest: boolean;
   };
   amount: number;
-  status: 'approved' | 'rejected';
+  status: "approved" | "rejected";
   rejectedReason: string | null;
   receiptUrl: string | null;
   verifiedBy: string | null;
@@ -811,7 +804,7 @@ export interface VerificationHistoryResponse {
 }
 
 export interface VerificationHistoryFilters extends PaginationParams {
-  status?: 'all' | 'approved' | 'rejected';
+  status?: "all" | "approved" | "rejected";
   dateFrom?: string;
   dateTo?: string;
 }
@@ -823,7 +816,7 @@ export interface PromoCodeValidationResult {
   message?: string;
   promoCodeId?: string;
   code?: string;
-  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
   discountValue?: number;
   discountAmount?: number;
 }
@@ -858,7 +851,7 @@ export interface ShippingMethod {
 
 // ─── Admin Dashboard Types ─────────────────────────────────────────────
 
-export type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
 export interface DashboardStats {
   period: ReportPeriod;
@@ -901,7 +894,7 @@ export interface TopSellingProduct {
 }
 
 export interface LowStockProduct extends Product {
-  stockStatus: 'LOW_STOCK' | 'OUT_OF_STOCK';
+  stockStatus: "LOW_STOCK" | "OUT_OF_STOCK";
 }
 
 export interface SalesReport {
@@ -936,7 +929,7 @@ export interface InventoryReport {
     stockQuantity: number;
     lowStockThreshold: number;
     stockValue: number;
-    status: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+    status: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
   }>;
 }
 
@@ -988,23 +981,23 @@ export interface UserListFilters extends PaginationParams {
   role?: UserRole;
   isActive?: boolean;
   sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 // ─── Error Code Types ──────────────────────────────────────────────────
 
 export enum ErrorCode {
-  VALIDATION_ERROR = 'VALIDATION_ERROR',
-  UNAUTHORIZED = 'UNAUTHORIZED',
-  FORBIDDEN = 'FORBIDDEN',
-  NOT_FOUND = 'NOT_FOUND',
-  DUPLICATE_ENTRY = 'DUPLICATE_ENTRY',
-  RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
-  INTERNAL_ERROR = 'INTERNAL_ERROR',
-  INSUFFICIENT_STOCK = 'INSUFFICIENT_STOCK',
-  INVALID_TOKEN = 'INVALID_TOKEN',
-  TOKEN_EXPIRED = 'TOKEN_EXPIRED',
-  NETWORK_ERROR = 'NETWORK_ERROR',
+  VALIDATION_ERROR = "VALIDATION_ERROR",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  FORBIDDEN = "FORBIDDEN",
+  NOT_FOUND = "NOT_FOUND",
+  DUPLICATE_ENTRY = "DUPLICATE_ENTRY",
+  RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED",
+  INTERNAL_ERROR = "INTERNAL_ERROR",
+  INSUFFICIENT_STOCK = "INSUFFICIENT_STOCK",
+  INVALID_TOKEN = "INVALID_TOKEN",
+  TOKEN_EXPIRED = "TOKEN_EXPIRED",
+  NETWORK_ERROR = "NETWORK_ERROR",
 }
 
 // ─── API Client Error Class ────────────────────────────────────────────
@@ -1014,10 +1007,10 @@ export class ApiClientError extends Error {
     public statusCode: number,
     public code: string,
     message: string,
-    public details?: any
+    public details?: any,
   ) {
     super(message);
-    this.name = 'ApiClientError';
+    this.name = "ApiClientError";
   }
 }
 
@@ -1119,6 +1112,12 @@ export interface DashboardOverview {
     createdAt: string;
   }>;
   topProducts: Array<{ productId: string; name: string; quantity: number }>;
-  lowStockProducts: Array<{ id: string; name: string; slug: string; stockQuantity: number; lowStockThreshold: number }>;
+  lowStockProducts: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    stockQuantity: number;
+    lowStockThreshold: number;
+  }>;
   customers: { registeredAccounts: number; guestOrdersLast30Days: number };
 }

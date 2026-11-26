@@ -1,29 +1,30 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { getProductById, getCategoryTreeView } from '@/app/actions/products';
-import { updateProduct, uploadProductImages, deleteProductImage } from '@/app/actions/admin';
-import { bulkCreateVariants } from '@/app/actions/variants';
-import { VariantManagement } from '@/components/admin/VariantManagement';
-import BulkVariantWizard from '@/components/admin/BulkVariantWizard';
-import VisualImageGrid from '@/components/admin/VisualImageGrid';
-import CategorySelector from '@/components/admin/CategorySelector';
-import type { Product, Category } from '@/types/api';
-import { toast } from 'sonner';
+import { DetailPageSkeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
+import { getProductById, getCategoryTreeView } from "@/app/actions/products";
+import { updateProduct, uploadProductImages, deleteProductImage } from "@/app/actions/admin";
+import { bulkCreateVariants } from "@/app/actions/variants";
+import { VariantManagement } from "@/components/admin/VariantManagement";
+import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
+import VisualImageGrid from "@/components/admin/VisualImageGrid";
+import CategorySelector from "@/components/admin/CategorySelector";
+import type { Product, Category } from "@/types/api";
+import { toast } from "sonner";
 
 interface CategoryWithChildren extends Category {
   children?: CategoryWithChildren[];
 }
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default function AdminProductEditPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const productId = params.id as string;
-  const isNewlyCreated = searchParams.get('created') === 'true';
+  const isNewlyCreated = searchParams.get("created") === "true";
 
   const [product, setProduct] = useState<Product | null>(null);
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
@@ -36,12 +37,12 @@ export default function AdminProductEditPage() {
 
   // Form state
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    originalPrice: '',
-    stockQuantity: '',
-    sku: '',
+    name: "",
+    description: "",
+    price: "",
+    originalPrice: "",
+    stockQuantity: "",
+    sku: "",
     categoryIds: [] as string[],
     badges: [] as string[],
     inStock: true,
@@ -58,20 +59,23 @@ export default function AdminProductEditPage() {
         setCategoriesLoading(true);
         const [productResponse, categoriesResponse] = await Promise.all([
           getProductById(productId, { admin: true }),
-          getCategoryTreeView()
+          getCategoryTreeView(),
         ]);
 
         if (productResponse.success && productResponse.data) {
           setProduct(productResponse.data);
 
           // Extract category IDs from the product's categories
-          const categoryIds = productResponse.data.categories?.map((pc: any) => pc.category.id) || [];
+          const categoryIds =
+            productResponse.data.categories?.map((pc: any) => pc.category.id) || [];
 
           setFormData({
             name: productResponse.data.name,
             description: productResponse.data.description,
             price: String(productResponse.data.price),
-            originalPrice: productResponse.data.originalPrice ? String(productResponse.data.originalPrice) : '',
+            originalPrice: productResponse.data.originalPrice
+              ? String(productResponse.data.originalPrice)
+              : "",
             stockQuantity: String(productResponse.data.stockQuantity),
             sku: productResponse.data.sku,
             categoryIds: categoryIds,
@@ -86,20 +90,20 @@ export default function AdminProductEditPage() {
 
           // Set success message if newly created
           if (isNewlyCreated) {
-            setSuccess('Product created successfully! Now you can add images below.');
+            setSuccess("Product created successfully! Now you can add images below.");
           }
         } else {
-          setError('Product not found');
+          setError("Product not found");
         }
 
         if (categoriesResponse.success && categoriesResponse.data) {
           setCategories(categoriesResponse.data.categories);
         } else {
-          setCategoriesError(categoriesResponse.message || 'Failed to load categories');
+          setCategoriesError(categoriesResponse.message || "Failed to load categories");
         }
       } catch (err: any) {
-        setError('Failed to load product');
-        setCategoriesError(err.message || 'An error occurred loading categories');
+        setError("Failed to load product");
+        setCategoriesError(err.message || "An error occurred loading categories");
       } finally {
         setLoading(false);
         setCategoriesLoading(false);
@@ -119,7 +123,7 @@ export default function AdminProductEditPage() {
         setProduct(productResponse.data);
       }
     } catch (err) {
-      console.error('Failed to refetch product:', err);
+      console.error("Failed to refetch product:", err);
     }
   };
 
@@ -131,25 +135,25 @@ export default function AdminProductEditPage() {
 
     if (response.success) {
       const count = response.data?.count ?? variants.length;
-      toast.success(`Created ${count} variant${count === 1 ? '' : 's'} successfully`);
+      toast.success(`Created ${count} variant${count === 1 ? "" : "s"} successfully`);
       await refetchProduct();
     } else {
       // Throwing lets the wizard show the error and stay open
-      throw new Error(response.message || 'Failed to create variants');
+      throw new Error(response.message || "Failed to create variants");
     }
   };
 
   // ── Visual Image Grid handlers ───────────────────────────────
   const handleProductImageUpload = async (files: File[]) => {
     const formData = new FormData();
-    files.forEach((file) => formData.append('images', file));
+    files.forEach((file) => formData.append("images", file));
 
     const response = await uploadProductImages(productId, formData);
     if (response.success) {
       await refetchProduct();
-      toast.success('Images uploaded successfully');
+      toast.success("Images uploaded successfully");
     } else {
-      throw new Error(response.message || 'Failed to upload images');
+      throw new Error(response.message || "Failed to upload images");
     }
   };
 
@@ -157,9 +161,9 @@ export default function AdminProductEditPage() {
     const response = await deleteProductImage(productId, imageId);
     if (response.success) {
       await refetchProduct();
-      toast.success('Image deleted successfully');
+      toast.success("Image deleted successfully");
     } else {
-      throw new Error(response.message || 'Failed to delete image');
+      throw new Error(response.message || "Failed to delete image");
     }
   };
 
@@ -188,36 +192,36 @@ export default function AdminProductEditPage() {
       });
 
       if (!result.success) {
-        throw new Error(result.message || 'Failed to update product');
+        throw new Error(result.message || "Failed to update product");
       }
 
-      toast.success('Product updated successfully');
+      toast.success("Product updated successfully");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update product');
+      toast.error(err instanceof Error ? err.message : "Failed to update product");
     } finally {
       setSaving(false);
     }
   };
 
   const toggleCategory = (categoryId: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       categoryIds: prev.categoryIds.includes(categoryId)
-        ? prev.categoryIds.filter(id => id !== categoryId)
-        : [...prev.categoryIds, categoryId]
+        ? prev.categoryIds.filter((id) => id !== categoryId)
+        : [...prev.categoryIds, categoryId],
     }));
   };
 
   const toggleBadge = (badge: string) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const currentBadges = prev.badges;
 
       // If badge is already selected, remove it
       if (currentBadges.includes(badge)) {
         return {
           ...prev,
-          badges: currentBadges.filter(b => b !== badge)
+          badges: currentBadges.filter((b) => b !== badge),
         };
       }
 
@@ -229,30 +233,21 @@ export default function AdminProductEditPage() {
       // Add the badge
       return {
         ...prev,
-        badges: [...currentBadges, badge]
+        badges: [...currentBadges, badge],
       };
     });
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-          <p className="font-body text-sm text-gray-500 mt-3">Loading product...</p>
-        </div>
-      </div>
-    );
+    return <DetailPageSkeleton label="Loading product" panels={[160, 280, 200]} />;
   }
 
   if (error && !product) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600">
-          {error}
-        </div>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-600">{error}</div>
         <button
-          onClick={() => router.push('/admin/products')}
+          onClick={() => router.push("/admin/products")}
           className="mt-4 px-4 py-2 bg-ibd-navy text-white rounded-lg font-body"
         >
           Back to Products
@@ -267,15 +262,13 @@ export default function AdminProductEditPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-heading text-2xl text-ibd-dark mb-2">
-              Edit Product
-            </h1>
+            <h1 className="font-heading text-2xl text-ibd-dark mb-2">Edit Product</h1>
             <p className="font-body text-sm text-gray-500">
               Update product details and manage images
             </p>
           </div>
           <button
-            onClick={() => router.push('/admin/products')}
+            onClick={() => router.push("/admin/products")}
             className="px-4 py-2 border border-gray-200 rounded-lg font-body text-sm text-gray-600 hover:bg-gray-50"
           >
             Back to Products
@@ -304,7 +297,8 @@ export default function AdminProductEditPage() {
               <label htmlFor="page-product-name" className="block font-body font-bold text-sm mb-2">
                 Product Name *
               </label>
-              <input id="page-product-name"
+              <input
+                id="page-product-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -314,8 +308,11 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label htmlFor="page-sku" className="block font-body font-bold text-sm mb-2">SKU *</label>
-              <input id="page-sku"
+              <label htmlFor="page-sku" className="block font-body font-bold text-sm mb-2">
+                SKU *
+              </label>
+              <input
+                id="page-sku"
                 type="text"
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
@@ -325,8 +322,11 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label htmlFor="page-price" className="block font-body font-bold text-sm mb-2">Price *</label>
-              <input id="page-price"
+              <label htmlFor="page-price" className="block font-body font-bold text-sm mb-2">
+                Price *
+              </label>
+              <input
+                id="page-price"
                 type="number"
                 step="0.01"
                 value={formData.price}
@@ -334,16 +334,18 @@ export default function AdminProductEditPage() {
                 required
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
-              <p className="font-body text-xs text-gray-400 mt-1">
-                Current selling price
-              </p>
+              <p className="font-body text-xs text-gray-400 mt-1">Current selling price</p>
             </div>
 
             <div>
-              <label htmlFor="page-original-price" className="block font-body font-bold text-sm mb-2">
+              <label
+                htmlFor="page-original-price"
+                className="block font-body font-bold text-sm mb-2"
+              >
                 Original Price
               </label>
-              <input id="page-original-price"
+              <input
+                id="page-original-price"
                 type="number"
                 step="0.01"
                 value={formData.originalPrice}
@@ -356,15 +358,17 @@ export default function AdminProductEditPage() {
             </div>
 
             <div>
-              <label htmlFor="page-stock-quantity" className="block font-body font-bold text-sm mb-2">
+              <label
+                htmlFor="page-stock-quantity"
+                className="block font-body font-bold text-sm mb-2"
+              >
                 Stock Quantity *
               </label>
-              <input id="page-stock-quantity"
+              <input
+                id="page-stock-quantity"
                 type="number"
                 value={formData.stockQuantity}
-                onChange={(e) =>
-                  setFormData({ ...formData, stockQuantity: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
                 required
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
               />
@@ -375,11 +379,10 @@ export default function AdminProductEditPage() {
             <label htmlFor="page-description" className="block font-body font-bold text-sm mb-2">
               Description *
             </label>
-            <textarea id="page-description"
+            <textarea
+              id="page-description"
               value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               required
               rows={4}
               className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
@@ -401,19 +404,17 @@ export default function AdminProductEditPage() {
 
           {/* Badges */}
           <div>
-            <label className="block font-body font-bold text-sm mb-1">
-              Product Badges
-            </label>
+            <label className="block font-body font-bold text-sm mb-1">Product Badges</label>
             <p className="font-body text-xs text-gray-500 mb-3">
               Select up to 2 manual badges (automatic badges will be added based on product data)
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { value: 'SALE', label: 'Sale', color: 'bg-red-500' },
-                { value: 'HOT', label: 'Hot', color: 'bg-orange-500' },
-                { value: 'NEW', label: 'New', color: 'bg-green-500' },
-                { value: 'LIMITED', label: 'Limited', color: 'bg-purple-500' }
+                { value: "SALE", label: "Sale", color: "bg-red-500" },
+                { value: "HOT", label: "Hot", color: "bg-orange-500" },
+                { value: "NEW", label: "New", color: "bg-green-500" },
+                { value: "LIMITED", label: "Limited", color: "bg-purple-500" },
               ].map((badge) => (
                 <button
                   key={badge.value}
@@ -423,10 +424,12 @@ export default function AdminProductEditPage() {
                   className={`p-3 rounded-xl border-2 transition-all font-body text-sm font-bold flex items-center justify-center gap-2 ${
                     formData.badges.includes(badge.value)
                       ? `${badge.color} text-white border-transparent`
-                      : 'border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed'
+                      : "border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   }`}
                 >
-                  <span className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? 'bg-white' : badge.color}`} />
+                  <span
+                    className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? "bg-white" : badge.color}`}
+                  />
                   {badge.label}
                 </button>
               ))}
@@ -434,8 +437,9 @@ export default function AdminProductEditPage() {
 
             {formData.badges.length > 0 && (
               <p className="font-body text-xs text-gray-500 mt-3">
-                {formData.badges.length} {formData.badges.length === 1 ? 'badge' : 'badges'} selected
-                {formData.badges.length >= 2 && ' (maximum reached)'}
+                {formData.badges.length} {formData.badges.length === 1 ? "badge" : "badges"}{" "}
+                selected
+                {formData.badges.length >= 2 && " (maximum reached)"}
               </p>
             )}
           </div>
@@ -445,9 +449,7 @@ export default function AdminProductEditPage() {
               <input
                 type="checkbox"
                 checked={formData.inStock}
-                onChange={(e) =>
-                  setFormData({ ...formData, inStock: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
               <span className="font-body text-sm">In Stock</span>
@@ -457,9 +459,7 @@ export default function AdminProductEditPage() {
               <input
                 type="checkbox"
                 checked={formData.isActive}
-                onChange={(e) =>
-                  setFormData({ ...formData, isActive: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
               <span className="font-body text-sm">Active</span>
@@ -469,9 +469,7 @@ export default function AdminProductEditPage() {
               <input
                 type="checkbox"
                 checked={formData.isFeatured}
-                onChange={(e) =>
-                  setFormData({ ...formData, isFeatured: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
               <span className="font-body text-sm">Featured</span>
@@ -481,9 +479,7 @@ export default function AdminProductEditPage() {
               <input
                 type="checkbox"
                 checked={formData.isNewArrival}
-                onChange={(e) =>
-                  setFormData({ ...formData, isNewArrival: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, isNewArrival: e.target.checked })}
                 className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
               />
               <span className="font-body text-sm">New Arrival</span>
@@ -518,7 +514,7 @@ export default function AdminProductEditPage() {
               disabled={saving}
               className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold hover:bg-ibd-navy/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

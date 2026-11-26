@@ -3,7 +3,9 @@ import { humanOrderNumber } from "@/lib/orderNumber";
 
 describe("humanOrderNumber", () => {
   it("shows the short number when there is one", () => {
-    expect(humanOrderNumber({ displayNumber: "IBD-QK418", orderNumber: "cmuoxklji0002p6zpqjka76ee" })).toBe("IBD-QK418");
+    expect(
+      humanOrderNumber({ displayNumber: "IBD-QK418", orderNumber: "cmuoxklji0002p6zpqjka76ee" }),
+    ).toBe("IBD-QK418");
   });
   it("falls back to the long reference for orders without one", () => {
     expect(humanOrderNumber({ displayNumber: null, orderNumber: "cmux" })).toBe("cmux");

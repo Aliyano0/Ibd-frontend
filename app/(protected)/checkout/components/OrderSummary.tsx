@@ -3,16 +3,16 @@
  * Displays cart items, pricing breakdown, and promo code input
  */
 
-'use client';
+"use client";
 
-import { memo } from 'react';
+import { memo } from "react";
 import { formatRs } from "@/lib/shipping";
-import Image from 'next/image';
-import Link from 'next/link';
-import { useCartStore } from '@/store/useCartStore';
-import { PromoCodeInput } from './PromoCodeInput';
-import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
-import { isLineWrapped } from '@/lib/giftWrap';
+import Image from "next/image";
+import Link from "next/link";
+import { useCartStore } from "@/store/useCartStore";
+import { PromoCodeInput } from "./PromoCodeInput";
+import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
+import { isLineWrapped } from "@/lib/giftWrap";
 
 interface OrderSummaryProps {
   shippingCost: number;
@@ -21,7 +21,7 @@ interface OrderSummaryProps {
   onPromoApplied?: () => void;
 }
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 export const OrderSummary = memo(function OrderSummary({
   shippingCost,
@@ -46,12 +46,7 @@ export const OrderSummary = memo(function OrderSummary({
             <div key={item.id} className="flex gap-3">
               <div className="relative w-16 h-20 bg-gray-100 rounded-lg overflow-hidden shrink-0">
                 {item.image ? (
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    className="object-cover"
-                  />
+                  <Image src={item.image} alt={item.name} fill className="object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-400">
                     <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,12 +61,8 @@ export const OrderSummary = memo(function OrderSummary({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-body text-sm font-bold text-ibd-dark truncate">
-                  {item.name}
-                </h3>
-                <p className="font-body text-xs text-gray-500 truncate">
-                  {item.category}
-                </p>
+                <h3 className="font-body text-sm font-bold text-ibd-dark truncate">{item.name}</h3>
+                <p className="font-body text-xs text-gray-500 truncate">{item.category}</p>
                 {item.variantLabel && (
                   <p className="font-body text-xs text-gray-600 truncate mt-0.5">
                     {item.variantLabel}
@@ -79,13 +70,13 @@ export const OrderSummary = memo(function OrderSummary({
                 )}
                 {isLineWrapped(item, giftWrapEnabled) && (
                   <p className="font-body text-xs text-amber-800 mt-0.5">
-                    🎁 Gift wrapped{item.giftMessage ? ` · “${item.giftMessage}”` : ''}
+                    🎁 Gift wrapped{item.giftMessage ? ` · “${item.giftMessage}”` : ""}
                   </p>
                 )}
                 <div className="flex items-center justify-between mt-1">
                   <span className="font-body text-xs text-gray-500">Qty: {item.quantity}</span>
                   <span className="font-body text-sm font-bold text-ibd-navy">
-                    {formatRs((item.priceValue * item.quantity))}
+                    {formatRs(item.priceValue * item.quantity)}
                   </span>
                 </div>
               </div>
@@ -98,7 +89,13 @@ export const OrderSummary = memo(function OrderSummary({
           href="/cart"
           className="font-body text-xs text-ibd-navy hover:underline flex items-center gap-1 mb-5"
         >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg
+            className="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -118,7 +115,7 @@ export const OrderSummary = memo(function OrderSummary({
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Shipping</span>
             <span className="text-ibd-dark">
-              {shippingCost === 0 ? 'Free' : formatRs(shippingCost)}
+              {shippingCost === 0 ? "Free" : formatRs(shippingCost)}
             </span>
           </div>
 
@@ -138,9 +135,7 @@ export const OrderSummary = memo(function OrderSummary({
 
           <div className="border-t border-gray-100 pt-2.5 flex items-center justify-between">
             <span className="font-body font-bold text-base text-ibd-dark">Total</span>
-            <span className="font-body font-bold text-lg text-ibd-navy">
-              {formatRs(total)}
-            </span>
+            <span className="font-body font-bold text-lg text-ibd-navy">{formatRs(total)}</span>
           </div>
         </div>
       </div>
@@ -165,9 +160,7 @@ export const OrderSummary = memo(function OrderSummary({
             />
           </svg>
           <div>
-            <p className="font-body text-xs font-bold text-green-900 mb-0.5">
-              Secure Checkout
-            </p>
+            <p className="font-body text-xs font-bold text-green-900 mb-0.5">Secure Checkout</p>
             <p className="font-body text-xs text-green-700">
               Your information is encrypted and secure
             </p>

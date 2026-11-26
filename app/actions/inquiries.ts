@@ -1,8 +1,8 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import { getCSRFTokenPair } from '@/app/actions/csrf';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import { getCSRFTokenPair } from "@/app/actions/csrf";
 
 /**
  * Bulk-order / school-list inquiry (spec 043 Phase 5, backend spec 045).
@@ -11,7 +11,7 @@ import { getCSRFTokenPair } from '@/app/actions/csrf';
  * headers (the same route guest checkout and receipt uploads use).
  */
 
-export type InquiryType = 'BULK_ORDER' | 'SCHOOL_LIST';
+export type InquiryType = "BULK_ORDER" | "SCHOOL_LIST";
 
 export interface InquiryInput {
   type: InquiryType;
@@ -32,32 +32,36 @@ export interface InquiryResult {
   fieldErrors?: Record<string, string>;
 }
 
-const FALLBACK = 'We could not send your request just now. Please try again, or message us on WhatsApp.';
+const FALLBACK =
+  "We could not send your request just now. Please try again, or message us on WhatsApp.";
 
 export async function submitInquiry(input: InquiryInput): Promise<InquiryResult> {
   const csrf = await getCSRFTokenPair();
   if (!csrf) return { success: false, message: FALLBACK };
 
   try {
-    const response = await apiClient<{ id: string }>('/inquiries', {
-      method: 'POST',
-      headers: { 'X-XSRF-TOKEN': csrf.token, 'X-XSRF-SIGNATURE': csrf.signature },
-      body: JSON.stringify({ ...input, source: 'bulk-order-page' }),
+    const response = await apiClient<{ id: string }>("/inquiries", {
+      method: "POST",
+      headers: { "X-XSRF-TOKEN": csrf.token, "X-XSRF-SIGNATURE": csrf.signature },
+      body: JSON.stringify({ ...input, source: "bulk-order-page" }),
     });
 
     return {
       success: true,
-      message: response.message || 'Thank you! We have your request and will reply on WhatsApp or by email.',
+      message:
+        response.message ||
+        "Thank you! We have your request and will reply on WhatsApp or by email.",
     };
   } catch (error) {
     const { message, error: detail } = handleApiError(error);
 
-    if (detail?.code === 'VALIDATION_ERROR' && Array.isArray(detail.details)) {
+    if (detail?.code === "VALIDATION_ERROR" && Array.isArray(detail.details)) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of detail.details as Array<{ field?: string; message?: string }>) {
-        if (issue.field && issue.message && !fieldErrors[issue.field]) fieldErrors[issue.field] = issue.message;
+        if (issue.field && issue.message && !fieldErrors[issue.field])
+          fieldErrors[issue.field] = issue.message;
       }
-      return { success: false, message: 'Please check the highlighted fields.', fieldErrors };
+      return { success: false, message: "Please check the highlighted fields.", fieldErrors };
     }
 
     // Rate limit, CSRF and server errors carry a customer-readable message from the backend.

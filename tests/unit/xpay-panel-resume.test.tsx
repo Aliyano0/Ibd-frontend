@@ -43,12 +43,15 @@
  * reopens the form and sends nothing at all; Pay Now is the only click that reaches XPay.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, screen, fireEvent } from '@testing-library/react';
-import { renderWithProviders } from '@/tests/utils';
-import { XPayPaymentPanel } from '@/app/(protected)/checkout/components/XPayPaymentPanel';
-import { XPAY_ELEMENT_CONTAINER_ID, XPAY_IFRAME_ORIGIN } from '@/app/(protected)/checkout/components/XPayElementMount';
-import type { XpayConfigResponse, XpayIntentResponse, XpayStatusResponse } from '@/types/api';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, screen, fireEvent } from "@testing-library/react";
+import { renderWithProviders } from "@/tests/utils";
+import { XPayPaymentPanel } from "@/app/(protected)/checkout/components/XPayPaymentPanel";
+import {
+  XPAY_ELEMENT_CONTAINER_ID,
+  XPAY_IFRAME_ORIGIN,
+} from "@/app/(protected)/checkout/components/XPayElementMount";
+import type { XpayConfigResponse, XpayIntentResponse, XpayStatusResponse } from "@/types/api";
 
 const mockGetOrderPaymentStatus = vi.fn();
 /** The submission path (§4.4/§4.5): only the poll tests below touch these. */
@@ -57,7 +60,7 @@ const mockGetXpayStatus = vi.fn();
 
 /** The panel reaches the backend only through these, and the order-status read is the
  *  subject here (§5.2b). Resolved lazily so the consts above are initialised first. */
-vi.mock('@/app/actions/payment', () => ({
+vi.mock("@/app/actions/payment", () => ({
   createXpayIntent: (...args: unknown[]) => mockCreateXpayIntent(...args),
   getXpayStatus: (...args: unknown[]) => mockGetXpayStatus(...args),
   getOrderPaymentStatus: (...args: unknown[]) => mockGetOrderPaymentStatus(...args),
@@ -76,20 +79,20 @@ class FakeXPay {
     if (container) {
       // The iframe the real SDK creates, with the `contentWindow` the readiness message's
       // provenance check compares against (same technique as `xpay-element-mount.test.tsx`).
-      const frame = document.createElement('iframe');
-      frame.setAttribute('data-testid', 'xpay-iframe');
-      frame.setAttribute('src', 'https://js.xstak.com/v5/core-stage/index.html');
+      const frame = document.createElement("iframe");
+      frame.setAttribute("data-testid", "xpay-iframe");
+      frame.setAttribute("src", "https://js.xstak.com/v5/core-stage/index.html");
       if (!frame.contentWindow) {
-        Object.defineProperty(frame, 'contentWindow', { value: {}, configurable: true });
+        Object.defineProperty(frame, "contentWindow", { value: {}, configurable: true });
       }
-      container.innerHTML = '';
+      container.innerHTML = "";
       container.append(frame);
     }
     return this;
   }
 
   confirmPayment() {
-    return Promise.resolve({ error: false, message: 'ok' });
+    return Promise.resolve({ error: false, message: "ok" });
   }
 }
 
@@ -104,29 +107,29 @@ class FakeXPay {
 const reportElementReady = () => {
   const frame = document.querySelector('[data-testid="xpay-iframe"]') as HTMLIFrameElement | null;
   window.dispatchEvent(
-    new MessageEvent('message', {
+    new MessageEvent("message", {
       origin: XPAY_IFRAME_ORIGIN,
       source: (frame?.contentWindow ?? null) as MessageEventSource | null,
-      data: { event: 'xpay-ready', domNode: `#${XPAY_ELEMENT_CONTAINER_ID}` },
-    })
+      data: { event: "xpay-ready", domNode: `#${XPAY_ELEMENT_CONTAINER_ID}` },
+    }),
   );
 };
 
 const CONFIG: XpayConfigResponse = {
   enabled: true,
   unavailable: false,
-  publishableKey: 'pk_test_publishable',
-  accountId: 'acct_1',
+  publishableKey: "pk_test_publishable",
+  accountId: "acct_1",
   // Must be HTTPS on js.xstak.com, or the loader rejects it on purpose (S8).
-  sdkUrl: 'https://js.xstak.com/sdk/v5.js',
-  mode: 'test',
-  methods: ['card'],
-  currency: 'PKR',
+  sdkUrl: "https://js.xstak.com/sdk/v5.js",
+  mode: "test",
+  methods: ["card"],
+  currency: "PKR",
 };
 
 /** The order id and email from the live checkout that hit this defect. */
-const ORDER_ID = 'cmuklmy45000192zpoxwuommq';
-const GUEST_EMAIL = 'iqbalbookdepot06@gmail.com';
+const ORDER_ID = "cmuklmy45000192zpoxwuommq";
+const GUEST_EMAIL = "iqbalbookdepot06@gmail.com";
 
 /**
  * The order view the backend returned for a freshly placed, unpaid order — copied from
@@ -135,9 +138,9 @@ const GUEST_EMAIL = 'iqbalbookdepot06@gmail.com';
  */
 const freshOrder = (overrides: Partial<XpayStatusResponse> = {}): XpayStatusResponse => ({
   orderId: ORDER_ID,
-  orderNumber: 'IBD-1001',
-  orderStatus: 'PENDING',
-  paymentStatus: 'PENDING',
+  orderNumber: "IBD-1001",
+  orderStatus: "PENDING",
+  paymentStatus: "PENDING",
   piStatus: null,
   paidAt: null,
   failureCode: null,
@@ -149,7 +152,7 @@ const freshOrder = (overrides: Partial<XpayStatusResponse> = {}): XpayStatusResp
   ...overrides,
 });
 
-const statusOk = (data: XpayStatusResponse) => ({ success: true, message: 'Success', data });
+const statusOk = (data: XpayStatusResponse) => ({ success: true, message: "Success", data });
 
 const renderPanel = () =>
   renderWithProviders(
@@ -163,7 +166,7 @@ const renderPanel = () =>
       csrfSignature="csrf-signature"
       onPaid={vi.fn()}
       onSwitchMethod={vi.fn()}
-    />
+    />,
   );
 
 const elementContainer = () => document.getElementById(XPAY_ELEMENT_CONTAINER_ID);
@@ -202,8 +205,8 @@ afterEach(() => {
   delete (window as unknown as { XPay?: unknown }).XPay;
 });
 
-describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
-  it('shows the payment form for a freshly placed order — nothing is in flight', async () => {
+describe("XPayPaymentPanel — resolving from the order (§8.3 A5/C1)", () => {
+  it("shows the payment form for a freshly placed order — nothing is in flight", async () => {
     mockGetOrderPaymentStatus.mockResolvedValue(statusOk(freshOrder()));
 
     renderPanel();
@@ -213,24 +216,22 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     // The card form is mounted and visible, and Pay Now is live once the element reports
     // that the form can be submitted (§4.3).
     expect(elementContainer()).not.toBeNull();
-    expect(screen.getByTestId('xpay-iframe')).toBeInTheDocument();
+    expect(screen.getByTestId("xpay-iframe")).toBeInTheDocument();
     // Not inside the `hidden` wrapper the result views use: in the bug, that wrapper is
     // what hid the form behind "confirming".
-    expect(elementContainer()?.closest('.hidden')).toBeNull();
-    expect(screen.getByRole('button', { name: /pay now/i })).toBeEnabled();
+    expect(elementContainer()?.closest(".hidden")).toBeNull();
+    expect(screen.getByRole("button", { name: /pay now/i })).toBeEnabled();
 
     // …and none of the "we are still working on it" views is what the customer sees.
     expect(screen.queryByText(/^Confirming your payment/)).not.toBeInTheDocument();
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(/haven't had confirmation from your bank/i)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/haven't had confirmation from your bank/i)).not.toBeInTheDocument();
 
     // One question, asked once: the panel is watching nothing.
     expect(mockGetOrderPaymentStatus).toHaveBeenCalledTimes(1);
   });
 
-  it('does not start a poll loop when there is nothing to watch', async () => {
+  it("does not start a poll loop when there is nothing to watch", async () => {
     mockGetOrderPaymentStatus.mockResolvedValue(statusOk(freshOrder()));
 
     vi.useFakeTimers();
@@ -250,12 +251,12 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     expect(mockGetOrderPaymentStatus).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
     expect(elementContainer()).not.toBeNull();
-    expect(elementContainer()?.closest('.hidden')).toBeNull();
+    expect(elementContainer()?.closest(".hidden")).toBeNull();
   });
 
-  it('keeps watching when an attempt may still settle (§8.4, second row)', async () => {
+  it("keeps watching when an attempt may still settle (§8.4, second row)", async () => {
     mockGetOrderPaymentStatus.mockResolvedValue(
-      statusOk(freshOrder({ piStatus: 'requires_action', attempts: 1, hasLiveAttempt: true }))
+      statusOk(freshOrder({ piStatus: "requires_action", attempts: 1, hasLiveAttempt: true })),
     );
 
     renderPanel();
@@ -264,7 +265,7 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     // The customer is told what is actually happening, and is *not* offered a second
     // payment while the first one may still land — this is the case the view exists for.
     expect(screen.getByText(/^Confirming your payment/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /pay now/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pay now/i })).not.toBeInTheDocument();
     // …and it is not the terminal-sounding copy either: an attempt in flight is not the
     // same as "still nothing from your bank".
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
@@ -277,13 +278,13 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     // The read itself fails (403/404/5xx/network), so we cannot see whether an attempt
     // is settling. §8.3's rule is that unknown is never a failure — and, just as
     // important, never an invitation to start a second payment.
-    mockGetOrderPaymentStatus.mockResolvedValue({ success: false, message: 'Network error' });
+    mockGetOrderPaymentStatus.mockResolvedValue({ success: false, message: "Network error" });
 
     renderPanel();
     await settle();
 
     expect(screen.getByText(/^Confirming your payment/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /pay now/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pay now/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
   });
 
@@ -291,7 +292,7 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     // A live attempt gets the panel to the `pending` view the real customer was stuck
     // on…
     mockGetOrderPaymentStatus.mockResolvedValue(
-      statusOk(freshOrder({ piStatus: 'requires_action', attempts: 1, hasLiveAttempt: true }))
+      statusOk(freshOrder({ piStatus: "requires_action", attempts: 1, hasLiveAttempt: true })),
     );
 
     vi.useFakeTimers();
@@ -309,21 +310,21 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     mockGetOrderPaymentStatus.mockResolvedValue(statusOk(freshOrder()));
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /check again/i }));
+      fireEvent.click(screen.getByRole("button", { name: /check again/i }));
     });
     await settle();
 
     // `refresh: true`: this is the customer explicitly asking now, so the backend
     // retrieves the live resource from XPay before deciding (§5.2).
     expect(mockGetOrderPaymentStatus).toHaveBeenLastCalledWith(
-      expect.objectContaining({ refresh: true })
+      expect.objectContaining({ refresh: true }),
     );
 
     // The form is back — the only state that has Pay Now, and therefore the only state
     // in which the retry §8.4 promises is actually possible.
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
-    expect(elementContainer()?.closest('.hidden')).toBeNull();
-    expect(screen.getByRole('button', { name: /pay now/i })).toBeInTheDocument();
+    expect(elementContainer()?.closest(".hidden")).toBeNull();
+    expect(screen.getByRole("button", { name: /pay now/i })).toBeInTheDocument();
   });
 
   /**
@@ -334,20 +335,20 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
    * own `paymentStatus` therefore *cannot* express this outcome — the attempt's
    * `failureCode`, beside `hasLiveAttempt: false`, is the whole description of it.
    */
-  it('reports a failed attempt as failed, even though the order stays PENDING (§6.15)', async () => {
+  it("reports a failed attempt as failed, even though the order stays PENDING (§6.15)", async () => {
     mockGetOrderPaymentStatus.mockResolvedValue(
       statusOk(
         freshOrder({
           // Exactly what the live JazzCash failure left behind: the PI string still
           // reads "live" (§6.15), the verdict is on the attempt, the order is payable.
-          piStatus: 'requires_payment_method',
+          piStatus: "requires_payment_method",
           attempts: 1,
           hasLiveAttempt: false,
           canRetry: true,
           attemptsRemaining: 4,
-          failureCode: 'JAZZCASH_DETAILS_MISMATCH',
-        })
-      )
+          failureCode: "JAZZCASH_DETAILS_MISMATCH",
+        }),
+      ),
     );
 
     renderPanel();
@@ -358,7 +359,7 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     expect(screen.getByText(/couldn't match your wallet details/)).toBeInTheDocument();
     // …and the way forward is offered, because this is a failed *attempt*, not a spent
     // order (§8.4).
-    expect(screen.getByRole('button', { name: /try payment again/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try payment again/i })).toBeInTheDocument();
 
     // None of the "we are still working on it" views — the dead end was `pending`, whose
     // copy tells the customer not to retry a payment that definitively did not happen.
@@ -375,30 +376,30 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
    */
   it('settles on the failure view mid-poll, never parking on "still confirming" (§4.5)', async () => {
     const intent: XpayIntentResponse = {
-      paymentIntentId: 'pi_1',
-      clientSecret: 'pi_1_secret',
-      encryptionKey: 'ek_1',
-      piStatus: 'requires_payment_method',
-      paymentMethod: 'card',
+      paymentIntentId: "pi_1",
+      clientSecret: "pi_1_secret",
+      encryptionKey: "ek_1",
+      piStatus: "requires_payment_method",
+      paymentMethod: "card",
       amount: 1649,
-      currency: 'PKR',
+      currency: "PKR",
       attempt: 1,
     };
     // Nothing is in flight when the panel opens; the attempt is the one we are about to
     // submit, and it comes back declined.
     mockGetOrderPaymentStatus.mockResolvedValue(statusOk(freshOrder()));
-    mockCreateXpayIntent.mockResolvedValue({ success: true, message: 'Success', data: intent });
+    mockCreateXpayIntent.mockResolvedValue({ success: true, message: "Success", data: intent });
     mockGetXpayStatus.mockResolvedValue(
       statusOk(
         freshOrder({
-          piStatus: 'requires_payment_method',
+          piStatus: "requires_payment_method",
           attempts: 1,
           hasLiveAttempt: false,
           canRetry: true,
           attemptsRemaining: 4,
-          failureCode: 'DECLINED',
-        })
-      )
+          failureCode: "DECLINED",
+        }),
+      ),
     );
 
     vi.useFakeTimers();
@@ -407,18 +408,18 @@ describe('XPayPaymentPanel — resolving from the order (§8.3 A5/C1)', () => {
     act(() => reportElementReady());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /pay now/i }));
+      fireEvent.click(screen.getByRole("button", { name: /pay now/i }));
     });
     await settleDeep();
 
     // The poll asked by intent id — the id is in memory only, never persisted (§7.6).
     expect(mockGetXpayStatus).toHaveBeenCalledWith(
-      expect.objectContaining({ paymentIntentId: 'pi_1' })
+      expect.objectContaining({ paymentIntentId: "pi_1" }),
     );
 
     // It settled on the decline: the curated copy, and the retry §8.4 promises.
     expect(screen.getByText(/Your payment was declined/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /try payment again/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /try payment again/i })).toBeInTheDocument();
     expect(screen.queryByText(/^Confirming your payment/)).not.toBeInTheDocument();
     expect(screen.queryByText(/still confirming your payment/i)).not.toBeInTheDocument();
 
@@ -452,16 +453,16 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
   const declined = () =>
     statusOk(
       freshOrder({
-        piStatus: 'requires_payment_method',
+        piStatus: "requires_payment_method",
         attempts: 1,
         hasLiveAttempt: false,
         canRetry: true,
         attemptsRemaining: 4,
-        failureCode: 'DECLINED',
-      })
+        failureCode: "DECLINED",
+      }),
     );
 
-  it('sends nothing on the retry click — the form comes back with the details still in it', async () => {
+  it("sends nothing on the retry click — the form comes back with the details still in it", async () => {
     mockGetOrderPaymentStatus.mockResolvedValue(declined());
 
     renderPanel();
@@ -471,13 +472,13 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
     // The failure view, as the staging run saw it.
     expect(screen.getByText(/Your payment was declined/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /try payment again/i }));
+    fireEvent.click(screen.getByRole("button", { name: /try payment again/i }));
 
     // The form is back — and it is the *same* element instance, never re-mounted, so the
     // card the customer needs to correct is still in front of them (§4.2).
     expect(elementCalls).toHaveLength(1);
-    expect(elementContainer()?.closest('.hidden')).toBeNull();
-    expect(screen.getByRole('button', { name: /pay now/i })).toBeInTheDocument();
+    expect(elementContainer()?.closest(".hidden")).toBeNull();
+    expect(screen.getByRole("button", { name: /pay now/i })).toBeInTheDocument();
     // …and the form says why it is back, rather than silently replacing the failure view.
     expect(screen.getByText(/Your last attempt didn't go through/)).toBeInTheDocument();
     expect(screen.queryByText(/Your payment was declined/)).not.toBeInTheDocument();
@@ -488,56 +489,56 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
     expect(mockGetXpayStatus).not.toHaveBeenCalled();
   });
 
-  it('then pays the same order when — and only when — Pay Now is pressed', async () => {
+  it("then pays the same order when — and only when — Pay Now is pressed", async () => {
     const intent: XpayIntentResponse = {
-      paymentIntentId: 'pi_1',
-      clientSecret: 'pi_1_secret',
-      encryptionKey: 'ek_1',
-      piStatus: 'requires_payment_method',
-      paymentMethod: 'card',
+      paymentIntentId: "pi_1",
+      clientSecret: "pi_1_secret",
+      encryptionKey: "ek_1",
+      piStatus: "requires_payment_method",
+      paymentMethod: "card",
       amount: 1649,
-      currency: 'PKR',
+      currency: "PKR",
       attempt: 2,
     };
     mockGetOrderPaymentStatus.mockResolvedValue(declined());
-    mockCreateXpayIntent.mockResolvedValue({ success: true, message: 'Success', data: intent });
+    mockCreateXpayIntent.mockResolvedValue({ success: true, message: "Success", data: intent });
     mockGetXpayStatus.mockResolvedValue(
       statusOk(
         freshOrder({
-          orderStatus: 'COMPLETED',
-          paymentStatus: 'PAID',
-          piStatus: 'succeeded',
-          paidAt: '2026-09-30T10:00:00.000Z',
+          orderStatus: "COMPLETED",
+          paymentStatus: "PAID",
+          piStatus: "succeeded",
+          paidAt: "2026-09-30T10:00:00.000Z",
           attempts: 2,
           hasLiveAttempt: false,
           failureCode: null,
-        })
-      )
+        }),
+      ),
     );
 
     renderPanel();
     await settle();
     act(() => reportElementReady());
 
-    fireEvent.click(screen.getByRole('button', { name: /try payment again/i }));
+    fireEvent.click(screen.getByRole("button", { name: /try payment again/i }));
     expect(mockCreateXpayIntent).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /pay now/i }));
+      fireEvent.click(screen.getByRole("button", { name: /pay now/i }));
     });
     await settleDeep();
 
     // A new intent for the **same** order — a retry never creates a second order (§2.3) …
     expect(mockCreateXpayIntent).toHaveBeenCalledTimes(1);
     expect(mockCreateXpayIntent).toHaveBeenCalledWith(
-      expect.objectContaining({ orderId: ORDER_ID, paymentMethod: 'card' })
+      expect.objectContaining({ orderId: ORDER_ID, paymentMethod: "card" }),
     );
     // … submitted through the element instance that was already mounted, so nothing the
     // customer typed had to be entered twice …
     expect(elementCalls).toHaveLength(1);
     // … and settled by the order's own status, the only authority on the outcome (§4.5).
     expect(mockGetXpayStatus).toHaveBeenCalledWith(
-      expect.objectContaining({ paymentIntentId: 'pi_1' })
+      expect.objectContaining({ paymentIntentId: "pi_1" }),
     );
   });
 
@@ -557,21 +558,21 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
    * customer pays. A bug can hide in the difference between how a test arrives somewhere and
    * how a customer does.
    */
-  it('hands the form back with Pay Now usable — an attempt never disables the element', async () => {
+  it("hands the form back with Pay Now usable — an attempt never disables the element", async () => {
     const firstIntent: XpayIntentResponse = {
-      paymentIntentId: 'pi_1',
-      clientSecret: 'pi_1_secret',
-      encryptionKey: 'ek_1',
-      piStatus: 'requires_payment_method',
-      paymentMethod: 'card',
+      paymentIntentId: "pi_1",
+      clientSecret: "pi_1_secret",
+      encryptionKey: "ek_1",
+      piStatus: "requires_payment_method",
+      paymentMethod: "card",
       amount: 1649,
-      currency: 'PKR',
+      currency: "PKR",
       attempt: 1,
     };
     const secondIntent: XpayIntentResponse = {
       ...firstIntent,
-      paymentIntentId: 'pi_2',
-      clientSecret: 'pi_2_secret',
+      paymentIntentId: "pi_2",
+      clientSecret: "pi_2_secret",
       attempt: 2,
     };
 
@@ -579,8 +580,8 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
     // customer reaches it: through an attempt *they* started, not through a verdict we found.
     mockGetOrderPaymentStatus.mockResolvedValue(statusOk(freshOrder()));
     mockCreateXpayIntent
-      .mockResolvedValueOnce({ success: true, message: 'Success', data: firstIntent })
-      .mockResolvedValueOnce({ success: true, message: 'Success', data: secondIntent });
+      .mockResolvedValueOnce({ success: true, message: "Success", data: firstIntent })
+      .mockResolvedValueOnce({ success: true, message: "Success", data: secondIntent });
     mockGetXpayStatus.mockResolvedValue(declined());
 
     renderPanel();
@@ -588,20 +589,20 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
     act(() => reportElementReady());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /pay now/i }));
+      fireEvent.click(screen.getByRole("button", { name: /pay now/i }));
     });
     await settleDeep();
 
     // Declined, in our own copy, with the retry §8.4 promises.
     expect(screen.getByText(/Your payment was declined/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /try payment again/i }));
+    fireEvent.click(screen.getByRole("button", { name: /try payment again/i }));
 
     // The form is back, its explanation is attached to it … and Pay Now is **live**. Nothing
     // re-mounts the element and nothing re-reports readiness, so a button we disabled
     // ourselves would stay disabled for good: this assertion is the whole defect.
-    expect(elementContainer()?.closest('.hidden')).toBeNull();
-    const payNow = screen.getByRole('button', { name: /pay now/i });
+    expect(elementContainer()?.closest(".hidden")).toBeNull();
+    const payNow = screen.getByRole("button", { name: /pay now/i });
     expect(payNow).toBeEnabled();
 
     await act(async () => {
@@ -613,9 +614,8 @@ describe('XPayPaymentPanel — "Try payment again" reopens the form (§8.4)', ()
     // **same** order, submitted through the element instance that was already mounted.
     expect(mockCreateXpayIntent).toHaveBeenCalledTimes(2);
     expect(mockCreateXpayIntent).toHaveBeenLastCalledWith(
-      expect.objectContaining({ orderId: ORDER_ID, paymentMethod: 'card' })
+      expect.objectContaining({ orderId: ORDER_ID, paymentMethod: "card" }),
     );
     expect(elementCalls).toHaveLength(1);
   });
-
 });

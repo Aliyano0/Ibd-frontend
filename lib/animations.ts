@@ -333,11 +333,7 @@ export const bounceVariants: Variants = {
 /**
  * Utility function to create custom spring transitions
  */
-export function springTransition(
-  stiffness = 300,
-  damping = 25,
-  mass = 1
-) {
+export function springTransition(stiffness = 300, damping = 25, mass = 1) {
   return {
     type: "spring",
     stiffness,
@@ -351,7 +347,7 @@ export function springTransition(
  */
 export function tweenTransition(
   duration = DURATION.normal,
-  ease: readonly number[] = EASING.easeInOut
+  ease: readonly number[] = EASING.easeInOut,
 ) {
   return {
     type: "tween",

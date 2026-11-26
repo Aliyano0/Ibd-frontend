@@ -21,13 +21,7 @@ export interface UserProfile {
 
 // Matches PRD FR-ORDER-007 exactly
 export type OrderStatus =
-  | "PENDING"
-  | "CONFIRMED"
-  | "PROCESSING"
-  | "SHIPPED"
-  | "DELIVERED"
-  | "CANCELLED"
-  | "REFUNDED";
+  "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
 
 export interface Order {
   id: string;
@@ -90,8 +84,8 @@ const MOCK_ORDERS: Order[] = [
     date: "04 Jun 2024",
     status: "PROCESSING",
     items: [
-      { name: "Leather Journal A5",    qty: 1, price: "Rs. 950" },
-      { name: "Calligraphy Pen Set",   qty: 1, price: "Rs. 890" },
+      { name: "Leather Journal A5", qty: 1, price: "Rs. 950" },
+      { name: "Calligraphy Pen Set", qty: 1, price: "Rs. 890" },
     ],
     total: "Rs. 1840",
   },
@@ -148,7 +142,7 @@ export const useUserStore = create<UserStore>()(
             set({ isLoggedIn: false, profile: null });
           }
         } catch (error) {
-          console.error('Failed to load user:', error);
+          console.error("Failed to load user:", error);
           set({ isLoggedIn: false, profile: null });
         }
       },
@@ -173,19 +167,16 @@ export const useUserStore = create<UserStore>()(
 
       updateProfile: (data) =>
         set((state) => ({
-          profile: state.profile ? { ...state.profile, ...data } : null
+          profile: state.profile ? { ...state.profile, ...data } : null,
         })),
 
       setHydrated: () => set({ isHydrated: true }),
 
-      addProduct: (product) =>
-        set((state) => ({ inventory: [...state.inventory, product] })),
+      addProduct: (product) => set((state) => ({ inventory: [...state.inventory, product] })),
 
       updateProduct: (id, data) =>
         set((state) => ({
-          inventory: state.inventory.map((p) =>
-            p.id === id ? { ...p, ...data } : p
-          ),
+          inventory: state.inventory.map((p) => (p.id === id ? { ...p, ...data } : p)),
         })),
 
       deleteProduct: (id) =>
@@ -195,16 +186,12 @@ export const useUserStore = create<UserStore>()(
 
       toggleStock: (id) =>
         set((state) => ({
-          inventory: state.inventory.map((p) =>
-            p.id === id ? { ...p, inStock: !p.inStock } : p
-          ),
+          inventory: state.inventory.map((p) => (p.id === id ? { ...p, inStock: !p.inStock } : p)),
         })),
 
       updateOrderStatus: (id, status) =>
         set((state) => ({
-          orders: state.orders.map((o) =>
-            o.id === id ? { ...o, status } : o
-          ),
+          orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)),
         })),
     }),
     {
@@ -220,6 +207,6 @@ export const useUserStore = create<UserStore>()(
         // Just mark as hydrated - AuthSync component handles session sync
         state?.setHydrated();
       },
-    }
-  )
+    },
+  ),
 );

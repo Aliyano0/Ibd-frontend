@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+
 import { formatRs } from "@/lib/shipping";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -52,7 +54,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   const [quantity, setQuantity] = useState(1);
   const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
   const [currentImage, setCurrentImage] = useState<string>(
-    product.images?.[0]?.url || "/placeholder-product.svg"
+    product.images?.[0]?.url || "/placeholder-product.svg",
   );
   const [mounted, setMounted] = useState(false);
 
@@ -93,7 +95,6 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       fetchVariants();
     }
   }, [isOpen, fetchVariants, product.images]);
-
 
   // Escape to close + body scroll lock + focus management
   useEffect(() => {
@@ -136,12 +137,9 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
     return {
       colors: Array.from(colors),
       sizes: Array.from(sizes),
-      ...Object.fromEntries(
-        Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])
-      ),
+      ...Object.fromEntries(Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])),
     };
   }, [variants]);
-
 
   // Smart default: session preferences → default variant → first in-stock → first active
   useEffect(() => {
@@ -189,7 +187,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       variants.find((variant) => {
         const attrs = parseAttributes(variant.attributes);
         return Object.keys(selectedAttributes).every(
-          (key) => attrs[key] === selectedAttributes[key]
+          (key) => attrs[key] === selectedAttributes[key],
         );
       }) ?? null;
 
@@ -255,8 +253,8 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
 
     // Map the plural display keys back to the singular attribute names stored on variants
     const attrKeyFor = (displayKey: string): string => {
-      if (displayKey === 'colors') return 'color';
-      if (displayKey === 'sizes') return 'size';
+      if (displayKey === "colors") return "color";
+      if (displayKey === "sizes") return "size";
       return displayKey;
     };
 
@@ -272,7 +270,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
           if (attrs[attrKey] !== value) return false;
           // All other selected attributes must also match
           return Object.entries(selectedAttributes).every(
-            ([k, v]) => k === attrKey || attrs[k] === v
+            ([k, v]) => k === attrKey || attrs[k] === v,
           );
         });
 
@@ -363,7 +361,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                               : "border-transparent hover:border-gray-300"
                           }`}
                         >
-                          <Image src={image.url} alt="" fill className="object-contain" sizes="64px" />
+                          <Image
+                            src={image.url}
+                            alt=""
+                            fill
+                            className="object-contain"
+                            sizes="64px"
+                          />
                         </button>
                       ))}
                     </div>
@@ -402,12 +406,12 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
 
                   {/* Variant Selectors */}
                   {loading && (
-                    <div className="space-y-3 animate-pulse" aria-label="Loading options">
-                      <div className="h-4 w-24 bg-gray-200 rounded" />
-                      <div className="h-10 w-full bg-gray-200 rounded" />
-                      <div className="h-4 w-20 bg-gray-200 rounded" />
-                      <div className="h-10 w-full bg-gray-200 rounded" />
-                    </div>
+                    <SkeletonRegion label="Loading options" className="space-y-3">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-10 w-full" />
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-10 w-full" />
+                    </SkeletonRegion>
                   )}
 
                   {loadError && !loading && (
@@ -426,7 +430,9 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Color:{" "}
-                        <span className="text-ibd-navy">{selectedAttributes.color || "Select"}</span>
+                        <span className="text-ibd-navy">
+                          {selectedAttributes.color || "Select"}
+                        </span>
                       </label>
                       <ColorSwatchSelector
                         colors={availableAttributes.colors}
@@ -473,14 +479,16 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                               return (
                                 <button
                                   key={value}
-                                  onClick={() => !isDisabledCombination && handleAttributeChange(key, value)}
+                                  onClick={() =>
+                                    !isDisabledCombination && handleAttributeChange(key, value)
+                                  }
                                   disabled={isDisabledCombination}
                                   className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
                                     selectedAttributes[key] === value
                                       ? "bg-ibd-navy text-white"
                                       : isDisabledCombination
-                                      ? "bg-gray-100 text-gray-300 opacity-40 cursor-not-allowed"
-                                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                        ? "bg-gray-100 text-gray-300 opacity-40 cursor-not-allowed"
+                                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                                   }`}
                                 >
                                   {value}
@@ -494,9 +502,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
 
                   {/* Quantity Selector */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Quantity
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleQuantityChange(-1)}
@@ -504,7 +510,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         aria-label="Decrease quantity"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
                           <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
                         </svg>
                       </button>
@@ -515,7 +527,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         aria-label="Increase quantity"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          viewBox="0 0 24 24"
+                        >
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                         </svg>
                       </button>
@@ -533,16 +551,20 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         variantId={selectedVariant?.id}
                         variantPrice={selectedVariant ? currentPrice : undefined}
                         variantStock={selectedVariant ? selectedVariant.stockQuantity : undefined}
-                        variantLabel={selectedVariant ? (() => {
-                          // Build variant label from attributes
-                          const attrs = parseAttributes(selectedVariant.attributes);
-                          if (Object.keys(attrs).length > 0) {
-                            return Object.entries(attrs)
-                              .map(([key, value]) => `${key}: ${value}`)
-                              .join(', ');
-                          }
-                          return selectedVariant.name || undefined;
-                        })() : undefined}
+                        variantLabel={
+                          selectedVariant
+                            ? (() => {
+                                // Build variant label from attributes
+                                const attrs = parseAttributes(selectedVariant.attributes);
+                                if (Object.keys(attrs).length > 0) {
+                                  return Object.entries(attrs)
+                                    .map(([key, value]) => `${key}: ${value}`)
+                                    .join(", ");
+                                }
+                                return selectedVariant.name || undefined;
+                              })()
+                            : undefined
+                        }
                         onAddSuccess={onClose}
                       />
                     </div>
@@ -561,6 +583,6 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
         </>
       )}
     </AnimatePresence>,
-    document.body
+    document.body,
   );
 }

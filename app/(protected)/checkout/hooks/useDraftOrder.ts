@@ -18,33 +18,28 @@
  *    after resume (token validity - 24h).
  */
 
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
-import { useCartStore, type CartItem } from '@/store/useCartStore';
-import { saveDraftOrder, resumeDraftOrder } from '@/app/actions/draftOrders';
-import { getProductById } from '@/app/actions/products';
-import { removeFromCart } from '@/app/actions/cart';
-import { validatePromoCode } from '@/app/actions/promoCode';
-import { normalizePhone } from '@/lib/validators/checkout';
-import { logger } from '../utils/logger';
-import type { CheckoutFormData, CheckoutStep, ShippingFormData, BillingFormData } from '../types';
-import type {
-  CreateDraftOrderData,
-  DraftResumeResponse,
-  OrderAddress,
-  Product,
-} from '@/types/api';
+import { useCartStore, type CartItem } from "@/store/useCartStore";
+import { saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
+import { getProductById } from "@/app/actions/products";
+import { removeFromCart } from "@/app/actions/cart";
+import { validatePromoCode } from "@/app/actions/promoCode";
+import { normalizePhone } from "@/lib/validators/checkout";
+import { logger } from "../utils/logger";
+import type { CheckoutFormData, CheckoutStep, ShippingFormData, BillingFormData } from "../types";
+import type { CreateDraftOrderData, DraftResumeResponse, OrderAddress, Product } from "@/types/api";
 
 /** How long the payment step must be idle before the draft is saved */
 const DRAFT_DEBOUNCE_MS = 3000;
 
-export type ResumeStatus = 'idle' | 'loading' | 'ready' | 'expired' | 'empty';
+export type ResumeStatus = "idle" | "loading" | "ready" | "expired" | "empty";
 
 /** Human-readable notice rendered in the resume banner */
 export interface ResumeNotice {
-  kind: 'price' | 'stock' | 'unavailable' | 'promo' | 'shipping';
+  kind: "price" | "stock" | "unavailable" | "promo" | "shipping";
   message: string;
 }
 
@@ -54,8 +49,8 @@ export interface ResumeFormPatch {
   billing: BillingFormData | null;
   useSeparateBilling: boolean;
   payment: {
-    method: 'cod' | 'bank_transfer';
-    account: CheckoutFormData['payment']['account'];
+    method: "cod" | "bank_transfer";
+    account: CheckoutFormData["payment"]["account"];
   };
   shippingMethodId: string | null;
 }
@@ -91,7 +86,7 @@ export function useDraftOrder({
   csrfSignature,
   enabled,
 }: UseDraftOrderParams) {
-  const [resumeStatus, setResumeStatus] = useState<ResumeStatus>(resumeToken ? 'loading' : 'idle');
+  const [resumeStatus, setResumeStatus] = useState<ResumeStatus>(resumeToken ? "loading" : "idle");
   const [resumeMessage, setResumeMessage] = useState<string | null>(null);
   const [resumePatch, setResumePatch] = useState<ResumeFormPatch | null>(null);
   const [resumeNotices, setResumeNotices] = useState<ResumeNotice[]>([]);
@@ -121,8 +116,8 @@ export function useDraftOrder({
         useCartStore.getState().items,
         isAuthenticated,
         useCartStore.getState().promoValidation?.valid
-          ? useCartStore.getState().promoValidation?.code ?? null
-          : null
+          ? (useCartStore.getState().promoValidation?.code ?? null)
+          : null,
       )
     : null;
   payloadRef.current = payload;
@@ -130,14 +125,14 @@ export function useDraftOrder({
   // --- Resume -----------------------------------------------------------
 
   const resume = useCallback(async (token: string) => {
-    setResumeStatus('loading');
+    setResumeStatus("loading");
     setResumeMessage(null);
 
     const response = await resumeDraftOrder(token);
 
     if (!response.success || !response.data) {
-      setResumeStatus(response.expired ? 'expired' : 'empty');
-      setResumeMessage(response.message ?? 'We could not restore this checkout.');
+      setResumeStatus(response.expired ? "expired" : "empty");
+      setResumeMessage(response.message ?? "We could not restore this checkout.");
       return;
     }
 
@@ -149,7 +144,10 @@ export function useDraftOrder({
     const cart = useCartStore.getState();
     const promoCode = draft.draftOrder.promoCode;
     if (promoCode) {
-      const revalidatedPromo = await validatePromoCode({ code: promoCode, subtotal: cart.subtotal() });
+      const revalidatedPromo = await validatePromoCode({
+        code: promoCode,
+        subtotal: cart.subtotal(),
+      });
       if (revalidatedPromo.success && revalidatedPromo.data?.valid) {
         cart.setPromoValidation(revalidatedPromo.data);
       } else {
@@ -166,25 +164,25 @@ export function useDraftOrder({
         ? (addressToBillingForm(draft.draftOrder.billingAddress) as BillingFormData)
         : null,
       payment: {
-        method: draft.draftOrder.paymentMethod === 'BANK_TRANSFER' ? 'bank_transfer' : 'cod',
+        method: draft.draftOrder.paymentMethod === "BANK_TRANSFER" ? "bank_transfer" : "cod",
         account: draft.draftOrder.paymentAccountSelected,
       },
       useSeparateBilling: addressesDiffer(
         draft.draftOrder.shippingAddress,
-        draft.draftOrder.billingAddress
+        draft.draftOrder.billingAddress,
       ),
       shippingMethodId: draft.draftOrder.shippingMethodId,
     });
 
     if (draft.revalidated.items.length === 0) {
       // Every item went out of stock - nothing left to restore
-      setResumeStatus('empty');
-      setResumeMessage('All items in this checkout are no longer available.');
+      setResumeStatus("empty");
+      setResumeMessage("All items in this checkout are no longer available.");
       return;
     }
 
-    setResumeStatus('ready');
-    logger.info('Draft checkout resumed', { items: draft.revalidated.items.length });
+    setResumeStatus("ready");
+    logger.info("Draft checkout resumed", { items: draft.revalidated.items.length });
   }, []);
 
   useEffect(() => {
@@ -200,7 +198,7 @@ export function useDraftOrder({
 
   useEffect(() => {
     if (!enabled || !payload || !signature) return;
-    if (step !== 'payment' && step !== 'review') return;
+    if (step !== "payment" && step !== "review") return;
     // Skip when nothing changed since the last successful save
     if (signature === savedSignatureRef.current) return;
 
@@ -208,9 +206,9 @@ export function useDraftOrder({
       const result = await saveDraftOrder(payload, csrfToken, csrfSignature);
       if (result.success) {
         savedSignatureRef.current = signature;
-        logger.debug('Checkout draft saved');
+        logger.debug("Checkout draft saved");
       } else {
-        logger.warn('Checkout draft save failed', { message: result.message });
+        logger.warn("Checkout draft save failed", { message: result.message });
       }
     }, DRAFT_DEBOUNCE_MS);
 
@@ -223,7 +221,7 @@ export function useDraftOrder({
     const flush = () => {
       const body = payloadRef.current;
       if (!body || !enabledRef.current) return;
-      if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
+      if (typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") return;
 
       // Nothing new since the last persisted (debounced) save or beacon — skip,
       // so switching tabs does not spend a draft save on an unchanged payload.
@@ -242,25 +240,25 @@ export function useDraftOrder({
             _csrfSignature: csrfRef.current.signature,
           }),
         ],
-        { type: 'application/json' }
+        { type: "application/json" },
       );
-      const queued = navigator.sendBeacon('/api/checkout/draft', blob);
+      const queued = navigator.sendBeacon("/api/checkout/draft", blob);
       if (queued) {
         flushedSignatureRef.current = signature;
-        logger.debug('Checkout draft flushed on exit');
+        logger.debug("Checkout draft flushed on exit");
       }
     };
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'hidden') flush();
+      if (document.visibilityState === "hidden") flush();
     };
 
-    window.addEventListener('beforeunload', flush);
-    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener("beforeunload", flush);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      window.removeEventListener('beforeunload', flush);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener("beforeunload", flush);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
@@ -287,7 +285,7 @@ function buildDraftPayload(
   totals: DraftTotals,
   cartItems: CartItem[],
   isAuthenticated: boolean,
-  promoCode: string | null
+  promoCode: string | null,
 ): CreateDraftOrderData | null {
   if (cartItems.length === 0) return null;
   if (!formData.shipping.fullName || !formData.shipping.address) return null;
@@ -299,9 +297,7 @@ function buildDraftPayload(
       : shippingAddress;
 
   return {
-    ...(!isAuthenticated && formData.shipping.email
-      ? { guestEmail: formData.shipping.email }
-      : {}),
+    ...(!isAuthenticated && formData.shipping.email ? { guestEmail: formData.shipping.email } : {}),
     shippingAddress,
     billingAddress,
     sameAsShipping: !formData.useSeparateBilling,
@@ -311,8 +307,8 @@ function buildDraftPayload(
       quantity: item.quantity,
       ...(item.giftWrap ? { giftWrap: true, giftMessage: item.giftMessage || null } : {}),
     })),
-    paymentMethod: formData.payment.method === 'bank_transfer' ? 'BANK_TRANSFER' : 'COD',
-    ...(formData.payment.method === 'bank_transfer' && formData.payment.account
+    paymentMethod: formData.payment.method === "bank_transfer" ? "BANK_TRANSFER" : "COD",
+    ...(formData.payment.method === "bank_transfer" && formData.payment.account
       ? { paymentAccountSelected: formData.payment.account }
       : {}),
     subtotal: totals.subtotal,
@@ -334,9 +330,7 @@ function buildDraftPayload(
  * the matching DB cart lines are removed as well (order placement for auth users
  * reads the DB cart), using the existing cart actions.
  */
-async function reconcileCart(
-  draft: DraftResumeResponse
-): Promise<{ notices: ResumeNotice[] }> {
+async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: ResumeNotice[] }> {
   const notices: ResumeNotice[] = [];
   const cart = useCartStore.getState();
   const previous = cart.items;
@@ -347,12 +341,12 @@ async function reconcileCart(
 
   for (const item of draft.revalidated.items) {
     const existing = previous.find(
-      (line) => line.id === item.productId && (line.variantId ?? null) === item.variantId
+      (line) => line.id === item.productId && (line.variantId ?? null) === item.variantId,
     );
 
     if (!item.available) {
       notices.push({
-        kind: 'stock',
+        kind: "stock",
         message: `${item.name} is now out of stock - it has been removed.`,
       });
       if (existing?.cartItemId) removedIds.push(existing.cartItemId);
@@ -369,7 +363,7 @@ async function reconcileCart(
     if (!product) {
       // Snapshot item no longer resolves - drop it defensively
       notices.push({
-        kind: 'unavailable',
+        kind: "unavailable",
         message: `${item.name} is no longer available - it has been removed.`,
       });
       if (existing?.cartItemId) removedIds.push(existing.cartItemId);
@@ -383,7 +377,7 @@ async function reconcileCart(
     // Price change detection against the customer's last seen price
     if (existing && existing.priceValue !== item.unitPrice) {
       notices.push({
-        kind: 'price',
+        kind: "price",
         message: `Price updated: ${item.name} is now ${formatRs(item.unitPrice)}.`,
       });
     }
@@ -394,8 +388,8 @@ async function reconcileCart(
       name: product.name,
       price: formatRs(item.unitPrice),
       priceValue: item.unitPrice,
-      image: product.images?.[0]?.url ?? '',
-      category: product.categories?.[0]?.category?.name ?? '',
+      image: product.images?.[0]?.url ?? "",
+      category: product.categories?.[0]?.category?.name ?? "",
       quantity: item.quantity,
       ...(existing?.cartItemId ? { cartItemId: existing.cartItemId } : {}),
       ...(variant ? { variantId: variant.id, variantLabel: variant.name } : {}),
@@ -411,7 +405,7 @@ async function reconcileCart(
   for (const cartItemId of removedIds) {
     const response = await removeFromCart(cartItemId);
     if (!response.success) {
-      logger.warn('Failed to remove cart line while resuming checkout', {
+      logger.warn("Failed to remove cart line while resuming checkout", {
         cartItemId,
         message: response.message,
       });
@@ -429,37 +423,34 @@ async function reconcileCart(
 }
 
 /** Merge backend change-report entries with client-derived notices */
-function collectNotices(
-  draft: DraftResumeResponse,
-  clientNotices: ResumeNotice[]
-): ResumeNotice[] {
+function collectNotices(draft: DraftResumeResponse, clientNotices: ResumeNotice[]): ResumeNotice[] {
   const notices = [...clientNotices];
 
   for (const change of draft.changes) {
     switch (change.type) {
-      case 'unavailable':
+      case "unavailable":
         notices.push({
-          kind: 'unavailable',
-          message: 'An item is no longer available and was removed.',
+          kind: "unavailable",
+          message: "An item is no longer available and was removed.",
         });
         break;
-      case 'stock':
-        notices.push({ kind: 'stock', message: 'An item is now out of stock and was removed.' });
+      case "stock":
+        notices.push({ kind: "stock", message: "An item is now out of stock and was removed." });
         break;
-      case 'promo':
+      case "promo":
         notices.push({
-          kind: 'promo',
-          message: change.message ?? 'Your promo code is no longer valid.',
+          kind: "promo",
+          message: change.message ?? "Your promo code is no longer valid.",
         });
         break;
-      case 'shipping':
+      case "shipping":
         notices.push({
-          kind: 'shipping',
-          message: change.message ?? 'Your shipping method is no longer available - pick another.',
+          kind: "shipping",
+          message: change.message ?? "Your shipping method is no longer available - pick another.",
         });
         break;
-      case 'price':
-        notices.push({ kind: 'price', message: change.message ?? 'Product prices have changed.' });
+      case "price":
+        notices.push({ kind: "price", message: change.message ?? "Product prices have changed." });
         break;
     }
   }
@@ -478,11 +469,11 @@ function toOrderAddress(address: ShippingFormData | BillingFormData): OrderAddre
     fullName: address.fullName,
     phoneNumber: normalizePhone(address.phone),
     addressLine1: address.address,
-    addressLine2: '',
+    addressLine2: "",
     city: address.city,
     state: address.province,
     postalCode: address.postalCode,
-    country: 'Pakistan',
+    country: "Pakistan",
   };
 }
 
@@ -500,7 +491,7 @@ function addressToShippingForm(address: OrderAddress): Partial<ShippingFormData>
 function addressToBillingForm(address: OrderAddress): BillingFormData {
   return {
     fullName: address.fullName,
-    email: '',
+    email: "",
     phone: address.phoneNumber,
     address: address.addressLine1,
     city: address.city,

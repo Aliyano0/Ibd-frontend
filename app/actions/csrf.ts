@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 /**
  * CSRF server action (Spec 039 — receipt upload / re-upload).
@@ -14,7 +14,9 @@
  * cookies are needed.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+import { backendFetch } from "@/lib/backend-fetch";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 export interface CSRFTokenPair {
   token: string;
@@ -27,9 +29,9 @@ export interface CSRFTokenPair {
  */
 export async function getCSRFTokenPair(): Promise<CSRFTokenPair | null> {
   try {
-    const response = await fetch(`${API_URL}/csrf-token`, {
-      method: 'GET',
-      cache: 'no-store',
+    const response = await backendFetch(`${API_URL}/csrf-token`, {
+      method: "GET",
+      cache: "no-store",
     });
 
     if (!response.ok) return null;

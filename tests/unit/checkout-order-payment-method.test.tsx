@@ -21,68 +21,68 @@
  *    the client, since that is the literal string that broke checkout.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { useOrderSubmission } from '@/app/(protected)/checkout/hooks/useOrderSubmission';
-import type { CheckoutFormData } from '@/app/(protected)/checkout/types';
-import type { CreateOrderData } from '@/types/api';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { useOrderSubmission } from "@/app/(protected)/checkout/hooks/useOrderSubmission";
+import type { CheckoutFormData } from "@/app/(protected)/checkout/types";
+import type { CreateOrderData } from "@/types/api";
 
 // ── The only boundary this test needs: the server action and the cart store ──────
 const mockPlaceOrder = vi.fn();
 
-vi.mock('@/app/actions/orders', () => ({
+vi.mock("@/app/actions/orders", () => ({
   placeOrder: (...args: unknown[]) => mockPlaceOrder(...args),
 }));
 
-vi.mock('@/app/actions/promoCode', () => ({
+vi.mock("@/app/actions/promoCode", () => ({
   validatePromoCode: vi.fn(),
 }));
 
-vi.mock('@/store/useCartStore', () => ({
+vi.mock("@/store/useCartStore", () => ({
   useCartStore: () => ({
-    items: [{ id: 'prod-1', quantity: 1, price: 1150, name: 'Book' }],
+    items: [{ id: "prod-1", quantity: 1, price: 1150, name: "Book" }],
     subtotal: () => 1150,
     clearCart: vi.fn(),
   }),
 }));
 
 /** Mirrors `paymentMethod` in `ibd-backend/src/validators/order.validator.ts` */
-const BACKEND_PAYMENT_METHODS = ['COD', 'BANK_TRANSFER', 'XPAY_ONLINE'];
+const BACKEND_PAYMENT_METHODS = ["COD", "BANK_TRANSFER", "XPAY_ONLINE"];
 
-type UiPaymentMethod = CheckoutFormData['payment']['method'];
+type UiPaymentMethod = CheckoutFormData["payment"]["method"];
 
 /** A minimal complete form for one payment method — the shape a real customer submits */
 const formDataFor = (method: UiPaymentMethod): CheckoutFormData => ({
   shipping: {
-    fullName: 'Iqbal Book Depot',
-    email: 'orders@example.com',
-    phone: '03001234567',
-    address: 'Area 36C Korangi Block 5',
-    city: 'Karachi',
-    province: 'Sindh',
-    postalCode: '74900',
+    fullName: "Iqbal Book Depot",
+    email: "orders@example.com",
+    phone: "03001234567",
+    address: "Area 36C Korangi Block 5",
+    city: "Karachi",
+    province: "Sindh",
+    postalCode: "74900",
     saveAddress: false,
   },
   billing: null,
   useSeparateBilling: false,
-  payment: { method, account: method === 'bank_transfer' ? 'bank' : null },
-  shippingMethodId: '29edfd66-328f-4977-be37-43373477f415',
+  payment: { method, account: method === "bank_transfer" ? "bank" : null },
+  shippingMethodId: "29edfd66-328f-4977-be37-43373477f415",
   promo: { code: null, applied: false },
-  guest: { createAccount: false, password: '', honeypot: '' },
+  guest: { createAccount: false, password: "", honeypot: "" },
   receipt:
-    method === 'bank_transfer'
+    method === "bank_transfer"
       ? {
-          token: 'receipt-token',
-          fileType: 'image/png',
-          fileName: 'receipt.png',
-          uploadedAt: '2026-09-28T00:00:00.000Z',
+          token: "receipt-token",
+          fileType: "image/png",
+          fileName: "receipt.png",
+          uploadedAt: "2026-09-28T00:00:00.000Z",
         }
       : null,
 });
 
 /** Submit one checkout for `method` and hand back the payload `placeOrder` received */
 const submitFor = async (method: UiPaymentMethod): Promise<CreateOrderData> => {
-  const { result } = renderHook(() => useOrderSubmission('csrf-token', 'csrf-signature'));
+  const { result } = renderHook(() => useOrderSubmission("csrf-token", "csrf-signature"));
 
   await act(async () => {
     await result.current.submitOrder(formDataFor(method), 250, 0, null);
@@ -92,21 +92,21 @@ const submitFor = async (method: UiPaymentMethod): Promise<CreateOrderData> => {
   return mockPlaceOrder.mock.calls[0][0] as CreateOrderData;
 };
 
-describe('order payload — paymentMethod (spec 041 §5.4)', () => {
+describe("order payload — paymentMethod (spec 041 §5.4)", () => {
   beforeEach(() => {
     mockPlaceOrder.mockReset();
     mockPlaceOrder.mockResolvedValue({
       success: true,
-      data: { id: 'order-1', orderNumber: 'IBD-1001' },
-      message: 'Order created',
+      data: { id: "order-1", orderNumber: "IBD-1001" },
+      message: "Order created",
     });
   });
 
   it.each([
-    ['cod', 'COD'],
-    ['bank_transfer', 'BANK_TRANSFER'],
-    ['xpay', 'XPAY_ONLINE'],
-  ] as const)('maps the UI method %s to the API value %s', async (uiMethod, apiValue) => {
+    ["cod", "COD"],
+    ["bank_transfer", "BANK_TRANSFER"],
+    ["xpay", "XPAY_ONLINE"],
+  ] as const)("maps the UI method %s to the API value %s", async (uiMethod, apiValue) => {
     const payload = await submitFor(uiMethod);
 
     expect(payload.paymentMethod).toBe(apiValue);
@@ -116,26 +116,26 @@ describe('order payload — paymentMethod (spec 041 §5.4)', () => {
   });
 
   it("never sends the UI's own 'XPAY' spelling — the value that failed validation", async () => {
-    const payload = await submitFor('xpay');
+    const payload = await submitFor("xpay");
 
-    expect(payload.paymentMethod).not.toBe('XPAY');
-    expect(payload.paymentMethod).toBe('XPAY_ONLINE');
+    expect(payload.paymentMethod).not.toBe("XPAY");
+    expect(payload.paymentMethod).toBe("XPAY_ONLINE");
   });
 
-  it('keeps the bank-transfer fields a BANK_TRANSFER order cannot be placed without', async () => {
-    const payload = await submitFor('bank_transfer');
+  it("keeps the bank-transfer fields a BANK_TRANSFER order cannot be placed without", async () => {
+    const payload = await submitFor("bank_transfer");
 
     // `createOrderSchema.superRefine` rejects a BANK_TRANSFER order that arrives
     // without these two, so the conditional spread that adds them is load-bearing.
-    expect(payload.paymentAccountSelected).toBe('bank');
-    expect(payload.receiptToken).toBe('receipt-token');
+    expect(payload.paymentAccountSelected).toBe("bank");
+    expect(payload.receiptToken).toBe("receipt-token");
   });
 
-  it('sends no bank-transfer fields for an online payment', async () => {
-    const payload = await submitFor('xpay');
+  it("sends no bank-transfer fields for an online payment", async () => {
+    const payload = await submitFor("xpay");
 
     // The account/receipt spread stays conditional on `bank_transfer`
-    expect(payload).not.toHaveProperty('paymentAccountSelected');
-    expect(payload).not.toHaveProperty('receiptToken');
+    expect(payload).not.toHaveProperty("paymentAccountSelected");
+    expect(payload).not.toHaveProperty("receiptToken");
   });
 });

@@ -16,7 +16,7 @@ export const features = {
    * Enable: NEXT_PUBLIC_ENABLE_CHECKOUT_GATE=true
    * Disable: NEXT_PUBLIC_ENABLE_CHECKOUT_GATE=false (default)
    */
-  checkoutGate: process.env.NEXT_PUBLIC_ENABLE_CHECKOUT_GATE === 'true',
+  checkoutGate: process.env.NEXT_PUBLIC_ENABLE_CHECKOUT_GATE === "true",
 
   /**
    * Bulk / school-list quote form (spec 043)
@@ -27,7 +27,7 @@ export const features = {
    * Enable: NEXT_PUBLIC_ENABLE_QUOTE_FORM=true
    * Disable: NEXT_PUBLIC_ENABLE_QUOTE_FORM=false (default)
    */
-  quoteForm: process.env.NEXT_PUBLIC_ENABLE_QUOTE_FORM === 'true',
+  quoteForm: process.env.NEXT_PUBLIC_ENABLE_QUOTE_FORM === "true",
 
   /**
    * Homepage "Pay online, safely" section (spec 047)
@@ -39,7 +39,7 @@ export const features = {
    * Enable: NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=true
    * Disable: NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS=false (default)
    */
-  securePayments: process.env.NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS === 'true',
+  securePayments: process.env.NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS === "true",
 } as const;
 
 /** Shorthand for the quote-form flag used by the hero and the homepage bulk band. */

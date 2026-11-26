@@ -5,11 +5,11 @@
  * Better UX than toast messages for critical checkout failures.
  */
 
-'use client';
+"use client";
 
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
-import { useEffect } from 'react';
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "motion/react";
+import { useEffect } from "react";
 
 export interface ErrorDetails {
   code?: string;
@@ -30,41 +30,37 @@ interface ErrorRecoveryModalProps {
  */
 function getRecoverySteps(errorCode?: string): string[] {
   switch (errorCode) {
-    case 'PRICE_MISMATCH':
+    case "PRICE_MISMATCH":
       return [
-        'Refresh the page to get latest prices',
-        'Review your cart for any price changes',
-        'Try placing the order again'
+        "Refresh the page to get latest prices",
+        "Review your cart for any price changes",
+        "Try placing the order again",
       ];
-    case 'INSUFFICIENT_STOCK':
+    case "INSUFFICIENT_STOCK":
       return [
-        'Remove out-of-stock items from cart',
-        'Reduce quantities to available stock',
-        'Check back later for restocking'
+        "Remove out-of-stock items from cart",
+        "Reduce quantities to available stock",
+        "Check back later for restocking",
       ];
-    case 'PROMO_CODE_EXPIRED':
+    case "PROMO_CODE_EXPIRED":
       return [
-        'Remove the expired promo code',
-        'Check for new active promo codes',
-        'Proceed without promo code'
+        "Remove the expired promo code",
+        "Check for new active promo codes",
+        "Proceed without promo code",
       ];
-    case 'CSRF_TOKEN_INVALID':
+    case "CSRF_TOKEN_INVALID":
+      return ["Refresh the page", "Clear browser cache and cookies", "Try again"];
+    case "EMAIL_ALREADY_EXISTS":
       return [
-        'Refresh the page',
-        'Clear browser cache and cookies',
-        'Try again'
-      ];
-    case 'EMAIL_ALREADY_EXISTS':
-      return [
-        'Use a different email address',
-        'Login with your existing account',
-        'Contact support if you forgot your password'
+        "Use a different email address",
+        "Login with your existing account",
+        "Contact support if you forgot your password",
       ];
     default:
       return [
-        'Refresh the page and try again',
-        'Clear your cart and re-add items',
-        'Contact support if issue persists'
+        "Refresh the page and try again",
+        "Clear your cart and re-add items",
+        "Contact support if issue persists",
       ];
   }
 }
@@ -74,10 +70,10 @@ function getRecoverySteps(errorCode?: string): string[] {
  */
 function isRetryable(errorCode?: string): boolean {
   const nonRetryable = [
-    'INSUFFICIENT_STOCK',
-    'PROMO_CODE_EXPIRED',
-    'EMAIL_ALREADY_EXISTS',
-    'VALIDATION_ERROR'
+    "INSUFFICIENT_STOCK",
+    "PROMO_CODE_EXPIRED",
+    "EMAIL_ALREADY_EXISTS",
+    "VALIDATION_ERROR",
   ];
   return !errorCode || !nonRetryable.includes(errorCode);
 }
@@ -87,7 +83,7 @@ export function ErrorRecoveryModal({
   error,
   errorDetails,
   onClose,
-  onRetry
+  onRetry,
 }: ErrorRecoveryModalProps) {
   // Auto-populate recovery steps if not provided
   const recoverySteps = errorDetails?.recoverySteps || getRecoverySteps(errorDetails?.code);
@@ -96,12 +92,12 @@ export function ErrorRecoveryModal({
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -121,27 +117,30 @@ export function ErrorRecoveryModal({
           {/* Error Icon and Title */}
           <div className="flex items-start gap-3 mb-4">
             <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-5 h-5 text-red-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">
-                Order Failed
-              </h3>
-              <p className="font-body text-sm text-gray-600">
-                {error}
-              </p>
+              <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">Order Failed</h3>
+              <p className="font-body text-sm text-gray-600">{error}</p>
             </div>
           </div>
 
           {/* Recovery Steps */}
           {recoverySteps.length > 0 && (
             <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-              <p className="font-body text-xs font-bold text-blue-900 mb-2">
-                How to fix:
-              </p>
+              <p className="font-body text-xs font-bold text-blue-900 mb-2">How to fix:</p>
               <ul className="space-y-1">
                 {recoverySteps.map((step, i) => (
                   <li key={i} className="font-body text-xs text-blue-800 flex items-start gap-2">
@@ -167,7 +166,7 @@ export function ErrorRecoveryModal({
               onClick={onClose}
               className="flex-1 px-4 py-2.5 bg-gray-100 text-ibd-dark font-body font-bold text-sm rounded-lg hover:bg-gray-200 transition-colors"
             >
-              {canRetry ? 'Cancel' : 'Close'}
+              {canRetry ? "Cancel" : "Close"}
             </button>
           </div>
 

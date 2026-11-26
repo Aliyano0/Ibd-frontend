@@ -1,10 +1,15 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ProductCarouselCard from "@/components/ProductCarouselCard";
-import { getFeaturedProducts, getLocallyManufactured, getNewArrivals } from "@/app/actions/products";
+import {
+  getFeaturedProducts,
+  getLocallyManufactured,
+  getNewArrivals,
+} from "@/app/actions/products";
 import type { Product } from "@/types/api";
 
 type TabId = "featured" | "new-arrivals" | "locally-made";
@@ -47,7 +52,12 @@ export default function PopularProducts({ initial }: { initial: PopularProductsD
   });
   const [active, setActive] = useState<TabId>(() => {
     const firstWithItems = TABS.find((t) => {
-      const list = t.id === "featured" ? initial.featured : t.id === "new-arrivals" ? initial.newArrivals : initial.locallyMade;
+      const list =
+        t.id === "featured"
+          ? initial.featured
+          : t.id === "new-arrivals"
+            ? initial.newArrivals
+            : initial.locallyMade;
       return list.items.length > 0;
     });
     return firstWithItems?.id ?? "featured";
@@ -84,17 +94,27 @@ export default function PopularProducts({ initial }: { initial: PopularProductsD
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    const next = visibleTabs[(index + (e.key === "ArrowRight" ? 1 : -1) + visibleTabs.length) % visibleTabs.length];
+    const next =
+      visibleTabs[
+        (index + (e.key === "ArrowRight" ? 1 : -1) + visibleTabs.length) % visibleTabs.length
+      ];
     setActive(next.id);
     tabRefs.current[next.id]?.focus();
   };
 
   return (
-    <section id="featured" aria-labelledby="popular-heading" className="scroll-mt-24 bg-white py-12 md:py-16">
+    <section
+      id="featured"
+      aria-labelledby="popular-heading"
+      className="scroll-mt-24 bg-white py-12 md:py-16"
+    >
       <div className="mx-auto max-w-300 px-6">
         <div className="mb-6">
           <div className="mb-4 flex items-end justify-between gap-4">
-            <h2 id="popular-heading" className="font-heading text-[1.7rem] leading-tight text-ibd-dark md:text-4xl">
+            <h2
+              id="popular-heading"
+              className="font-heading text-[1.7rem] leading-tight text-ibd-dark md:text-4xl"
+            >
               Popular right now
             </h2>
             <Link
@@ -106,7 +126,11 @@ export default function PopularProducts({ initial }: { initial: PopularProductsD
           </div>
           {visibleTabs.length > 1 && (
             <div>
-              <div role="tablist" aria-label="Product collections" className="flex flex-wrap gap-1.5 sm:gap-2">
+              <div
+                role="tablist"
+                aria-label="Product collections"
+                className="flex flex-wrap gap-1.5 sm:gap-2"
+              >
                 {visibleTabs.map((tab, i) => {
                   const selected = current?.id === tab.id;
                   return (
@@ -124,7 +148,9 @@ export default function PopularProducts({ initial }: { initial: PopularProductsD
                       onClick={() => setActive(tab.id)}
                       onKeyDown={(e) => onKeyDown(e, i)}
                       className={`font-body min-h-11 rounded-full px-3.5 text-[13px] font-semibold transition-colors sm:px-5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy ${
-                        selected ? "bg-ibd-navy text-white" : "bg-ibd-light text-ibd-dark hover:bg-ibd-navy/10"
+                        selected
+                          ? "bg-ibd-navy text-white"
+                          : "bg-ibd-light text-ibd-dark hover:bg-ibd-navy/10"
                       }`}
                     >
                       {tab.label}
@@ -152,12 +178,12 @@ export default function PopularProducts({ initial }: { initial: PopularProductsD
           ) : loading ? (
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" aria-hidden="true">
               {Array.from({ length: LIMIT }).map((_, i) => (
-                <li key={i} className="animate-pulse overflow-hidden rounded-2xl bg-ibd-cream">
-                  <div className="aspect-square bg-gray-200" />
+                <li key={i} className="overflow-hidden rounded-2xl bg-ibd-cream">
+                  <Skeleton className="aspect-square w-full rounded-none" />
                   <div className="space-y-2 p-3">
-                    <div className="h-2 w-12 rounded bg-gray-200" />
-                    <div className="h-3 w-3/4 rounded bg-gray-200" />
-                    <div className="h-3 w-1/3 rounded bg-gray-200" />
+                    <Skeleton className="h-2 w-12" />
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-3 w-1/3" />
                   </div>
                 </li>
               ))}

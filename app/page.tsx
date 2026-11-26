@@ -31,29 +31,31 @@ const PRODUCTS_PER_TAB = 8;
 
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-  description: "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
+  description:
+    "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
   openGraph: {
     title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-    description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
+    description:
+      "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
     url: "https://iqbalbookdepot.com",
     images: [
       {
         url: "https://iqbalbookdepot.com/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "Iqbal Book Depot - Premium Stationery Shop"
-      }
-    ]
+        alt: "Iqbal Book Depot - Premium Stationery Shop",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Iqbal Book Depot - Premium Stationery in Pakistan",
     description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan.",
-    images: ["https://iqbalbookdepot.com/opengraph-image.png"]
+    images: ["https://iqbalbookdepot.com/opengraph-image.png"],
   },
   alternates: {
-    canonical: "/"
-  }
+    canonical: "/",
+  },
 };
 
 export default async function HomePage() {
@@ -66,10 +68,15 @@ export default async function HomePage() {
     getLocallyManufactured(PRODUCTS_PER_TAB),
     getShippingMethods(),
     // Only asked for when the owner has the section switched on (NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS)
-    features.securePayments ? getXpayAvailability(XPAY_AVAILABILITY_SECONDS) : Promise.resolve(null),
+    features.securePayments
+      ? getXpayAvailability(XPAY_AVAILABILITY_SECONDS)
+      : Promise.resolve(null),
   ]);
 
-  const toList = (res: typeof featured) => ({ items: res.success && res.data ? res.data : [], ok: res.success });
+  const toList = (res: typeof featured) => ({
+    items: res.success && res.data ? res.data : [],
+    ok: res.success,
+  });
 
   return (
     <>
@@ -78,9 +85,13 @@ export default async function HomePage() {
       </Suspense>
       <div>
         <HeroSection />
-        <QuickCategoryRow categories={categories.success && categories.data ? categories.data.categories : []} />
+        <QuickCategoryRow
+          categories={categories.success && categories.data ? categories.data.categories : []}
+        />
         <TrustBar
-          freeDeliveryThreshold={getFreeDeliveryThreshold(shipping.success ? shipping.data?.shippingMethods : null)}
+          freeDeliveryThreshold={getFreeDeliveryThreshold(
+            shipping.success ? shipping.data?.shippingMethods : null,
+          )}
         />
         <PopularProducts
           initial={{

@@ -1,18 +1,18 @@
-'use server';
+"use server";
 
 /**
  * Draft order server actions (Spec 023/039 — abandoned checkout recovery)
  */
 
-import { auth } from '@/auth';
-import { apiClient, ApiClientError } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
+import { auth } from "@/auth";
+import { apiClient, ApiClientError } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   CreateDraftOrderData,
   DraftOrderSaveResponse,
   DraftResumeResponse,
-} from '@/types/api';
+} from "@/types/api";
 
 /**
  * Create/update a draft order (one active draft per identity, 72h expiry).
@@ -23,7 +23,7 @@ import type {
 export async function saveDraftOrder(
   data: CreateDraftOrderData,
   csrfToken?: string | null,
-  csrfSignature?: string | null
+  csrfSignature?: string | null,
 ): Promise<ApiResponse<DraftOrderSaveResponse>> {
   try {
     const session = await auth();
@@ -31,12 +31,12 @@ export async function saveDraftOrder(
 
     const headers: Record<string, string> = {};
     if (isGuest && csrfToken && csrfSignature) {
-      headers['X-XSRF-TOKEN'] = csrfToken;
-      headers['X-XSRF-SIGNATURE'] = csrfSignature;
+      headers["X-XSRF-TOKEN"] = csrfToken;
+      headers["X-XSRF-SIGNATURE"] = csrfSignature;
     }
 
-    return await apiClient<DraftOrderSaveResponse>('/orders/draft', {
-      method: 'POST',
+    return await apiClient<DraftOrderSaveResponse>("/orders/draft", {
+      method: "POST",
       requireAuth: !isGuest,
       body: JSON.stringify(data),
       headers,
@@ -58,7 +58,7 @@ export async function saveDraftOrder(
  * revalidated totals and a change report. Expired links yield 410 (or 404).
  */
 export async function resumeDraftOrder(
-  token: string
+  token: string,
 ): Promise<ApiResponse<DraftResumeResponse> & { expired?: boolean }> {
   try {
     return await apiClient<DraftResumeResponse>(`/orders/draft/${encodeURIComponent(token)}`, {
@@ -72,8 +72,8 @@ export async function resumeDraftOrder(
         expired: true,
         message:
           error.statusCode === 410
-            ? 'This checkout link has expired (links last 72 hours).'
-            : 'This checkout link is no longer valid.',
+            ? "This checkout link has expired (links last 72 hours)."
+            : "This checkout link is no longer valid.",
         data: undefined,
       };
     }
@@ -98,8 +98,8 @@ export async function resumeDraftOrder(
  */
 export async function sendDraftLink(email: string): Promise<ApiResponse<null>> {
   try {
-    return await apiClient<null>('/orders/draft/send-link', {
-      method: 'POST',
+    return await apiClient<null>("/orders/draft/send-link", {
+      method: "POST",
       body: JSON.stringify({ email }),
     });
   } catch (error: any) {
@@ -112,4 +112,3 @@ export async function sendDraftLink(email: string): Promise<ApiResponse<null>> {
     };
   }
 }
-

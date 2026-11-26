@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Plus, Trash2, AlertCircle } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { X, Plus, Trash2, AlertCircle } from "lucide-react";
 import {
   createProductVariant,
-  setDefaultVariant as setDefaultVariantAction
-} from '@/app/actions/admin';
+  setDefaultVariant as setDefaultVariantAction,
+} from "@/app/actions/admin";
 
 interface VariantAttribute {
   name: string;
@@ -33,11 +33,11 @@ interface VariantWizardModalProps {
 }
 
 const PRESET_ATTRIBUTES = {
-  Size: ['Small', 'Medium', 'Large', 'XL'],
-  Color: ['Black', 'White', 'Blue', 'Red'],
-  Material: ['Paper', 'Plastic', 'Metal', 'Wood'],
-  Pattern: ['Plain', 'Lined', 'Grid', 'Dotted'],
-  Type: ['Standard', 'Premium', 'Deluxe'],
+  Size: ["Small", "Medium", "Large", "XL"],
+  Color: ["Black", "White", "Blue", "Red"],
+  Material: ["Paper", "Plastic", "Metal", "Wood"],
+  Pattern: ["Plain", "Lined", "Grid", "Dotted"],
+  Type: ["Standard", "Premium", "Deluxe"],
 };
 
 export default function VariantWizardModal({
@@ -56,8 +56,8 @@ export default function VariantWizardModal({
   const [error, setError] = useState<string | null>(null);
 
   // Custom attribute form state
-  const [customName, setCustomName] = useState('');
-  const [customValue, setCustomValue] = useState('');
+  const [customName, setCustomName] = useState("");
+  const [customValue, setCustomValue] = useState("");
   const [customValues, setCustomValues] = useState<string[]>([]);
 
   useEffect(() => {
@@ -67,14 +67,14 @@ export default function VariantWizardModal({
       setAttributes([]);
       setVariants([]);
       setError(null);
-      setCustomName('');
-      setCustomValue('');
+      setCustomName("");
+      setCustomValue("");
       setCustomValues([]);
     }
   }, [isOpen]);
 
   const addPresetAttribute = (name: string, values: string[]) => {
-    if (attributes.some(attr => attr.name === name)) {
+    if (attributes.some((attr) => attr.name === name)) {
       return; // Already added
     }
     setAttributes([...attributes, { name, values }]);
@@ -84,13 +84,13 @@ export default function VariantWizardModal({
     if (!customName.trim() || customValues.length === 0) {
       return;
     }
-    if (attributes.some(attr => attr.name.toLowerCase() === customName.toLowerCase())) {
-      setError('Attribute with this name already exists');
+    if (attributes.some((attr) => attr.name.toLowerCase() === customName.toLowerCase())) {
+      setError("Attribute with this name already exists");
       return;
     }
     setAttributes([...attributes, { name: customName.trim(), values: customValues }]);
-    setCustomName('');
-    setCustomValue('');
+    setCustomName("");
+    setCustomValue("");
     setCustomValues([]);
     setError(null);
   };
@@ -98,25 +98,25 @@ export default function VariantWizardModal({
   const addCustomValue = () => {
     if (!customValue.trim()) return;
     if (customValues.includes(customValue.trim())) {
-      setError('Value already added');
+      setError("Value already added");
       return;
     }
     setCustomValues([...customValues, customValue.trim()]);
-    setCustomValue('');
+    setCustomValue("");
     setError(null);
   };
 
   const removeAttribute = (name: string) => {
-    setAttributes(attributes.filter(attr => attr.name !== name));
+    setAttributes(attributes.filter((attr) => attr.name !== name));
   };
 
   const removeCustomValue = (value: string) => {
-    setCustomValues(customValues.filter(v => v !== value));
+    setCustomValues(customValues.filter((v) => v !== value));
   };
 
   const generateVariants = () => {
     if (attributes.length === 0) {
-      setError('Please add at least one attribute');
+      setError("Please add at least one attribute");
       return;
     }
 
@@ -136,16 +136,18 @@ export default function VariantWizardModal({
     generate({}, 0);
 
     if (combinations.length > 100) {
-      setError('Too many variants! Maximum 100 combinations allowed. Please reduce attribute values.');
+      setError(
+        "Too many variants! Maximum 100 combinations allowed. Please reduce attribute values.",
+      );
       return;
     }
 
     // Create variant previews
     const variantPreviews: VariantPreview[] = combinations.map((attrs, index) => {
-      const variantName = Object.values(attrs).join(' / ');
+      const variantName = Object.values(attrs).join(" / ");
       const skuSuffix = Object.values(attrs)
-        .map(v => v.substring(0, 3).toUpperCase())
-        .join('-');
+        .map((v) => v.substring(0, 3).toUpperCase())
+        .join("-");
 
       return {
         name: `${productName} - ${variantName}`,
@@ -179,7 +181,7 @@ export default function VariantWizardModal({
 
     try {
       // Create all variants
-      const createPromises = variants.map(variant =>
+      const createPromises = variants.map((variant) =>
         createProductVariant({
           productId,
           name: variant.name,
@@ -188,37 +190,39 @@ export default function VariantWizardModal({
           price: variant.price,
           stockQuantity: variant.stock,
           isActive: true,
-        })
+        }),
       );
 
       const results = await Promise.all(createPromises);
 
       // Check if any failed
-      const failed = results.filter(r => !r.success);
+      const failed = results.filter((r) => !r.success);
       if (failed.length > 0) {
-        const errorMessage = failed[0].message || 'Failed to create some variants';
-        if (errorMessage.includes('SKU already exists') || errorMessage.includes('this SKU')) {
-          throw new Error('Some variants with these SKUs already exist. Please delete existing variants first or modify the SKU prefix.');
+        const errorMessage = failed[0].message || "Failed to create some variants";
+        if (errorMessage.includes("SKU already exists") || errorMessage.includes("this SKU")) {
+          throw new Error(
+            "Some variants with these SKUs already exist. Please delete existing variants first or modify the SKU prefix.",
+          );
         }
         throw new Error(errorMessage);
       }
 
       // Set default variant
-      const defaultVariantIndex = variants.findIndex(v => v.isDefault);
+      const defaultVariantIndex = variants.findIndex((v) => v.isDefault);
       if (defaultVariantIndex !== -1 && results[defaultVariantIndex].data) {
         const defaultResult = await setDefaultVariantAction(
           productId,
-          results[defaultVariantIndex].data.id
+          results[defaultVariantIndex].data.id,
         );
         if (!defaultResult.success) {
-          throw new Error('Failed to set default variant');
+          throw new Error("Failed to set default variant");
         }
       }
 
       onSuccess();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create variants');
+      setError(err instanceof Error ? err.message : "Failed to create variants");
     } finally {
       setSaving(false);
     }
@@ -240,7 +244,8 @@ export default function VariantWizardModal({
             <div>
               <h2 className="font-heading text-2xl">Variant Wizard</h2>
               <p className="font-body text-sm opacity-90 mt-1">
-                Step {step} of 3: {step === 1 ? 'Configure' : step === 2 ? 'Preview & Edit' : 'Confirm'}
+                Step {step} of 3:{" "}
+                {step === 1 ? "Configure" : step === 2 ? "Preview & Edit" : "Confirm"}
               </p>
             </div>
             <button
@@ -255,7 +260,7 @@ export default function VariantWizardModal({
           <div className="h-1 bg-gray-200">
             <motion.div
               className="h-full bg-ibd-navy"
-              initial={{ width: '0%' }}
+              initial={{ width: "0%" }}
               animate={{ width: `${(step / 3) * 100}%` }}
               transition={{ duration: 0.3 }}
             />
@@ -285,14 +290,14 @@ export default function VariantWizardModal({
                       <button
                         key={name}
                         onClick={() => addPresetAttribute(name, values)}
-                        disabled={attributes.some(attr => attr.name === name)}
+                        disabled={attributes.some((attr) => attr.name === name)}
                         className={`p-4 rounded-xl border-2 font-body font-bold text-sm transition-all ${
-                          attributes.some(attr => attr.name === name)
-                            ? 'border-green-500 bg-green-50 text-green-700'
-                            : 'border-gray-200 hover:border-ibd-navy hover:bg-ibd-navy/5'
+                          attributes.some((attr) => attr.name === name)
+                            ? "border-green-500 bg-green-50 text-green-700"
+                            : "border-gray-200 hover:border-ibd-navy hover:bg-ibd-navy/5"
                         }`}
                       >
-                        {attributes.some(attr => attr.name === name) ? '✓ ' : ''}
+                        {attributes.some((attr) => attr.name === name) ? "✓ " : ""}
                         {name}
                       </button>
                     ))}
@@ -304,10 +309,14 @@ export default function VariantWizardModal({
                   <h4 className="font-body font-bold mb-3">Or create a custom attribute</h4>
                   <div className="space-y-3">
                     <div>
-                      <label htmlFor="variantwizardmodal-attribute-name-e-g-thickness-finish" className="block font-body text-sm font-bold mb-1">
+                      <label
+                        htmlFor="variantwizardmodal-attribute-name-e-g-thickness-finish"
+                        className="block font-body text-sm font-bold mb-1"
+                      >
                         Attribute Name (e.g., "Thickness", "Finish")
                       </label>
-                      <input id="variantwizardmodal-attribute-name-e-g-thickness-finish"
+                      <input
+                        id="variantwizardmodal-attribute-name-e-g-thickness-finish"
                         type="text"
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
@@ -316,15 +325,21 @@ export default function VariantWizardModal({
                       />
                     </div>
                     <div>
-                      <label htmlFor="variantwizardmodal-add-values" className="block font-body text-sm font-bold mb-1">
+                      <label
+                        htmlFor="variantwizardmodal-add-values"
+                        className="block font-body text-sm font-bold mb-1"
+                      >
                         Add Values
                       </label>
                       <div className="flex gap-2">
-                        <input id="variantwizardmodal-add-values"
+                        <input
+                          id="variantwizardmodal-add-values"
                           type="text"
                           value={customValue}
                           onChange={(e) => setCustomValue(e.target.value)}
-                          onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomValue())}
+                          onKeyPress={(e) =>
+                            e.key === "Enter" && (e.preventDefault(), addCustomValue())
+                          }
                           className="flex-1 px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                           placeholder="Enter value and press Add"
                         />
@@ -368,7 +383,9 @@ export default function VariantWizardModal({
                 {/* Selected Attributes */}
                 {attributes.length > 0 && (
                   <div className="border-t pt-6">
-                    <h4 className="font-body font-bold mb-3">Selected Attributes ({attributes.length})</h4>
+                    <h4 className="font-body font-bold mb-3">
+                      Selected Attributes ({attributes.length})
+                    </h4>
                     <div className="space-y-3">
                       {attributes.map((attr) => (
                         <div
@@ -398,7 +415,7 @@ export default function VariantWizardModal({
                       ))}
                     </div>
                     <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg font-body text-sm text-blue-700">
-                      ℹ️ This will generate{' '}
+                      ℹ️ This will generate{" "}
                       <strong>
                         {attributes.reduce((total, attr) => total * attr.values.length, 1)} variants
                       </strong>
@@ -426,7 +443,9 @@ export default function VariantWizardModal({
                         <th className="px-4 py-3 text-left font-body font-bold text-sm">Default</th>
                         <th className="px-4 py-3 text-left font-body font-bold text-sm">Variant</th>
                         <th className="px-4 py-3 text-left font-body font-bold text-sm">SKU</th>
-                        <th className="px-4 py-3 text-left font-body font-bold text-sm">Price (Rs.)</th>
+                        <th className="px-4 py-3 text-left font-body font-bold text-sm">
+                          Price (Rs.)
+                        </th>
                         <th className="px-4 py-3 text-left font-body font-bold text-sm">Stock</th>
                       </tr>
                     </thead>
@@ -443,7 +462,9 @@ export default function VariantWizardModal({
                             />
                           </td>
                           <td className="px-4 py-3">
-                            <div className="font-body text-sm font-bold">{Object.values(variant.attributes).join(' / ')}</div>
+                            <div className="font-body text-sm font-bold">
+                              {Object.values(variant.attributes).join(" / ")}
+                            </div>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {Object.entries(variant.attributes).map(([key, value]) => (
                                 <span
@@ -459,7 +480,7 @@ export default function VariantWizardModal({
                             <input
                               type="text"
                               value={variant.sku}
-                              onChange={(e) => updateVariant(index, 'sku', e.target.value)}
+                              onChange={(e) => updateVariant(index, "sku", e.target.value)}
                               className="w-full px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
@@ -468,7 +489,9 @@ export default function VariantWizardModal({
                               type="number"
                               step="0.01"
                               value={variant.price}
-                              onChange={(e) => updateVariant(index, 'price', parseFloat(e.target.value) || 0)}
+                              onChange={(e) =>
+                                updateVariant(index, "price", parseFloat(e.target.value) || 0)
+                              }
                               className="w-24 px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
@@ -476,7 +499,9 @@ export default function VariantWizardModal({
                             <input
                               type="number"
                               value={variant.stock}
-                              onChange={(e) => updateVariant(index, 'stock', parseInt(e.target.value) || 0)}
+                              onChange={(e) =>
+                                updateVariant(index, "stock", parseInt(e.target.value) || 0)
+                              }
                               className="w-20 px-2 py-1 border border-gray-200 rounded font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                             />
                           </td>
@@ -487,7 +512,8 @@ export default function VariantWizardModal({
                 </div>
 
                 <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg font-body text-sm text-yellow-700">
-                  ⚠️ Make sure to set stock levels before publishing. Variants with 0 stock will appear as "Out of Stock" to customers.
+                  ⚠️ Make sure to set stock levels before publishing. Variants with 0 stock will
+                  appear as "Out of Stock" to customers.
                 </div>
               </div>
             )}
@@ -496,8 +522,18 @@ export default function VariantWizardModal({
               <div className="space-y-6">
                 <div className="text-center py-8">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <svg
+                      className="w-8 h-8 text-green-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   </div>
                   <h3 className="font-body font-bold text-xl mb-2">Ready to Create Variants</h3>
@@ -510,12 +546,16 @@ export default function VariantWizardModal({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <span className="font-body text-sm text-gray-600">Total Variants:</span>
-                      <div className="font-body font-bold text-2xl text-ibd-navy">{variants.length}</div>
+                      <div className="font-body font-bold text-2xl text-ibd-navy">
+                        {variants.length}
+                      </div>
                     </div>
                     <div>
                       <span className="font-body text-sm text-gray-600">Default Variant:</span>
                       <div className="font-body font-bold">
-                        {Object.values(variants.find(v => v.isDefault)?.attributes || {}).join(' / ')}
+                        {Object.values(variants.find((v) => v.isDefault)?.attributes || {}).join(
+                          " / ",
+                        )}
                       </div>
                     </div>
                   </div>
@@ -528,7 +568,7 @@ export default function VariantWizardModal({
                           key={attr.name}
                           className="bg-white px-3 py-2 rounded-lg font-body text-sm border border-gray-200"
                         >
-                          <strong>{attr.name}:</strong> {attr.values.join(', ')}
+                          <strong>{attr.name}:</strong> {attr.values.join(", ")}
                         </span>
                       ))}
                     </div>
@@ -536,7 +576,8 @@ export default function VariantWizardModal({
                 </div>
 
                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg font-body text-sm text-blue-700">
-                  ℹ️ After creation, you can manage individual variants, add images, and adjust settings from the variants table below.
+                  ℹ️ After creation, you can manage individual variants, add images, and adjust
+                  settings from the variants table below.
                 </div>
               </div>
             )}
@@ -556,7 +597,7 @@ export default function VariantWizardModal({
               disabled={saving}
               className="px-4 py-2 border border-gray-200 rounded-lg font-body font-bold text-sm hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
-              {step === 1 ? 'Cancel' : 'Back'}
+              {step === 1 ? "Cancel" : "Back"}
             </button>
 
             <button
@@ -573,7 +614,7 @@ export default function VariantWizardModal({
               disabled={saving || (step === 1 && attributes.length === 0)}
               className="px-6 py-2 bg-ibd-navy text-white rounded-lg font-body font-bold text-sm hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Creating...' : step === 3 ? 'Create Variants' : 'Next'}
+              {saving ? "Creating..." : step === 3 ? "Create Variants" : "Next"}
             </button>
           </div>
         </motion.div>

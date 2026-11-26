@@ -1,4 +1,4 @@
-import { formatErrorResponse, parseValidationErrors, type ErrorResponse } from '@/lib/errors';
+import { formatErrorResponse, parseValidationErrors, type ErrorResponse } from "@/lib/errors";
 
 interface ErrorAlertProps {
   error: ErrorResponse;
@@ -10,7 +10,7 @@ interface ErrorAlertProps {
  * Reusable Error Alert Component
  * Displays error messages in a styled alert box
  */
-export function ErrorAlert({ error, onDismiss, className = '' }: ErrorAlertProps) {
+export function ErrorAlert({ error, onDismiss, className = "" }: ErrorAlertProps) {
   const { message, details } = formatErrorResponse(error);
   const validationErrors = parseValidationErrors(details);
   const hasValidationErrors = Object.keys(validationErrors).length > 0;
@@ -51,7 +51,13 @@ export function ErrorAlert({ error, onDismiss, className = '' }: ErrorAlertProps
             className="text-red-400 hover:text-red-600 transition-colors p-1"
             aria-label="Dismiss error"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -70,7 +76,7 @@ interface SuccessAlertProps {
 /**
  * Reusable Success Alert Component
  */
-export function SuccessAlert({ message, onDismiss, className = '' }: SuccessAlertProps) {
+export function SuccessAlert({ message, onDismiss, className = "" }: SuccessAlertProps) {
   return (
     <div className={`bg-green-50 border border-green-200 rounded-xl p-4 ${className}`}>
       <div className="flex items-start gap-3">
@@ -96,7 +102,13 @@ export function SuccessAlert({ message, onDismiss, className = '' }: SuccessAler
             className="text-green-400 hover:text-green-600 transition-colors p-1"
             aria-label="Dismiss success message"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -114,10 +126,6 @@ interface InlineErrorProps {
 /**
  * Inline Error Component for Form Fields
  */
-export function InlineError({ message, className = '' }: InlineErrorProps) {
-  return (
-    <p className={`font-body text-xs text-red-600 mt-1 ${className}`}>
-      {message}
-    </p>
-  );
+export function InlineError({ message, className = "" }: InlineErrorProps) {
+  return <p className={`font-body text-xs text-red-600 mt-1 ${className}`}>{message}</p>;
 }

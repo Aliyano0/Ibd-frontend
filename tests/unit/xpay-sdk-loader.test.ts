@@ -27,21 +27,21 @@
  * mounts share one tag — asserted below).
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, renderHook } from "@testing-library/react";
 
-const STAGE_URL = 'https://js.xstak.com/v5/xpay-stage.js';
+const STAGE_URL = "https://js.xstak.com/v5/xpay-stage.js";
 
 /** Tags the loader injected. Filtered so a stray jsdom script can never be counted. */
 const injectedScripts = (): HTMLScriptElement[] =>
-  Array.from(document.head.querySelectorAll('script')).filter((tag) =>
-    (tag.getAttribute('src') ?? '').includes('xstak.com'),
+  Array.from(document.head.querySelectorAll("script")).filter((tag) =>
+    (tag.getAttribute("src") ?? "").includes("xstak.com"),
   );
 
 /** Fresh registry per case — `loadPromise` is module-scoped state. */
 async function loadModule() {
   vi.resetModules();
-  return import('@/app/(protected)/checkout/hooks/useXPaySdk');
+  return import("@/app/(protected)/checkout/hooks/useXPaySdk");
 }
 
 beforeEach(() => {
@@ -53,27 +53,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('isAllowedXPaySdkUrl — the S8 allow-list', () => {
-  it('accepts HTTPS on js.xstak.com and its subdomains', async () => {
+describe("isAllowedXPaySdkUrl — the S8 allow-list", () => {
+  it("accepts HTTPS on js.xstak.com and its subdomains", async () => {
     const { isAllowedXPaySdkUrl } = await loadModule();
 
     expect(isAllowedXPaySdkUrl(STAGE_URL)).toBe(true);
-    expect(isAllowedXPaySdkUrl('https://cdn.js.xstak.com/v5/xpay.js')).toBe(true);
-    expect(isAllowedXPaySdkUrl('https://JS.XSTAK.COM/v5/xpay.js')).toBe(true);
+    expect(isAllowedXPaySdkUrl("https://cdn.js.xstak.com/v5/xpay.js")).toBe(true);
+    expect(isAllowedXPaySdkUrl("https://JS.XSTAK.COM/v5/xpay.js")).toBe(true);
   });
 
-  it('rejects anything else, including look-alike hosts and other schemes', async () => {
+  it("rejects anything else, including look-alike hosts and other schemes", async () => {
     const { isAllowedXPaySdkUrl } = await loadModule();
 
     const rejected = [
-      'http://js.xstak.com/v5/xpay.js', // our own host over plain HTTP
-      'https://evil.example.com/xpay.js',
-      'https://js.xstak.com.evil.example.com/xpay.js', // suffix look-alike
-      'https://jsxstak.com/xpay.js',
-      'https://xstak.com/xpay.js', // the bare domain is not the JS host
-      'javascript:alert(1)',
-      'not a url',
-      '',
+      "http://js.xstak.com/v5/xpay.js", // our own host over plain HTTP
+      "https://evil.example.com/xpay.js",
+      "https://js.xstak.com.evil.example.com/xpay.js", // suffix look-alike
+      "https://jsxstak.com/xpay.js",
+      "https://xstak.com/xpay.js", // the bare domain is not the JS host
+      "javascript:alert(1)",
+      "not a url",
+      "",
       null,
       undefined,
     ];
@@ -84,72 +84,72 @@ describe('isAllowedXPaySdkUrl — the S8 allow-list', () => {
   });
 });
 
-describe('useXPaySdk — the load lifecycle', () => {
-  it('stays idle and injects nothing while the panel is disabled', async () => {
+describe("useXPaySdk — the load lifecycle", () => {
+  it("stays idle and injects nothing while the panel is disabled", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, false));
 
-    expect(result.current.state).toBe('idle');
+    expect(result.current.state).toBe("idle");
     expect(result.current.ready).toBe(false);
     expect(injectedScripts()).toHaveLength(0);
   });
 
-  it('fails — and injects nothing — for a URL that is not allow-listed (S8)', async () => {
+  it("fails — and injects nothing — for a URL that is not allow-listed (S8)", async () => {
     const { useXPaySdk } = await loadModule();
 
-    const { result } = renderHook(() => useXPaySdk('https://evil.example.com/xpay.js', true));
+    const { result } = renderHook(() => useXPaySdk("https://evil.example.com/xpay.js", true));
 
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
     expect(result.current.failed).toBe(true);
     // The point of the allow-list: a tampered config cannot add a script tag at all.
     expect(injectedScripts()).toHaveLength(0);
   });
 
-  it('fails when the config supplies no SDK URL', async () => {
+  it("fails when the config supplies no SDK URL", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(null, true));
 
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
     expect(injectedScripts()).toHaveLength(0);
   });
 
-  it('reaches ready when the script loads', async () => {
+  it("reaches ready when the script loads", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
 
-    expect(result.current.state).toBe('loading');
+    expect(result.current.state).toBe("loading");
     const [tag] = injectedScripts();
     expect(tag).toBeDefined();
-    expect(tag.getAttribute('src')).toBe(STAGE_URL);
+    expect(tag.getAttribute("src")).toBe(STAGE_URL);
     expect(tag.async).toBe(true);
 
     await act(async () => {
       // The artefact's own side effect: it publishes the global the mount path uses.
       (window as unknown as { XPay: unknown }).XPay = function XPay() {};
-      tag.dispatchEvent(new Event('load'));
+      tag.dispatchEvent(new Event("load"));
     });
 
-    expect(result.current.state).toBe('ready');
+    expect(result.current.state).toBe("ready");
     expect(result.current.ready).toBe(true);
   });
 
-  it('reaches failed when the script errors', async () => {
+  it("reaches failed when the script errors", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
     const [tag] = injectedScripts();
 
     await act(async () => {
-      tag.dispatchEvent(new Event('error'));
+      tag.dispatchEvent(new Event("error"));
     });
 
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
   });
 
-  it('treats a load that never published window.XPay as a failure, not as ready', async () => {
+  it("treats a load that never published window.XPay as a failure, not as ready", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
@@ -160,71 +160,71 @@ describe('useXPaySdk — the load lifecycle', () => {
     // up as an empty element box with a permanently disabled Pay Now, so it must be a
     // failure the customer can act on (Retry / Cash on Delivery) instead.
     await act(async () => {
-      tag.dispatchEvent(new Event('load'));
+      tag.dispatchEvent(new Event("load"));
     });
 
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
     expect(result.current.failed).toBe(true);
   });
 });
-describe('useXPaySdk — hanging CDN, retry, and reuse', () => {
-  it('turns a hanging CDN into a failure after the 10 s budget, and ignores a late load', async () => {
+describe("useXPaySdk — hanging CDN, retry, and reuse", () => {
+  it("turns a hanging CDN into a failure after the 10 s budget, and ignores a late load", async () => {
     const { useXPaySdk, SDK_LOAD_TIMEOUT_MS } = await loadModule();
     vi.useFakeTimers();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
     const [tag] = injectedScripts();
-    expect(result.current.state).toBe('loading');
+    expect(result.current.state).toBe("loading");
 
     await act(async () => {
       vi.advanceTimersByTime(SDK_LOAD_TIMEOUT_MS);
     });
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
 
     // §4.1: by now the panel has already sent the customer to COD/Bank Transfer, so a
     // script that finally arrives must not flip us back into an unusable ready state.
     await act(async () => {
-      tag.dispatchEvent(new Event('load'));
+      tag.dispatchEvent(new Event("load"));
     });
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
   });
 
-  it('re-attempts on retryLoad instead of resolving from the cached rejection', async () => {
+  it("re-attempts on retryLoad instead of resolving from the cached rejection", async () => {
     const { useXPaySdk } = await loadModule();
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
     await act(async () => {
-      injectedScripts()[0].dispatchEvent(new Event('error'));
+      injectedScripts()[0].dispatchEvent(new Event("error"));
     });
-    expect(result.current.state).toBe('failed');
+    expect(result.current.state).toBe("failed");
 
     act(() => {
       result.current.retryLoad();
     });
 
     // A cached rejected promise would have left this at `failed` immediately.
-    expect(result.current.state).toBe('loading');
+    expect(result.current.state).toBe("loading");
     const tags = injectedScripts();
     expect(tags).toHaveLength(2);
 
     await act(async () => {
       (window as unknown as { XPay: unknown }).XPay = function XPay() {};
-      tags[1].dispatchEvent(new Event('load'));
+      tags[1].dispatchEvent(new Event("load"));
     });
-    expect(result.current.state).toBe('ready');
+    expect(result.current.state).toBe("ready");
   });
 
-  it('skips the injection entirely when the SDK is already on the page', async () => {
+  it("skips the injection entirely when the SDK is already on the page", async () => {
     const { useXPaySdk } = await loadModule();
     (window as unknown as { XPay: unknown }).XPay = function XPay() {};
 
     const { result } = renderHook(() => useXPaySdk(STAGE_URL, true));
 
-    expect(result.current.state).toBe('ready');
+    expect(result.current.state).toBe("ready");
     expect(injectedScripts()).toHaveLength(0);
   });
 
-  it('shares one script tag between concurrent mounts', async () => {
+  it("shares one script tag between concurrent mounts", async () => {
     const { useXPaySdk } = await loadModule();
 
     const first = renderHook(() => useXPaySdk(STAGE_URL, true));
@@ -234,10 +234,10 @@ describe('useXPaySdk — hanging CDN, retry, and reuse', () => {
 
     await act(async () => {
       (window as unknown as { XPay: unknown }).XPay = function XPay() {};
-      injectedScripts()[0].dispatchEvent(new Event('load'));
+      injectedScripts()[0].dispatchEvent(new Event("load"));
     });
 
-    expect(first.result.current.state).toBe('ready');
-    expect(second.result.current.state).toBe('ready');
+    expect(first.result.current.state).toBe("ready");
+    expect(second.result.current.state).toBe("ready");
   });
 });

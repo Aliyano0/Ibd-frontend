@@ -8,11 +8,11 @@
  * a PAID order is how someone ends up paying twice.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { useXPayMotion } from '../utils/xpayMotion';
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useXPayMotion } from "../utils/xpayMotion";
 
 interface XPayFailureViewProps {
   /** Machine code — kept for logging; the customer sees `message` */
@@ -71,15 +71,14 @@ export function XPayFailureView({
   const motionPresets = useXPayMotion();
 
   return (
-    <motion.div
-      {...motionPresets.enter(8)}
-      className="space-y-4"
-      role="alert"
-      aria-live="polite"
-    >
+    <motion.div {...motionPresets.enter(8)} className="space-y-4" role="alert" aria-live="polite">
       <div className="p-4 bg-red-50 border border-red-100 rounded-xl">
         <div className="flex items-start gap-3">
-          <svg className="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+          <svg
+            className="w-5 h-5 text-red-600 shrink-0 mt-0.5"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
             <path
               fillRule="evenodd"
               d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
@@ -88,7 +87,7 @@ export function XPayFailureView({
           </svg>
           <div className="flex-1">
             <p className="font-body font-bold text-sm text-red-900 mb-1">
-              {retryBlocked ? 'Please wait a moment' : 'Payment not completed'}
+              {retryBlocked ? "Please wait a moment" : "Payment not completed"}
             </p>
             <p className="font-body text-sm text-red-700">{message}</p>
 
@@ -107,7 +106,7 @@ export function XPayFailureView({
             )}
 
             {/* Machine code in dev only: useful when triaging, meaningless to a shopper. */}
-            {process.env.NODE_ENV !== 'production' && (
+            {process.env.NODE_ENV !== "production" && (
               <p className="font-body text-[10px] text-red-700/50 mt-1 font-mono">{failureCode}</p>
             )}
           </div>
@@ -123,11 +122,11 @@ export function XPayFailureView({
             disabled={retryBlocked}
             className={`px-6 py-3 font-body font-bold text-sm rounded-xl transition-all ${
               retryBlocked
-                ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                : 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
+                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                : "bg-ibd-navy text-white hover:bg-ibd-navy/90"
             }`}
           >
-            {retryBlocked ? `Try again in ${remaining}s` : 'Try payment again'}
+            {retryBlocked ? `Try again in ${remaining}s` : "Try payment again"}
           </motion.button>
         )}
 

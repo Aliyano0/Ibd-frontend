@@ -1,4 +1,4 @@
-'use server';
+"use server";
 
 /**
  * Payment server actions (Spec 023/039 — Bank Transfer)
@@ -6,9 +6,9 @@
  * "All the backend APIs must be handled in Next.js Server Actions."
  */
 
-import { auth } from '@/auth';
-import { apiClient } from '@/lib/api-client';
-import { handleApiError, parseRetryAfterHeader } from '@/lib/errors';
+import { auth } from "@/auth";
+import { apiClient } from "@/lib/api-client";
+import { handleApiError, parseRetryAfterHeader } from "@/lib/errors";
 import type {
   ApiResponse,
   PaymentAccountsResponse,
@@ -19,7 +19,8 @@ import type {
   XpayIntentResponse,
   XpayMethod,
   XpayStatusResponse,
-} from '@/types/api';
+} from "@/types/api";
+import { backendFetch } from "@/lib/backend-fetch";
 
 // ─── Bank / Wallet Details ─────────────────────────────────────────────
 
@@ -29,11 +30,11 @@ import type {
  */
 export async function getPaymentAccounts(): Promise<ApiResponse<PaymentAccountsResponse>> {
   try {
-    return await apiClient<PaymentAccountsResponse>('/payment/bank-details', {
+    return await apiClient<PaymentAccountsResponse>("/payment/bank-details", {
       requireAuth: false,
     });
   } catch (error: any) {
-    console.error('[SERVER ACTION] getPaymentAccounts error:', error);
+    console.error("[SERVER ACTION] getPaymentAccounts error:", error);
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -59,31 +60,31 @@ export async function getPaymentAccounts(): Promise<ApiResponse<PaymentAccountsR
  */
 export async function uploadPaymentReceipt(
   file: File,
-  honeypot: string = '',
+  honeypot: string = "",
   csrfToken?: string | null,
-  csrfSignature?: string | null
+  csrfSignature?: string | null,
 ): Promise<ApiResponse<ReceiptUploadResponse>> {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
   try {
     const formData = new FormData();
-    formData.append('receipt', file);
-    formData.append('_honeypot', honeypot);
+    formData.append("receipt", file);
+    formData.append("_honeypot", honeypot);
 
     const headers: Record<string, string> = {};
 
     // Attach session token when available (guests upload without auth)
     const session = await auth();
     if (session?.accessToken) {
-      headers['Authorization'] = `Bearer ${session.accessToken}`;
+      headers["Authorization"] = `Bearer ${session.accessToken}`;
     } else if (csrfToken && csrfSignature) {
       // Guest upload — CSRF pair forwarded as headers (required by the backend)
-      headers['X-XSRF-TOKEN'] = csrfToken;
-      headers['X-XSRF-SIGNATURE'] = csrfSignature;
+      headers["X-XSRF-TOKEN"] = csrfToken;
+      headers["X-XSRF-SIGNATURE"] = csrfSignature;
     }
 
-    const response = await fetch(`${API_URL}/payment/receipts`, {
-      method: 'POST',
+    const response = await backendFetch(`${API_URL}/payment/receipts`, {
+      method: "POST",
       body: formData,
       headers,
     });
@@ -104,14 +105,14 @@ export async function uploadPaymentReceipt(
     if (!response.ok) {
       if (response.status === 429) {
         const retryAfter =
-          parseRetryAfterHeader(response.headers.get('retry-after')) ??
+          parseRetryAfterHeader(response.headers.get("retry-after")) ??
           data?.error?.details?.retryAfter;
 
         return {
           success: false,
-          message: data?.message || 'Too many receipt uploads. Please try again later.',
+          message: data?.message || "Too many receipt uploads. Please try again later.",
           error: {
-            code: 'RATE_LIMIT_EXCEEDED',
+            code: "RATE_LIMIT_EXCEEDED",
             details: retryAfter !== undefined ? { retryAfter } : undefined,
           },
         };
@@ -119,9 +120,9 @@ export async function uploadPaymentReceipt(
 
       return {
         success: false,
-        message: data?.message || 'Failed to upload receipt. Please try again.',
+        message: data?.message || "Failed to upload receipt. Please try again.",
         error: {
-          code: data?.error?.code || 'UPLOAD_FAILED',
+          code: data?.error?.code || "UPLOAD_FAILED",
           details: data?.error?.details,
         },
       };
@@ -130,8 +131,8 @@ export async function uploadPaymentReceipt(
     if (!data) {
       return {
         success: false,
-        message: 'The server returned an unexpected response. Please try again.',
-        error: { code: 'UPLOAD_FAILED' },
+        message: "The server returned an unexpected response. Please try again.",
+        error: { code: "UPLOAD_FAILED" },
       };
     }
 
@@ -158,7 +159,7 @@ export async function reUploadOrderReceipt(
   receiptToken: string,
   guestEmail?: string,
   csrfToken?: string | null,
-  csrfSignature?: string | null
+  csrfSignature?: string | null,
 ): Promise<ApiResponse<ReceiptReUploadResponse>> {
   try {
     const session = await auth();
@@ -166,17 +167,17 @@ export async function reUploadOrderReceipt(
 
     const headers: Record<string, string> = {};
     if (isGuest && csrfToken && csrfSignature) {
-      headers['X-XSRF-TOKEN'] = csrfToken;
-      headers['X-XSRF-SIGNATURE'] = csrfSignature;
+      headers["X-XSRF-TOKEN"] = csrfToken;
+      headers["X-XSRF-SIGNATURE"] = csrfSignature;
     }
 
     return await apiClient<ReceiptReUploadResponse>(`/orders/${orderId}/receipt`, {
-      method: 'POST',
+      method: "POST",
       requireAuth: !isGuest,
       body: JSON.stringify({
         receiptToken,
         ...(isGuest && guestEmail ? { guestEmail } : {}),
-        _honeypot: '',
+        _honeypot: "",
       }),
       headers,
     });
@@ -198,16 +199,16 @@ export async function reUploadOrderReceipt(
  */
 export async function getReceiptThumbnail(
   orderId: string,
-  guestEmail?: string
+  guestEmail?: string,
 ): Promise<ApiResponse<ReceiptThumbnailResponse>> {
   try {
     const session = await auth();
     const isGuest = !session?.user;
 
     const query = new URLSearchParams();
-    if (isGuest && guestEmail) query.append('guestEmail', guestEmail);
+    if (isGuest && guestEmail) query.append("guestEmail", guestEmail);
 
-    const endpoint = `/orders/${orderId}/receipt/thumbnail${query.toString() ? `?${query.toString()}` : ''}`;
+    const endpoint = `/orders/${orderId}/receipt/thumbnail${query.toString() ? `?${query.toString()}` : ""}`;
 
     return await apiClient<ReceiptThumbnailResponse>(endpoint, {
       requireAuth: !isGuest,
@@ -243,13 +244,13 @@ export async function getReceiptThumbnail(
  * round-trip on a 400.
  */
 const XPAY_METHODS: readonly XpayMethod[] = [
-  'card',
-  'jazzcash',
-  'easypaisa',
-  'googlepay',
-  'bnpl',
-  'rtp',
-  'dqr',
+  "card",
+  "jazzcash",
+  "easypaisa",
+  "googlepay",
+  "bnpl",
+  "rtp",
+  "dqr",
 ];
 
 /**
@@ -261,15 +262,15 @@ const XPAY_METHODS: readonly XpayMethod[] = [
  */
 async function xpayRequestHeaders(
   csrfToken?: string | null,
-  csrfSignature?: string | null
+  csrfSignature?: string | null,
 ): Promise<{ isGuest: boolean; headers: Record<string, string> }> {
   const session = await auth();
   const isGuest = !session?.user;
 
   const headers: Record<string, string> = {};
   if (isGuest && csrfToken && csrfSignature) {
-    headers['X-XSRF-TOKEN'] = csrfToken;
-    headers['X-XSRF-SIGNATURE'] = csrfSignature;
+    headers["X-XSRF-TOKEN"] = csrfToken;
+    headers["X-XSRF-SIGNATURE"] = csrfSignature;
   }
 
   return { isGuest, headers };
@@ -292,7 +293,7 @@ function xpayFailure(error: unknown): ApiResponse<never> {
     error: {
       code: errorResponse.error?.code,
       details,
-      reference: typeof details?.reference === 'string' ? details.reference : undefined,
+      reference: typeof details?.reference === "string" ? details.reference : undefined,
     },
     data: undefined,
   };
@@ -313,15 +314,14 @@ function xpayFailure(error: unknown): ApiResponse<never> {
  */
 export async function getXpayConfig(): Promise<ApiResponse<XpayConfigResponse>> {
   try {
-    return await apiClient<XpayConfigResponse>('/payments/xpay/config', {
+    return await apiClient<XpayConfigResponse>("/payments/xpay/config", {
       requireAuth: false,
-      cache: 'no-store',
+      cache: "no-store",
     });
   } catch (error) {
     return xpayFailure(error);
   }
 }
-
 
 /**
  * Which online payment methods are switched on, to name them in the homepage "Pay online, safely" section
@@ -332,10 +332,10 @@ export async function getXpayConfig(): Promise<ApiResponse<XpayConfigResponse>> 
  * still takes effect there immediately. Any failure returns `null` and the section falls back to naming cards and JazzCash.
  */
 export async function getXpayAvailability(
-  revalidate = 300
-): Promise<Pick<XpayConfigResponse, 'enabled' | 'unavailable' | 'methods'> | null> {
+  revalidate = 300,
+): Promise<Pick<XpayConfigResponse, "enabled" | "unavailable" | "methods"> | null> {
   try {
-    const res = await apiClient<XpayConfigResponse>('/payments/xpay/config', {
+    const res = await apiClient<XpayConfigResponse>("/payments/xpay/config", {
       requireAuth: false,
       next: { revalidate },
     });
@@ -378,8 +378,8 @@ export async function createXpayIntent(input: {
     if (!XPAY_METHODS.includes(input.paymentMethod)) {
       return {
         success: false,
-        message: 'That payment method is not supported.',
-        error: { code: 'UNSUPPORTED_PAYMENT_METHOD' },
+        message: "That payment method is not supported.",
+        error: { code: "UNSUPPORTED_PAYMENT_METHOD" },
         data: undefined,
       };
     }
@@ -391,30 +391,30 @@ export async function createXpayIntent(input: {
     if (isGuest && (!input.guestEmail || !input.orderNumber)) {
       return {
         success: false,
-        message: 'We could not verify this order. Please refresh the page and try again.',
-        error: { code: 'UNAUTHORIZED' },
+        message: "We could not verify this order. Please refresh the page and try again.",
+        error: { code: "UNAUTHORIZED" },
         data: undefined,
       };
     }
 
-    return await apiClient<XpayIntentResponse>('/payments/xpay/intent', {
-      method: 'POST',
+    return await apiClient<XpayIntentResponse>("/payments/xpay/intent", {
+      method: "POST",
       requireAuth: !isGuest,
       headers,
-      cache: 'no-store',
+      cache: "no-store",
       body: JSON.stringify({
         orderId: input.orderId,
         paymentMethod: input.paymentMethod,
         ...(isGuest && { guestEmail: input.guestEmail, orderNumber: input.orderNumber }),
-        _honeypot: input._honeypot ?? '',
+        _honeypot: input._honeypot ?? "",
       }),
     });
   } catch (error: any) {
     // Log the machine code only. The thrown error can quote the request body, which
     // carries the customer's email, and the backend already logs the full detail
     // server-side with a request id (§7.5 / F2 discipline).
-    console.error('[SERVER ACTION] createXpayIntent failed', {
-      code: error?.code ?? 'UNKNOWN',
+    console.error("[SERVER ACTION] createXpayIntent failed", {
+      code: error?.code ?? "UNKNOWN",
     });
     return xpayFailure(error);
   }
@@ -440,18 +440,18 @@ export async function getXpayStatus(input: {
     const { isGuest, headers } = await xpayRequestHeaders();
 
     const query = new URLSearchParams();
-    if (isGuest && input.guestEmail) query.append('guestEmail', input.guestEmail);
-    if (input.refresh) query.append('refresh', '1');
+    if (isGuest && input.guestEmail) query.append("guestEmail", input.guestEmail);
+    if (input.refresh) query.append("refresh", "1");
     const qs = query.toString();
 
     return await apiClient<XpayStatusResponse>(
-      `/payments/xpay/${encodeURIComponent(input.paymentIntentId)}/status${qs ? `?${qs}` : ''}`,
-      { requireAuth: !isGuest, headers, cache: 'no-store' }
+      `/payments/xpay/${encodeURIComponent(input.paymentIntentId)}/status${qs ? `?${qs}` : ""}`,
+      { requireAuth: !isGuest, headers, cache: "no-store" },
     );
   } catch (error: any) {
     // 403/404 land here as codes; the panel maps them to curated copy, so the
     // backend's wording never reaches the customer.
-    console.error('[SERVER ACTION] getXpayStatus failed', { code: error?.code ?? 'UNKNOWN' });
+    console.error("[SERVER ACTION] getXpayStatus failed", { code: error?.code ?? "UNKNOWN" });
     return xpayFailure(error);
   }
 }
@@ -489,28 +489,26 @@ export async function getOrderPaymentStatus(input: {
     if (isGuest && (!input.guestEmail || !input.orderNumber)) {
       return {
         success: false,
-        message: 'We could not verify this order. Please refresh the page and try again.',
-        error: { code: 'UNAUTHORIZED' },
+        message: "We could not verify this order. Please refresh the page and try again.",
+        error: { code: "UNAUTHORIZED" },
         data: undefined,
       };
     }
 
     const query = new URLSearchParams();
-    if (isGuest && input.guestEmail) query.append('guestEmail', input.guestEmail);
-    if (isGuest && input.orderNumber) query.append('orderNumber', input.orderNumber);
-    if (input.refresh) query.append('refresh', '1');
+    if (isGuest && input.guestEmail) query.append("guestEmail", input.guestEmail);
+    if (isGuest && input.orderNumber) query.append("orderNumber", input.orderNumber);
+    if (input.refresh) query.append("refresh", "1");
     const qs = query.toString();
 
     return await apiClient<XpayStatusResponse>(
-      `/payments/xpay/order/${encodeURIComponent(input.orderId)}/status${qs ? `?${qs}` : ''}`,
-      { requireAuth: !isGuest, headers, cache: 'no-store' }
+      `/payments/xpay/order/${encodeURIComponent(input.orderId)}/status${qs ? `?${qs}` : ""}`,
+      { requireAuth: !isGuest, headers, cache: "no-store" },
     );
   } catch (error: any) {
-    console.error('[SERVER ACTION] getOrderPaymentStatus failed', {
-      code: error?.code ?? 'UNKNOWN',
+    console.error("[SERVER ACTION] getOrderPaymentStatus failed", {
+      code: error?.code ?? "UNKNOWN",
     });
     return xpayFailure(error);
   }
 }
-
-

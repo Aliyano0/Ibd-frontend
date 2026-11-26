@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
   // cacheComponents: true,
   experimental: {
     serverActions: {
-      bodySizeLimit: '10mb',
+      bodySizeLimit: "10mb",
     },
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    formats: ["image/avif", "image/webp"],
     qualities: [75, 85, 90],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     // Product/category imagery is Cloudinary-hosted raster; inline icon SVGs live in
     // JSX and public/ files are served directly, so neither path uses the optimizer.
     dangerouslyAllowSVG: false,
-    contentDispositionType: 'attachment',
+    contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
@@ -59,31 +59,31 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  allowedDevOrigins: ['192.168.0.106'],
+  allowedDevOrigins: ["192.168.0.106"],
 
   async redirects() {
     return [
       // Old HTML files from legacy site - redirect to homepage
       {
-        source: '/eduiqbal.html',
-        destination: '/',
+        source: "/eduiqbal.html",
+        destination: "/",
         permanent: true, // 301 redirect
       },
       {
-        source: '/index.html',
-        destination: '/',
+        source: "/index.html",
+        destination: "/",
         permanent: true, // 301 redirect
       },
       // Handle www subdomain - redirect to non-www
       {
-        source: '/:path*',
+        source: "/:path*",
         has: [
           {
-            type: 'host',
-            value: 'www.iqbalbookdepot.com',
+            type: "host",
+            value: "www.iqbalbookdepot.com",
           },
         ],
-        destination: 'https://iqbalbookdepot.com/:path*',
+        destination: "https://iqbalbookdepot.com/:path*",
         permanent: true, // 301 redirect
       },
     ];

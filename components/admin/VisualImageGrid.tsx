@@ -13,11 +13,7 @@ import {
   DragStartEvent,
   DragEndEvent,
 } from "@dnd-kit/core";
-import {
-  SortableContext,
-  rectSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
+import { SortableContext, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { Upload, X, AlertCircle, ImageIcon } from "lucide-react";
 import { SortableImageItem } from "./SortableImageItem";
 
@@ -61,7 +57,7 @@ export default function VisualImageGrid({
       activationConstraint: {
         distance: 8,
       },
-    })
+    }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -147,9 +143,7 @@ export default function VisualImageGrid({
     e.stopPropagation();
     setDragOver(false);
 
-    const files = Array.from(e.dataTransfer.files).filter((file) =>
-      file.type.startsWith("image/")
-    );
+    const files = Array.from(e.dataTransfer.files).filter((file) => file.type.startsWith("image/"));
 
     if (files.length === 0) {
       alert("Please drop image files only");
@@ -170,9 +164,7 @@ export default function VisualImageGrid({
       {/* Upload Area */}
       <div
         className={`border-2 border-dashed rounded-xl p-6 transition-colors ${
-          dragOver
-            ? "border-ibd-navy bg-blue-50"
-            : "border-gray-300 hover:border-gray-400"
+          dragOver ? "border-ibd-navy bg-blue-50" : "border-gray-300 hover:border-gray-400"
         } ${images.length >= maxImages ? "opacity-50 pointer-events-none" : ""}`}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOverEvent}
@@ -181,12 +173,8 @@ export default function VisualImageGrid({
       >
         <div className="flex flex-col items-center justify-center text-center">
           <Upload className="w-10 h-10 text-gray-400 mb-3" />
-          <p className="text-sm font-medium text-gray-900 mb-1">
-            {uploadLabel}
-          </p>
-          <p className="text-xs text-gray-500 mb-4">
-            Drag and drop or click to browse
-          </p>
+          <p className="text-sm font-medium text-gray-900 mb-1">{uploadLabel}</p>
+          <p className="text-xs text-gray-500 mb-4">Drag and drop or click to browse</p>
           <label className="cursor-pointer">
             <input
               type="file"
@@ -198,9 +186,7 @@ export default function VisualImageGrid({
             />
             <span
               className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
-                uploading
-                  ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-ibd-navy hover:bg-ibd-dark"
+                uploading ? "bg-gray-400 cursor-not-allowed" : "bg-ibd-navy hover:bg-ibd-dark"
               }`}
             >
               {uploading ? "Uploading..." : "Choose Files"}
@@ -218,9 +204,7 @@ export default function VisualImageGrid({
           <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-orange-900">Maximum images reached</p>
-            <p className="text-xs text-orange-700 mt-0.5">
-              Delete some images to upload new ones
-            </p>
+            <p className="text-xs text-orange-700 mt-0.5">Delete some images to upload new ones</p>
           </div>
         </div>
       )}

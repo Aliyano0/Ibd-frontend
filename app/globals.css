@@ -55,7 +55,9 @@
 }
 
 @layer base {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
   }
 
@@ -81,7 +83,8 @@
   }
 
   /* Un-classed page headings follow the theme; headings with an explicit font class win. */
-  h1, h2 {
+  h1,
+  h2 {
     font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -122,7 +125,9 @@
   .view-all-btn {
     @apply font-semibold text-sm bg-ibd-light text-ibd-dark border-none rounded-full px-9 py-3 cursor-pointer transition-all duration-200;
     font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12);
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.12);
   }
 
   .view-all-btn:hover {
@@ -130,7 +135,10 @@
   }
 }
 
-
 /* Category bar smooth scroll */
-.category-scroll::-webkit-scrollbar { display: none; }
-.category-scroll { scrollbar-width: none; }
+.category-scroll::-webkit-scrollbar {
+  display: none;
+}
+.category-scroll {
+  scrollbar-width: none;
+}

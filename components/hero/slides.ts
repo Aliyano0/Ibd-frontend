@@ -61,7 +61,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     image: { src: SHOP_FRONT, alt: "The Iqbal Book Depot shop front in Landhi 6, Karachi" },
     cta: { label: "Shop the Quality range", href: "/products?collection=locally-made" },
     whatsappLabel: "Chat on WhatsApp",
-    whatsappMessage: "Assalam o Alaikum! I'd like to know more about your Quality registers and notebooks.",
+    whatsappMessage:
+      "Assalam o Alaikum! I'd like to know more about your Quality registers and notebooks.",
   },
   {
     id: "bulk",

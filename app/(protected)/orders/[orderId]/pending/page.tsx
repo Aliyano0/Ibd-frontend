@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
-import { OrderPendingClient } from './OrderPendingClient';
+import type { Metadata } from "next";
+import { OrderPendingClient } from "./OrderPendingClient";
 
 export const metadata: Metadata = {
-  title: 'Order Pending Verification | IBD',
+  title: "Order Pending Verification | IBD",
   robots: { index: false, follow: false },
 };
 
@@ -24,15 +24,15 @@ export default async function OrderPendingPage({ params, searchParams }: PagePro
   const query = await searchParams;
 
   const first = (key: string): string =>
-    typeof query[key] === 'string' ? (query[key] as string) : '';
+    typeof query[key] === "string" ? (query[key] as string) : "";
 
   return (
     <OrderPendingClient
       orderId={orderId}
-      orderNumber={first('orderNumber')}
-      displayNumber={first('displayNumber')}
-      account={first('account')}
-      total={first('total')}
+      orderNumber={first("orderNumber")}
+      displayNumber={first("displayNumber")}
+      account={first("account")}
+      total={first("total")}
     />
   );
 }

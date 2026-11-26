@@ -1,7 +1,7 @@
-'use server';
+"use server";
 
-import { signIn } from '@/auth';
-import { cookies } from 'next/headers';
+import { signIn } from "@/auth";
+import { cookies } from "next/headers";
 
 /**
  * Complete Google OAuth sign-in by reading temporary OAuth cookies
@@ -18,14 +18,14 @@ export async function completeGoogleOAuth(): Promise<{
     const cookieStore = await cookies();
 
     // Read temporary OAuth cookies set by backend
-    const accessToken = cookieStore.get('oauth_temp_accessToken')?.value;
-    const refreshToken = cookieStore.get('oauth_temp_refreshToken')?.value;
-    const userJson = cookieStore.get('oauth_temp_user')?.value;
+    const accessToken = cookieStore.get("oauth_temp_accessToken")?.value;
+    const refreshToken = cookieStore.get("oauth_temp_refreshToken")?.value;
+    const userJson = cookieStore.get("oauth_temp_user")?.value;
 
     if (!accessToken || !refreshToken || !userJson) {
       return {
         success: false,
-        error: 'OAuth tokens not found. Please try signing in again.'
+        error: "OAuth tokens not found. Please try signing in again.",
       };
     }
 
@@ -35,7 +35,7 @@ export async function completeGoogleOAuth(): Promise<{
     } catch (e) {
       return {
         success: false,
-        error: 'Invalid user data received from OAuth provider.'
+        error: "Invalid user data received from OAuth provider.",
       };
     }
 
@@ -48,10 +48,10 @@ export async function completeGoogleOAuth(): Promise<{
       user,
     };
   } catch (error: any) {
-    console.error('[Google OAuth] Error completing OAuth:', error);
+    console.error("[Google OAuth] Error completing OAuth:", error);
     return {
       success: false,
-      error: error.message || 'Failed to complete Google sign-in'
+      error: error.message || "Failed to complete Google sign-in",
     };
   }
 }
@@ -63,7 +63,7 @@ export async function clearOAuthCookies(): Promise<void> {
   const cookieStore = await cookies();
 
   // Delete temporary OAuth cookies
-  cookieStore.delete('oauth_temp_accessToken');
-  cookieStore.delete('oauth_temp_refreshToken');
-  cookieStore.delete('oauth_temp_user');
+  cookieStore.delete("oauth_temp_accessToken");
+  cookieStore.delete("oauth_temp_refreshToken");
+  cookieStore.delete("oauth_temp_user");
 }

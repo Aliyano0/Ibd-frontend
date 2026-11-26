@@ -1,9 +1,9 @@
-'use server';
+"use server";
 
-import { auth } from '@/auth';
-import { apiClient } from '@/lib/api-client';
-import { invalidateAfterWrite } from '@/lib/cache';
-import { handleApiError } from '@/lib/errors';
+import { auth } from "@/auth";
+import { apiClient } from "@/lib/api-client";
+import { invalidateAfterWrite } from "@/lib/cache";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   DashboardStats,
@@ -18,7 +18,8 @@ import type {
   Order,
   OrderFilters,
   LowStockProduct,
-} from '@/types/api';
+} from "@/types/api";
+import { backendFetch } from "@/lib/backend-fetch";
 
 // ─── Dashboard Stats ───────────────────────────────────────────────────
 
@@ -26,12 +27,21 @@ import type {
  * Dashboard overview: needs-attention counts, today vs yesterday, trend, recent orders, best sellers, low stock
  * (GET /admin/dashboard/overview — admin and moderator)
  */
-export async function getDashboardOverview(days: 7 | 30 = 7): Promise<ApiResponse<DashboardOverview>> {
+export async function getDashboardOverview(
+  days: 7 | 30 = 7,
+): Promise<ApiResponse<DashboardOverview>> {
   try {
-    return await apiClient<DashboardOverview>(`/admin/dashboard/overview?days=${days}`, { requireAuth: true });
+    return await apiClient<DashboardOverview>(`/admin/dashboard/overview?days=${days}`, {
+      requireAuth: true,
+    });
   } catch (error: any) {
     const errorResponse = handleApiError(error);
-    return { success: false, message: errorResponse.message, error: errorResponse.error, data: undefined };
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
   }
 }
 
@@ -39,18 +49,18 @@ export async function getDashboardOverview(days: 7 | 30 = 7): Promise<ApiRespons
  * Get dashboard statistics
  */
 export async function getDashboardStats(
-  period: ReportPeriod = 'monthly',
+  period: ReportPeriod = "monthly",
   startDate?: string,
-  endDate?: string
+  endDate?: string,
 ): Promise<ApiResponse<DashboardStats>> {
   try {
     const queryParams = new URLSearchParams({ period });
-    if (startDate) queryParams.append('startDate', startDate);
-    if (endDate) queryParams.append('endDate', endDate);
+    if (startDate) queryParams.append("startDate", startDate);
+    if (endDate) queryParams.append("endDate", endDate);
 
     const response = await apiClient<DashboardStats>(
       `/admin/dashboard/stats?${queryParams.toString()}`,
-      { requireAuth: true }
+      { requireAuth: true },
     );
 
     return response;
@@ -71,19 +81,18 @@ export async function getDashboardStats(
  * Generate sales report
  */
 export async function generateSalesReport(
-  period: ReportPeriod = 'monthly',
+  period: ReportPeriod = "monthly",
   startDate?: string,
-  endDate?: string
+  endDate?: string,
 ): Promise<ApiResponse<SalesReport>> {
   try {
-    const queryParams = new URLSearchParams({ type: 'sales', period });
-    if (startDate) queryParams.append('startDate', startDate);
-    if (endDate) queryParams.append('endDate', endDate);
+    const queryParams = new URLSearchParams({ type: "sales", period });
+    if (startDate) queryParams.append("startDate", startDate);
+    if (endDate) queryParams.append("endDate", endDate);
 
-    const response = await apiClient<SalesReport>(
-      `/admin/reports?${queryParams.toString()}`,
-      { requireAuth: true }
-    );
+    const response = await apiClient<SalesReport>(`/admin/reports?${queryParams.toString()}`, {
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -102,10 +111,9 @@ export async function generateSalesReport(
  */
 export async function generateInventoryReport(): Promise<ApiResponse<InventoryReport>> {
   try {
-    const response = await apiClient<InventoryReport>(
-      '/admin/reports?type=inventory',
-      { requireAuth: true }
-    );
+    const response = await apiClient<InventoryReport>("/admin/reports?type=inventory", {
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -123,19 +131,18 @@ export async function generateInventoryReport(): Promise<ApiResponse<InventoryRe
  * Generate customer report
  */
 export async function generateCustomerReport(
-  period: ReportPeriod = 'monthly',
+  period: ReportPeriod = "monthly",
   startDate?: string,
-  endDate?: string
+  endDate?: string,
 ): Promise<ApiResponse<CustomerReport>> {
   try {
-    const queryParams = new URLSearchParams({ type: 'customers', period });
-    if (startDate) queryParams.append('startDate', startDate);
-    if (endDate) queryParams.append('endDate', endDate);
+    const queryParams = new URLSearchParams({ type: "customers", period });
+    if (startDate) queryParams.append("startDate", startDate);
+    if (endDate) queryParams.append("endDate", endDate);
 
-    const response = await apiClient<CustomerReport>(
-      `/admin/reports?${queryParams.toString()}`,
-      { requireAuth: true }
-    );
+    const response = await apiClient<CustomerReport>(`/admin/reports?${queryParams.toString()}`, {
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -155,7 +162,7 @@ export async function generateCustomerReport(
  * Get all users (admin only)
  */
 export async function getUsers(
-  filters: UserListFilters = {}
+  filters: UserListFilters = {},
 ): Promise<ApiResponse<{ users: AdminUser[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -165,11 +172,10 @@ export async function getUsers(
       }
     });
 
-    const endpoint = `/admin/users${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    const response = await apiClient<{ users: AdminUser[]; pagination: PaginationMeta }>(
-      endpoint,
-      { requireAuth: true }
-    );
+    const endpoint = `/admin/users${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+    const response = await apiClient<{ users: AdminUser[]; pagination: PaginationMeta }>(endpoint, {
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -188,11 +194,11 @@ export async function getUsers(
  */
 export async function updateUserRole(
   userId: string,
-  role: 'USER' | 'ADMIN' | 'MODERATOR'
+  role: "USER" | "ADMIN" | "MODERATOR",
 ): Promise<ApiResponse<AdminUser>> {
   try {
     const response = await apiClient<AdminUser>(`/admin/users/${userId}/role`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ role }),
     });
@@ -214,11 +220,11 @@ export async function updateUserRole(
  */
 export async function updateUserStatus(
   userId: string,
-  isActive: boolean
+  isActive: boolean,
 ): Promise<ApiResponse<AdminUser>> {
   try {
     const response = await apiClient<AdminUser>(`/admin/users/${userId}/status`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ isActive }),
     });
@@ -241,7 +247,7 @@ export async function updateUserStatus(
  * Get all orders (admin only)
  */
 export async function getAllOrders(
-  filters: OrderFilters = {}
+  filters: OrderFilters = {},
 ): Promise<ApiResponse<{ orders: Order[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -251,11 +257,10 @@ export async function getAllOrders(
       }
     });
 
-    const endpoint = `/admin/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    const response = await apiClient<{ orders: Order[]; pagination: PaginationMeta }>(
-      endpoint,
-      { requireAuth: true }
-    );
+    const endpoint = `/admin/orders${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+    const response = await apiClient<{ orders: Order[]; pagination: PaginationMeta }>(endpoint, {
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -275,11 +280,11 @@ export async function getAllOrders(
 export async function updateOrderStatus(
   orderId: string,
   status: string,
-  notes?: string
+  notes?: string,
 ): Promise<ApiResponse<Order>> {
   try {
     const response = await apiClient<Order>(`/admin/orders/${orderId}/status`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ status, notes }),
     });
@@ -304,11 +309,11 @@ export async function updateOrderStatus(
  */
 export async function updateOrderPaymentStatus(
   orderId: string,
-  paymentStatus: 'PAID' | 'REFUNDED'
+  paymentStatus: "PAID" | "REFUNDED",
 ): Promise<ApiResponse<Order>> {
   try {
     const response = await apiClient<Order>(`/admin/orders/${orderId}/payment-status`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ paymentStatus }),
     });
@@ -332,8 +337,8 @@ export async function updateOrderPaymentStatus(
  */
 export async function createProduct(data: any): Promise<ApiResponse<any>> {
   try {
-    const response = await apiClient('/admin/products', {
-      method: 'POST',
+    const response = await apiClient("/admin/products", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -356,7 +361,7 @@ export async function createProduct(data: any): Promise<ApiResponse<any>> {
 export async function updateProduct(productId: string, data: any): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/products/${productId}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -379,7 +384,7 @@ export async function updateProduct(productId: string, data: any): Promise<ApiRe
 export async function deleteProduct(productId: string): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/products/${productId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 
@@ -400,49 +405,49 @@ export async function deleteProduct(productId: string): Promise<ApiResponse<any>
  */
 export async function uploadProductImages(
   productId: string,
-  formData: FormData
+  formData: FormData,
 ): Promise<ApiResponse<any>> {
   try {
     const session = await auth();
 
     if (!session?.accessToken) {
-      console.error('[uploadProductImages] No access token found in session');
-      throw new Error('Authentication required');
+      console.error("[uploadProductImages] No access token found in session");
+      throw new Error("Authentication required");
     }
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
     const endpoint = `${API_URL}/admin/products/${productId}/images`;
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
+    const response = await backendFetch(endpoint, {
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${session.accessToken}`,
       },
       body: formData,
       // Note: Don't set Content-Type header for FormData, browser will set it with boundary
     });
 
     let data;
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
       data = await response.json();
     } else {
       const text = await response.text();
-      console.error('[uploadProductImages] Non-JSON response:', text);
+      console.error("[uploadProductImages] Non-JSON response:", text);
       throw new Error(`Server returned non-JSON response: ${text.substring(0, 200)}`);
     }
 
     if (!response.ok) {
-      console.error('[uploadProductImages] Upload failed:', data);
+      console.error("[uploadProductImages] Upload failed:", data);
       throw new Error(data.message || `Failed to upload images (${response.status})`);
     }
 
     // Raw fetch (multipart), so the apiClient hook does not see it: clear the product cache here.
-    invalidateAfterWrite(`/admin/products/${productId}/images`, 'POST');
+    invalidateAfterWrite(`/admin/products/${productId}/images`, "POST");
 
     return data;
   } catch (error: any) {
-    console.error('[uploadProductImages] Error caught:', error);
+    console.error("[uploadProductImages] Error caught:", error);
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -458,16 +463,13 @@ export async function uploadProductImages(
  */
 export async function deleteProductImage(
   productId: string,
-  imageId: string
+  imageId: string,
 ): Promise<ApiResponse<any>> {
   try {
-    const response = await apiClient(
-      `/admin/products/${productId}/images/${imageId}`,
-      {
-        method: 'DELETE',
-        requireAuth: true,
-      }
-    );
+    const response = await apiClient(`/admin/products/${productId}/images/${imageId}`, {
+      method: "DELETE",
+      requireAuth: true,
+    });
 
     return response;
   } catch (error: any) {
@@ -487,11 +489,11 @@ export async function deleteProductImage(
 export async function updateProductStock(
   productId: string,
   stockQuantity: number,
-  lowStockThreshold?: number
+  lowStockThreshold?: number,
 ): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/products/${productId}/stock`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ stockQuantity, lowStockThreshold }),
     });
@@ -521,8 +523,8 @@ export async function createProductVariant(data: {
   isActive: boolean;
 }): Promise<ApiResponse<any>> {
   try {
-    const response = await apiClient('/variants', {
-      method: 'POST',
+    const response = await apiClient("/variants", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -544,11 +546,11 @@ export async function createProductVariant(data: {
  */
 export async function setDefaultVariant(
   productId: string,
-  variantId: string
+  variantId: string,
 ): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/products/${productId}/default-variant`, {
-      method: 'PATCH',
+      method: "PATCH",
       requireAuth: true,
       body: JSON.stringify({ variantId }),
     });
@@ -571,18 +573,18 @@ export async function setDefaultVariant(
 export async function getLowStockProducts(
   page = 1,
   limit = 20,
-  threshold?: number
+  threshold?: number,
 ): Promise<ApiResponse<{ products: LowStockProduct[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams({
       page: String(page),
       limit: String(limit),
     });
-    if (threshold) queryParams.append('threshold', String(threshold));
+    if (threshold) queryParams.append("threshold", String(threshold));
 
     const response = await apiClient<{ products: LowStockProduct[]; pagination: PaginationMeta }>(
       `/admin/products/low-stock?${queryParams.toString()}`,
-      { requireAuth: true }
+      { requireAuth: true },
     );
 
     return response;
@@ -604,11 +606,11 @@ export async function getLowStockProducts(
  */
 export async function updateReviewApproval(
   reviewId: string,
-  isApproved: boolean
+  isApproved: boolean,
 ): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/reviews/${reviewId}/approve`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ isApproved }),
     });
@@ -632,8 +634,8 @@ export async function updateReviewApproval(
  */
 export async function createCategory(data: any): Promise<ApiResponse<any>> {
   try {
-    const response = await apiClient('/admin/categories', {
-      method: 'POST',
+    const response = await apiClient("/admin/categories", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -656,7 +658,7 @@ export async function createCategory(data: any): Promise<ApiResponse<any>> {
 export async function updateCategory(categoryId: string, data: any): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/categories/${categoryId}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -679,7 +681,7 @@ export async function updateCategory(categoryId: string, data: any): Promise<Api
 export async function deleteCategory(categoryId: string): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(`/admin/categories/${categoryId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 
@@ -703,15 +705,20 @@ export async function deleteCategory(categoryId: string): Promise<ApiResponse<an
 export async function setOrderItemWrapped(
   orderId: string,
   itemId: string,
-  wrapped: boolean
+  wrapped: boolean,
 ): Promise<ApiResponse<{ id: string; wrappedAt: string | null }>> {
   try {
     return await apiClient<{ id: string; wrappedAt: string | null }>(
       `/admin/orders/${orderId}/items/${itemId}/wrapped`,
-      { method: 'PATCH', requireAuth: true, body: JSON.stringify({ wrapped }) }
+      { method: "PATCH", requireAuth: true, body: JSON.stringify({ wrapped }) },
     );
   } catch (error: any) {
     const errorResponse = handleApiError(error);
-    return { success: false, message: errorResponse.message, error: errorResponse.error, data: undefined };
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
   }
 }

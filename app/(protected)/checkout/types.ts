@@ -2,9 +2,9 @@
  * Checkout-specific TypeScript types
  */
 
-import type { PaymentAccount, XpayIntentResponse, XpayMethod } from '@/types/api';
+import type { PaymentAccount, XpayIntentResponse, XpayMethod } from "@/types/api";
 
-export type CheckoutStep = 'shipping' | 'payment' | 'review';
+export type CheckoutStep = "shipping" | "payment" | "review";
 
 export interface ShippingFormData {
   fullName: string;
@@ -28,7 +28,7 @@ export interface BillingFormData {
 }
 
 export interface PaymentFormData {
-  method: 'cod' | 'bank_transfer' | 'xpay';
+  method: "cod" | "bank_transfer" | "xpay";
   /** Selected bank/wallet account — set when method is bank_transfer */
   account: PaymentAccount | null;
   /**
@@ -109,7 +109,7 @@ export interface CheckoutErrors {
 export interface PasswordValidation {
   isValid: boolean;
   errors: string[];
-  strength: 'weak' | 'fair' | 'good' | 'strong';
+  strength: "weak" | "fair" | "good" | "strong";
 }
 
 export interface OrderSubmissionResult {
@@ -148,7 +148,7 @@ export interface OrderSubmissionResult {
  */
 export type XPayPanelState =
   /** Lazy-loading the SDK; no PaymentIntent exists yet */
-  | { kind: 'initializing' }
+  | { kind: "initializing" }
   /**
    * Element mounted; readiness governs the Pay Now button. Nothing charged.
    *
@@ -157,13 +157,13 @@ export type XPayPanelState =
    * panel say why the failure view it was just on has been replaced — while the details
    * the customer already typed are still in the element, ready to review or change.
    */
-  | { kind: 'ready'; intent: null; afterFailure?: boolean }
+  | { kind: "ready"; intent: null; afterFailure?: boolean }
   /** Pay Now clicked — creating the PaymentIntent */
-  | { kind: 'preparing' }
+  | { kind: "preparing" }
   /** `confirmPayment()` in flight */
-  | { kind: 'submitting'; intent: XpayIntentResponse }
+  | { kind: "submitting"; intent: XpayIntentResponse }
   /** G6 — the bank/issuer prompt is on screen and we are waiting on a human */
-  | { kind: 'actionRequired'; intent: XpayIntentResponse; method: XpayMethod }
+  | { kind: "actionRequired"; intent: XpayIntentResponse; method: XpayMethod }
   /**
    * Submitted; polling our own status for the real outcome.
    *
@@ -175,19 +175,19 @@ export type XPayPanelState =
    * instead, which is exactly what `getOrderPaymentStatus` exists for. Giving those
    * paths their own state would duplicate the polling and the UI for no gain.
    */
-  | { kind: 'confirming'; intent: XpayIntentResponse | null }
+  | { kind: "confirming"; intent: XpayIntentResponse | null }
   /** `intent` nullable for the same reason as `confirming` — PAID can be learned by order */
   | {
-      kind: 'paid';
+      kind: "paid";
       intent: XpayIntentResponse | null;
       orderNumber: string;
       displayNumber?: string | null;
       amount: number;
     }
   /** Not a failure — an attempt may still be settling. `intent` nullable as above. */
-  | { kind: 'pending'; intent: XpayIntentResponse | null; orderNumber: string }
+  | { kind: "pending"; intent: XpayIntentResponse | null; orderNumber: string }
   | {
-      kind: 'failed';
+      kind: "failed";
       intent: XpayIntentResponse | null;
       failureCode: string;
       message: string;
@@ -197,4 +197,4 @@ export type XPayPanelState =
       retryAfter?: number;
     }
   /** Breaker open or the SDK/CDN failed to load — never `failed` (§8.1) */
-  | { kind: 'unavailable'; reason: 'gateway' | 'sdk' };
+  | { kind: "unavailable"; reason: "gateway" | "sdk" };

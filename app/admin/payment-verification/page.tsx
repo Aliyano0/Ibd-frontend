@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Admin Payment Verification Dashboard (Spec 039 — Feature 7)
@@ -11,46 +11,48 @@
  * Signed receipt URLs are regenerated on every fetch — never cached client-side.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { AdminCardListSkeleton } from "@/components/ui/skeleton";
+import { formatRs } from "@/lib/shipping";
+import { useCallback, useEffect, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
-import { toast } from 'sonner';
+import { toast } from "sonner";
 import {
   getPendingVerifications,
   verifyOrderPayment,
   getVerificationHistory,
-} from '@/app/actions/adminPayment';
+} from "@/app/actions/adminPayment";
 import type {
   PaginationMeta,
   PendingVerificationOrder,
   VerificationHistoryEntry,
-} from '@/types/api';
-import { ReceiptViewerModal } from './ReceiptViewerModal';
+} from "@/types/api";
+import { ReceiptViewerModal } from "./ReceiptViewerModal";
 
 const TIME_RANGES = [
-  { value: 'all', label: 'All' },
-  { value: 'today', label: 'Today' },
-  { value: 'week', label: 'This Week' },
-  { value: 'month', label: 'This Month' },
+  { value: "all", label: "All" },
+  { value: "today", label: "Today" },
+  { value: "week", label: "This Week" },
+  { value: "month", label: "This Month" },
 ] as const;
 
 const SORT_OPTIONS = [
-  { value: 'newest', label: 'Newest' },
-  { value: 'oldest', label: 'Oldest' },
-  { value: 'amount', label: 'Amount' },
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "amount", label: "Amount" },
 ] as const;
 
 const ACCOUNT_LABELS: Record<string, string> = {
-  bank: 'Bank Account',
-  easypaisa: 'Easypaisa',
-  jazzcash: 'JazzCash',
-  nayapay: 'Nayapay',
+  bank: "Bank Account",
+  easypaisa: "Easypaisa",
+  jazzcash: "JazzCash",
+  nayapay: "Nayapay",
 };
 
 /** Human "time ago" for order cards */
 const timeAgo = (date: string): string => {
   const diff = Date.now() - new Date(date).getTime();
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'just now';
+  if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
@@ -59,15 +61,15 @@ const timeAgo = (date: string): string => {
 };
 
 export default function PaymentVerificationPage() {
-  const [tab, setTab] = useState<'pending' | 'history'>('pending');
+  const [tab, setTab] = useState<"pending" | "history">("pending");
 
   // ── Pending list state ──
   const [orders, setOrders] = useState<PendingVerificationOrder[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [timeRange, setTimeRange] = useState<(typeof TIME_RANGES)[number]['value']>('all');
-  const [sortBy, setSortBy] = useState<(typeof SORT_OPTIONS)[number]['value']>('newest');
+  const [error, setError] = useState("");
+  const [timeRange, setTimeRange] = useState<(typeof TIME_RANGES)[number]["value"]>("all");
+  const [sortBy, setSortBy] = useState<(typeof SORT_OPTIONS)[number]["value"]>("newest");
   const [page, setPage] = useState(1);
 
   // ── Receipt viewer / actions ──
@@ -78,19 +80,19 @@ export default function PaymentVerificationPage() {
   const [history, setHistory] = useState<VerificationHistoryEntry[]>([]);
   const [historyPagination, setHistoryPagination] = useState<PaginationMeta | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyStatus, setHistoryStatus] = useState<'all' | 'approved' | 'rejected'>('all');
+  const [historyStatus, setHistoryStatus] = useState<"all" | "approved" | "rejected">("all");
   const [historyPage, setHistoryPage] = useState(1);
 
   const fetchPending = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const response = await getPendingVerifications({ page, limit: 20, sortBy, timeRange });
       if (response.success && response.data) {
         setOrders(response.data.orders);
         setPagination(response.data.pagination);
       } else {
-        setError(response.message || 'Failed to load pending verifications');
+        setError(response.message || "Failed to load pending verifications");
         setOrders([]);
       }
     } finally {
@@ -119,11 +121,11 @@ export default function PaymentVerificationPage() {
   }, [historyPage, historyStatus]);
 
   useEffect(() => {
-    if (tab === 'pending') void fetchPending();
+    if (tab === "pending") void fetchPending();
   }, [tab, fetchPending]);
 
   useEffect(() => {
-    if (tab === 'history') void fetchHistory();
+    if (tab === "history") void fetchHistory();
   }, [tab, fetchHistory]);
 
   /**
@@ -134,15 +136,15 @@ export default function PaymentVerificationPage() {
    */
   useEffect(() => {
     const refetchIfStale = () => {
-      if (document.visibilityState !== 'visible') return;
-      if (tab === 'pending') void fetchPending();
+      if (document.visibilityState !== "visible") return;
+      if (tab === "pending") void fetchPending();
       else void fetchHistory();
     };
-    window.addEventListener('focus', refetchIfStale);
-    document.addEventListener('visibilitychange', refetchIfStale);
+    window.addEventListener("focus", refetchIfStale);
+    document.addEventListener("visibilitychange", refetchIfStale);
     return () => {
-      window.removeEventListener('focus', refetchIfStale);
-      document.removeEventListener('visibilitychange', refetchIfStale);
+      window.removeEventListener("focus", refetchIfStale);
+      document.removeEventListener("visibilitychange", refetchIfStale);
     };
   }, [tab, fetchPending, fetchHistory]);
 
@@ -155,15 +157,15 @@ export default function PaymentVerificationPage() {
       if (response.success) {
         toast.success(`Payment approved for ${humanOrderNumber(order)} — customer notified`);
         setViewing(null);
-        if (tab === 'pending') void fetchPending();
+        if (tab === "pending") void fetchPending();
         else void fetchHistory();
       } else {
         // 409 "already verified" and other backend errors surface here
-        toast.error(response.message || 'Could not approve the payment');
+        toast.error(response.message || "Could not approve the payment");
       }
       setActionBusy(false);
     },
-    [fetchHistory, fetchPending, tab]
+    [fetchHistory, fetchPending, tab],
   );
 
   const handleReject = useCallback(
@@ -177,14 +179,14 @@ export default function PaymentVerificationPage() {
       if (response.success) {
         toast.success(`Payment rejected for ${humanOrderNumber(order)} — customer notified`);
         setViewing(null);
-        if (tab === 'pending') void fetchPending();
+        if (tab === "pending") void fetchPending();
         else void fetchHistory();
       } else {
-        toast.error(response.message || 'Could not reject the payment');
+        toast.error(response.message || "Could not reject the payment");
       }
       setActionBusy(false);
     },
-    [fetchHistory, fetchPending, tab]
+    [fetchHistory, fetchPending, tab],
   );
 
   return (
@@ -203,24 +205,28 @@ export default function PaymentVerificationPage() {
       {/* Tabs */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 flex gap-2">
         <button
-          onClick={() => setTab('pending')}
+          onClick={() => setTab("pending")}
           className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm transition-all ${
-            tab === 'pending' ? 'bg-ibd-navy text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            tab === "pending"
+              ? "bg-ibd-navy text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
-          Pending{pagination ? ` (${pagination.total})` : ''}
+          Pending{pagination ? ` (${pagination.total})` : ""}
         </button>
         <button
-          onClick={() => setTab('history')}
+          onClick={() => setTab("history")}
           className={`flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl font-body font-bold text-xs sm:text-sm transition-all ${
-            tab === 'history' ? 'bg-ibd-navy text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            tab === "history"
+              ? "bg-ibd-navy text-white"
+              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
           }`}
         >
           History
         </button>
       </div>
 
-      {tab === 'pending' && (
+      {tab === "pending" && (
         <PendingList
           orders={orders}
           pagination={pagination}
@@ -242,7 +248,7 @@ export default function PaymentVerificationPage() {
         />
       )}
 
-      {tab === 'history' && (
+      {tab === "history" && (
         <HistoryList
           entries={history}
           pagination={historyPagination}
@@ -278,11 +284,11 @@ interface PendingListProps {
   pagination: PaginationMeta | null;
   loading: boolean;
   error: string;
-  timeRange: (typeof TIME_RANGES)[number]['value'];
-  sortBy: (typeof SORT_OPTIONS)[number]['value'];
+  timeRange: (typeof TIME_RANGES)[number]["value"];
+  sortBy: (typeof SORT_OPTIONS)[number]["value"];
   page: number;
-  onTimeRangeChange: (v: (typeof TIME_RANGES)[number]['value']) => void;
-  onSortChange: (v: (typeof SORT_OPTIONS)[number]['value']) => void;
+  onTimeRangeChange: (v: (typeof TIME_RANGES)[number]["value"]) => void;
+  onSortChange: (v: (typeof SORT_OPTIONS)[number]["value"]) => void;
   onPageChange: (p: number) => void;
   onView: (order: PendingVerificationOrder) => void;
 }
@@ -312,8 +318,8 @@ function PendingList({
               disabled={loading}
               className={`px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 timeRange === r.value
-                  ? 'bg-ibd-navy text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {r.label}
@@ -324,7 +330,7 @@ function PendingList({
           <span className="font-body text-xs text-gray-400 shrink-0">Sort:</span>
           <select
             value={sortBy}
-            onChange={(e) => onSortChange(e.target.value as (typeof SORT_OPTIONS)[number]['value'])}
+            onChange={(e) => onSortChange(e.target.value as (typeof SORT_OPTIONS)[number]["value"])}
             disabled={loading}
             className="px-3 py-2 rounded-xl font-body text-xs sm:text-sm border border-gray-200 bg-white text-ibd-dark focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
           >
@@ -350,21 +356,22 @@ function PendingList({
         </div>
       )}
 
-      {!error && loading && (
-        <div className="space-y-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
-              <div className="h-4 bg-gray-100 rounded w-1/3 mb-3 animate-pulse" />
-              <div className="h-3 bg-gray-100 rounded w-2/3 animate-pulse" />
-            </div>
-          ))}
-        </div>
-      )}
+      {!error && loading && <AdminCardListSkeleton label="Loading orders to verify" rows={3} />}
 
       {!error && !loading && orders.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-          <svg className="w-10 h-10 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            className="w-10 h-10 mx-auto text-gray-300 mb-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           <p className="font-body font-bold text-sm text-ibd-dark mb-1">Queue is clear</p>
           <p className="font-body text-xs text-gray-400">
@@ -387,7 +394,7 @@ function PendingList({
                   {humanOrderNumber(order)}
                 </span>
                 <span className="font-body font-bold text-sm text-ibd-navy">
-                  Rs. {order.total.toLocaleString()}
+                  {formatRs(order.total)}
                 </span>
                 <span className="font-body text-xs text-gray-400 ml-auto">
                   {timeAgo(order.createdAt)}
@@ -405,12 +412,14 @@ function PendingList({
                   </span>
                 )}
                 <span className="font-body text-xs text-gray-400 truncate max-w-full sm:max-w-56">
-                  {order.customer.email ?? '—'}
+                  {order.customer.email ?? "—"}
                 </span>
                 <span className="font-body text-xs text-gray-500 sm:ml-auto">
-                  Account:{' '}
+                  Account:{" "}
                   <span className="font-bold text-ibd-dark">
-                    {ACCOUNT_LABELS[order.paymentAccountUsed ?? ''] ?? order.paymentAccountUsed ?? '—'}
+                    {ACCOUNT_LABELS[order.paymentAccountUsed ?? ""] ??
+                      order.paymentAccountUsed ??
+                      "—"}
                   </span>
                 </span>
               </div>
@@ -473,16 +482,16 @@ interface HistoryListProps {
   entries: VerificationHistoryEntry[];
   pagination: PaginationMeta | null;
   loading: boolean;
-  status: 'all' | 'approved' | 'rejected';
+  status: "all" | "approved" | "rejected";
   page: number;
-  onStatusChange: (v: 'all' | 'approved' | 'rejected') => void;
+  onStatusChange: (v: "all" | "approved" | "rejected") => void;
   onPageChange: (p: number) => void;
 }
 
 const HISTORY_FILTERS = [
-  { value: 'all', label: 'All' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
+  { value: "all", label: "All" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
 ] as const;
 
 function HistoryList({
@@ -506,8 +515,8 @@ function HistoryList({
               disabled={loading}
               className={`px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
                 status === f.value
-                  ? 'bg-ibd-navy text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {f.label}
@@ -516,16 +525,7 @@ function HistoryList({
         </div>
       </div>
 
-      {loading && (
-        <div className="space-y-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5">
-              <div className="h-4 bg-gray-100 rounded w-1/3 mb-3 animate-pulse" />
-              <div className="h-3 bg-gray-100 rounded w-2/3 animate-pulse" />
-            </div>
-          ))}
-        </div>
-      )}
+      {loading && <AdminCardListSkeleton label="Loading orders to verify" rows={3} />}
 
       {!loading && entries.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
@@ -549,15 +549,15 @@ function HistoryList({
                 </span>
                 <span
                   className={`font-body text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    entry.status === 'approved'
-                      ? 'bg-green-50 text-green-700 border-green-200'
-                      : 'bg-red-50 text-red-700 border-red-200'
+                    entry.status === "approved"
+                      ? "bg-green-50 text-green-700 border-green-200"
+                      : "bg-red-50 text-red-700 border-red-200"
                   }`}
                 >
-                  {entry.status === 'approved' ? 'APPROVED' : 'REJECTED'}
+                  {entry.status === "approved" ? "APPROVED" : "REJECTED"}
                 </span>
                 <span className="font-body font-bold text-sm text-ibd-navy ml-auto">
-                  Rs. {entry.amount.toLocaleString()}
+                  {formatRs(entry.amount)}
                 </span>
               </div>
 
@@ -571,23 +571,25 @@ function HistoryList({
                   </span>
                 )}
                 <span className="font-body text-xs text-gray-400 truncate max-w-full sm:max-w-56">
-                  {entry.customer.email ?? '—'}
+                  {entry.customer.email ?? "—"}
                 </span>
               </div>
 
-              {entry.status === 'rejected' && entry.rejectedReason && (
-                <p className="font-body text-xs text-red-600 mb-2">Reason: {entry.rejectedReason}</p>
+              {entry.status === "rejected" && entry.rejectedReason && (
+                <p className="font-body text-xs text-red-600 mb-2">
+                  Reason: {entry.rejectedReason}
+                </p>
               )}
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-gray-400">
                 <span>
-                  Verified:{' '}
+                  Verified:{" "}
                   {entry.verifiedAt
-                    ? new Date(entry.verifiedAt).toLocaleString('en-US', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
+                    ? new Date(entry.verifiedAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
                       })
-                    : '—'}
+                    : "—"}
                 </span>
                 {entry.verifiedBy && <span className="truncate">By: {entry.verifiedBy}</span>}
               </div>

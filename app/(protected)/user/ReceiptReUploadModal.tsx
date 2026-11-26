@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Receipt Re-Upload Modal (Spec 039 — Features 5 & 6)
@@ -9,12 +9,12 @@
  * the admin verification queue. Ownership: JWT (authenticated) or guestEmail.
  */
 
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { reUploadOrderReceipt } from '@/app/actions/payment';
-import { getCSRFTokenPair } from '@/app/actions/csrf';
-import { getRateLimitMessage } from '@/lib/errors';
-import { ReceiptUpload } from '@/app/(protected)/checkout/components/ReceiptUpload';
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { reUploadOrderReceipt } from "@/app/actions/payment";
+import { getCSRFTokenPair } from "@/app/actions/csrf";
+import { getRateLimitMessage } from "@/lib/errors";
+import { ReceiptUpload } from "@/app/(protected)/checkout/components/ReceiptUpload";
 
 interface ReceiptReUploadModalProps {
   orderId: string;
@@ -34,7 +34,7 @@ export function ReceiptReUploadModal({
   onSuccess,
 }: ReceiptReUploadModalProps) {
   const [receiptToken, setReceiptToken] = useState<string | null>(null);
-  const [fileType, setFileType] = useState<string>('');
+  const [fileType, setFileType] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorTitle, setSubmitErrorTitle] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export function ReceiptReUploadModal({
   useEffect(() => {
     if (open) {
       setReceiptToken(null);
-      setFileType('');
+      setFileType("");
       setSubmitError(null);
       setSubmitErrorTitle(null);
       setSubmitting(false);
@@ -54,10 +54,10 @@ export function ReceiptReUploadModal({
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !submitting) onClose();
+      if (e.key === "Escape" && !submitting) onClose();
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
   }, [open, onClose, submitting]);
 
   const handleSubmit = async () => {
@@ -70,18 +70,24 @@ export function ReceiptReUploadModal({
     // deployment target). Authenticated users skip CSRF via their Bearer token.
     const csrf = await getCSRFTokenPair();
 
-    const response = await reUploadOrderReceipt(orderId, receiptToken, guestEmail, csrf?.token, csrf?.signature);
+    const response = await reUploadOrderReceipt(
+      orderId,
+      receiptToken,
+      guestEmail,
+      csrf?.token,
+      csrf?.signature,
+    );
 
     if (response.success) {
       onSuccess();
       onClose();
     } else {
-      const rateLimited = response.error?.code === 'RATE_LIMIT_EXCEEDED';
-      setSubmitErrorTitle(rateLimited ? 'Too many upload attempts' : 'Could not submit receipt');
+      const rateLimited = response.error?.code === "RATE_LIMIT_EXCEEDED";
+      setSubmitErrorTitle(rateLimited ? "Too many upload attempts" : "Could not submit receipt");
       setSubmitError(
         rateLimited
           ? getRateLimitMessage(response.error?.details)
-          : response.message || 'Could not submit the new receipt. Please try again.'
+          : response.message || "Could not submit the new receipt. Please try again.",
       );
     }
     setSubmitting(false);
@@ -109,9 +115,7 @@ export function ReceiptReUploadModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between mb-1">
-              <h2 className="font-heading text-lg text-ibd-dark">
-                Upload New Receipt
-              </h2>
+              <h2 className="font-heading text-lg text-ibd-dark">Upload New Receipt</h2>
               <button
                 type="button"
                 onClick={onClose}
@@ -119,14 +123,20 @@ export function ReceiptReUploadModal({
                 aria-label="Close"
                 className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-all disabled:opacity-50"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
             <p className="font-body text-xs text-gray-500 mb-5">
-              Upload a new transfer receipt. Your order will go back into the verification queue
-              and an admin will review it again.
+              Upload a new transfer receipt. Your order will go back into the verification queue and
+              an admin will review it again.
             </p>
 
             <ReceiptUpload
@@ -156,14 +166,14 @@ export function ReceiptReUploadModal({
                 disabled={!receiptToken || submitting}
                 className={`flex-1 px-4 py-2.5 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                   receiptToken && !submitting
-                    ? 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
-                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    ? "bg-ibd-navy text-white hover:bg-ibd-navy/90"
+                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
                 }`}
               >
                 {submitting && (
                   <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                 )}
-                {submitting ? 'Submitting…' : 'Submit Receipt'}
+                {submitting ? "Submitting…" : "Submit Receipt"}
               </button>
             </div>
 

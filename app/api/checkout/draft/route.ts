@@ -1,6 +1,6 @@
-import { NextResponse, type NextRequest } from 'next/server';
-import { saveDraftOrder } from '@/app/actions/draftOrders';
-import type { CreateDraftOrderData } from '@/types/api';
+import { NextResponse, type NextRequest } from "next/server";
+import { saveDraftOrder } from "@/app/actions/draftOrders";
+import type { CreateDraftOrderData } from "@/types/api";
 
 /**
  * POST /api/checkout/draft — sendBeacon target (Spec 039 — Feature 8).
@@ -23,9 +23,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json(result, { status: result.success ? 201 : 400 });
   } catch {
-    return NextResponse.json(
-      { success: false, message: 'Invalid draft payload' },
-      { status: 400 }
-    );
+    return NextResponse.json({ success: false, message: "Invalid draft payload" }, { status: 400 });
   }
 }

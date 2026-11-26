@@ -3,18 +3,18 @@
  * Handles order placement, error handling, and success state
  */
 
-import { useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import { placeOrder } from '@/app/actions/orders';
-import { validatePromoCode } from '@/app/actions/promoCode';
-import { useCartStore } from '@/store/useCartStore';
-import { normalizePhone } from '@/lib/validators/checkout';
-import { logger } from '../utils/logger';
-import type { CheckoutFormData, OrderSubmissionResult } from '../types';
-import type { CreateOrderData } from '@/types/api';
-import { useGiftWrapTotals } from '@/hooks/useGiftWrapTotals';
-import { isLineWrapped } from '@/lib/giftWrap';
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { placeOrder } from "@/app/actions/orders";
+import { validatePromoCode } from "@/app/actions/promoCode";
+import { useCartStore } from "@/store/useCartStore";
+import { normalizePhone } from "@/lib/validators/checkout";
+import { logger } from "../utils/logger";
+import type { CheckoutFormData, OrderSubmissionResult } from "../types";
+import type { CreateOrderData } from "@/types/api";
+import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
+import { isLineWrapped } from "@/lib/giftWrap";
 
 /**
  * UI payment method → the value `POST /orders` validates (spec 041 §5.4).
@@ -30,12 +30,12 @@ import { isLineWrapped } from '@/lib/giftWrap';
  * here is a compile error, and a typo cannot be cast away.
  */
 const API_PAYMENT_METHOD: Record<
-  CheckoutFormData['payment']['method'],
-  CreateOrderData['paymentMethod']
+  CheckoutFormData["payment"]["method"],
+  CreateOrderData["paymentMethod"]
 > = {
-  cod: 'COD',
-  bank_transfer: 'BANK_TRANSFER',
-  xpay: 'XPAY_ONLINE',
+  cod: "COD",
+  bank_transfer: "BANK_TRANSFER",
+  xpay: "XPAY_ONLINE",
 };
 
 export function useOrderSubmission(csrfToken: string | null, csrfSignature: string | null) {
@@ -55,17 +55,17 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
       formData: CheckoutFormData,
       shippingCost: number,
       discount: number,
-      promoCode: string | null = null
+      promoCode: string | null = null,
     ): Promise<OrderSubmissionResult> => {
-      logger.info('Submitting order', { itemCount: items.length });
+      logger.info("Submitting order", { itemCount: items.length });
 
       setIsSubmitting(true);
       setError(null);
 
       // Honeypot check
       if (formData.guest.honeypot) {
-        logger.warn('Honeypot triggered', { value: formData.guest.honeypot });
-        setError('Unable to process order. Please try again.');
+        logger.warn("Honeypot triggered", { value: formData.guest.honeypot });
+        setError("Unable to process order. Please try again.");
         setIsSubmitting(false);
         return { success: false };
       }
@@ -73,44 +73,45 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
       // Embedded online payment (spec 041). The order is created first and the
       // customer pays on the same page, so "order placed" is NOT "done" for xpay —
       // that distinction drives both the cart rule below and `needsPayment`.
-      const isXpay = formData.payment.method === 'xpay';
+      const isXpay = formData.payment.method === "xpay";
 
       try {
         // Guest checkout requires CSRF token
         if (!isAuthenticated && !csrfToken) {
-          logger.error('CSRF token missing for guest checkout');
-          setError('Session token missing. Please refresh the page and try again.');
+          logger.error("CSRF token missing for guest checkout");
+          setError("Session token missing. Please refresh the page and try again.");
           setIsSubmitting(false);
           return {
             success: false,
-            error: 'CSRF token missing'
+            error: "CSRF token missing",
           };
         }
 
         // Re-validate promo code if provided (prevent expired/invalid codes)
         let freshDiscount = discount;
         if (promoCode) {
-          logger.info('Re-validating promo code before order submission', { code: promoCode });
+          logger.info("Re-validating promo code before order submission", { code: promoCode });
 
           const freshValidation = await validatePromoCode({
             code: promoCode,
-            subtotal: subtotal()
+            subtotal: subtotal(),
           });
 
           if (!freshValidation.success || !freshValidation.data?.valid) {
-            const errorMsg = freshValidation.data?.message ||
-              'Promo code is no longer valid. Please remove it and try again.';
+            const errorMsg =
+              freshValidation.data?.message ||
+              "Promo code is no longer valid. Please remove it and try again.";
 
-            logger.warn('Promo code re-validation failed', {
+            logger.warn("Promo code re-validation failed", {
               code: promoCode,
-              message: errorMsg
+              message: errorMsg,
             });
 
             setError(errorMsg);
             setIsSubmitting(false);
             return {
               success: false,
-              error: errorMsg
+              error: errorMsg,
             };
           }
 
@@ -118,18 +119,19 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           freshDiscount = freshValidation.data.discountAmount || 0;
 
           if (freshDiscount !== discount) {
-            logger.info('Promo discount updated from fresh validation', {
+            logger.info("Promo discount updated from fresh validation", {
               oldDiscount: discount,
-              newDiscount: freshDiscount
+              newDiscount: freshDiscount,
             });
           }
         }
 
         // Normalize phone numbers
         const normalizedShippingPhone = normalizePhone(formData.shipping.phone);
-        const normalizedBillingPhone = formData.useSeparateBilling && formData.billing
-          ? normalizePhone(formData.billing.phone)
-          : normalizedShippingPhone;
+        const normalizedBillingPhone =
+          formData.useSeparateBilling && formData.billing
+            ? normalizePhone(formData.billing.phone)
+            : normalizedShippingPhone;
 
         // Prepare order data
         const orderData: CreateOrderData = {
@@ -137,40 +139,41 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             fullName: formData.shipping.fullName,
             phoneNumber: normalizedShippingPhone,
             addressLine1: formData.shipping.address,
-            addressLine2: '',
+            addressLine2: "",
             city: formData.shipping.city,
             state: formData.shipping.province,
             postalCode: formData.shipping.postalCode,
-            country: 'Pakistan',
+            country: "Pakistan",
           },
-          billingAddress: formData.useSeparateBilling && formData.billing
-            ? {
-                fullName: formData.billing.fullName,
-                phoneNumber: normalizedBillingPhone,
-                addressLine1: formData.billing.address,
-                addressLine2: '',
-                city: formData.billing.city,
-                state: formData.billing.province,
-                postalCode: formData.billing.postalCode,
-                country: 'Pakistan',
-              }
-            : {
-                fullName: formData.shipping.fullName,
-                phoneNumber: normalizedShippingPhone,
-                addressLine1: formData.shipping.address,
-                addressLine2: '',
-                city: formData.shipping.city,
-                state: formData.shipping.province,
-                postalCode: formData.shipping.postalCode,
-                country: 'Pakistan',
-              },
+          billingAddress:
+            formData.useSeparateBilling && formData.billing
+              ? {
+                  fullName: formData.billing.fullName,
+                  phoneNumber: normalizedBillingPhone,
+                  addressLine1: formData.billing.address,
+                  addressLine2: "",
+                  city: formData.billing.city,
+                  state: formData.billing.province,
+                  postalCode: formData.billing.postalCode,
+                  country: "Pakistan",
+                }
+              : {
+                  fullName: formData.shipping.fullName,
+                  phoneNumber: normalizedShippingPhone,
+                  addressLine1: formData.shipping.address,
+                  addressLine2: "",
+                  city: formData.shipping.city,
+                  state: formData.shipping.province,
+                  postalCode: formData.shipping.postalCode,
+                  country: "Pakistan",
+                },
           paymentMethod: API_PAYMENT_METHOD[formData.payment.method],
           // Bank transfer requires the pre-uploaded receipt token + selected account
-          ...(formData.payment.method === 'bank_transfer' && {
+          ...(formData.payment.method === "bank_transfer" && {
             paymentAccountSelected: formData.payment.account ?? undefined,
             receiptToken: formData.receipt?.token,
           }),
-          notes: '',
+          notes: "",
           sameAsShipping: !formData.useSeparateBilling,
           _honeypot: formData.guest.honeypot,
 
@@ -201,11 +204,11 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         const response = await placeOrder(
           orderData,
           !isAuthenticated ? csrfToken : undefined,
-          !isAuthenticated ? csrfSignature : undefined
+          !isAuthenticated ? csrfSignature : undefined,
         );
 
         if (response.success && response.data) {
-          logger.info('Order placed successfully', {
+          logger.info("Order placed successfully", {
             orderNumber: response.data.orderNumber,
           });
 
@@ -236,8 +239,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           // Same reasoning for the persisted form: an embedded payment happens on
           // this page, so a refresh mid-payment must not discard the address the
           // customer already entered (§8.4).
-          if (!isXpay && typeof window !== 'undefined') {
-            localStorage.removeItem('checkout-form');
+          if (!isXpay && typeof window !== "undefined") {
+            localStorage.removeItem("checkout-form");
           }
 
           return {
@@ -249,7 +252,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             ...(isXpay && { needsPayment: true }),
           };
         } else {
-          logger.error('Order placement failed', {
+          logger.error("Order placement failed", {
             message: response.message,
             code: response.error?.code,
           });
@@ -261,8 +264,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           // re-upload. CheckoutClient uses this flag to send the customer back
           // to the payment step with receipt state cleared (shipping data intact).
           const isReceiptTokenError =
-            response.error?.code === 'RECEIPT_TOKEN_INVALID' ||
-            /receipt token/i.test(response.message || '');
+            response.error?.code === "RECEIPT_TOKEN_INVALID" ||
+            /receipt token/i.test(response.message || "");
 
           return {
             success: false,
@@ -271,14 +274,23 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           };
         }
       } catch (err: any) {
-        logger.error('Order submission error', { error: err.message });
-        setError(err.message || 'An unexpected error occurred. Please try again.');
+        logger.error("Order submission error", { error: err.message });
+        setError(err.message || "An unexpected error occurred. Please try again.");
         return { success: false };
       } finally {
         setIsSubmitting(false);
       }
     },
-    [items, subtotal, giftWrapEnabled, giftWrapTotal, isAuthenticated, csrfToken, csrfSignature, clearCart]
+    [
+      items,
+      subtotal,
+      giftWrapEnabled,
+      giftWrapTotal,
+      isAuthenticated,
+      csrfToken,
+      csrfSignature,
+      clearCart,
+    ],
   );
 
   /**
@@ -288,10 +300,13 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
    * order exists long before it is paid, and only the caller that observes `PAID` knows
    * the success screen has become truthful (spec 041 §3.1, §6.5).
    */
-  const markOrderComplete = useCallback((placedOrderNumber: string, placedDisplayNumber?: string | null) => {
-    setOrderNumber(placedOrderNumber);
-    setDisplayNumber(placedDisplayNumber ?? null);
-  }, []);
+  const markOrderComplete = useCallback(
+    (placedOrderNumber: string, placedDisplayNumber?: string | null) => {
+      setOrderNumber(placedOrderNumber);
+      setDisplayNumber(placedDisplayNumber ?? null);
+    },
+    [],
+  );
 
   return {
     submitOrder,
@@ -308,22 +323,22 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
  */
 function getErrorMessage(errorCode?: string, defaultMessage?: string): string {
   switch (errorCode) {
-    case 'PRICE_MISMATCH':
-      return 'The order total has changed. This may be due to price updates or promo code changes. Please review your order and try again.';
+    case "PRICE_MISMATCH":
+      return "The order total has changed. This may be due to price updates or promo code changes. Please review your order and try again.";
 
-    case 'INSUFFICIENT_STOCK':
-      return 'One or more items in your cart are no longer available in the requested quantity. Please review your cart and try again.';
+    case "INSUFFICIENT_STOCK":
+      return "One or more items in your cart are no longer available in the requested quantity. Please review your cart and try again.";
 
-    case 'CSRF_TOKEN_INVALID':
-      return 'Your session has expired. Please refresh the page and try again.';
+    case "CSRF_TOKEN_INVALID":
+      return "Your session has expired. Please refresh the page and try again.";
 
-    case 'PROMO_CODE_EXPIRED':
-      return 'The promo code has expired. Please remove it and try again.';
+    case "PROMO_CODE_EXPIRED":
+      return "The promo code has expired. Please remove it and try again.";
 
-    case 'PROMO_CODE_USAGE_LIMIT':
-      return 'This promo code has reached its usage limit.';
+    case "PROMO_CODE_USAGE_LIMIT":
+      return "This promo code has reached its usage limit.";
 
     default:
-      return defaultMessage || 'Failed to place order. Please try again.';
+      return defaultMessage || "Failed to place order. Please try again.";
   }
 }
