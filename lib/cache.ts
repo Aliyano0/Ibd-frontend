@@ -61,6 +61,8 @@ const RULES: Rule[] = [
     tags: [CACHE_TAGS.categories, CACHE_TAGS.catalog],
     immediate: true,
   },
+  // Brand names and visibility show in the filters, on product pages and in search (spec 049).
+  { test: /^\/admin\/brands(\/|$)/, tags: [CACHE_TAGS.catalog], immediate: true },
   { test: /^\/shipping-methods(\/|$)/, tags: [CACHE_TAGS.shipping], immediate: true },
   { test: /^\/admin\/features(\/|$)/, tags: [CACHE_TAGS.storeSettings], immediate: true },
   {

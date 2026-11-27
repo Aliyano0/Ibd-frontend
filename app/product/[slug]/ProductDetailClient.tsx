@@ -6,6 +6,7 @@ import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { categoryPath } from "@/lib/collections";
+import { BRAND_TYPE_LABELS } from "@/lib/brands";
 import { motion, AnimatePresence } from "motion/react";
 import type { Product, Review, ProductVariant } from "@/types/api";
 import ProductGridCard from "@/components/ProductGridCard";
@@ -608,6 +609,19 @@ export default function ProductDetailClient({
             <h1 className="font-heading text-ibd-dark text-2xl md:text-3xl leading-snug">
               {product.name}
             </h1>
+
+            {/* Brand or publisher, with its other products (spec 049 §6) */}
+            {product.brand && (
+              <p className="break-words font-body text-sm text-gray-600">
+                {BRAND_TYPE_LABELS[product.brand.type]}:{" "}
+                <Link
+                  href={`/products?brand=${product.brand.slug}`}
+                  className="tap-link font-bold text-ibd-navy hover:underline"
+                >
+                  {product.brand.name}
+                </Link>
+              </p>
+            )}
 
             {/* Rating row */}
             <div className="flex items-center gap-3 flex-wrap">

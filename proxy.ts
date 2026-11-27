@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { CONTENT_SECURITY_POLICY, cspHeaderName } from "@/lib/csp";
 import { canOpenAdminPath, isStaffRole, STAFF_HOME } from "@/lib/adminAccess";
+import { lowerCaseCategoryQuery } from "@/lib/productsUrl";
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
@@ -16,18 +17,11 @@ async function proxy(request: NextRequest) {
     request.method !== "GET" || request.headers.has("RSC") || request.headers.has("Next-Action");
 
   // 1. Normalize category parameter to lowercase to prevent duplicate URLs
-  if (
-    !isClientRouterRequest &&
-    nextUrl.pathname === "/products" &&
-    nextUrl.searchParams.has("category")
-  ) {
-    const category = nextUrl.searchParams.get("category");
-    if (category && category !== category.toLowerCase()) {
-      // encodeURIComponent (not URLSearchParams) so spaces become %20, not +
-      return NextResponse.redirect(
-        `${nextUrl.origin}/products?category=${encodeURIComponent(category.toLowerCase())}`,
-        { status: 301 },
-      );
+  if (!isClientRouterRequest && nextUrl.pathname === "/products") {
+    // The other parameters (brand, search, collection) are kept (spec 049 §5)
+    const query = lowerCaseCategoryQuery(nextUrl.searchParams);
+    if (query !== null) {
+      return NextResponse.redirect(`${nextUrl.origin}/products${query}`, { status: 301 });
     }
   }
 

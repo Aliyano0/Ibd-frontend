@@ -47,18 +47,31 @@ function shippingDetails(price: number, methods: ShippingMethod[] | null | undef
   };
 }
 
+/**
+ * Who made it, only when the shop knows (spec 049 §7). A publisher's product is a book: Google's merchant listing
+ * guide says to give it both types, so it stays a product, and `publisher` belongs to the Book type.
+ */
+function maker(brand: Product["brand"]) {
+  if (brand?.type === "PUBLISHER") {
+    return {
+      "@type": ["Product", "Book"],
+      publisher: { "@type": "Organization", name: brand.name },
+    };
+  }
+  return {
+    "@type": "Product",
+    ...(brand && { brand: { "@type": "Brand", name: brand.name } }),
+  };
+}
+
 export default function ProductSchema({ product, shippingMethods }: ProductSchemaProps) {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    ...maker(product.brand),
     name: product.name,
     description: product.description,
     image: product.images?.map((img) => img.url) || [],
     sku: product.id,
-    brand: {
-      "@type": "Brand",
-      name: "Iqbal Book Depot",
-    },
     offers: {
       "@type": "Offer",
       url: `https://iqbalbookdepot.com/product/${product.slug}`,

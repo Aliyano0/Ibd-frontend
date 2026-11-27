@@ -130,8 +130,47 @@ export interface ProductCategory {
   category: Category;
 }
 
+// ─── Brand Types (spec 049) ────────────────────────────────────────────
+
+/** A publisher is a brand of books */
+export type BrandType = "BRAND" | "PUBLISHER";
+
+/** The brand named on a product. `isActive` is sent to staff only */
+export interface ProductBrand {
+  id: string;
+  name: string;
+  slug: string;
+  type: BrandType;
+  isActive?: boolean;
+}
+
+/** A brand as the admin screens see it, hidden ones included */
+export interface Brand {
+  id: string;
+  name: string;
+  slug: string;
+  type: BrandType;
+  displayOrder: number;
+  isActive: boolean;
+  /** Active products only */
+  productCount: number;
+}
+
+/** One choice in the shop's filter panel, with the products it would show */
+export interface BrandOption {
+  id: string;
+  name: string;
+  slug: string;
+  type: BrandType;
+  count: number;
+}
+
 export interface Product {
   id: string;
+  /** `null` without a visible brand; absent from answers that do not name it */
+  brand?: ProductBrand | null;
+  /** Staff answers only */
+  brandId?: string | null;
   /** Can customers add gift wrap to this product? (spec 047; default true) */
   giftWrapAvailable?: boolean;
   name: string;
@@ -243,6 +282,7 @@ export interface ProductFilters extends PaginationParams {
   search?: string;
   categoryId?: string;
   categoryIds?: string; // Comma-separated category IDs (backend expands parents to their subcategories)
+  brand?: string; // Comma-separated brand slugs: products of any of them (spec 049)
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;

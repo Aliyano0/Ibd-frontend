@@ -10,6 +10,8 @@ import { VariantManagement } from "@/components/admin/VariantManagement";
 import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
 import VisualImageGrid from "@/components/admin/VisualImageGrid";
 import CategorySelector from "@/components/admin/CategorySelector";
+import { BrandSelect } from "@/components/admin/BrandSelect";
+import { brandPatch } from "@/lib/brands";
 import type { Product, Category } from "@/types/api";
 import { toast } from "sonner";
 
@@ -44,6 +46,7 @@ export default function AdminProductEditPage() {
     stockQuantity: "",
     sku: "",
     categoryIds: [] as string[],
+    brandId: "",
     badges: [] as string[],
     inStock: true,
     isActive: true,
@@ -79,6 +82,7 @@ export default function AdminProductEditPage() {
             stockQuantity: String(productResponse.data.stockQuantity),
             sku: productResponse.data.sku,
             categoryIds: categoryIds,
+            brandId: productResponse.data.brandId ?? "",
             badges: productResponse.data.badges || [],
             inStock: productResponse.data.inStock,
             isActive: productResponse.data.isActive,
@@ -182,6 +186,8 @@ export default function AdminProductEditPage() {
         stockQuantity: parseInt(formData.stockQuantity),
         sku: formData.sku,
         categoryIds: formData.categoryIds,
+        // Sent only when changed from what is saved (spec 049 §3.2)
+        ...brandPatch(product?.brandId ?? "", formData.brandId),
         badges: formData.badges,
         inStock: formData.inStock,
         isActive: formData.isActive,
@@ -196,6 +202,9 @@ export default function AdminProductEditPage() {
       }
 
       toast.success("Product updated successfully");
+      // The next save compares with what was just saved, even if reading it back fails
+      setProduct((saved) => saved && { ...saved, brandId: formData.brandId || null });
+      await refetchProduct();
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update product");
@@ -388,6 +397,13 @@ export default function AdminProductEditPage() {
               className="w-full px-4 py-2 border border-gray-200 rounded-lg font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
             />
           </div>
+
+          <BrandSelect
+            value={formData.brandId}
+            onChange={(brandId) => setFormData((prev) => ({ ...prev, brandId }))}
+            current={product?.brand}
+            labelClassName="block font-body font-bold text-sm mb-2"
+          />
 
           <div>
             <label className="block font-body font-bold text-sm mb-3">

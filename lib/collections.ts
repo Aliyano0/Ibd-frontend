@@ -61,3 +61,23 @@ export function displayCategoryName(
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
     .join(" ");
 }
+
+interface NamedCategory {
+  id: string;
+  name: string;
+  slug: string;
+  children?: NamedCategory[];
+}
+
+/** The category a `?category=` value names (by name or slug, in any case), at any depth */
+export function findCategory(raw: string, categories: NamedCategory[]): NamedCategory | null {
+  const needle = raw.trim().toLowerCase();
+  for (const category of categories) {
+    if (category.name.toLowerCase() === needle || category.slug.toLowerCase() === needle) {
+      return category;
+    }
+    const child = findCategory(raw, category.children ?? []);
+    if (child) return child;
+  }
+  return null;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { categoryPath } from "@/lib/collections";
+import { productDescriptionOpening, productTitleName } from "@/lib/brands";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/app/actions/products";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
@@ -54,12 +55,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const product = response.data;
     const price = product.price;
     const category = product.categories?.[0]?.category.name || "Stationery";
+    // Spec 049 §7: the brand is named once, and only where the product's own text does not already name it
+    const titleName = productTitleName(product.name, product.brand);
+    const opening = productDescriptionOpening(product.description.slice(0, 155), product.brand);
 
     return {
-      title: `${product.name} — Buy Online at Best Price`,
-      description: `${product.description.slice(0, 155)}. ${product.inStock ? "In stock" : "Out of stock"} • PKR ${price} • Delivery across Karachi, nationwide coming soon • ${category}`,
+      title: `${titleName} — Buy Online at Best Price`,
+      description: `${opening}. ${product.inStock ? "In stock" : "Out of stock"} • PKR ${price} • Delivery across Karachi, nationwide coming soon • ${category}`,
       keywords: [
         product.name,
+        ...(product.brand ? [product.brand.name] : []),
         category,
         `${product.name} Pakistan`,
         `buy ${product.name}`,
@@ -68,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         "stationery Pakistan",
       ],
       openGraph: {
-        title: `${product.name} — Iqbal Book Depot`,
+        title: `${titleName} — Iqbal Book Depot`,
         description: product.description,
         images: product.images?.[0]?.url
           ? [
@@ -85,7 +90,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
       twitter: {
         card: "summary_large_image",
-        title: product.name,
+        title: titleName,
         description: product.description,
         images: product.images?.[0]?.url ? [product.images[0].url] : [],
       },

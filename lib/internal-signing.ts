@@ -29,6 +29,7 @@ export const MAX_USER_AGENT_LENGTH = 256;
 export const SERVICE_GET_PREFIXES = [
   "/products",
   "/categories",
+  "/brands",
   "/shipping-methods",
   "/store-settings",
   "/variants",

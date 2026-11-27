@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { createProduct } from "@/app/actions/admin";
 import { getCategoryTreeView } from "@/app/actions/products";
 import CategorySelector from "@/components/admin/CategorySelector";
+import { BrandSelect } from "@/components/admin/BrandSelect";
+import { brandPatch } from "@/lib/brands";
 import type { Category } from "@/types/api";
 
 interface CategoryWithChildren extends Category {
@@ -30,6 +32,7 @@ export default function AddProductPage() {
     stockQuantity: "",
     lowStockThreshold: "10",
     categoryIds: [] as string[],
+    brandId: "",
     badges: [] as string[],
     inStock: true,
     isFeatured: false,
@@ -103,6 +106,7 @@ export default function AddProductPage() {
         stockQuantity: parseInt(formData.stockQuantity) || 0,
         lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
         categoryIds: formData.categoryIds,
+        ...brandPatch("", formData.brandId),
         badges: formData.badges,
         inStock: formData.inStock,
         isFeatured: formData.isFeatured,
@@ -277,6 +281,11 @@ export default function AddProductPage() {
                 />
               </div>
             </div>
+
+            <BrandSelect
+              value={formData.brandId}
+              onChange={(brandId) => setFormData((prev) => ({ ...prev, brandId }))}
+            />
 
             <div>
               <label className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-3">
