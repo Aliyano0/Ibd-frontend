@@ -80,3 +80,58 @@ The cart, the checkout hook and the method picker still each have their own copy
 ## 6. Rollout
 Set `INTERNAL_API_HMAC_SECRET` on Vercel and deploy **before** the backend gets the secret. Full order: backend spec
 051 §5.
+
+## 7. Sizes and colours in the cart (fixed 2026-11-27, backend spec 051 §7.6)
+A product with sizes or colours could reach the cart with none chosen, and was then charged its base price.
+
+| Way in | Was | Now |
+|---|---|---|
+| Grid, list and carousel cards | "Add to Cart" added no option | **Choose options** opens the quick view |
+| Quick view, product page | Button on while options loaded | Off with "Loading options..." or "Select an option" |
+| Wishlist | Added no option | **Choose options** links to the product page |
+| Sign-in cart merge | Sent no option to the account; two sizes of a product became one line | Lines are product **plus** option, and the option is sent |
+| Order again | Added the base product at its base price | Same option at today's price; asks to choose when the old order had none |
+| Cart saved earlier | Went through to the order | The line is marked, checkout is off and `/checkout` returns to the cart |
+
+Also fixed because they are part of the same paths:
+- Removing, or changing the quantity of, one size changed **every** size of that product in the browser's cart. The
+  store now matches exactly one line, and cart lists are keyed by product plus option.
+- The signed-in wishlist was built with no stock status, so by the code its "Add to Cart" button was always off, and
+  its price was text (`"Rs. 520"`) where a number is read. It now keeps numbers and the stock status.
+
+**Prices.** Cards, search and wishlist show the lowest option price, with **From** only when option prices differ. The
+was-price and discount appear only next to the product's own price. Price filters and sorting still use the product's
+base price, as do the product page's search-engine data (structured data and metadata).
+
+**Stale data.** Listings are cached for a day and guest wishlists live in the browser, so the card can be out of
+date. Before adding any line without an option the button asks the stock check, which answers `requiresOption`
+(never cached); the cart page asks the same for saved lines without one.
+
+**Compatibility.** With a backend that does not send the new fields, the storefront behaves as before apart from the
+loading, product page, sign-in, reorder and cart-line fixes.
+
+Code: `lib/variantOptions.ts`, `lib/cartLines.ts`, `hooks/useLinesNeedingOption.ts`, `components/Buttons.tsx`.
+
+## 8. Guest orders did not send the chosen option (fixed 2026-11-27)
+The cart held the size or colour, but `useOrderSubmission` left `variantId` out of the guest order's `items`. Saved
+checkouts, add to cart and the sign-in merge sent it. Signed-in orders are built from the saved cart.
+
+Checked locally against the backend version that was live that day (`3f4f7a9`):
+
+| Guest orders an option product | Result |
+|---|---|
+| Option price differs from the base price | Refused: "Price mismatch detected" |
+| Option price equals the base price | **Accepted with no size or colour** |
+| With the option sent (either price) | Accepted, option and its price saved |
+
+With backend spec 051 §7.6 and the old request, **every** guest order with an option product would be refused. So this
+fix must be live no later than that backend. It works with the live backend too, so it can ship first. The change
+applies cleanly to `main` at `162cf39`.
+
+**Released 2026-11-27, ahead of the rest** (owner approved; GitHub Actions limit used up, and `main` had no workflows,
+so no CI ran): `main` `72fe16a` holds only the code change and its test. A trial merge of that `main` into this branch
+was clean. Roll back to `162cf39`.
+
+**Why §7's checks missed it:** the browser checks stopped at the cart. After a cart or checkout change, place guest
+and signed-in orders through the checkout screens locally and read the saved order lines.
+

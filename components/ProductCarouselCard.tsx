@@ -2,6 +2,7 @@
 
 import { useState, memo } from "react";
 import { formatRs } from "@/lib/shipping";
+import { cardPrice } from "@/lib/variantOptions";
 import Image from "next/image";
 // Spec 047: product links prefetch on hover only, not for every card in view.
 import HoverPrefetchLink from "@/components/HoverPrefetchLink";
@@ -36,6 +37,9 @@ export default memo(
     fluid?: boolean;
   }) {
     const [isHovered, setIsHovered] = useState(false);
+
+    // With sizes or colours, the card shows their lowest price (spec 048)
+    const { amount: displayPrice, from, originalAmount } = cardPrice(product);
 
     return (
       <motion.article
@@ -175,29 +179,23 @@ export default memo(
             className="flex flex-col gap-2 mt-auto pt-1 sm:pt-1.5 md:pt-2 @min-[210px]:flex-row @min-[210px]:items-center @min-[210px]:justify-between"
           >
             <div className="flex flex-col gap-0.5">
-              {product.originalPrice &&
-                parseFloat(String(product.originalPrice)) > parseFloat(String(product.price)) && (
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 md:gap-x-2">
-                    <span className="font-body text-xs text-gray-500 line-through whitespace-nowrap">
-                      {formatRs(product.originalPrice)}
-                    </span>
-                    <motion.span
-                      {...discountVariant}
-                      className="font-body font-bold text-[11px] md:text-xs text-ibd-clay-dark bg-ibd-clay-soft px-1.5 py-0.5 rounded whitespace-nowrap"
-                    >
-                      {Math.round(
-                        ((parseFloat(String(product.originalPrice)) -
-                          parseFloat(String(product.price))) /
-                          parseFloat(String(product.originalPrice))) *
-                          100,
-                      )}
-                      % OFF
-                    </motion.span>
-                  </div>
-                )}
+              {originalAmount !== null && (
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 md:gap-x-2">
+                  <span className="font-body text-xs text-gray-500 line-through whitespace-nowrap">
+                    {formatRs(originalAmount)}
+                  </span>
+                  <motion.span
+                    {...discountVariant}
+                    className="font-body font-bold text-[11px] md:text-xs text-ibd-clay-dark bg-ibd-clay-soft px-1.5 py-0.5 rounded whitespace-nowrap"
+                  >
+                    {Math.round(((originalAmount - displayPrice) / originalAmount) * 100)}% OFF
+                  </motion.span>
+                </div>
+              )}
 
               <span className="font-body font-bold text-ibd-navy text-sm md:text-base">
-                {formatRs(product.price)}
+                {from && <span className="font-normal text-xs text-gray-500 mr-1">From</span>}
+                {formatRs(displayPrice)}
               </span>
             </div>
             <div className="w-full [&>button]:min-h-11 [&>button]:w-full @min-[210px]:w-auto @min-[210px]:[&>button]:min-h-0 @min-[210px]:[&>button]:w-auto">
@@ -213,6 +211,7 @@ export default memo(
     return (
       prevProps.product.id === nextProps.product.id &&
       prevProps.product.price === nextProps.product.price &&
+      prevProps.product.variantOptions === nextProps.product.variantOptions &&
       prevProps.product.inStock === nextProps.product.inStock &&
       prevProps.product.images === nextProps.product.images &&
       prevProps.index === nextProps.index

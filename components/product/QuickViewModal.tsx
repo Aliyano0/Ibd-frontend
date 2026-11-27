@@ -566,6 +566,12 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                             : undefined
                         }
                         onAddSuccess={onClose}
+                        optionsLoading={loading}
+                        optionRequired={
+                          loading || loadError
+                            ? undefined
+                            : variants.some((item) => item.isActive !== false)
+                        }
                       />
                     </div>
                     <Link

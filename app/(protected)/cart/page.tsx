@@ -10,6 +10,8 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 import { useCartStore, type CartItem } from "@/store/useCartStore";
+import { useLinesNeedingOption } from "@/hooks/useLinesNeedingOption";
+import { cartLineKey } from "@/lib/cartLines";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
@@ -49,6 +51,8 @@ export default function CartPage() {
 function CartContent() {
   const { items, subtotal, promoValidation, setPromoValidation, clearPromoValidation } =
     useCartStore();
+  const needsOptionFor = useLinesNeedingOption(items);
+  const choiceMissing = items.some(needsOptionFor);
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [shippingMethodsLoading, setShippingMethodsLoading] = useState(true);
   const [shippingId, setShippingId] = useState<string>("");
@@ -202,7 +206,12 @@ function CartContent() {
             {/* Items */}
             <AnimatePresence initial={false}>
               {items.map((item, i) => (
-                <CartItemRow key={item.id} item={item} index={i} />
+                <CartItemRow
+                  key={cartLineKey(item)}
+                  item={item}
+                  index={i}
+                  needsOption={needsOptionFor(item)}
+                />
               ))}
             </AnimatePresence>
 
@@ -413,18 +422,33 @@ function CartContent() {
                   <SummaryRow label="Total" value={formatRs(total)} bold />
                 </div>
               </div>
-              <Link href="/checkout" className="block w-full mt-6">
-                <motion.button
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
-                >
-                  <LockIcon className="w-4 h-4" />
-                  Proceed to Checkout
-                </motion.button>
-                <p className="text-center text-xs text-gray-500 mt-2 font-body">
-                  ✓ No account required
-                </p>
-              </Link>
+              {choiceMissing ? (
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3.5 rounded-xl opacity-50 cursor-not-allowed"
+                  >
+                    Proceed to Checkout
+                  </button>
+                  <p className="text-center text-xs text-amber-900 mt-2 font-body">
+                    Choose the missing size or colour first.
+                  </p>
+                </div>
+              ) : (
+                <Link href="/checkout" className="block w-full mt-6">
+                  <motion.button
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-ibd-navy text-white font-body font-bold text-sm py-3.5 rounded-xl hover:bg-ibd-dark transition-colors flex items-center justify-center gap-2"
+                  >
+                    <LockIcon className="w-4 h-4" />
+                    Proceed to Checkout
+                  </motion.button>
+                  <p className="text-center text-xs text-gray-500 mt-2 font-body">
+                    ✓ No account required
+                  </p>
+                </Link>
+              )}
 
               {/* Trust badges */}
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-4">
@@ -457,7 +481,15 @@ function CartContent() {
 }
 
 // ─── Cart item row ────────────────────────────────────────────
-function CartItemRow({ item, index }: { item: CartItem; index: number }) {
+function CartItemRow({
+  item,
+  index,
+  needsOption,
+}: {
+  item: CartItem;
+  index: number;
+  needsOption: boolean;
+}) {
   const { removeItem, updateQuantity, setGiftWrap } = useCartStore();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
@@ -511,7 +543,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       }
     }
     // Update local store
-    removeItem(item.id);
+    removeItem(item.id, item.variantId);
     toast.success("Item removed from cart");
   };
 
@@ -532,7 +564,7 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       }
     }
     // Update local store
-    updateQuantity(item.id, newQuantity);
+    updateQuantity(item.id, newQuantity, item.variantId);
   };
 
   return (
@@ -634,6 +666,18 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
           <TrashIcon className="w-4 h-4" />
         </button>
       </div>
+      {needsOption && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 font-body text-xs text-amber-900"
+        >
+          Choose a size or colour: remove this item, then{" "}
+          <Link href={`/product/${item.slug}`} className="font-bold underline">
+            add it again with your choice
+          </Link>
+          .
+        </p>
+      )}
       {wrapOffered && (
         <div className="mt-3 md:pl-[5.5rem]" onBlur={handleWrapMessageBlur}>
           <GiftWrapOption

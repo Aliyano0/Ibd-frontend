@@ -108,10 +108,11 @@ export const useCartStore = create<CartStore>()(
         });
       },
 
+      // Exactly one line: product plus option. `undefined` means the line with no option, never "all options".
       removeItem: (id, variantId) =>
         set((state) => ({
           items: state.items.filter(
-            (i) => !(i.id === id && (variantId === undefined || i.variantId === variantId)),
+            (i) => !(i.id === id && (i.variantId ?? undefined) === (variantId ?? undefined)),
           ),
         })),
 
@@ -122,7 +123,7 @@ export const useCartStore = create<CartStore>()(
         }
         set((state) => ({
           items: state.items.map((i) =>
-            i.id === id && (variantId === undefined || i.variantId === variantId)
+            i.id === id && (i.variantId ?? undefined) === (variantId ?? undefined)
               ? { ...i, quantity }
               : i,
           ),

@@ -4,6 +4,7 @@
 
 "use client";
 
+import { cartLineKey } from "@/lib/cartLines";
 import { useState } from "react";
 import { formatRs } from "@/lib/shipping";
 import Link from "next/link";
@@ -164,7 +165,7 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
               <div className="grid gap-3 max-h-64 overflow-y-auto">
                 {items.map((item) => (
                   <div
-                    key={item.id}
+                    key={cartLineKey(item)}
                     className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
                   >
                     <img

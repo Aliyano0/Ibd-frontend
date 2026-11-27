@@ -148,6 +148,9 @@ export interface Product {
   isNewArrival: boolean;
   isLocallyManufactured: boolean;
   isActive: boolean;
+  /** `null` when there is nothing to choose (backend spec 051 §7.6); absent from older answers */
+  variantOptions?: VariantOptions | null;
+  hasVariants?: boolean;
   categories: ProductCategory[];
   images: ProductImage[];
   variants: ProductVariant[];
@@ -179,6 +182,12 @@ export interface ImageUploadResponse {
   success: boolean;
   message: string;
   data: ProductImage[];
+}
+
+/** The sizes or colours a product is sold in, summarised for cards */
+export interface VariantOptions {
+  fromPrice: number;
+  priceVaries: boolean;
 }
 
 export interface ProductVariant {
@@ -1063,6 +1072,7 @@ export interface WishlistProductItem {
   image: string | null;
   stockQuantity: number;
   hasVariants: boolean;
+  variantOptions?: VariantOptions | null;
   /** False when the product was deactivated after being saved */
   available: boolean;
 }

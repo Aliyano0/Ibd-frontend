@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { formatRs } from "@/lib/shipping";
+import { needsOption } from "@/lib/variantOptions";
 import { useState, memo, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import type { Product } from "@/types/api";
@@ -24,6 +26,8 @@ export const AddToCartButton = memo(
     giftWrap,
     giftMessage,
     onAddSuccess,
+    optionRequired,
+    optionsLoading = false,
   }: {
     product: Product;
     type: "grid" | "list" | "productDetails" | "profileWishlist";
@@ -40,13 +44,30 @@ export const AddToCartButton = memo(
     giftMessage?: string;
     /** Callback fired after successfully adding to cart (e.g., to close a modal) */
     onAddSuccess?: () => void;
+    /** Set by a page that has loaded the options: its answer replaces what the listing said */
+    optionRequired?: boolean;
+    /** The options are still loading, so nothing can be added yet */
+    optionsLoading?: boolean;
   }) {
     const { addItem, removeItem, items } = useCartStore();
     const { data: session } = useSession();
     const [adding, setAdding] = useState(false);
+    // The stock check can know about options that an older listing or saved wishlist does not
+    const [serverNeedsOption, setServerNeedsOption] = useState(false);
+    const [chooserOpen, setChooserOpen] = useState(false);
+    // Stays mounted after the first open so the closing animation can play
+    const [chooserMounted, setChooserMounted] = useState(false);
+
+    // Spec 048: a product with sizes or colours goes in the cart only with one chosen
+    const mustChoose = !variantId && (optionRequired ?? needsOption(product));
+
+    const openChooser = () => {
+      setChooserMounted(true);
+      setChooserOpen(true);
+    };
 
     const handleAddToCart = async () => {
-      if (adding) return;
+      if (adding || optionsLoading || mustChoose) return;
       setAdding(true);
 
       const currentInCart =
@@ -82,6 +103,22 @@ export const AddToCartButton = memo(
         if (!stockCheck.success || !stockCheck.data) {
           toast.error("Unable to verify stock. Please try again.");
           setAdding(false);
+          return;
+        }
+
+        if (stockCheck.data.requiresOption) {
+          setAdding(false);
+          if (type === "grid" || type === "list") {
+            setServerNeedsOption(true);
+            openChooser();
+          } else if (type === "profileWishlist") {
+            setServerNeedsOption(true);
+            toast.error(`Choose an option for ${product.name} first.`);
+          } else {
+            toast.error(
+              `Choose an option for ${product.name} first. Refresh the page if you don't see any.`,
+            );
+          }
           return;
         }
 
@@ -150,7 +187,7 @@ export const AddToCartButton = memo(
                 item.product.id === product.id &&
                 (item.variantId ?? undefined) === (variantId ?? undefined),
             );
-            removeItem(tempId);
+            removeItem(tempId, variantId);
             addItem({ ...cartItem, cartItemId: backendItem?.id }, quantity);
             toast.success(`${quantity > 1 ? `${quantity}x ` : ""}${product.name} added to cart`, {
               id: tempId,
@@ -158,12 +195,12 @@ export const AddToCartButton = memo(
             onAddSuccess?.();
           } else {
             // 4. Rollback on failure
-            removeItem(tempId);
+            removeItem(tempId, variantId);
             toast.error("Failed to add to cart. Please try again.", { id: tempId });
           }
         } catch (error) {
           // 5. Rollback on exception
-          removeItem(tempId);
+          removeItem(tempId, variantId);
           console.error("[Cart] Optimistic update rollback:", error);
           toast.error("Failed to add to cart. Please try again.", { id: tempId });
         }
@@ -183,7 +220,7 @@ export const AddToCartButton = memo(
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
-          disabled={!product.inStock || adding}
+          disabled={!product.inStock || adding || optionsLoading || mustChoose}
           onClick={handleAddToCart}
           className="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
         >
@@ -200,10 +237,28 @@ export const AddToCartButton = memo(
             <circle cx="20" cy="21" r="1" />
             <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
           </motion.svg>
-          {adding ? "Adding..." : !product.inStock ? "Out of Stock" : "Add to Cart"}
+          {adding
+            ? "Adding..."
+            : !product.inStock
+              ? "Out of Stock"
+              : optionsLoading
+                ? "Loading options..."
+                : mustChoose
+                  ? "Select an option"
+                  : "Add to Cart"}
         </motion.button>
       );
     } else if (type === "profileWishlist") {
+      if (mustChoose || serverNeedsOption) {
+        return (
+          <Link
+            href={`/product/${product.slug}`}
+            className="flex-1 text-center bg-ibd-navy text-white font-body font-bold text-xs py-2 rounded-xl hover:bg-ibd-dark transition-colors duration-300"
+          >
+            Choose options
+          </Link>
+        );
+      }
       return (
         <motion.button
           whileHover={{ scale: 1.05 }}
@@ -217,21 +272,32 @@ export const AddToCartButton = memo(
         </motion.button>
       );
     } else {
+      const choose = mustChoose || serverNeedsOption;
       return (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
-          onClick={handleAddToCart}
-          disabled={!product.inStock || adding}
-          className={
-            type === "list"
-              ? ` font-body font-bold text-sm bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`
-              : ` text-xs font-body font-bold whitespace-nowrap bg-ibd-light text-ibd-dark px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`
-          }
-        >
-          {adding ? "Adding..." : "Add to Cart"}
-        </motion.button>
+        <>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
+            onClick={choose ? openChooser : handleAddToCart}
+            disabled={!product.inStock || adding}
+            aria-haspopup={choose ? "dialog" : undefined}
+            className={
+              type === "list"
+                ? ` font-body font-bold text-sm whitespace-nowrap bg-ibd-navy text-white px-5 py-2 rounded-full hover:bg-ibd-dark transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`
+                : ` text-xs font-body font-bold whitespace-nowrap bg-ibd-light text-ibd-dark px-1 sm:px-3 py-1.5 rounded-full hover:bg-ibd-navy hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer will-change-transform`
+            }
+          >
+            {adding ? "Adding..." : choose ? "Choose options" : "Add to Cart"}
+          </motion.button>
+          {chooserMounted && (
+            <QuickViewModal
+              product={product}
+              isOpen={chooserOpen}
+              onClose={() => setChooserOpen(false)}
+            />
+          )}
+        </>
       );
     }
   },
@@ -239,6 +305,9 @@ export const AddToCartButton = memo(
     return (
       prev.product.id === next.product.id &&
       prev.product.inStock === next.product.inStock &&
+      prev.product.variantOptions === next.product.variantOptions &&
+      prev.optionRequired === next.optionRequired &&
+      prev.optionsLoading === next.optionsLoading &&
       prev.type === next.type &&
       prev.quantity === next.quantity &&
       prev.variantId === next.variantId &&
