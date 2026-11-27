@@ -84,3 +84,29 @@ commits are compared with their first parent, so conflict resolutions are scanne
 Checked with gitleaks 8.30.1: the throwaway-repository cases, this branch's commits since `main`, and a simulated
 release merge. Every commit read, no leaks.
 
+## Guest order options and delivery method (2026-11-27, spec §8, backend spec 051 §7.7)
+`tests/unit/checkout-order-items.test.tsx` (4 cases): each guest line is sent with its option; none for a plain
+product; the delivery method is sent; a signed-in order sends no lines. The first failed before the fix. Local:
+32 files, **392 passed**; format, type check and production build pass; lint 0 errors, 440 warnings.
+
+Local production builds of both apps, throwaway database, 375px, cash on delivery, orders placed with the checkout
+buttons and then read from the database. Email, jobs and online payment were off.
+
+| # | Order | Saved | Result |
+|---|---|---|---|
+| O1 | Guest: Whiteboard 2x3 and 3x4, Osaka Tape White, a plain product | All four lines; options 2x3, 3x4, White, none; prices 2500, 4500, 520, 950; each option belongs to its product | ✅ |
+| O2 | Same order, 8470 | Standard Delivery, free above the threshold, total 8470 | ✅ |
+| O3 | Guest: Whiteboard 2x3 | Standard Delivery 400, total 2900 | ✅ |
+| O4 | Signed in: Whiteboard 6x4, Overnight | 6x4 at 8000, delivery 700, total 8700 | ✅ |
+
+No page errors. Not run: bank transfer and online payment through the screens (bank transfer uses the same request
+builder; online payment's saved checkout already sent options), and other screen widths (no layout change).
+
+### The early release of this fix (2026-11-27)
+- On `main` code: the new test failed without the change and passed with it. Full suite before and after: the same
+  11 failures in 3 files already on `main`, no new ones; 287 → 291 passing. Types and production build pass.
+- O1 to O4 repeated with the release build and the live backend version (`3f4f7a9`) run locally: all passed. A first
+  run placed the signed-in order as a guest because that checkout had no `AUTH_SECRET`; rerun in full with a local one.
+- After the deploy: Vercel production succeeded; `/`, `/cart`, `/checkout` and a product page answered 200, and the
+  served checkout script sends the option. No orders were placed on the live site.
+

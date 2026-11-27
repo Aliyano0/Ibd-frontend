@@ -14,6 +14,7 @@ Spec: [048-production-foundation-and-signed-api-calls.md](./048-production-found
 | 8 | Product structured data: end date removed, real delivery cost and days | ✅ 2026-11-26 |
 | 9 | Sizes and colours enforced on every way into the cart (spec §7) | ✅ 2026-11-27, checked in a browser; deploy after the backend |
 | 10 | Secret scan: merge commits are scanned and no longer fail the job | ✅ 2026-11-27, before the release merge |
+| 11 | Guest orders send the chosen option (spec §8) | ✅ released 2026-11-27 on its own (`main` `72fe16a`, owner approved, no CI); this branch's copy is not committed yet |
 
 ## Known gaps
 - Quarantined in `vitest.config.mts`: `tests/integration/user-flows.test.tsx` (imports a removed component) and

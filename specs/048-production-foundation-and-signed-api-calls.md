@@ -111,3 +111,27 @@ date. Before adding any line without an option the button asks the stock check, 
 loading, product page, sign-in, reorder and cart-line fixes.
 
 Code: `lib/variantOptions.ts`, `lib/cartLines.ts`, `hooks/useLinesNeedingOption.ts`, `components/Buttons.tsx`.
+
+## 8. Guest orders did not send the chosen option (fixed 2026-11-27)
+The cart held the size or colour, but `useOrderSubmission` left `variantId` out of the guest order's `items`. Saved
+checkouts, add to cart and the sign-in merge sent it. Signed-in orders are built from the saved cart.
+
+Checked locally against the backend version that was live that day (`3f4f7a9`):
+
+| Guest orders an option product | Result |
+|---|---|
+| Option price differs from the base price | Refused: "Price mismatch detected" |
+| Option price equals the base price | **Accepted with no size or colour** |
+| With the option sent (either price) | Accepted, option and its price saved |
+
+With backend spec 051 §7.6 and the old request, **every** guest order with an option product would be refused. So this
+fix must be live no later than that backend. It works with the live backend too, so it can ship first. The change
+applies cleanly to `main` at `162cf39`.
+
+**Released 2026-11-27, ahead of the rest** (owner approved; GitHub Actions limit used up, and `main` had no workflows,
+so no CI ran): `main` `72fe16a` holds only the code change and its test. A trial merge of that `main` into this branch
+was clean. Roll back to `162cf39`.
+
+**Why §7's checks missed it:** the browser checks stopped at the cart. After a cart or checkout change, place guest
+and signed-in orders through the checkout screens locally and read the saved order lines.
+
