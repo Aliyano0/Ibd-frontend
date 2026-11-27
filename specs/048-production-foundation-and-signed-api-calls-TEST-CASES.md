@@ -46,3 +46,34 @@ load; `next dev` lagged behind.
 | M3 | Slow connection on products, a product, account, admin, at 375 px and desktop | Placeholders match the layout; no jump |
 | M4 | Vercel → Observability: function use and cache hit rate for a day after setting the secret | No rise beyond the one-time refill |
 | M5 | Backend spec 051 M1–M7 | Pass |
+
+## Sizes and colours in the cart (2026-11-27, spec §7)
+Automated: `tests/unit/variant-options.test.ts`, `tests/unit/cart-lines.test.ts`,
+`tests/components/AddToCartOptions.test.tsx`. All tests: 31 files, **388 passed**. Format, type check and production
+build pass; lint 0 errors, 440 warnings (the new limit).
+
+Browser, production build against a local backend and a throwaway local database, other hosts blocked:
+
+| Check | Widths | Result |
+|---|---|---|
+| Guest: "From" price, Choose options, chosen size and price added, button off while options load, plain product added from its card, product page, saved line marked and checkout blocked, removing and changing one size only, search price | 375, 1440 | Pass |
+| Signed in: sign-in keeps two sizes and sends both, wishlist (Choose options; plain item added at a real price), Reorder | 375, 1440 | Pass |
+| Card buttons fit and are centred, no sideways scroll: grid, list, home carousel (longer label swapped into its buttons, as the local home page has no product with options) | 320, 375, 768, 1440 | Pass, after reducing the phone padding: at 320 px the label ran into the right padding |
+
+Only page error: Vercel's analytics script, which does not exist locally.
+
+Not covered in a browser: the wishlist button before this fix; a storefront running against the old backend.
+
+### Manual — after deploying (backend first)
+Save any product in the dashboard first, to refresh cached listings.
+
+| # | Case | Expected |
+|---|---|---|
+| V1 | A card of a product with different option prices | `From Rs. …`, **Choose options**, no discount badge |
+| V2 | Choose options → pick a size → add | The cart shows that size at its price |
+| V3 | Product page of the same product | The preselected or picked size is what is added |
+| V4 | A product without options | Adds from its card as before |
+| V5 | Two sizes in the cart: change and remove one | The other line does not change |
+| V6 | Guest with two sizes signs in | Both lines, each with its size, on another device too |
+| V7 | Signed-in wishlist | Plain items can be added; items with sizes link to the product |
+| V8 | A cart saved before the release that has a product without its size | Marked; checkout off until removed and added again |

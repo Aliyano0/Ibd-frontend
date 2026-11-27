@@ -268,6 +268,10 @@ export default function ProductDetailClient({
     };
   }, [variants]);
 
+  // What the add buttons go by once the options are here (spec 048)
+  const optionRequired =
+    loading || loadError ? undefined : variants.some((item) => item.isActive !== false);
+
   // Smart default: session preferences → default variant → first in-stock → first active
   useEffect(() => {
     if (variants.length === 0) {
@@ -784,6 +788,8 @@ export default function ProductDetailClient({
                 variantLabel={buildVariantLabel(selectedVariant)}
                 giftWrap={giftWrapOffered && giftWrap}
                 giftMessage={giftMessage}
+                optionsLoading={loading}
+                optionRequired={optionRequired}
               />
               <WishListButton type="productDetails" product={product} />
             </div>
@@ -1062,6 +1068,8 @@ export default function ProductDetailClient({
                 variantLabel={buildVariantLabel(selectedVariant)}
                 giftWrap={giftWrapOffered && giftWrap}
                 giftMessage={giftMessage}
+                optionsLoading={loading}
+                optionRequired={optionRequired}
               />
             </div>
           </div>

@@ -319,15 +319,18 @@ export async function checkStock(productId: string): Promise<
   ApiResponse<{
     available: number;
     inStock: boolean;
+    /** True when a size or colour must be chosen first */
+    requiresOption?: boolean;
   }>
 > {
   try {
-    const response = await apiClient<{ available: number; inStock: boolean }>(
-      `/products/${productId}/stock`,
-      {
-        requireAuth: false,
-      },
-    );
+    const response = await apiClient<{
+      available: number;
+      inStock: boolean;
+      requiresOption?: boolean;
+    }>(`/products/${productId}/stock`, {
+      requireAuth: false,
+    });
 
     return response;
   } catch (error: any) {

@@ -12,13 +12,14 @@ Spec: [048-production-foundation-and-signed-api-calls.md](./048-production-found
 | 6 | Signed backend calls | ✅ 2026-11-26, checked locally against an enforcing backend |
 | 7 | Commit, push, set `INTERNAL_API_HMAC_SECRET` on Vercel, deploy | ⏳ owner (before the backend gets the secret) |
 | 8 | Product structured data: end date removed, real delivery cost and days | ✅ 2026-11-26 |
+| 9 | Sizes and colours enforced on every way into the cart (spec §7) | ✅ 2026-11-27, checked in a browser; deploy after the backend |
 
 ## Known gaps
 - Quarantined in `vitest.config.mts`: `tests/integration/user-flows.test.tsx` (imports a removed component) and
   `tests/components/admin/VariantManagement.test.tsx` (expects inline messages; the screen uses toasts).
 - On a Windows drive under WSL, the default worker count times out while starting. Run
   `npx vitest run --maxWorkers=2 --testTimeout=30000` there.
-- 441 lint warnings are allowed for now.
+- 440 lint warnings are allowed for now.
 
 ## 2026-11-26
 - Next's fetch cache key includes request headers: cached catalogue reads are signed without a timestamp, and public

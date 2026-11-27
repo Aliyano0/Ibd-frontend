@@ -1,5 +1,7 @@
 "use client";
 
+import { reorderLine } from "@/lib/cartLines";
+import { cardPrice } from "@/lib/variantOptions";
 import { AdminCardListSkeleton, PageSkeleton, SkeletonCard } from "@/components/ui/skeleton";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
@@ -920,6 +922,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
     try {
       let addedCount = 0;
       const unavailableItems: string[] = [];
+      const needOption: string[] = [];
 
       // Fetch current product data for each order item
       for (const item of order.items) {
@@ -931,31 +934,15 @@ function OrderDetailsTab({ order }: { order: Order }) {
           if (productResponse.success && productResponse.data) {
             const product = productResponse.data;
 
-            // Check if product is available
-            if (!product.isActive || !product.inStock) {
-              unavailableItems.push(item.productName);
+            // The same size or colour as before, at today's price (spec 048)
+            const result = reorderLine(item, product);
+            if (!result.ok) {
+              (result.reason === "needs-option" ? needOption : unavailableItems).push(
+                item.productName,
+              );
               continue;
             }
-
-            // Add to cart with current product data
-            addItem(
-              {
-                id: product.id,
-                slug: product.slug,
-                name: product.name,
-                price: formatRs(product.price),
-                priceValue:
-                  typeof product.price === "number"
-                    ? product.price
-                    : parseFloat(String(product.price)),
-                image: product.images?.[0]?.url || "/placeholder-product.svg",
-                category:
-                  product.categories && product.categories.length > 0
-                    ? product.categories[0].category.name
-                    : "Uncategorized",
-              },
-              item.quantity,
-            );
+            addItem(result.line, item.quantity);
 
             addedCount++;
           } else {
@@ -968,15 +955,19 @@ function OrderDetailsTab({ order }: { order: Order }) {
       }
 
       // Show appropriate message
-      if (addedCount > 0 && unavailableItems.length === 0) {
-        alert(`✓ ${addedCount} item${addedCount !== 1 ? "s" : ""} added to cart!`);
-      } else if (addedCount > 0 && unavailableItems.length > 0) {
-        alert(
-          `✓ ${addedCount} item${addedCount !== 1 ? "s" : ""} added to cart.\n\n⚠ ${unavailableItems.length} item${unavailableItems.length !== 1 ? "s" : ""} unavailable:\n${unavailableItems.join(", ")}`,
-        );
-      } else {
-        alert("⚠ All items from this order are currently unavailable.");
+      const parts: string[] = [];
+      if (addedCount > 0) {
+        parts.push(`✓ ${addedCount} item${addedCount !== 1 ? "s" : ""} added to cart!`);
       }
+      if (needOption.length > 0) {
+        parts.push(`⚠ Choose a size or colour on the product page for:\n${needOption.join(", ")}`);
+      }
+      if (unavailableItems.length > 0) {
+        parts.push(
+          `⚠ ${unavailableItems.length} item${unavailableItems.length !== 1 ? "s" : ""} unavailable:\n${unavailableItems.join(", ")}`,
+        );
+      }
+      alert(parts.join("\n\n") || "⚠ All items from this order are currently unavailable.");
     } catch (error) {
       console.error("Reorder failed:", error);
       alert("Failed to reorder. Please try again.");
@@ -1790,7 +1781,10 @@ function WishlistTab() {
                     </h3>
                   </Link>
                   <p className="font-body font-bold text-ibd-navy text-sm mt-0.5">
-                    {formatRs(item.price)}
+                    {cardPrice(item).from && (
+                      <span className="font-normal text-xs text-gray-500 mr-1">From</span>
+                    )}
+                    {formatRs(cardPrice(item).amount)}
                   </p>
                 </div>
                 <div className="flex gap-2">

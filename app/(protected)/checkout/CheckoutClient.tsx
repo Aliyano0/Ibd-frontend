@@ -5,6 +5,7 @@
 
 "use client";
 
+import { useLinesNeedingOption } from "@/hooks/useLinesNeedingOption";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -173,6 +174,15 @@ export default function CheckoutClient() {
       router.replace("/checkout");
     }
   };
+
+  // A line saved without its size or colour cannot be ordered: the cart page says which one (spec 048)
+  const needsOptionFor = useLinesNeedingOption(items);
+  const choiceMissing = items.some(needsOptionFor);
+  useEffect(() => {
+    if (!choiceMissing || orderNumber) return;
+    toast.error("Choose the missing size or colour before checking out.", { id: "choose-option" });
+    router.push("/cart");
+  }, [choiceMissing, orderNumber, router]);
 
   // Redirect if cart is empty (after hydration)
   useEffect(() => {

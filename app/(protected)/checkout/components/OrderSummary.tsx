@@ -5,6 +5,7 @@
 
 "use client";
 
+import { cartLineKey } from "@/lib/cartLines";
 import { memo } from "react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
@@ -43,7 +44,7 @@ export const OrderSummary = memo(function OrderSummary({
         {/* Cart Items */}
         <div className="space-y-4 mb-5 max-h-64 overflow-y-auto">
           {items.map((item) => (
-            <div key={item.id} className="flex gap-3">
+            <div key={cartLineKey(item)} className="flex gap-3">
               <div className="relative w-16 h-20 bg-gray-100 rounded-lg overflow-hidden shrink-0">
                 {item.image ? (
                   <Image src={item.image} alt={item.name} fill className="object-cover" />

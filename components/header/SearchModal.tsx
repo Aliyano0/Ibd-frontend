@@ -1,6 +1,7 @@
 "use client";
 
 import { formatRs } from "@/lib/shipping";
+import { cardPrice } from "@/lib/variantOptions";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { categoryPath } from "@/lib/collections";
@@ -179,7 +180,10 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                             </p>
                           </div>
                           <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
-                            {formatRs(product.price)}
+                            {cardPrice(product).from && (
+                              <span className="font-normal text-xs text-gray-500 mr-1">From</span>
+                            )}
+                            {formatRs(cardPrice(product).amount)}
                           </p>
                         </Link>
                       ))}

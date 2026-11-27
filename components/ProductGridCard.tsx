@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { formatRs } from "@/lib/shipping";
+import { cardPrice } from "@/lib/variantOptions";
 import Image from "next/image";
 // Spec 047: product links prefetch on hover only, not for every card in view.
 import HoverPrefetchLink from "@/components/HoverPrefetchLink";
@@ -28,27 +29,8 @@ export default memo(
   function ProductGridCard({ product, index }: { product: Product; index: number }) {
     const [isHovered, setIsHovered] = useState(false);
 
-    // Use default variant pricing if available, otherwise use base product pricing
-    const defaultVariant = product.variants?.find((v) => v.isDefault);
-    const displayPrice = defaultVariant
-      ? typeof defaultVariant.price === "number"
-        ? defaultVariant.price
-        : parseFloat(String(defaultVariant.price))
-      : typeof product.price === "number"
-        ? product.price
-        : parseFloat(String(product.price));
-
-    const displayOriginalPrice = defaultVariant?.originalPrice
-      ? typeof defaultVariant.originalPrice === "number"
-        ? defaultVariant.originalPrice
-        : parseFloat(String(defaultVariant.originalPrice))
-      : product.originalPrice
-        ? typeof product.originalPrice === "number"
-          ? product.originalPrice
-          : parseFloat(String(product.originalPrice))
-        : null;
-
-    const hasDiscount = displayOriginalPrice && displayOriginalPrice > displayPrice;
+    // With sizes or colours, the card shows their lowest price (spec 048)
+    const { amount: displayPrice, from, originalAmount } = cardPrice(product);
 
     return (
       <motion.article
@@ -188,24 +170,22 @@ export default memo(
             className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mt-auto pt-1 sm:pt-2"
           >
             <div className="flex flex-col gap-0.5">
-              {hasDiscount && (
+              {originalAmount !== null && (
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-2">
                   <span className="font-body text-xs text-gray-500 line-through whitespace-nowrap">
-                    {formatRs(displayOriginalPrice)}
+                    {formatRs(originalAmount)}
                   </span>
                   <motion.span
                     {...discountVariant}
                     className="font-body font-bold text-xs text-ibd-clay-dark bg-ibd-clay-soft px-1.5 py-0.5 rounded"
                   >
-                    {Math.round(
-                      ((displayOriginalPrice! - displayPrice) / displayOriginalPrice!) * 100,
-                    )}
-                    % OFF
+                    {Math.round(((originalAmount - displayPrice) / originalAmount) * 100)}% OFF
                   </motion.span>
                 </div>
               )}
 
               <span className="font-body font-bold text-ibd-navy text-sm sm:text-base">
+                {from && <span className="font-normal text-xs text-gray-500 mr-1">From</span>}
                 {formatRs(displayPrice)}
               </span>
             </div>
@@ -222,6 +202,7 @@ export default memo(
     return (
       prevProps.product.id === nextProps.product.id &&
       prevProps.product.price === nextProps.product.price &&
+      prevProps.product.variantOptions === nextProps.product.variantOptions &&
       prevProps.product.inStock === nextProps.product.inStock &&
       prevProps.product.images === nextProps.product.images &&
       prevProps.index === nextProps.index
