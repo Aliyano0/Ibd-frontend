@@ -186,6 +186,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             guestFullName: formData.shipping.fullName,
             items: items.map((item) => ({
               productId: item.id,
+              // The chosen size or colour: without it the order does not say which one was bought (spec 048 §8)
+              ...(item.variantId ? { variantId: item.variantId } : {}),
               quantity: item.quantity,
               ...(isLineWrapped(item, giftWrapEnabled)
                 ? { giftWrap: true, giftMessage: item.giftMessage || null }
