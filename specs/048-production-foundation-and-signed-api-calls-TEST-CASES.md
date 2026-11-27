@@ -77,3 +77,10 @@ Save any product in the dashboard first, to refresh cached listings.
 | V6 | Guest with two sizes signs in | Both lines, each with its size, on another device too |
 | V7 | Signed-in wishlist | Plain items can be added; items with sizes link to the product |
 | V8 | A cart saved before the release that has a product without its size | Marked; checkout off until removed and added again |
+
+## Secret scan and merge commits (2026-11-27)
+`.github/scripts/gitleaks-scan.sh` is the backend's fixed copy (backend spec 051 test cases, same heading): merge
+commits are compared with their first parent, so conflict resolutions are scanned and merges no longer fail the job.
+Checked with gitleaks 8.30.1: the throwaway-repository cases, this branch's commits since `main`, and a simulated
+release merge. Every commit read, no leaks.
+

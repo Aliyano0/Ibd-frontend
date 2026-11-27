@@ -13,6 +13,7 @@ Spec: [048-production-foundation-and-signed-api-calls.md](./048-production-found
 | 7 | Commit, push, set `INTERNAL_API_HMAC_SECRET` on Vercel, deploy | ⏳ owner (before the backend gets the secret) |
 | 8 | Product structured data: end date removed, real delivery cost and days | ✅ 2026-11-26 |
 | 9 | Sizes and colours enforced on every way into the cart (spec §7) | ✅ 2026-11-27, checked in a browser; deploy after the backend |
+| 10 | Secret scan: merge commits are scanned and no longer fail the job | ✅ 2026-11-27, before the release merge |
 
 ## Known gaps
 - Quarantined in `vitest.config.mts`: `tests/integration/user-flows.test.tsx` (imports a removed component) and
