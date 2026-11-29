@@ -9,7 +9,7 @@ Spec: [049-brand-filters.md](./049-brand-filters.md) · Backend: `ibd-backend/sp
 | 2. Filter panel and shareable links | Spec §4, §5 | ✅ done | 2026-11-27 | 431 tests pass locally; browser checks are in phase 4 |
 | 3. Product page and SEO | Spec §6, §7 | ✅ done | 2026-11-27 | 444 tests pass locally; Rich Results Test is an owner check after release |
 | 4. Browser checks and test cases | Spec §8 | ✅ done | 2026-11-28 | 375, 768 and 1280px passed; [test cases](./049-brand-filters-TEST-CASES.md) |
-| 5. Deploy | After backend 052 | ⬜ owner, not before 2026-12-01 | | |
+| 5. Deploy | After backend 052 | ⏳ code merged 2026-11-29; deploy after the API | | |
 
 ## 2026-11-27
 - Branch `feat/brand-filters` created from the CI-passed foundation branch.
