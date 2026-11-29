@@ -5,6 +5,7 @@ import { cardPrice } from "@/lib/variantOptions";
 import { AdminCardListSkeleton, PageSkeleton, SkeletonCard } from "@/components/ui/skeleton";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
+import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { STANDARD_DELIVERY_DAYS } from "@/lib/business";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
@@ -769,7 +770,9 @@ function OrdersTab({
               {order.items.slice(0, 2).map((item, i) => (
                 <div key={i} className="flex items-center justify-between">
                   <span className="font-body text-sm text-gray-600">
-                    {item.productName} × {item.quantity}
+                    {item.productName}
+                    {orderItemVariantLabel(item) ? ` · ${orderItemVariantLabel(item)}` : ""} ×{" "}
+                    {item.quantity}
                   </span>
                   <span className="font-body text-sm font-bold text-ibd-dark">
                     {formatRs(item.totalPrice)}
@@ -1098,22 +1101,35 @@ function OrderDetailsTab({ order }: { order: Order }) {
 
               {/* Product Info */}
               <div className="flex-1 min-w-0">
-                <Link
-                  href={`/product/${item.productId}`}
-                  className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
-                >
-                  {item.productName}
-                </Link>
+                {orderItemProductHref(item) ? (
+                  <Link
+                    href={orderItemProductHref(item)!}
+                    className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
+                  >
+                    {item.productName}
+                  </Link>
+                ) : (
+                  <span className="font-body font-bold text-sm text-ibd-dark line-clamp-1">
+                    {item.productName}
+                  </span>
+                )}
+                {orderItemVariantLabel(item) && (
+                  <p className="font-body text-xs text-ibd-navy mt-0.5">
+                    {orderItemVariantLabel(item)}
+                  </p>
+                )}
                 <p className="font-body text-xs text-gray-500 mt-0.5">
                   {formatRs(item.price)} × {item.quantity}
                 </p>
                 <GiftWrapLine item={item} audience="customer" />
-                <Link
-                  href={`/product/${item.productId}`}
-                  className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
-                >
-                  View Product →
-                </Link>
+                {orderItemProductHref(item) && (
+                  <Link
+                    href={orderItemProductHref(item)!}
+                    className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
+                  >
+                    View Product →
+                  </Link>
+                )}
               </div>
 
               {/* Price */}

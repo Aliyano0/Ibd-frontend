@@ -16,6 +16,7 @@ import {
   setOrderItemWrapped,
 } from "@/app/actions/admin";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
+import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
@@ -1268,12 +1269,23 @@ function AdminOrderDetailsTab({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <Link
-                  href={`/product/${item.productId}`}
-                  className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
-                >
-                  {item.productName}
-                </Link>
+                {orderItemProductHref(item) ? (
+                  <Link
+                    href={orderItemProductHref(item)!}
+                    className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
+                  >
+                    {item.productName}
+                  </Link>
+                ) : (
+                  <span className="font-body font-bold text-sm text-ibd-dark">
+                    {item.productName}
+                  </span>
+                )}
+                {orderItemVariantLabel(item) && (
+                  <p className="font-body text-xs text-ibd-navy mt-0.5">
+                    {orderItemVariantLabel(item)}
+                  </p>
+                )}
                 <p className="font-body text-xs text-gray-500 mt-1">
                   Qty: {item.quantity} × {formatRs(item.price)}
                 </p>

@@ -110,3 +110,13 @@ builder; online payment's saved checkout already sent options), and other screen
 - After the deploy: Vercel production succeeded; `/`, `/cart`, `/checkout` and a product page answered 200, and the
   served checkout script sends the option. No orders were placed on the live site.
 
+### Order screens: option and product link (spec §9, 2026-11-29)
+Live order: ORO Inventer Rollerball Pen in Green. Both emails printed the colour; the customer order list/details,
+the admin order details and guest tracking showed only the name. Product links used the id and returned 404.
+
+`tests/unit/order-item.test.ts` (9 cases): attribute object → "colour: Green"; JSON-string attributes; name fallback;
+no attributes → no line; malformed JSON does not throw; slug link; no product → no link; and a scan that fails if a
+screen builds `/product/${productId}` again. Local: 33 files, 401 passed; format, types and build pass; lint 0 errors,
+440 warnings. To check by hand after release: open one option order on both screens, confirm the colour is shown and
+the product link opens the product page.
+

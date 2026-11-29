@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
+import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { formatRs } from "@/lib/shipping";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
@@ -325,9 +326,23 @@ export default function TrackOrderPage() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-body font-bold text-sm text-ibd-dark">
-                        {item.productName}
-                      </p>
+                      {orderItemProductHref(item) ? (
+                        <Link
+                          href={orderItemProductHref(item)!}
+                          className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
+                        >
+                          {item.productName}
+                        </Link>
+                      ) : (
+                        <p className="font-body font-bold text-sm text-ibd-dark">
+                          {item.productName}
+                        </p>
+                      )}
+                      {orderItemVariantLabel(item) && (
+                        <p className="font-body text-xs text-ibd-navy mt-0.5">
+                          {orderItemVariantLabel(item)}
+                        </p>
+                      )}
                       <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
                       <GiftWrapLine item={item} audience="customer" />
                     </div>

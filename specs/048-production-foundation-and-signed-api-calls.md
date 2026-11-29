@@ -135,3 +135,19 @@ was clean. Roll back to `162cf39`.
 **Why §7's checks missed it:** the browser checks stopped at the cart. After a cart or checkout change, place guest
 and signed-in orders through the checkout screens locally and read the saved order lines.
 
+## 9. Order screens did not show the chosen option, and linked by id (fixed 2026-11-29)
+A live order for the ORO Inventer Rollerball Pen in Green printed "Green" in both emails, but the customer order
+list/details, the admin order details and the guest tracking page showed only the product name. Separately, product
+links on those order screens used `item.productId`; `/product/[slug]` resolves by slug only, so every such link
+returned 404.
+
+`lib/orderItem.ts` now reads `variantName`/`variantAttributes` from the line and builds the link from
+`item.product.slug`. All four screens use it. When the product has been deleted (no `product` on the line) the name
+is plain text rather than a link that 404s. The backend had to add the two variant fields to the guest tracking
+answer too (backend spec 051 §7.9); the other order answers already carried them.
+
+`tests/unit/order-item.test.ts` covers attribute objects, JSON-string attributes, the name fallback, slug links,
+the missing-product case and a guard that no screen builds `/product/${productId}` again.
+
+**Rollout:** bundled with the spec 052 brand-filters release, after the 2026-11-29 foundation release.
+
