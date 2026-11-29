@@ -7,7 +7,9 @@ import { usePathname } from "next/navigation";
 export const FOCUS_PAGE_PREFIXES = ["/checkout", "/login", "/register"] as const;
 
 export function isFocusPage(pathname: string | null): boolean {
-  return !!pathname && FOCUS_PAGE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return (
+    !!pathname && FOCUS_PAGE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  );
 }
 
 /** Renders its children everywhere except on the focus pages (spec 045, Phase 3). */

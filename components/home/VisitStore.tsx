@@ -12,7 +12,10 @@ export default function VisitStore() {
     <section aria-labelledby="visit-heading" className="bg-ibd-light py-14 md:py-20">
       <div className="mx-auto grid max-w-300 items-stretch gap-6 px-6 lg:grid-cols-[minmax(0,480px)_1fr]">
         <div className="rounded-3xl bg-white p-6 shadow-sm md:p-8">
-          <h2 id="visit-heading" className="font-heading mb-6 text-[1.7rem] leading-tight text-ibd-dark md:text-3xl">
+          <h2
+            id="visit-heading"
+            className="font-heading mb-6 text-[1.7rem] leading-tight text-ibd-dark md:text-3xl"
+          >
             Visit the store
           </h2>
           <ul className="font-body mb-7 space-y-4 text-base text-gray-700">

@@ -35,17 +35,25 @@ const OPTIONS: Option[] = [
  */
 export default function BulkAndSchoolBand() {
   return (
-    <section id="bulk-orders" aria-labelledby="bulk-heading" className="scroll-mt-24 bg-ibd-navy-deep py-14 text-white md:py-16">
+    <section
+      id="bulk-orders"
+      aria-labelledby="bulk-heading"
+      className="scroll-mt-24 bg-ibd-navy-deep py-14 text-white md:py-16"
+    >
       <div className="mx-auto grid max-w-300 items-center gap-10 px-6 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ibd-light/80">
             Bulk &amp; school lists
           </p>
-          <h2 id="bulk-heading" className="font-heading mb-4 text-[1.7rem] leading-tight md:text-4xl">
+          <h2
+            id="bulk-heading"
+            className="font-heading mb-4 text-[1.7rem] leading-tight md:text-4xl"
+          >
             Ordering in bulk, or for a whole class?
           </h2>
           <p className="font-body max-w-md text-base leading-relaxed text-white/85 md:text-lg">
-            Message us on WhatsApp with what you need. It is the fastest way, and we reply during store hours.
+            Message us on WhatsApp with what you need. It is the fastest way, and we reply during
+            store hours.
           </p>
           {QUOTE_FORM_ENABLED && (
             <Link

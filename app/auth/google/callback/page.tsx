@@ -19,13 +19,13 @@ function GoogleCallbackContent() {
         const result = await completeGoogleOAuth();
 
         if (!result.success) {
-          setError(result.error || 'Authentication failed.');
+          setError(result.error || "Authentication failed.");
           return;
         }
 
         // Sign in to NextAuth using a special Google provider
         // We'll pass the tokens and user data
-        const signInResult = await signIn('google-oauth', {
+        const signInResult = await signIn("google-oauth", {
           accessToken: result.accessToken,
           refreshToken: result.refreshToken,
           userJson: JSON.stringify(result.user),
@@ -33,7 +33,7 @@ function GoogleCallbackContent() {
         });
 
         if (signInResult?.error) {
-          setError('Failed to create session. Please try again.');
+          setError("Failed to create session. Please try again.");
           return;
         }
 
@@ -44,12 +44,12 @@ function GoogleCallbackContent() {
         await clearOAuthCookies();
 
         // Redirect to the intended destination
-        const returnTo = searchParams.get('returnTo') || '/';
+        const returnTo = searchParams.get("returnTo") || "/";
         router.push(returnTo);
         router.refresh();
       } catch (err) {
-        console.error('Google OAuth callback error:', err);
-        setError('An error occurred. Please try again.');
+        console.error("Google OAuth callback error:", err);
+        setError("An error occurred. Please try again.");
       }
     };
 
@@ -61,8 +61,18 @@ function GoogleCallbackContent() {
       <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
           <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            <svg
+              className="w-8 h-8 text-red-500"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+              />
             </svg>
           </div>
           <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Authentication Error</h2>
@@ -82,12 +92,20 @@ function GoogleCallbackContent() {
     <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
         <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-          <svg className="w-8 h-8 text-blue-500 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg
+            className="w-8 h-8 text-blue-500 animate-spin"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
             <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
           </svg>
         </div>
         <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Completing Sign In</h2>
-        <p className="font-body text-sm text-gray-600">Please wait while we set up your session...</p>
+        <p className="font-body text-sm text-gray-600">
+          Please wait while we set up your session...
+        </p>
       </div>
     </div>
   );
@@ -95,18 +113,26 @@ function GoogleCallbackContent() {
 
 export default function GoogleCallbackPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
-          <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <svg className="w-8 h-8 text-blue-500 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-            </svg>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
+            <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+              <svg
+                className="w-8 h-8 text-blue-500 animate-spin"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+            </div>
+            <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Loading...</h2>
           </div>
-          <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Loading...</h2>
         </div>
-      </div>
-    }>
+      }
+    >
       <GoogleCallbackContent />
     </Suspense>
   );

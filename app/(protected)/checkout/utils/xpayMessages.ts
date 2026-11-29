@@ -17,7 +17,7 @@
  *     COD switch instead.
  */
 
-import type { XpayMethod } from '@/types/api';
+import type { XpayMethod } from "@/types/api";
 
 /**
  * What the panel is allowed to do with a failure.
@@ -27,11 +27,7 @@ import type { XpayMethod } from '@/types/api';
  * double-charging someone.
  */
 export type XpayFailureOutcome =
-  | 'definitive'
-  | 'indeterminate'
-  | 'gateway-unavailable'
-  | 'method-unavailable'
-  | 'already-paid';
+  "definitive" | "indeterminate" | "gateway-unavailable" | "method-unavailable" | "already-paid";
 
 export interface XpayFailureCopy {
   outcome: XpayFailureOutcome;
@@ -42,7 +38,7 @@ export interface XpayFailureCopy {
 }
 
 export const XPAY_MESSAGES = {
-  DECLINED: 'Your payment was declined. Please try another card or a different payment method.',
+  DECLINED: "Your payment was declined. Please try another card or a different payment method.",
   /**
    * A wallet failure we cannot attribute any further.
    *
@@ -64,21 +60,20 @@ export const XPAY_MESSAGES = {
    */
   JAZZCASH_DETAILS_MISMATCH:
     "JazzCash couldn't match your wallet details, so the payment wasn't completed. Check that your JazzCash mobile number and CNIC are correct, then try again.",
-  AUTH_FAILED:
-    "We couldn't verify your identity with your bank, so the payment wasn't completed.",
-  TIMED_OUT: 'The payment timed out before it completed. You can try again.',
+  AUTH_FAILED: "We couldn't verify your identity with your bank, so the payment wasn't completed.",
+  TIMED_OUT: "The payment timed out before it completed. You can try again.",
   AMOUNT_MISMATCH:
     "We couldn't verify the payment amount, so the order wasn't confirmed. Our team has been notified.",
   ATTEMPT_LIMIT_REACHED:
-    'Too many payment attempts for this order. Please choose Cash on Delivery or Bank Transfer.',
+    "Too many payment attempts for this order. Please choose Cash on Delivery or Bank Transfer.",
   INDETERMINATE_OUTCOME:
     "We're still confirming your last attempt. Please wait a moment and check again.",
-  ORDER_NOT_PAYABLE: 'This order can no longer be paid. Please start a new checkout.',
-  ALREADY_PAID: 'This order has already been paid.',
+  ORDER_NOT_PAYABLE: "This order can no longer be paid. Please start a new checkout.",
+  ALREADY_PAID: "This order has already been paid.",
   GATEWAY_UNAVAILABLE:
-    'Online payment is temporarily unavailable. Please choose Cash on Delivery or Bank Transfer.',
-  METHOD_UNAVAILABLE: 'That payment method is not available right now. Please choose another one.',
-  GENERIC: 'We could not complete your payment. Please try again.',
+    "Online payment is temporarily unavailable. Please choose Cash on Delivery or Bank Transfer.",
+  METHOD_UNAVAILABLE: "That payment method is not available right now. Please choose another one.",
+  GENERIC: "We could not complete your payment. Please try again.",
 } as const;
 
 /**
@@ -89,16 +84,16 @@ export const XPAY_MESSAGES = {
  * distinct in logs, collapsed in the UI.
  */
 const GATEWAY_FAULT_CODES = new Set([
-  'PAYMENT_GATEWAY_DISABLED',
-  'PAYMENT_GATEWAY_UNAVAILABLE',
-  'PAYMENT_GATEWAY_ERROR',
-  'PAYMENT_GATEWAY_MISCONFIGURED',
-  'PAYMENT_ENVIRONMENT_MISMATCH',
-  'INVALID_AUTHENTICATION',
-  'INVALID_SIGNATURE',
-  'INVALID_REQUEST',
-  'PROVIDER_RESPONSE_MALFORMED',
-  'INTERNAL_PAYMENT_ERROR',
+  "PAYMENT_GATEWAY_DISABLED",
+  "PAYMENT_GATEWAY_UNAVAILABLE",
+  "PAYMENT_GATEWAY_ERROR",
+  "PAYMENT_GATEWAY_MISCONFIGURED",
+  "PAYMENT_ENVIRONMENT_MISMATCH",
+  "INVALID_AUTHENTICATION",
+  "INVALID_SIGNATURE",
+  "INVALID_REQUEST",
+  "PROVIDER_RESPONSE_MALFORMED",
+  "INTERNAL_PAYMENT_ERROR",
   // The API's own 5xx (`ERROR_CODES.INTERNAL_ERROR`). It belongs here for the reason the
   // paragraph above gives: when our backend crashes mid-payment we do **not** know whether
   // money moved, so the one thing we must not do is tell the customer it failed. Without
@@ -106,22 +101,21 @@ const GATEWAY_FAULT_CODES = new Set([
   // payment, please try again" with `canRetry: true` — which invites a retry for a payment
   // that may already have succeeded. §8.3b's rule is that our fault reads as *ours*:
   // gateway unavailable, COD / Bank Transfer offered, never a decline, never a blind retry.
-  'INTERNAL_ERROR',
+  "INTERNAL_ERROR",
 ]);
 
 /** Codes meaning the chosen method is unavailable — prompt a different one (§8.3b). */
 const METHOD_UNAVAILABLE_CODES = new Set([
-  'PROVIDER_METHOD_NOT_ENABLED',
-  'UNSUPPORTED_PAYMENT_METHOD',
-  'INVALID_PAYMENT_METHOD',
+  "PROVIDER_METHOD_NOT_ENABLED",
+  "UNSUPPORTED_PAYMENT_METHOD",
+  "INVALID_PAYMENT_METHOD",
 ]);
 
 /**
  * Codes whose outcome we genuinely do not know (§8.3). `confirming`, never
  * `failed` — the customer may already have been charged.
  */
-const INDETERMINATE_CODES = new Set(['PROVIDER_TIMEOUT', 'NETWORK_ERROR', 'TIMEOUT']);
-
+const INDETERMINATE_CODES = new Set(["PROVIDER_TIMEOUT", "NETWORK_ERROR", "TIMEOUT"]);
 
 /**
  * Provider-derived reasons.
@@ -133,17 +127,17 @@ const INDETERMINATE_CODES = new Set(['PROVIDER_TIMEOUT', 'NETWORK_ERROR', 'TIMEO
  * outage — or vice versa.
  */
 const providerReasonMatches = (code: string): XpayFailureCopy | null => {
-  if (code.includes('declin')) {
-    return { outcome: 'definitive', message: XPAY_MESSAGES.DECLINED, canRetry: true };
+  if (code.includes("declin")) {
+    return { outcome: "definitive", message: XPAY_MESSAGES.DECLINED, canRetry: true };
   }
-  if (code.includes('timed_out') || code.includes('timeout') || code.includes('timed out')) {
-    return { outcome: 'definitive', message: XPAY_MESSAGES.TIMED_OUT, canRetry: true };
+  if (code.includes("timed_out") || code.includes("timeout") || code.includes("timed out")) {
+    return { outcome: "definitive", message: XPAY_MESSAGES.TIMED_OUT, canRetry: true };
   }
-  if (code.includes('jazzcash')) {
-    return { outcome: 'definitive', message: XPAY_MESSAGES.JAZZCASH_FAILED, canRetry: true };
+  if (code.includes("jazzcash")) {
+    return { outcome: "definitive", message: XPAY_MESSAGES.JAZZCASH_FAILED, canRetry: true };
   }
-  if (code.includes('authentic') || code.includes('3ds') || code.includes('3-d')) {
-    return { outcome: 'definitive', message: XPAY_MESSAGES.AUTH_FAILED, canRetry: true };
+  if (code.includes("authentic") || code.includes("3ds") || code.includes("3-d")) {
+    return { outcome: "definitive", message: XPAY_MESSAGES.AUTH_FAILED, canRetry: true };
   }
   return null;
 };
@@ -156,9 +150,9 @@ const providerReasonMatches = (code: string): XpayFailureCopy | null => {
  * that must fail is worse than offering the COD switch.
  */
 export function classifyXpayFailure(code?: string | null, _method?: XpayMethod): XpayFailureCopy {
-  const raw = (code || '').trim();
+  const raw = (code || "").trim();
   if (!raw) {
-    return { outcome: 'definitive', message: XPAY_MESSAGES.GENERIC, canRetry: true };
+    return { outcome: "definitive", message: XPAY_MESSAGES.GENERIC, canRetry: true };
   }
 
   // Our enum codes are upper-snake; provider reasons are free-form.
@@ -166,7 +160,7 @@ export function classifyXpayFailure(code?: string | null, _method?: XpayMethod):
 
   if (GATEWAY_FAULT_CODES.has(normalised)) {
     return {
-      outcome: 'gateway-unavailable',
+      outcome: "gateway-unavailable",
       message: XPAY_MESSAGES.GATEWAY_UNAVAILABLE,
       canRetry: false,
     };
@@ -174,7 +168,7 @@ export function classifyXpayFailure(code?: string | null, _method?: XpayMethod):
 
   if (METHOD_UNAVAILABLE_CODES.has(normalised)) {
     return {
-      outcome: 'method-unavailable',
+      outcome: "method-unavailable",
       message: XPAY_MESSAGES.METHOD_UNAVAILABLE,
       canRetry: false,
     };
@@ -182,7 +176,7 @@ export function classifyXpayFailure(code?: string | null, _method?: XpayMethod):
 
   if (INDETERMINATE_CODES.has(normalised)) {
     return {
-      outcome: 'indeterminate',
+      outcome: "indeterminate",
       message: XPAY_MESSAGES.GENERIC,
       // Not a retry: the existing attempt may still be settling
       canRetry: false,
@@ -190,10 +184,10 @@ export function classifyXpayFailure(code?: string | null, _method?: XpayMethod):
   }
 
   switch (normalised) {
-    case 'AMOUNT_MISMATCH':
-    case 'AMOUNT_REJECTED_BY_PROVIDER':
+    case "AMOUNT_MISMATCH":
+    case "AMOUNT_REJECTED_BY_PROVIDER":
       // Alert-worthy for us (a rounding/unit bug), informative for the customer.
-      return { outcome: 'definitive', message: XPAY_MESSAGES.AMOUNT_MISMATCH, canRetry: true };
+      return { outcome: "definitive", message: XPAY_MESSAGES.AMOUNT_MISMATCH, canRetry: true };
     // ── §6.15: the codes the backend derives from the transaction verdict ──────
     //
     // These are matched explicitly rather than left to the substring pass below,
@@ -201,45 +195,45 @@ export function classifyXpayFailure(code?: string | null, _method?: XpayMethod):
     // `JAZZCASH_DETAILS_MISMATCH` contains "jazzcash" and would therefore be answered
     // with the general JazzCash copy — losing the only sentence that tells the
     // customer what to change.
-    case 'JAZZCASH_DETAILS_MISMATCH':
+    case "JAZZCASH_DETAILS_MISMATCH":
       return {
-        outcome: 'definitive',
+        outcome: "definitive",
         message: XPAY_MESSAGES.JAZZCASH_DETAILS_MISMATCH,
         canRetry: true,
       };
-    case 'AUTH_FAILED':
-    case 'AUTHENTICATION_FAILED':
-      return { outcome: 'definitive', message: XPAY_MESSAGES.AUTH_FAILED, canRetry: true };
-    case 'PAYMENT_FAILED':
+    case "AUTH_FAILED":
+    case "AUTHENTICATION_FAILED":
+      return { outcome: "definitive", message: XPAY_MESSAGES.AUTH_FAILED, canRetry: true };
+    case "PAYMENT_FAILED":
       // A definitive failure with no actionable detail: retry is the honest offer.
-      return { outcome: 'definitive', message: XPAY_MESSAGES.GENERIC, canRetry: true };
-    case 'ATTEMPT_LIMIT_REACHED':
+      return { outcome: "definitive", message: XPAY_MESSAGES.GENERIC, canRetry: true };
+    case "ATTEMPT_LIMIT_REACHED":
       return {
-        outcome: 'definitive',
+        outcome: "definitive",
         message: XPAY_MESSAGES.ATTEMPT_LIMIT_REACHED,
         canRetry: false,
       };
-    case 'INDETERMINATE_OUTCOME':
+    case "INDETERMINATE_OUTCOME":
       return {
-        outcome: 'indeterminate',
+        outcome: "indeterminate",
         message: XPAY_MESSAGES.INDETERMINATE_OUTCOME,
         canRetry: false,
       };
-    case 'ORDER_NOT_PAYABLE':
-      return { outcome: 'definitive', message: XPAY_MESSAGES.ORDER_NOT_PAYABLE, canRetry: false };
-    case 'ALREADY_PAID':
+    case "ORDER_NOT_PAYABLE":
+      return { outcome: "definitive", message: XPAY_MESSAGES.ORDER_NOT_PAYABLE, canRetry: false };
+    case "ALREADY_PAID":
       // Not a failure at all: resolve via status instead of charging again.
-      return { outcome: 'already-paid', message: XPAY_MESSAGES.ALREADY_PAID, canRetry: false };
-    case 'INVALID_PAYMENT_INTENT':
+      return { outcome: "already-paid", message: XPAY_MESSAGES.ALREADY_PAID, canRetry: false };
+    case "INVALID_PAYMENT_INTENT":
       // Stale intent — the retry silently mints a fresh one (§8.3b).
-      return { outcome: 'definitive', message: XPAY_MESSAGES.GENERIC, canRetry: true };
+      return { outcome: "definitive", message: XPAY_MESSAGES.GENERIC, canRetry: true };
     default:
       break;
   }
 
   return (
     providerReasonMatches(raw.toLowerCase()) ?? {
-      outcome: 'definitive',
+      outcome: "definitive",
       message: XPAY_MESSAGES.GENERIC,
       canRetry: true,
     }

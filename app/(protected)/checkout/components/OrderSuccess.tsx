@@ -2,11 +2,11 @@
  * Order success confirmation screen
  */
 
-'use client';
+"use client";
 
-import { motion } from 'motion/react';
+import { motion } from "motion/react";
 import { formatRs } from "@/lib/shipping";
-import Link from 'next/link';
+import Link from "next/link";
 
 interface OrderSuccessProps {
   orderNumber: string;
@@ -40,7 +40,7 @@ export function OrderSuccess({
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
             className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6"
           >
             <svg
@@ -59,9 +59,7 @@ export function OrderSuccess({
           </motion.div>
 
           {/* Success Message */}
-          <h1 className="font-heading text-3xl text-ibd-navy mb-3">
-            Order Placed Successfully!
-          </h1>
+          <h1 className="font-heading text-3xl text-ibd-navy mb-3">Order Placed Successfully!</h1>
           <p className="font-body text-gray-600 mb-8">
             Thank you for your order. We'll send you a confirmation email shortly.
           </p>
@@ -102,7 +100,7 @@ export function OrderSuccess({
                   Estimated Delivery
                 </p>
                 <p className="font-body text-sm text-green-700">
-                  {shippingName ? `${shippingName}: ` : ''}
+                  {shippingName ? `${shippingName}: ` : ""}
                   {deliveryEstimate}
                 </p>
               </div>
@@ -126,18 +124,19 @@ export function OrderSuccess({
                 />
               </svg>
               <div>
-                <p className="font-body text-sm font-bold text-blue-900 mb-1">
-                  What happens next?
-                </p>
+                <p className="font-body text-sm font-bold text-blue-900 mb-1">What happens next?</p>
                 <ul className="font-body text-sm text-blue-700 space-y-1">
                   <li>• You'll receive a confirmation email with order details</li>
                   <li>
-                    •{' '}
+                    •{" "}
                     {deliveryEstimate
                       ? `Your order is expected to arrive in ${deliveryEstimate}`
                       : "We'll process and ship your order within 1-2 business days"}
                   </li>
-                  <li>• Track your order status {isAuthenticated ? 'in your account' : 'using the order number above'}</li>
+                  <li>
+                    • Track your order status{" "}
+                    {isAuthenticated ? "in your account" : "using the order number above"}
+                  </li>
                 </ul>
               </div>
             </div>
@@ -177,7 +176,7 @@ export function OrderSuccess({
           className="text-center mt-8"
         >
           <p className="font-body text-sm text-gray-600">
-            Need help?{' '}
+            Need help?{" "}
             {/* Was href="/contact", which does not exist — every order-confirmation page
                 404'd on it (Next's RSC prefetch surfaced it as
                 `GET /contact?_rsc=… 404` during the FE-12 run). There is no /contact

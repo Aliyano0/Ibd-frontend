@@ -24,11 +24,15 @@ export default async function AnnouncementBanner() {
         <span className="font-semibold">Delivering in Karachi</span>
         {threshold !== null && (
           <>
-            <span className="hidden text-white/50 sm:inline" aria-hidden="true">·</span>
+            <span className="hidden text-white/50 sm:inline" aria-hidden="true">
+              ·
+            </span>
             <span className="hidden sm:inline">Free delivery over {formatRs(threshold)}</span>
           </>
         )}
-        <span className="hidden text-white/50 md:inline" aria-hidden="true">·</span>
+        <span className="hidden text-white/50 md:inline" aria-hidden="true">
+          ·
+        </span>
         <span className="hidden text-white/80 md:inline">More cities coming soon</span>
       </p>
     </div>

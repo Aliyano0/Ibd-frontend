@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from '@/auth';
-import { CONTENT_SECURITY_POLICY, cspHeaderName } from '@/lib/csp';
-import { canOpenAdminPath, isStaffRole, STAFF_HOME } from '@/lib/adminAccess';
+import { auth } from "@/auth";
+import { CONTENT_SECURITY_POLICY, cspHeaderName } from "@/lib/csp";
+import { canOpenAdminPath, isStaffRole, STAFF_HOME } from "@/lib/adminAccess";
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
@@ -13,24 +13,26 @@ async function proxy(request: NextRequest) {
   // redirecting them breaks the response contract and the client throws
   // "An unexpected response was received from the server".
   const isClientRouterRequest =
-    request.method !== 'GET' ||
-    request.headers.has('RSC') ||
-    request.headers.has('Next-Action');
+    request.method !== "GET" || request.headers.has("RSC") || request.headers.has("Next-Action");
 
   // 1. Normalize category parameter to lowercase to prevent duplicate URLs
-  if (!isClientRouterRequest && nextUrl.pathname === '/products' && nextUrl.searchParams.has('category')) {
-    const category = nextUrl.searchParams.get('category');
+  if (
+    !isClientRouterRequest &&
+    nextUrl.pathname === "/products" &&
+    nextUrl.searchParams.has("category")
+  ) {
+    const category = nextUrl.searchParams.get("category");
     if (category && category !== category.toLowerCase()) {
       // encodeURIComponent (not URLSearchParams) so spaces become %20, not +
       return NextResponse.redirect(
         `${nextUrl.origin}/products?category=${encodeURIComponent(category.toLowerCase())}`,
-        { status: 301 }
+        { status: 301 },
       );
     }
   }
 
   // 2. Remove trailing slashes (except root)
-  if (!isClientRouterRequest && nextUrl.pathname.endsWith('/') && nextUrl.pathname !== '/') {
+  if (!isClientRouterRequest && nextUrl.pathname.endsWith("/") && nextUrl.pathname !== "/") {
     const url = nextUrl.clone();
     url.pathname = nextUrl.pathname.slice(0, -1);
     return NextResponse.redirect(url, { status: 301 });
@@ -38,9 +40,9 @@ async function proxy(request: NextRequest) {
 
   // ─── Authentication & Authorization ─────────────────────────────
 
-  const isAuthRoute = nextUrl.pathname === '/login' || nextUrl.pathname === '/register';
-  const isProtectedRoute = nextUrl.pathname.startsWith('/user');
-  const isAdminRoute = nextUrl.pathname.startsWith('/admin');
+  const isAuthRoute = nextUrl.pathname === "/login" || nextUrl.pathname === "/register";
+  const isProtectedRoute = nextUrl.pathname.startsWith("/user");
+  const isAdminRoute = nextUrl.pathname.startsWith("/admin");
 
   // Spec 047 Phase 9: read the session only where a decision depends on it. The proxy runs on every
   // page request — including product pages served from Vercel's cache — and `auth()` decrypts the
@@ -53,14 +55,14 @@ async function proxy(request: NextRequest) {
 
   // Redirect logged-in users away from auth pages
   if (isAuthRoute && isLoggedIn) {
-    return NextResponse.redirect(new URL('/', nextUrl));
+    return NextResponse.redirect(new URL("/", nextUrl));
   }
 
   // Protect user routes - require authentication
   if (isProtectedRoute && !isLoggedIn) {
     const callbackUrl = nextUrl.pathname + nextUrl.search;
-    const loginUrl = new URL('/login', nextUrl);
-    loginUrl.searchParams.set('callbackUrl', callbackUrl);
+    const loginUrl = new URL("/login", nextUrl);
+    loginUrl.searchParams.set("callbackUrl", callbackUrl);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -68,14 +70,14 @@ async function proxy(request: NextRequest) {
   if (isAdminRoute) {
     if (!isLoggedIn) {
       const callbackUrl = nextUrl.pathname + nextUrl.search;
-      const loginUrl = new URL('/login', nextUrl);
-      loginUrl.searchParams.set('callbackUrl', callbackUrl);
+      const loginUrl = new URL("/login", nextUrl);
+      loginUrl.searchParams.set("callbackUrl", callbackUrl);
       return NextResponse.redirect(loginUrl);
     }
 
     if (!isStaffRole(role)) {
       // Customers never see the admin area
-      return NextResponse.redirect(new URL('/', nextUrl));
+      return NextResponse.redirect(new URL("/", nextUrl));
     }
 
     // A moderator opens only the pages their rights cover (spec 048); the backend enforces the same on every call
@@ -87,16 +89,16 @@ async function proxy(request: NextRequest) {
   // ─── Security Headers ───────────────────────────────────────────
 
   const response = NextResponse.next();
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-XSS-Protection", "1; mode=block");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
   // Content-Security-Policy (spec 041 §7.4 / §7.8) — the last item of the XPay hardening.
   // Report-only by default: the policy cannot block the payment element until a full staging run
   // (M1 + a 3DS2 M2) has been watched with zero violations. Set CSP_ENFORCE=true to send the
   // enforcing header. The directives and the two deliberate omissions are documented in lib/csp.ts.
-  response.headers.set(cspHeaderName(process.env.CSP_ENFORCE === 'true'), CONTENT_SECURITY_POLICY);
+  response.headers.set(cspHeaderName(process.env.CSP_ENFORCE === "true"), CONTENT_SECURITY_POLICY);
 
   return response;
 }
@@ -113,6 +115,6 @@ export const config = {
      * - public folder
      * - api routes
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)",
   ],
 };

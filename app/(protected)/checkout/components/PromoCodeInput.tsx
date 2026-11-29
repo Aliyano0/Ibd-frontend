@@ -2,18 +2,19 @@
  * Promo code input and validation component
  */
 
-'use client';
+"use client";
 
-import { motion, AnimatePresence } from 'motion/react';
+import { Skeleton } from "@/components/ui/skeleton";
+import { motion, AnimatePresence } from "motion/react";
 import { formatRs } from "@/lib/shipping";
-import { usePromoCode } from '../hooks/usePromoCode';
-import { useCartStore } from '@/store/useCartStore';
+import { usePromoCode } from "../hooks/usePromoCode";
+import { useCartStore } from "@/store/useCartStore";
 
 interface PromoCodeInputProps {
   onApplied?: () => void;
 }
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
   const { subtotal, isHydrated } = useCartStore();
@@ -22,7 +23,11 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
 
   // Don't render until cart store is hydrated to prevent flash of empty state
   if (!isHydrated) {
-    return <div className={sectionCls}><div className="h-20 animate-pulse bg-gray-100 rounded-lg" /></div>;
+    return (
+      <div className={sectionCls}>
+        <Skeleton className="h-20 w-full rounded-lg bg-gray-100" />
+      </div>
+    );
   }
 
   const handleApply = async () => {
@@ -34,7 +39,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleApply();
     }
   };
@@ -67,11 +72,9 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               />
             </svg>
             <div>
-              <p className="font-body text-sm font-bold text-green-900">
-                {appliedPromo.code}
-              </p>
+              <p className="font-body text-sm font-bold text-green-900">{appliedPromo.code}</p>
               <p className="font-body text-xs text-green-700">
-                {appliedPromo.discountType === 'PERCENTAGE'
+                {appliedPromo.discountType === "PERCENTAGE"
                   ? `${appliedPromo.discountValue}% off`
                   : `${formatRs(appliedPromo.discountValue)} off`}
               </p>
@@ -82,7 +85,13 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
             className="text-green-700 hover:text-green-900 transition-colors"
             aria-label="Remove promo code"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -126,7 +135,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
                   <span className="hidden sm:inline">Checking...</span>
                 </>
               ) : (
-                'Apply'
+                "Apply"
               )}
             </motion.button>
           </div>
@@ -135,7 +144,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
             {error && (
               <motion.p
                 initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
+                animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 className="font-body text-xs text-red-500 flex items-center gap-1"
               >

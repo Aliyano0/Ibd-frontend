@@ -1,11 +1,11 @@
-'use server';
+"use server";
 
 /**
  * Admin payment verification server actions (Spec 023/039)
  */
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   PaginationParams,
@@ -13,14 +13,17 @@ import type {
   VerifyPaymentResult,
   VerificationHistoryFilters,
   VerificationHistoryResponse,
-} from '@/types/api';
+} from "@/types/api";
 
 /**
  * Get bank-transfer orders awaiting payment verification (admin).
  * Signed receipt URLs are regenerated on every fetch (1h TTL) — never cached client-side.
  */
 export async function getPendingVerifications(
-  filters: PaginationParams & { sortBy?: 'newest' | 'oldest' | 'amount'; timeRange?: 'all' | 'today' | 'week' | 'month' } = {}
+  filters: PaginationParams & {
+    sortBy?: "newest" | "oldest" | "amount";
+    timeRange?: "all" | "today" | "week" | "month";
+  } = {},
 ): Promise<ApiResponse<PendingVerificationResponse>> {
   try {
     const queryParams = new URLSearchParams();
@@ -30,7 +33,7 @@ export async function getPendingVerifications(
       }
     });
 
-    const endpoint = `/admin/orders/pending-verification${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/admin/orders/pending-verification${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     return await apiClient<PendingVerificationResponse>(endpoint, { requireAuth: true });
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -49,11 +52,11 @@ export async function getPendingVerifications(
  */
 export async function verifyOrderPayment(
   orderId: string,
-  data: { approved: boolean; rejectionReason?: string }
+  data: { approved: boolean; rejectionReason?: string },
 ): Promise<ApiResponse<VerifyPaymentResult>> {
   try {
     return await apiClient<VerifyPaymentResult>(`/admin/orders/${orderId}/verify-payment`, {
-      method: 'POST',
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -72,7 +75,7 @@ export async function verifyOrderPayment(
  * Verification history (admin) — approved and rejected bank-transfer payments.
  */
 export async function getVerificationHistory(
-  filters: VerificationHistoryFilters = {}
+  filters: VerificationHistoryFilters = {},
 ): Promise<ApiResponse<VerificationHistoryResponse>> {
   try {
     const queryParams = new URLSearchParams();
@@ -82,7 +85,7 @@ export async function getVerificationHistory(
       }
     });
 
-    const endpoint = `/admin/orders/verification-history${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/admin/orders/verification-history${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     return await apiClient<VerificationHistoryResponse>(endpoint, { requireAuth: true });
   } catch (error: any) {
     const errorResponse = handleApiError(error);

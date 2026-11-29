@@ -6,8 +6,8 @@
  * gets stored on the Payment record and emailed to the customer.
  */
 export const REJECT_QUICK_REASONS = [
-  'Incorrect amount',
-  'Receipt not clear',
-  'Wrong account',
-  'Transaction not found',
+  "Incorrect amount",
+  "Receipt not clear",
+  "Wrong account",
+  "Transaction not found",
 ] as const;

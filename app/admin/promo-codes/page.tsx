@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminCardListSkeleton } from "@/components/ui/skeleton";
+import { formatRs } from "@/lib/shipping";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -13,7 +15,7 @@ import {
   type PromoCodeStats,
 } from "@/app/actions/adminPromo";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default function AdminPromoCodesPage() {
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
@@ -40,7 +42,7 @@ export default function AdminPromoCodesPage() {
     minOrderValue: undefined,
     usageLimit: undefined,
     perUserLimit: undefined,
-    startDate: new Date().toISOString().split('T')[0],
+    startDate: new Date().toISOString().split("T")[0],
     endDate: undefined,
     isActive: true,
   });
@@ -76,8 +78,10 @@ export default function AdminPromoCodesPage() {
         minOrderValue: promo.minOrderValue || undefined,
         usageLimit: promo.usageLimit || undefined,
         perUserLimit: promo.perUserLimit || undefined,
-        startDate: promo.startDate ? promo.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
-        endDate: promo.endDate ? promo.endDate.split('T')[0] : undefined,
+        startDate: promo.startDate
+          ? promo.startDate.split("T")[0]
+          : new Date().toISOString().split("T")[0],
+        endDate: promo.endDate ? promo.endDate.split("T")[0] : undefined,
         isActive: promo.isActive,
       });
     } else {
@@ -90,7 +94,7 @@ export default function AdminPromoCodesPage() {
         minOrderValue: undefined,
         usageLimit: undefined,
         perUserLimit: undefined,
-        startDate: new Date().toISOString().split('T')[0],
+        startDate: new Date().toISOString().split("T")[0],
         endDate: undefined,
         isActive: true,
       });
@@ -119,8 +123,10 @@ export default function AdminPromoCodesPage() {
         minOrderValue: formData.minOrderValue ? Number(formData.minOrderValue) : undefined,
         usageLimit: formData.usageLimit ? Number(formData.usageLimit) : undefined,
         perUserLimit: formData.perUserLimit ? Number(formData.perUserLimit) : undefined,
-        startDate: new Date(formData.startDate + 'T00:00:00.000Z').toISOString(),
-        endDate: formData.endDate ? new Date(formData.endDate + 'T23:59:59.999Z').toISOString() : undefined,
+        startDate: new Date(formData.startDate + "T00:00:00.000Z").toISOString(),
+        endDate: formData.endDate
+          ? new Date(formData.endDate + "T23:59:59.999Z").toISOString()
+          : undefined,
         isActive: formData.isActive,
       };
 
@@ -129,7 +135,9 @@ export default function AdminPromoCodesPage() {
         : await createPromoCode(promoData);
 
       if (response.success) {
-        setSuccess(editingPromo ? "Promo code updated successfully" : "Promo code created successfully");
+        setSuccess(
+          editingPromo ? "Promo code updated successfully" : "Promo code created successfully",
+        );
         handleCloseModal();
         fetchPromoCodes();
       } else {
@@ -182,18 +190,19 @@ export default function AdminPromoCodesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-3xl text-ibd-dark">
-            Promo Codes
-          </h1>
+          <h1 className="font-heading text-3xl text-ibd-dark">Promo Codes</h1>
           <p className="font-body text-sm text-gray-500 mt-1">
             Manage discount codes and promotions
           </p>
         </div>
-        <button
-          onClick={() => handleOpenModal()}
-          className="btn-primary flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <button onClick={() => handleOpenModal()} className="btn-primary flex items-center gap-2">
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Add Promo Code
@@ -226,12 +235,12 @@ export default function AdminPromoCodesPage() {
 
       {/* Promo Codes List */}
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block w-8 h-8 border-4 border-ibd-navy border-t-transparent rounded-full animate-spin" />
-        </div>
+        <AdminCardListSkeleton label="Loading promo codes" rows={3} />
       ) : promoCodes.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
-          <p className="font-body text-gray-500">No promo codes found. Create one to get started.</p>
+          <p className="font-body text-gray-500">
+            No promo codes found. Create one to get started.
+          </p>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -267,7 +276,7 @@ export default function AdminPromoCodesPage() {
                         <p className="font-body font-bold text-sm text-ibd-dark">{promo.code}</p>
                         {promo.minOrderValue && (
                           <p className="font-body text-xs text-gray-500">
-                            Min: Rs. {promo.minOrderValue.toLocaleString()}
+                            Min: {formatRs(promo.minOrderValue)}
                           </p>
                         )}
                       </div>
@@ -275,13 +284,13 @@ export default function AdminPromoCodesPage() {
                     <td className="px-6 py-4">
                       <div>
                         <p className="font-body text-sm text-gray-700">
-                          {promo.discountType === 'PERCENTAGE'
+                          {promo.discountType === "PERCENTAGE"
                             ? `${promo.discountValue}% off`
-                            : `Rs. ${promo.discountValue.toLocaleString()} off`}
+                            : `${formatRs(promo.discountValue)} off`}
                         </p>
                         {promo.maxDiscount && (
                           <p className="font-body text-xs text-gray-500">
-                            Max: Rs. {promo.maxDiscount.toLocaleString()}
+                            Max: {formatRs(promo.maxDiscount)}
                           </p>
                         )}
                       </div>
@@ -289,7 +298,7 @@ export default function AdminPromoCodesPage() {
                     <td className="px-6 py-4">
                       <div>
                         <p className="font-body text-sm text-gray-700">
-                          {promo.usageCount} / {promo.usageLimit || '∞'}
+                          {promo.usageCount} / {promo.usageLimit || "∞"}
                         </p>
                         {promo.perUserLimit && (
                           <p className="font-body text-xs text-gray-500">
@@ -309,11 +318,13 @@ export default function AdminPromoCodesPage() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full font-body text-xs font-bold ${
-                        promo.isActive
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
-                      }`}>
+                      <span
+                        className={`inline-flex px-2.5 py-1 rounded-full font-body text-xs font-bold ${
+                          promo.isActive
+                            ? "bg-green-100 text-green-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
                         {promo.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
@@ -324,8 +335,18 @@ export default function AdminPromoCodesPage() {
                           className="p-2 hover:bg-blue-50 rounded-lg text-blue-600 transition-colors"
                           title="View Stats"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                            />
                           </svg>
                         </button>
                         <button
@@ -333,8 +354,18 @@ export default function AdminPromoCodesPage() {
                           className="p-2 hover:bg-ibd-cream rounded-lg text-ibd-navy transition-colors"
                           title="Edit"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
                           </svg>
                         </button>
                         <button
@@ -342,8 +373,18 @@ export default function AdminPromoCodesPage() {
                           className="p-2 hover:bg-red-50 rounded-lg text-red-600 transition-colors"
                           title="Delete"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
                           </svg>
                         </button>
                       </div>
@@ -383,13 +424,19 @@ export default function AdminPromoCodesPage() {
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                   {/* Code */}
                   <div>
-                    <label htmlFor="page-promo-code" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                    <label
+                      htmlFor="page-promo-code"
+                      className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                    >
                       Promo Code *
                     </label>
-                    <input id="page-promo-code"
+                    <input
+                      id="page-promo-code"
                       type="text"
                       value={formData.code}
-                      onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, code: e.target.value.toUpperCase() })
+                      }
                       className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       placeholder="e.g., SAVE20"
                       required
@@ -399,12 +446,18 @@ export default function AdminPromoCodesPage() {
                   {/* Discount Type & Value */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="page-discount-type" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-discount-type"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Discount Type *
                       </label>
-                      <select id="page-discount-type"
+                      <select
+                        id="page-discount-type"
                         value={formData.discountType}
-                        onChange={(e) => setFormData({ ...formData, discountType: e.target.value as any })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, discountType: e.target.value as any })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       >
                         <option value="PERCENTAGE">Percentage</option>
@@ -412,15 +465,23 @@ export default function AdminPromoCodesPage() {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="page-discount-value" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-discount-value"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Discount Value *
                       </label>
-                      <input id="page-discount-value"
+                      <input
+                        id="page-discount-value"
                         type="number"
                         value={formData.discountValue}
-                        onChange={(e) => setFormData({ ...formData, discountValue: Number(e.target.value) })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, discountValue: Number(e.target.value) })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
-                        placeholder={formData.discountType === 'PERCENTAGE' ? "e.g., 20" : "e.g., 500"}
+                        placeholder={
+                          formData.discountType === "PERCENTAGE" ? "e.g., 20" : "e.g., 500"
+                        }
                         min="0"
                         required
                       />
@@ -430,26 +491,44 @@ export default function AdminPromoCodesPage() {
                   {/* Max Discount & Min Order */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="page-max-discount-rs" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-max-discount-rs"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Max Discount (Rs.)
                       </label>
-                      <input id="page-max-discount-rs"
+                      <input
+                        id="page-max-discount-rs"
                         type="number"
                         value={formData.maxDiscount || ""}
-                        onChange={(e) => setFormData({ ...formData, maxDiscount: e.target.value ? Number(e.target.value) : undefined })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            maxDiscount: e.target.value ? Number(e.target.value) : undefined,
+                          })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Optional"
                         min="0"
                       />
                     </div>
                     <div>
-                      <label htmlFor="page-min-order-value-rs" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-min-order-value-rs"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Min Order Value (Rs.)
                       </label>
-                      <input id="page-min-order-value-rs"
+                      <input
+                        id="page-min-order-value-rs"
                         type="number"
                         value={formData.minOrderValue || ""}
-                        onChange={(e) => setFormData({ ...formData, minOrderValue: e.target.value ? Number(e.target.value) : undefined })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            minOrderValue: e.target.value ? Number(e.target.value) : undefined,
+                          })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Optional"
                         min="0"
@@ -460,26 +539,44 @@ export default function AdminPromoCodesPage() {
                   {/* Usage Limits */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="page-total-usage-limit" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-total-usage-limit"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Total Usage Limit
                       </label>
-                      <input id="page-total-usage-limit"
+                      <input
+                        id="page-total-usage-limit"
                         type="number"
                         value={formData.usageLimit || ""}
-                        onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value ? Number(e.target.value) : undefined })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            usageLimit: e.target.value ? Number(e.target.value) : undefined,
+                          })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Unlimited"
                         min="0"
                       />
                     </div>
                     <div>
-                      <label htmlFor="page-per-user-limit" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-per-user-limit"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Per User Limit
                       </label>
-                      <input id="page-per-user-limit"
+                      <input
+                        id="page-per-user-limit"
                         type="number"
                         value={formData.perUserLimit || ""}
-                        onChange={(e) => setFormData({ ...formData, perUserLimit: e.target.value ? Number(e.target.value) : undefined })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            perUserLimit: e.target.value ? Number(e.target.value) : undefined,
+                          })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                         placeholder="Unlimited"
                         min="0"
@@ -490,10 +587,14 @@ export default function AdminPromoCodesPage() {
                   {/* Valid Period */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="page-valid-from" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-valid-from"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Valid From *
                       </label>
-                      <input id="page-valid-from"
+                      <input
+                        id="page-valid-from"
                         type="date"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
@@ -502,13 +603,19 @@ export default function AdminPromoCodesPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="page-valid-until" className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+                      <label
+                        htmlFor="page-valid-until"
+                        className="block font-body font-bold text-xs uppercase tracking-wider text-gray-500 mb-2"
+                      >
                         Valid Until
                       </label>
-                      <input id="page-valid-until"
+                      <input
+                        id="page-valid-until"
                         type="date"
                         value={formData.endDate || ""}
-                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value || undefined })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, endDate: e.target.value || undefined })
+                        }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       />
                     </div>
@@ -523,7 +630,10 @@ export default function AdminPromoCodesPage() {
                       onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                       className="w-4 h-4 text-ibd-navy border-gray-300 rounded focus:ring-ibd-navy"
                     />
-                    <label htmlFor="isActive" className="font-body text-sm text-gray-700 cursor-pointer">
+                    <label
+                      htmlFor="isActive"
+                      className="font-body text-sm text-gray-700 cursor-pointer"
+                    >
                       Active (users can use this promo code)
                     </label>
                   </div>
@@ -584,28 +694,39 @@ export default function AdminPromoCodesPage() {
                   ) : selectedStats ? (
                     <div className="space-y-4">
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Total Orders</p>
-                        <p className="font-body font-bold text-2xl text-ibd-dark">{selectedStats.totalOrders ?? 0}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">
+                          Total Orders
+                        </p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">
+                          {selectedStats.totalOrders ?? 0}
+                        </p>
                       </div>
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Total Discount Given</p>
-                        <p className="font-body font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.totalDiscount ?? 0).toLocaleString()}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">
+                          Total Discount Given
+                        </p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">
+                          {formatRs(selectedStats.totalDiscount ?? 0)}
+                        </p>
                       </div>
                       <div className="bg-gray-50 rounded-xl p-4">
-                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">Average Order Value</p>
-                        <p className="font-body font-bold text-2xl text-ibd-dark">Rs. {(selectedStats.averageOrderValue ?? 0).toLocaleString()}</p>
+                        <p className="font-body text-xs uppercase tracking-wider text-gray-500 mb-1">
+                          Average Order Value
+                        </p>
+                        <p className="font-body font-bold text-2xl text-ibd-dark">
+                          {formatRs(selectedStats.averageOrderValue ?? 0)}
+                        </p>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-center text-gray-500 font-body text-sm py-8">No stats available</p>
+                    <p className="text-center text-gray-500 font-body text-sm py-8">
+                      No stats available
+                    </p>
                   )}
                 </div>
 
                 <div className="p-6 border-t border-gray-100">
-                  <button
-                    onClick={() => setStatsModalOpen(false)}
-                    className="w-full btn-primary"
-                  >
+                  <button onClick={() => setStatsModalOpen(false)} className="w-full btn-primary">
                     Close
                   </button>
                 </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Addresses tab (Spec 040 §5) — the customer's saved address book.
@@ -7,15 +7,11 @@
  * preselects. CRUD is inline: the add/edit form replaces the list while open.
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import type { Address } from '@/types/api';
-import {
-  getUserAddresses,
-  addAddress,
-  updateAddress,
-  deleteAddress,
-} from '@/app/actions/user';
-import { toast } from 'sonner';
+import { AdminCardListSkeleton } from "@/components/ui/skeleton";
+import { useCallback, useEffect, useState } from "react";
+import type { Address } from "@/types/api";
+import { getUserAddresses, addAddress, updateAddress, deleteAddress } from "@/app/actions/user";
+import { toast } from "sonner";
 
 interface AddressFormState {
   fullName: string;
@@ -30,26 +26,25 @@ interface AddressFormState {
 }
 
 const EMPTY_ADDRESS: AddressFormState = {
-  fullName: '',
-  phoneNumber: '',
-  addressLine1: '',
-  addressLine2: '',
-  city: '',
-  state: '',
-  postalCode: '',
-  country: 'Pakistan',
+  fullName: "",
+  phoneNumber: "",
+  addressLine1: "",
+  addressLine2: "",
+  city: "",
+  state: "",
+  postalCode: "",
+  country: "Pakistan",
   isDefault: false,
 };
 
-const labelCls =
-  'block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
+const labelCls = "block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
 const inputCls =
-  'w-full px-3 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white';
+  "w-full px-3 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all bg-white";
 
 export default function AddressesTab() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -62,10 +57,10 @@ export default function AddressesTab() {
       if (response.success && response.data) {
         setAddresses(response.data);
       } else {
-        setError(response.message || 'Could not load your addresses');
+        setError(response.message || "Could not load your addresses");
       }
     } catch {
-      setError('Could not load your addresses');
+      setError("Could not load your addresses");
     } finally {
       setLoading(false);
     }
@@ -79,7 +74,7 @@ export default function AddressesTab() {
     setEditingId(null);
     setForm(EMPTY_ADDRESS);
     setFormOpen(true);
-    setError('');
+    setError("");
   };
 
   const openEdit = (address: Address) => {
@@ -88,7 +83,7 @@ export default function AddressesTab() {
       fullName: address.fullName,
       phoneNumber: address.phoneNumber,
       addressLine1: address.addressLine1,
-      addressLine2: address.addressLine2 ?? '',
+      addressLine2: address.addressLine2 ?? "",
       city: address.city,
       state: address.state,
       postalCode: address.postalCode,
@@ -96,14 +91,14 @@ export default function AddressesTab() {
       isDefault: false,
     });
     setFormOpen(true);
-    setError('');
+    setError("");
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
     setSaving(true);
-    setError('');
+    setError("");
 
     try {
       const payload = {
@@ -123,15 +118,15 @@ export default function AddressesTab() {
         : await addAddress(payload);
 
       if (response.success) {
-        toast.success(editingId ? 'Address updated' : 'Address saved');
+        toast.success(editingId ? "Address updated" : "Address saved");
         setFormOpen(false);
         setEditingId(null);
         await fetchAddresses();
       } else {
-        setError(response.message || 'Could not save the address');
+        setError(response.message || "Could not save the address");
       }
     } catch {
-      setError('Could not save the address');
+      setError("Could not save the address");
     } finally {
       setSaving(false);
     }
@@ -140,10 +135,10 @@ export default function AddressesTab() {
   const handleSetDefault = async (addressId: string) => {
     const response = await updateAddress(addressId, { isDefault: true });
     if (response.success) {
-      toast.success('Default address updated');
+      toast.success("Default address updated");
       setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === addressId })));
     } else {
-      toast.error(response.message || 'Could not set the default address');
+      toast.error(response.message || "Could not set the default address");
     }
   };
 
@@ -152,13 +147,13 @@ export default function AddressesTab() {
     try {
       const response = await deleteAddress(addressId);
       if (response.success) {
-        toast.success('Address deleted');
+        toast.success("Address deleted");
         setAddresses((prev) => prev.filter((a) => a.id !== addressId));
       } else {
-        toast.error(response.message || 'Could not delete the address');
+        toast.error(response.message || "Could not delete the address");
       }
     } catch {
-      toast.error('Could not delete the address');
+      toast.error("Could not delete the address");
     } finally {
       setDeletingId(null);
     }
@@ -173,7 +168,7 @@ export default function AddressesTab() {
           className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4"
         >
           <h3 className="font-heading text-base text-ibd-dark">
-            {editingId ? 'Edit Address' : 'Add Address'}
+            {editingId ? "Edit Address" : "Add Address"}
           </h3>
 
           {error && (
@@ -184,8 +179,11 @@ export default function AddressesTab() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="addressestab-full-name" className={labelCls}>Full Name</label>
-              <input id="addressestab-full-name"
+              <label htmlFor="addressestab-full-name" className={labelCls}>
+                Full Name
+              </label>
+              <input
+                id="addressestab-full-name"
                 className={inputCls}
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -194,8 +192,11 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label htmlFor="addressestab-phone-number" className={labelCls}>Phone Number</label>
-              <input id="addressestab-phone-number"
+              <label htmlFor="addressestab-phone-number" className={labelCls}>
+                Phone Number
+              </label>
+              <input
+                id="addressestab-phone-number"
                 className={inputCls}
                 value={form.phoneNumber}
                 onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
@@ -204,8 +205,11 @@ export default function AddressesTab() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="addressestab-address-line-1" className={labelCls}>Address Line 1</label>
-              <input id="addressestab-address-line-1"
+              <label htmlFor="addressestab-address-line-1" className={labelCls}>
+                Address Line 1
+              </label>
+              <input
+                id="addressestab-address-line-1"
                 className={inputCls}
                 value={form.addressLine1}
                 onChange={(e) => setForm({ ...form, addressLine1: e.target.value })}
@@ -214,16 +218,22 @@ export default function AddressesTab() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="addressestab-address-line-2-optional" className={labelCls}>Address Line 2 (optional)</label>
-              <input id="addressestab-address-line-2-optional"
+              <label htmlFor="addressestab-address-line-2-optional" className={labelCls}>
+                Address Line 2 (optional)
+              </label>
+              <input
+                id="addressestab-address-line-2-optional"
                 className={inputCls}
                 value={form.addressLine2}
                 onChange={(e) => setForm({ ...form, addressLine2: e.target.value })}
               />
             </div>
             <div>
-              <label htmlFor="addressestab-city" className={labelCls}>City</label>
-              <input id="addressestab-city"
+              <label htmlFor="addressestab-city" className={labelCls}>
+                City
+              </label>
+              <input
+                id="addressestab-city"
                 className={inputCls}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -231,8 +241,11 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label htmlFor="addressestab-state-province" className={labelCls}>State / Province</label>
-              <input id="addressestab-state-province"
+              <label htmlFor="addressestab-state-province" className={labelCls}>
+                State / Province
+              </label>
+              <input
+                id="addressestab-state-province"
                 className={inputCls}
                 value={form.state}
                 onChange={(e) => setForm({ ...form, state: e.target.value })}
@@ -240,8 +253,11 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label htmlFor="addressestab-postal-code" className={labelCls}>Postal Code</label>
-              <input id="addressestab-postal-code"
+              <label htmlFor="addressestab-postal-code" className={labelCls}>
+                Postal Code
+              </label>
+              <input
+                id="addressestab-postal-code"
                 className={inputCls}
                 value={form.postalCode}
                 onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
@@ -250,8 +266,11 @@ export default function AddressesTab() {
               />
             </div>
             <div>
-              <label htmlFor="addressestab-country" className={labelCls}>Country</label>
-              <input id="addressestab-country"
+              <label htmlFor="addressestab-country" className={labelCls}>
+                Country
+              </label>
+              <input
+                id="addressestab-country"
                 className={inputCls}
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
@@ -276,14 +295,14 @@ export default function AddressesTab() {
               disabled={saving}
               className="flex-1 px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50"
             >
-              {saving ? 'Saving…' : 'Save Address'}
+              {saving ? "Saving…" : "Save Address"}
             </button>
             <button
               type="button"
               onClick={() => {
                 setFormOpen(false);
                 setEditingId(null);
-                setError('');
+                setError("");
               }}
               disabled={saving}
               className="flex-1 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
@@ -299,7 +318,13 @@ export default function AddressesTab() {
           onClick={openAdd}
           className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-2xl font-body font-bold text-sm text-gray-500 hover:text-ibd-navy hover:border-ibd-navy/40 transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Add New Address
@@ -308,15 +333,10 @@ export default function AddressesTab() {
 
       {/* Address cards */}
       {loading ? (
-        <div className="flex items-center gap-3 p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
-          <div className="animate-spin rounded-full h-4 w-4 border-2 border-ibd-navy border-t-transparent" />
-          <p className="font-body text-xs text-gray-500">Loading your addresses…</p>
-        </div>
+        <AdminCardListSkeleton label="Loading your addresses" rows={2} />
       ) : addresses.length === 0 && !formOpen ? (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
-          <h3 className="font-heading text-xl text-ibd-dark mb-2">
-            No saved addresses
-          </h3>
+          <h3 className="font-heading text-xl text-ibd-dark mb-2">No saved addresses</h3>
           <p className="font-body text-sm text-gray-500">
             Save an address to check out faster next time.
           </p>
@@ -327,7 +347,7 @@ export default function AddressesTab() {
             <div
               key={address.id}
               className={`bg-white rounded-2xl border shadow-sm p-5 ${
-                address.isDefault ? 'border-ibd-navy/40' : 'border-gray-100'
+                address.isDefault ? "border-ibd-navy/40" : "border-gray-100"
               }`}
             >
               <div className="flex items-start justify-between gap-3 mb-3">
@@ -347,8 +367,18 @@ export default function AddressesTab() {
                     aria-label="Edit address"
                     className="p-1.5 text-gray-400 hover:text-ibd-navy rounded-lg transition-colors"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"
+                      />
                     </svg>
                   </button>
                   <button
@@ -357,7 +387,13 @@ export default function AddressesTab() {
                     aria-label="Delete address"
                     className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition-colors disabled:opacity-50"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      viewBox="0 0 24 24"
+                    >
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>

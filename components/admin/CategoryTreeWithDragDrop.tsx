@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
 import {
@@ -56,7 +57,7 @@ export default function CategoryTreeWithDragDrop({
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   // Focus input when editing starts
@@ -153,11 +154,7 @@ export default function CategoryTreeWithDragDrop({
 
     // For simplicity, we'll move the category to be a sibling of the target
     // In a more advanced implementation, you could detect drop zones for making it a child
-    onReorder(
-      activeCategory.id,
-      overCategory.parentId || null,
-      overIndex
-    ).catch((error) => {
+    onReorder(activeCategory.id, overCategory.parentId || null, overIndex).catch((error) => {
       console.error("Failed to reorder category:", error);
     });
 
@@ -216,11 +213,11 @@ export default function CategoryTreeWithDragDrop({
 
   if (loading) {
     return (
-      <div className="space-y-2">
+      <SkeletonRegion label="Loading categories" className="space-y-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-12 bg-gray-100 rounded-lg animate-pulse" />
+          <Skeleton key={i} className="h-12 rounded-lg bg-gray-100" />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   }
 
@@ -256,9 +253,7 @@ export default function CategoryTreeWithDragDrop({
     >
       <div className="border border-gray-200 rounded-xl p-4 bg-white">
         <SortableContext items={categoryIds} strategy={verticalListSortingStrategy}>
-          <div className="space-y-0.5">
-            {categories.map((cat) => renderCategory(cat))}
-          </div>
+          <div className="space-y-0.5">{categories.map((cat) => renderCategory(cat))}</div>
         </SortableContext>
       </div>
 
@@ -268,7 +263,12 @@ export default function CategoryTreeWithDragDrop({
           <div className="bg-white border-2 border-ibd-navy rounded-lg shadow-xl p-3 opacity-90">
             <div className="flex items-center gap-2">
               <GripVertical className="w-4 h-4 text-gray-400" />
-              <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                className="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

@@ -7,23 +7,24 @@
  * Bank Transfer (receipt upload is mandatory before order placement).
  */
 
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
-import { motion } from 'motion/react';
-import { getPaymentAccounts } from '@/app/actions/payment';
-import type { PaymentAccount, PaymentAccountsResponse } from '@/types/api';
-import { ReceiptUpload } from './ReceiptUpload';
-import { XPAY_MESSAGES } from '../utils/xpayMessages';
-import type { PaymentFormData, ReceiptState } from '../types';
+import { motion } from "motion/react";
+import { getPaymentAccounts } from "@/app/actions/payment";
+import type { PaymentAccount, PaymentAccountsResponse } from "@/types/api";
+import { ReceiptUpload } from "./ReceiptUpload";
+import { XPAY_MESSAGES } from "../utils/xpayMessages";
+import type { PaymentFormData, ReceiptState } from "../types";
 
 interface PaymentStepProps {
   data: PaymentFormData;
   receipt: ReceiptState | null;
   /** Exact amount the customer must transfer (order total) */
   total: number;
-  onChange: (method: 'cod' | 'bank_transfer' | 'xpay') => void;
+  onChange: (method: "cod" | "bank_transfer" | "xpay") => void;
   onAccountChange: (account: PaymentAccount) => void;
   onReceiptUpload: (token: string, meta: { fileType: string }) => void;
   onReceiptRemove: () => void;
@@ -47,7 +48,7 @@ const fadeUp = {
   exit: { opacity: 0, y: -10, transition: { duration: 0.18 } },
 };
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 // Module-level cache — bank details are static; backend recommends 1h caching
 let bankDetailsCache: { data: PaymentAccountsResponse; fetchedAt: number } | null = null;
@@ -60,25 +61,31 @@ const BANK_DETAILS_TTL_MS = 60 * 60 * 1000; // 1 hour
  * the reason when the option is focused — a disabled control with no stated cause is a
  * dead end for anyone who cannot see the styling (or notice the colour change).
  */
-const XPAY_UNAVAILABLE_REASON_ID = 'xpay-unavailable-reason';
+const XPAY_UNAVAILABLE_REASON_ID = "xpay-unavailable-reason";
 
 const ACCOUNT_OPTIONS: Array<{ value: PaymentAccount; label: string; description: string }> = [
-  { value: 'bank', label: 'Bank Account', description: 'Direct bank transfer' },
-  { value: 'easypaisa', label: 'Easypaisa', description: 'Mobile wallet transfer' },
-  { value: 'jazzcash', label: 'JazzCash', description: 'Mobile wallet transfer' },
-  { value: 'nayapay', label: 'Nayapay', description: 'Mobile wallet transfer' },
+  { value: "bank", label: "Bank Account", description: "Direct bank transfer" },
+  { value: "easypaisa", label: "Easypaisa", description: "Mobile wallet transfer" },
+  { value: "jazzcash", label: "JazzCash", description: "Mobile wallet transfer" },
+  { value: "nayapay", label: "Nayapay", description: "Mobile wallet transfer" },
 ];
 
 /** Mask an account number for display: keep the last 4 digits */
 const maskNumber = (value: string): string => {
-  const digits = value.replace(/\s+/g, '');
+  const digits = value.replace(/\s+/g, "");
   if (digits.length <= 4) return `••••${digits}`;
   return `••••${digits.slice(-4)}`;
 };
 
 function StepIcon({ d }: { d: string }) {
   return (
-    <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4 text-ibd-navy"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
     </svg>
   );
@@ -132,13 +139,13 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         await navigator.clipboard.writeText(value);
       } else {
         // Fallback for older browsers / non-secure contexts
-        const textarea = document.createElement('textarea');
+        const textarea = document.createElement("textarea");
         textarea.value = value;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
         document.body.appendChild(textarea);
         textarea.select();
-        document.execCommand('copy');
+        document.execCommand("copy");
         document.body.removeChild(textarea);
       }
       setCopied(true);
@@ -158,11 +165,11 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       aria-label={`Copy ${label}`}
       className={`shrink-0 font-body text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
         copied
-          ? 'bg-green-100 text-green-700'
-          : 'bg-gray-100 text-gray-600 hover:bg-ibd-navy/10 hover:text-ibd-navy'
+          ? "bg-green-100 text-green-700"
+          : "bg-gray-100 text-gray-600 hover:bg-ibd-navy/10 hover:text-ibd-navy"
       }`}
     >
-      {copied ? 'Copied!' : 'Copy'}
+      {copied ? "Copied!" : "Copy"}
     </button>
   );
 }
@@ -180,16 +187,16 @@ export function PaymentStep({
   showXpay = false,
   gatewayUnavailable = false,
 }: PaymentStepProps) {
-  const isBankTransfer = data.method === 'bank_transfer';
-  const isXpay = data.method === 'xpay';
+  const isBankTransfer = data.method === "bank_transfer";
+  const isXpay = data.method === "xpay";
 
   const [accounts, setAccounts] = useState<PaymentAccountsResponse | null>(
-    bankDetailsCache?.data ?? null
+    bankDetailsCache?.data ?? null,
   );
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accountsError, setAccountsError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [honeypot, setHoneypot] = useState('');
+  const [honeypot, setHoneypot] = useState("");
 
   // Guards against double-fetching (StrictMode double-invoke, dep re-runs)
   const fetchRequestedRef = useRef(false);
@@ -220,12 +227,14 @@ export function PaymentStep({
           setAccounts(response.data);
           bankDetailsCache = { data: response.data, fetchedAt: Date.now() };
         } else {
-          setAccountsError(response.message || 'Could not load payment accounts. Please try again.');
+          setAccountsError(
+            response.message || "Could not load payment accounts. Please try again.",
+          );
         }
       })
       .catch(() => {
         setLoadingAccounts(false);
-        setAccountsError('Network error. Please try again.');
+        setAccountsError("Network error. Please try again.");
       });
   }, [isBankTransfer, accounts]);
 
@@ -239,29 +248,25 @@ export function PaymentStep({
   /** Resolve the display number for the selected account */
   const getAccountNumber = (account: PaymentAccount): string | null => {
     if (!accounts) return null;
-    if (account === 'bank') return accounts.bank.accountNumber || null;
+    if (account === "bank") return accounts.bank.accountNumber || null;
     return accounts.wallets[account] || null;
   };
 
   /** Account cards to render — only accounts the backend has configured */
   const configuredAccounts = accounts
-    ? ACCOUNT_OPTIONS.filter(
-        (option) =>
-          option.value === 'bank'
-            ? !!accounts.bank.accountNumber
-            : !!accounts.wallets[option.value]
+    ? ACCOUNT_OPTIONS.filter((option) =>
+        option.value === "bank" ? !!accounts.bank.accountNumber : !!accounts.wallets[option.value],
       )
     : [];
 
-  const toggleReveal = (key: string) =>
-    setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleReveal = (key: string) => setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
 
   // Gate: bank transfer requires an account selection AND an uploaded receipt.
   // Online payment has nothing to validate client-side — the element owns its own
   // validation, and the PaymentIntent is created on the panel's Pay Now click
   // (spec 041 §2.2), so the customer is always free to continue to review.
   const canContinue =
-    data.method === 'cod' ||
+    data.method === "cod" ||
     isXpay ||
     (!!data.account && !!getAccountNumber(data.account) && !!receipt?.token);
 
@@ -286,19 +291,19 @@ export function PaymentStep({
         <div className="space-y-3" role="radiogroup" aria-label="Payment method">
           {/* Cash on Delivery */}
           <label
-            onClick={() => onChange('cod')}
+            onClick={() => onChange("cod")}
             className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
-              data.method === 'cod'
-                ? 'border-ibd-navy bg-ibd-navy/5'
-                : 'border-gray-100 hover:border-gray-200'
+              data.method === "cod"
+                ? "border-ibd-navy bg-ibd-navy/5"
+                : "border-gray-100 hover:border-gray-200"
             }`}
           >
             <div
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
-                data.method === 'cod' ? 'border-ibd-navy' : 'border-gray-300'
+                data.method === "cod" ? "border-ibd-navy" : "border-gray-300"
               }`}
             >
-              {data.method === 'cod' && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
+              {data.method === "cod" && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
@@ -315,16 +320,16 @@ export function PaymentStep({
 
           {/* Bank Transfer — active (Spec 039) */}
           <label
-            onClick={() => onChange('bank_transfer')}
+            onClick={() => onChange("bank_transfer")}
             className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
               isBankTransfer
-                ? 'border-ibd-navy bg-ibd-navy/5'
-                : 'border-gray-100 hover:border-gray-200'
+                ? "border-ibd-navy bg-ibd-navy/5"
+                : "border-gray-100 hover:border-gray-200"
             }`}
           >
             <div
               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
-                isBankTransfer ? 'border-ibd-navy' : 'border-gray-300'
+                isBankTransfer ? "border-ibd-navy" : "border-gray-300"
               }`}
             >
               {isBankTransfer && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
@@ -360,10 +365,10 @@ export function PaymentStep({
             <label
               className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 ${
                 gatewayUnavailable
-                  ? 'border-gray-100 bg-gray-50 cursor-not-allowed'
+                  ? "border-gray-100 bg-gray-50 cursor-not-allowed"
                   : isXpay
-                    ? 'border-ibd-navy bg-ibd-navy/5 cursor-pointer'
-                    : 'border-gray-100 hover:border-gray-200 cursor-pointer'
+                    ? "border-ibd-navy bg-ibd-navy/5 cursor-pointer"
+                    : "border-gray-100 hover:border-gray-200 cursor-pointer"
               }`}
             >
               <input
@@ -375,12 +380,12 @@ export function PaymentStep({
                 aria-disabled={gatewayUnavailable}
                 aria-describedby={gatewayUnavailable ? XPAY_UNAVAILABLE_REASON_ID : undefined}
                 onChange={() => {
-                  if (!gatewayUnavailable) onChange('xpay');
+                  if (!gatewayUnavailable) onChange("xpay");
                 }}
               />
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
-                  isXpay ? 'border-ibd-navy' : 'border-gray-300'
+                  isXpay ? "border-ibd-navy" : "border-gray-300"
                 }`}
               >
                 {isXpay && <div className="w-2.5 h-2.5 rounded-full bg-ibd-navy" />}
@@ -393,10 +398,12 @@ export function PaymentStep({
                   </span>
                   <span
                     className={`shrink-0 font-body text-xs px-2 py-0.5 rounded-full ${
-                      gatewayUnavailable ? 'text-gray-500 bg-gray-100' : 'text-green-600 bg-green-50'
+                      gatewayUnavailable
+                        ? "text-gray-500 bg-gray-100"
+                        : "text-green-600 bg-green-50"
                     }`}
                   >
-                    {gatewayUnavailable ? 'Temporarily unavailable' : 'Recommended'}
+                    {gatewayUnavailable ? "Temporarily unavailable" : "Recommended"}
                   </span>
                 </div>
                 <p className="font-body text-xs text-gray-500">
@@ -417,10 +424,10 @@ export function PaymentStep({
         </div>
 
         {/* COD Notice */}
-        {data.method === 'cod' && (
+        {data.method === "cod" && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-lg"
           >
             <div className="flex items-start gap-2">
@@ -436,10 +443,12 @@ export function PaymentStep({
                 />
               </svg>
               <div>
-                <p className="font-body text-xs font-bold text-blue-900 mb-0.5">Payment on Delivery</p>
+                <p className="font-body text-xs font-bold text-blue-900 mb-0.5">
+                  Payment on Delivery
+                </p>
                 <p className="font-body text-xs text-blue-700">
-                  Please keep the exact amount ready. Our delivery partner will collect payment when your
-                  order arrives.
+                  Please keep the exact amount ready. Our delivery partner will collect payment when
+                  your order arrives.
                 </p>
               </div>
             </div>
@@ -452,11 +461,15 @@ export function PaymentStep({
         {isXpay && !gatewayUnavailable && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-lg"
           >
             <div className="flex items-start gap-2">
-              <svg className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <svg
+                className="w-4 h-4 text-blue-600 shrink-0 mt-0.5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
                 <path
                   fillRule="evenodd"
                   d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -466,9 +479,9 @@ export function PaymentStep({
               <div>
                 <p className="font-body text-xs font-bold text-blue-900 mb-0.5">Pay Online</p>
                 <p className="font-body text-xs text-blue-700">
-                  Continue to review and we&apos;ll create your order first — you&apos;ll enter
-                  your card or wallet details on the next screen and never leave this page.
-                  Nothing is charged until you confirm.
+                  Continue to review and we&apos;ll create your order first — you&apos;ll enter your
+                  card or wallet details on the next screen and never leave this page. Nothing is
+                  charged until you confirm.
                 </p>
               </div>
             </div>
@@ -479,7 +492,7 @@ export function PaymentStep({
         {isBankTransfer && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             className="overflow-hidden"
           >
             <div className="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -490,11 +503,11 @@ export function PaymentStep({
                 </h3>
 
                 {loadingAccounts && !accounts && (
-                  <div className="space-y-2">
+                  <SkeletonRegion label="Loading payment methods" className="space-y-2">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="h-14 bg-gray-100 rounded-xl animate-pulse" />
+                      <Skeleton key={i} className="h-14 w-full rounded-xl bg-gray-100" />
                     ))}
-                  </div>
+                  </SkeletonRegion>
                 )}
 
                 {accountsError && (
@@ -511,7 +524,10 @@ export function PaymentStep({
                 )}
 
                 {accounts && configuredAccounts.length === 0 && (
-                  <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl mb-3" role="alert">
+                  <div
+                    className="p-3 bg-amber-50 border border-amber-100 rounded-xl mb-3"
+                    role="alert"
+                  >
                     <p className="font-body text-xs text-amber-700">
                       No payment accounts are configured yet. Please try again later or contact
                       support.
@@ -538,19 +554,21 @@ export function PaymentStep({
                             onClick={() => onAccountChange(option.value)}
                             className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
                               selected
-                                ? 'border-ibd-navy bg-ibd-navy/5'
-                                : 'border-gray-100 hover:border-gray-200'
+                                ? "border-ibd-navy bg-ibd-navy/5"
+                                : "border-gray-100 hover:border-gray-200"
                             }`}
                           >
                             <div
                               className={`w-4.5 h-4.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                                selected ? 'border-ibd-navy' : 'border-gray-300'
+                                selected ? "border-ibd-navy" : "border-gray-300"
                               }`}
                             >
                               {selected && <div className="w-2 h-2 rounded-full bg-ibd-navy" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-body font-bold text-sm text-ibd-dark">{option.label}</p>
+                              <p className="font-body font-bold text-sm text-ibd-dark">
+                                {option.label}
+                              </p>
                               <p className="font-body text-xs text-gray-400 truncate">
                                 {number
                                   ? revealed[option.value]
@@ -576,12 +594,12 @@ export function PaymentStep({
                             onClick={() => toggleReveal(data.account!)}
                             className="font-body text-xs font-bold text-ibd-navy hover:text-ibd-dark"
                           >
-                            {revealed[data.account] ? 'Hide' : 'Reveal'}
+                            {revealed[data.account] ? "Hide" : "Reveal"}
                           </button>
                         </div>
 
                         <div className="space-y-2.5">
-                          {data.account === 'bank' && (
+                          {data.account === "bank" && (
                             <>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
@@ -610,7 +628,10 @@ export function PaymentStep({
                                       : maskNumber(accounts.bank.accountNumber)}
                                   </p>
                                 </div>
-                                <CopyButton value={accounts.bank.accountNumber} label="account number" />
+                                <CopyButton
+                                  value={accounts.bank.accountNumber}
+                                  label="account number"
+                                />
                               </div>
                               {accounts.bank.branch && (
                                 <div className="flex items-center justify-between gap-2">
@@ -626,7 +647,7 @@ export function PaymentStep({
                             </>
                           )}
 
-                          {data.account !== 'bank' && (
+                          {data.account !== "bank" && (
                             <>
                               {/* Wallet holder title — same account holder as the bank account */}
                               {accounts.bank.title && (
@@ -646,11 +667,11 @@ export function PaymentStep({
                                   <p className="font-body font-bold text-sm text-ibd-dark truncate">
                                     {revealed[data.account]
                                       ? accounts.wallets[data.account]
-                                      : maskNumber(accounts.wallets[data.account] ?? '')}
+                                      : maskNumber(accounts.wallets[data.account] ?? "")}
                                   </p>
                                 </div>
                                 <CopyButton
-                                  value={accounts.wallets[data.account] ?? ''}
+                                  value={accounts.wallets[data.account] ?? ""}
                                   label="wallet number"
                                 />
                               </div>
@@ -695,16 +716,25 @@ export function PaymentStep({
                     customer always knows where to send the money first */}
                 {!data.account || !getAccountNumber(data.account) ? (
                   <div className="p-6 bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl text-center">
-                    <svg className="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M6.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    <svg
+                      className="w-8 h-8 mx-auto text-gray-400 mb-2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M6.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+                      />
                     </svg>
                     <p className="font-body font-bold text-sm text-ibd-dark">
                       Select an account first
                     </p>
                     <p className="font-body text-xs text-gray-400 mt-1">
-                      Pick a bank account or mobile wallet on the left to see the
-                      transfer details. Once you&apos;ve made the transfer, upload
-                      your receipt here.
+                      Pick a bank account or mobile wallet on the left to see the transfer details.
+                      Once you&apos;ve made the transfer, upload your receipt here.
                     </p>
                   </div>
                 ) : (
@@ -728,8 +758,18 @@ export function PaymentStep({
           onClick={onBack}
           className="px-6 py-3 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all flex items-center gap-2"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
           </svg>
           Back to Shipping
         </motion.button>
@@ -740,13 +780,23 @@ export function PaymentStep({
           disabled={!canContinue}
           className={`px-8 py-3 font-body font-bold text-sm rounded-xl transition-all flex items-center gap-2 ${
             canContinue
-              ? 'bg-ibd-navy text-white hover:bg-ibd-navy/90'
-              : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? "bg-ibd-navy text-white hover:bg-ibd-navy/90"
+              : "bg-gray-200 text-gray-400 cursor-not-allowed"
           }`}
         >
           Review Order
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+            />
           </svg>
         </motion.button>
       </div>

@@ -92,7 +92,7 @@
  */
 
 /** The XPay Web SDK **and** element origin — see observation 1. */
-export const XPAY_SDK_ORIGIN = 'https://js.xstak.com';
+export const XPAY_SDK_ORIGIN = "https://js.xstak.com";
 
 /**
  * The XPay **API** origins the browser must be allowed to reach or frame — observations 2 and 3.
@@ -115,13 +115,13 @@ export const XPAY_SDK_ORIGIN = 'https://js.xstak.com';
  * `GET /payments/xpay/config` remains authoritative, and it exposes `mode` — the two must agree,
  * which is the trade-off to weigh before relying on the variable in anger.
  */
-const XPAY_API_ORIGIN_LIVE = 'https://xstak-pay.xstak.com';
-const XPAY_API_ORIGIN_TEST = 'https://xstak-pay-stg.xstak.com';
+const XPAY_API_ORIGIN_LIVE = "https://xstak-pay.xstak.com";
+const XPAY_API_ORIGIN_TEST = "https://xstak-pay-stg.xstak.com";
 
 /** `live` | `test` | null when unset or unrecognised. */
-export const XPAY_MODE: 'live' | 'test' | null = (() => {
-  const raw = (process.env.NEXT_PUBLIC_XPAY_MODE ?? '').trim().toLowerCase();
-  return raw === 'live' || raw === 'test' ? raw : null;
+export const XPAY_MODE: "live" | "test" | null = (() => {
+  const raw = (process.env.NEXT_PUBLIC_XPAY_MODE ?? "").trim().toLowerCase();
+  return raw === "live" || raw === "test" ? raw : null;
 })();
 
 /** Both documented API origins, in the order the policy lists them. */
@@ -135,9 +135,9 @@ export const ALL_XPAY_API_ORIGINS = [XPAY_API_ORIGIN_LIVE, XPAY_API_ORIGIN_TEST]
  * Unknown/absent mode yields **both**, never zero: an empty allow-list would block the payment page
  * outright, which is a worse failure than permitting one extra vendor host.
  */
-export function xpayApiOriginsFor(mode: 'live' | 'test' | null): readonly string[] {
-  if (mode === 'live') return [XPAY_API_ORIGIN_LIVE];
-  if (mode === 'test') return [XPAY_API_ORIGIN_TEST];
+export function xpayApiOriginsFor(mode: "live" | "test" | null): readonly string[] {
+  if (mode === "live") return [XPAY_API_ORIGIN_LIVE];
+  if (mode === "test") return [XPAY_API_ORIGIN_TEST];
   return ALL_XPAY_API_ORIGINS;
 }
 
@@ -148,7 +148,7 @@ export const XPAY_API_ORIGINS: readonly string[] = xpayApiOriginsFor(XPAY_MODE);
  * the element during the FE-12 run. Listed for `frame-src` only: the challenge POST itself must
  * stay unpinned, because a `form-action` entry is what would break an issuer we have never seen.
  */
-export const MASTERCARD_3DS_ORIGIN = 'https://mtf.gateway.mastercard.com';
+export const MASTERCARD_3DS_ORIGIN = "https://mtf.gateway.mastercard.com";
 
 /**
  * Google Maps embed (spec 043, "Visit the store" map on the homepage).
@@ -158,7 +158,7 @@ export const MASTERCARD_3DS_ORIGIN = 'https://mtf.gateway.mastercard.com';
  * prefix match), not the whole of `www.google.com`, so the rest of Google's site cannot be framed.
  * Note the path is checked against the iframe's original URL only, not after a redirect.
  */
-export const GOOGLE_MAPS_EMBED_ORIGIN = 'https://www.google.com/maps/';
+export const GOOGLE_MAPS_EMBED_ORIGIN = "https://www.google.com/maps/";
 
 /**
  * Sentry's ingest host for this project's DSN (spec 042), the only origin the browser SDK posts to.
@@ -167,11 +167,11 @@ export const GOOGLE_MAPS_EMBED_ORIGIN = 'https://www.google.com/maps/';
  * "no wildcard" invariant (tests/unit/xpay-csp.test.ts). Changing the Sentry project or region means
  * changing this constant with it.
  */
-export const SENTRY_INGEST_ORIGIN = 'https://o4512002683437056.ingest.de.sentry.io';
+export const SENTRY_INGEST_ORIGIN = "https://o4512002683437056.ingest.de.sentry.io";
 
 /** Header names: report-only until a full staging run shows zero violations, then enforce. */
-export const CSP_HEADER_REPORT_ONLY = 'Content-Security-Policy-Report-Only';
-export const CSP_HEADER_ENFORCING = 'Content-Security-Policy';
+export const CSP_HEADER_REPORT_ONLY = "Content-Security-Policy-Report-Only";
+export const CSP_HEADER_ENFORCING = "Content-Security-Policy";
 
 /**
  * The API base URL this storefront falls back to — observation 7.
@@ -181,7 +181,7 @@ export const CSP_HEADER_ENFORCING = 'Content-Security-Policy';
  * call *this* origin. A policy that described the intended origin instead of the one actually
  * called would be a policy that blocks the call.
  */
-const DEFAULT_API_URL = 'http://localhost:5000/api/v1';
+const DEFAULT_API_URL = "http://localhost:5000/api/v1";
 
 /**
  * Normalise an API base URL to the origin a CSP directive can match — observation 7.
@@ -196,10 +196,10 @@ const DEFAULT_API_URL = 'http://localhost:5000/api/v1';
  * the violation: this function may only ever *remove* entries, never invent one.
  */
 export function apiOriginFrom(apiUrl: string | null | undefined): string | null {
-  if (!apiUrl || apiUrl.startsWith('/')) return null;
+  if (!apiUrl || apiUrl.startsWith("/")) return null;
   try {
     const { origin, protocol } = new URL(apiUrl);
-    return protocol === 'http:' || protocol === 'https:' ? origin : null;
+    return protocol === "http:" || protocol === "https:" ? origin : null;
   } catch {
     return null;
   }
@@ -213,7 +213,7 @@ export const API_ORIGIN = apiOriginFrom(process.env.NEXT_PUBLIC_API_URL || DEFAU
  *
  * Inlined at build time by Next, in the middleware bundle as everywhere else.
  */
-export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+export const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 /**
  * The directives, in order.
@@ -253,7 +253,7 @@ export function buildCspDirectives(
     "default-src 'self'",
     // 'unsafe-inline': Next's inline bootstrap/hydration scripts + the SDK's 3DS auto-submit script.
     // 'unsafe-eval': development only — observation 8. Never in the enforced policy.
-    `script-src 'self' 'unsafe-inline'${options.allowUnsafeEval ? " 'unsafe-eval'" : ''} ${XPAY_SDK_ORIGIN}`,
+    `script-src 'self' 'unsafe-inline'${options.allowUnsafeEval ? " 'unsafe-eval'" : ""} ${XPAY_SDK_ORIGIN}`,
     // 'unsafe-inline': React style attributes and framer-motion write inline styles.
     "style-src 'self' 'unsafe-inline'",
     // Product/media imagery is Cloudinary-hosted; inline SVG/data URIs are used elsewhere.
@@ -261,11 +261,11 @@ export function buildCspDirectives(
     "font-src 'self' data:",
     // Our own API origin (observation 7) + the API host the SDK opens its SSE channel to **from our
     // page** (observation 2).
-    `connect-src ${connectSrc.join(' ')}`,
+    `connect-src ${connectSrc.join(" ")}`,
     // The element iframe (js.xstak.com), the 3DS challenge (Mastercard MTF/ACS) and the API host
     // that challenge frames back to, plus the Google Maps embed on the homepage (spec 043).
     // No `frame-ancestors` here — observation 4.
-    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${GOOGLE_MAPS_EMBED_ORIGIN} ${xpayOrigins.join(' ')}`,
+    `frame-src 'self' ${XPAY_SDK_ORIGIN} ${MASTERCARD_3DS_ORIGIN} ${GOOGLE_MAPS_EMBED_ORIGIN} ${xpayOrigins.join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
   ];
@@ -281,7 +281,7 @@ export const CSP_DIRECTIVES: readonly string[] = buildCspDirectives({
 });
 
 /** The policy string as sent in the header. */
-export const CONTENT_SECURITY_POLICY = CSP_DIRECTIVES.join('; ');
+export const CONTENT_SECURITY_POLICY = CSP_DIRECTIVES.join("; ");
 
 /**
  * Which header name to send. Report-only unless the environment explicitly opts in, so the policy

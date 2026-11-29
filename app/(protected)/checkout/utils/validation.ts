@@ -2,8 +2,8 @@
  * Validation utilities for checkout forms
  */
 
-import { shippingAddressSchema } from '@/lib/validators/checkout';
-import type { ShippingFormData, ShippingFormErrors, PasswordValidation } from '../types';
+import { shippingAddressSchema } from "@/lib/validators/checkout";
+import type { ShippingFormData, ShippingFormErrors, PasswordValidation } from "../types";
 
 /**
  * Validate shipping form using Zod schema
@@ -17,7 +17,7 @@ export function validateShippingForm(data: ShippingFormData): ShippingFormErrors
     city: data.city,
     state: data.province,
     postalCode: data.postalCode,
-    country: 'Pakistan',
+    country: "Pakistan",
   });
 
   if (result.success) {
@@ -44,34 +44,34 @@ export function validatePassword(password: string): PasswordValidation {
   const errors: string[] = [];
 
   if (password.length < 8) {
-    errors.push('Password must be at least 8 characters');
+    errors.push("Password must be at least 8 characters");
   }
 
   if (!/[A-Z]/.test(password)) {
-    errors.push('Must contain at least one uppercase letter');
+    errors.push("Must contain at least one uppercase letter");
   }
 
   if (!/[a-z]/.test(password)) {
-    errors.push('Must contain at least one lowercase letter');
+    errors.push("Must contain at least one lowercase letter");
   }
 
   if (!/[0-9]/.test(password)) {
-    errors.push('Must contain at least one number');
+    errors.push("Must contain at least one number");
   }
 
   // Calculate strength
-  let strength: PasswordValidation['strength'] = 'weak';
+  let strength: PasswordValidation["strength"] = "weak";
 
   if (errors.length === 0) {
     const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
     const isLongEnough = password.length >= 12;
 
     if (isLongEnough && hasSpecialChar) {
-      strength = 'strong';
+      strength = "strong";
     } else if (isLongEnough || hasSpecialChar) {
-      strength = 'good';
+      strength = "good";
     } else {
-      strength = 'fair';
+      strength = "fair";
     }
   }
 

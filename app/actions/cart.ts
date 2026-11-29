@@ -1,20 +1,15 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import type {
-  ApiResponse,
-  CartResponse,
-  AddToCartData,
-  UpdateCartItemData,
-} from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import type { ApiResponse, CartResponse, AddToCartData, UpdateCartItemData } from "@/types/api";
 
 /**
  * Get the current user's cart
  */
 export async function getCart(): Promise<ApiResponse<CartResponse>> {
   try {
-    const response = await apiClient<CartResponse>('/cart', {
+    const response = await apiClient<CartResponse>("/cart", {
       requireAuth: true,
     });
 
@@ -35,8 +30,8 @@ export async function getCart(): Promise<ApiResponse<CartResponse>> {
  */
 export async function addToCart(data: AddToCartData): Promise<ApiResponse<CartResponse>> {
   try {
-    const response = await apiClient<CartResponse>('/cart/items', {
-      method: 'POST',
+    const response = await apiClient<CartResponse>("/cart/items", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -58,11 +53,11 @@ export async function addToCart(data: AddToCartData): Promise<ApiResponse<CartRe
  */
 export async function updateCartItem(
   cartItemId: string,
-  data: UpdateCartItemData
+  data: UpdateCartItemData,
 ): Promise<ApiResponse<CartResponse>> {
   try {
     const response = await apiClient<CartResponse>(`/cart/items/${cartItemId}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -85,7 +80,7 @@ export async function updateCartItem(
 export async function removeFromCart(cartItemId: string): Promise<ApiResponse<CartResponse>> {
   try {
     const response = await apiClient<CartResponse>(`/cart/items/${cartItemId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 
@@ -106,8 +101,8 @@ export async function removeFromCart(cartItemId: string): Promise<ApiResponse<Ca
  */
 export async function clearCart(): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/cart', {
-      method: 'DELETE',
+    const response = await apiClient<{ message: string }>("/cart", {
+      method: "DELETE",
       requireAuth: true,
     });
 
@@ -127,7 +122,7 @@ export async function clearCart(): Promise<ApiResponse<{ message: string }>> {
  */
 export async function getCartCount(): Promise<ApiResponse<{ count: number }>> {
   try {
-    const response = await apiClient<{ count: number }>('/cart/count', {
+    const response = await apiClient<{ count: number }>("/cart/count", {
       requireAuth: true,
     });
 

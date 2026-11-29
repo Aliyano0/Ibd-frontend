@@ -11,7 +11,7 @@ export default function StockIndicator({
   stockQuantity,
   lowStockThreshold = 10,
   urgentStockThreshold = 3,
-  className = ""
+  className = "",
 }: StockIndicatorProps) {
   if (stockQuantity === 0) {
     return (
@@ -26,9 +26,7 @@ export default function StockIndicator({
     return (
       <div className={`flex items-center gap-2 text-sm ${className}`}>
         <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-        <span className="text-red-600 font-medium">
-          Only {stockQuantity} left - Order soon!
-        </span>
+        <span className="text-red-600 font-medium">Only {stockQuantity} left - Order soon!</span>
       </div>
     );
   }
@@ -37,9 +35,7 @@ export default function StockIndicator({
     return (
       <div className={`flex items-center gap-2 text-sm ${className}`}>
         <div className="w-2 h-2 rounded-full bg-orange-500" />
-        <span className="text-orange-600 font-medium">
-          Low stock - {stockQuantity} available
-        </span>
+        <span className="text-orange-600 font-medium">Low stock - {stockQuantity} available</span>
       </div>
     );
   }

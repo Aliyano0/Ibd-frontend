@@ -3,20 +3,22 @@
  * Labels and descriptions live here so the page title (server) and the page heading (client hook)
  * can never disagree.
  */
-export type Collection = 'featured' | 'new-arrivals' | 'locally-made';
+export type Collection = "featured" | "new-arrivals" | "locally-made";
 
 export const COLLECTION_INFO: Record<Collection, { label: string; description: string }> = {
-  'featured': {
-    label: 'Featured Products',
-    description: 'Our hand-picked stationery and office supplies — the products customers in Karachi ask for most.',
+  featured: {
+    label: "Featured Products",
+    description:
+      "Our hand-picked stationery and office supplies — the products customers in Karachi ask for most.",
   },
-  'new-arrivals': {
-    label: 'New Arrivals',
-    description: 'The newest stationery, notebooks, pens and office supplies at Iqbal Book Depot.',
+  "new-arrivals": {
+    label: "New Arrivals",
+    description: "The newest stationery, notebooks, pens and office supplies at Iqbal Book Depot.",
   },
-  'locally-made': {
-    label: 'Locally Made',
-    description: 'Stationery and registers made locally in Pakistan, available at Iqbal Book Depot.',
+  "locally-made": {
+    label: "Locally Made",
+    description:
+      "Stationery and registers made locally in Pakistan, available at Iqbal Book Depot.",
   },
 };
 
@@ -40,7 +42,11 @@ export function isCollection(value: string | null | undefined): value is Collect
  */
 export function displayCategoryName(
   raw: string,
-  categories: ReadonlyArray<{ name: string; slug: string; children?: ReadonlyArray<{ name: string; slug: string }> }>,
+  categories: ReadonlyArray<{
+    name: string;
+    slug: string;
+    children?: ReadonlyArray<{ name: string; slug: string }>;
+  }>,
 ): string {
   const needle = raw.trim().toLowerCase();
   for (const c of categories) {
@@ -53,5 +59,5 @@ export function displayCategoryName(
     .trim()
     .split(/\s+/)
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
-    .join(' ');
+    .join(" ");
 }

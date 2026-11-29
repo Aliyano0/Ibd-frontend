@@ -1,5 +1,6 @@
 "use client";
 
+import { formatRs } from "@/lib/shipping";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, ChevronLeft, ChevronRight, Plus, Trash2, AlertCircle } from "lucide-react";
@@ -48,8 +49,8 @@ export default function BulkVariantWizard({
           isCommon: attr.common,
           commonValue: "",
         },
-      ])
-    )
+      ]),
+    ),
   );
   const [basePrice, setBasePrice] = useState<number>(0);
   const [baseOriginalPrice, setBaseOriginalPrice] = useState<number>(0);
@@ -60,7 +61,7 @@ export default function BulkVariantWizard({
   // Calculate total variants that will be created
   const variantCount = useMemo(() => {
     const varyingAttrs = Object.values(attributes).filter(
-      (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0
+      (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0,
     );
     if (varyingAttrs.length === 0) return 0;
     return varyingAttrs.reduce((total, attr) => total * attr.values.length, 1);
@@ -69,10 +70,10 @@ export default function BulkVariantWizard({
   // Generate preview of variants
   const variantPreviews = useMemo(() => {
     const varyingAttrs = Object.values(attributes).filter(
-      (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0
+      (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0,
     );
     const commonAttrs = Object.values(attributes).filter(
-      (attr) => attr.enabled && attr.isCommon && attr.commonValue
+      (attr) => attr.enabled && attr.isCommon && attr.commonValue,
     );
 
     if (varyingAttrs.length === 0) return [];
@@ -163,7 +164,7 @@ export default function BulkVariantWizard({
 
   const canProceedToStep3 = () => {
     const enabledVarying = Object.values(attributes).filter(
-      (attr) => attr.enabled && !attr.isCommon
+      (attr) => attr.enabled && !attr.isCommon,
     );
     return enabledVarying.every((attr) => attr.values.length > 0);
   };
@@ -197,8 +198,8 @@ export default function BulkVariantWizard({
               isCommon: attr.common,
               commonValue: "",
             },
-          ])
-        )
+          ]),
+        ),
       );
       setBasePrice(0);
       setStockPerVariant(50);
@@ -338,9 +339,7 @@ export default function BulkVariantWizard({
             {currentStep === 3 && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Set common values
-                  </h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Set common values</h3>
                   <p className="text-sm text-gray-600 mb-4">
                     These values will apply to all generated variants
                   </p>
@@ -348,10 +347,14 @@ export default function BulkVariantWizard({
 
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="bulkvariantwizard-base-price-rs" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="bulkvariantwizard-base-price-rs"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Base Price (Rs.)
                     </label>
-                    <input id="bulkvariantwizard-base-price-rs"
+                    <input
+                      id="bulkvariantwizard-base-price-rs"
                       type="number"
                       value={basePrice}
                       onChange={(e) => setBasePrice(Number(e.target.value))}
@@ -363,10 +366,17 @@ export default function BulkVariantWizard({
                   </div>
 
                   <div>
-                    <label htmlFor="bulkvariantwizard-original-price-rs" className="block text-sm font-medium text-gray-700 mb-1">
-                      Original Price (Rs.) <span className="text-gray-500 text-xs">(optional, for discount display)</span>
+                    <label
+                      htmlFor="bulkvariantwizard-original-price-rs"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
+                      Original Price (Rs.){" "}
+                      <span className="text-gray-500 text-xs">
+                        (optional, for discount display)
+                      </span>
                     </label>
-                    <input id="bulkvariantwizard-original-price-rs"
+                    <input
+                      id="bulkvariantwizard-original-price-rs"
                       type="number"
                       value={baseOriginalPrice}
                       onChange={(e) => setBaseOriginalPrice(Number(e.target.value))}
@@ -378,10 +388,14 @@ export default function BulkVariantWizard({
                   </div>
 
                   <div>
-                    <label htmlFor="bulkvariantwizard-stock-quantity-per-variant" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="bulkvariantwizard-stock-quantity-per-variant"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Stock Quantity (per variant)
                     </label>
-                    <input id="bulkvariantwizard-stock-quantity-per-variant"
+                    <input
+                      id="bulkvariantwizard-stock-quantity-per-variant"
                       type="number"
                       value={stockPerVariant}
                       onChange={(e) => setStockPerVariant(Number(e.target.value))}
@@ -423,9 +437,7 @@ export default function BulkVariantWizard({
             {currentStep === 4 && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Review and generate
-                  </h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Review and generate</h3>
                   <p className="text-sm text-gray-600 mb-4">
                     Will create <strong>{variantCount} variants</strong>
                   </p>
@@ -433,13 +445,11 @@ export default function BulkVariantWizard({
 
                 <div className="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
                   {variantPreviews.slice(0, 10).map((variant, index) => (
-                    <div
-                      key={index}
-                      className="px-4 py-3 border-b border-gray-100 last:border-b-0"
-                    >
+                    <div key={index} className="px-4 py-3 border-b border-gray-100 last:border-b-0">
                       <div className="font-medium text-sm text-gray-900">{variant.name}</div>
                       <div className="text-xs text-gray-500 mt-1">
-                        SKU: {variant.sku} • Rs. {variant.price} • Stock: {variant.stockQuantity}
+                        SKU: {variant.sku} • {formatRs(variant.price)} • Stock:{" "}
+                        {variant.stockQuantity}
                       </div>
                     </div>
                   ))}

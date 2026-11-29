@@ -38,23 +38,23 @@ export interface RetryOptions {
  */
 function defaultShouldRetry(error: ErrorWithCode): boolean {
   // Don't retry validation errors
-  if (error?.code === 'VALIDATION_ERROR') return false;
-  if (error?.code === 'INVALID_INPUT') return false;
+  if (error?.code === "VALIDATION_ERROR") return false;
+  if (error?.code === "INVALID_INPUT") return false;
 
   // Don't retry stock errors (user needs to fix cart)
-  if (error?.code === 'INSUFFICIENT_STOCK') return false;
-  if (error?.code === 'PRODUCT_UNAVAILABLE') return false;
-  if (error?.code === 'VARIANT_UNAVAILABLE') return false;
+  if (error?.code === "INSUFFICIENT_STOCK") return false;
+  if (error?.code === "PRODUCT_UNAVAILABLE") return false;
+  if (error?.code === "VARIANT_UNAVAILABLE") return false;
 
   // Don't retry auth errors (user needs to login)
-  if (error?.code === 'UNAUTHORIZED') return false;
-  if (error?.code === 'FORBIDDEN') return false;
-  if (error?.code === 'EMAIL_ALREADY_EXISTS') return false;
+  if (error?.code === "UNAUTHORIZED") return false;
+  if (error?.code === "FORBIDDEN") return false;
+  if (error?.code === "EMAIL_ALREADY_EXISTS") return false;
 
   // Don't retry promo code errors (user needs to fix)
-  if (error?.code === 'PROMO_CODE_EXPIRED') return false;
-  if (error?.code === 'PROMO_CODE_USAGE_LIMIT') return false;
-  if (error?.code === 'PROMO_CODE_MIN_ORDER') return false;
+  if (error?.code === "PROMO_CODE_EXPIRED") return false;
+  if (error?.code === "PROMO_CODE_USAGE_LIMIT") return false;
+  if (error?.code === "PROMO_CODE_MIN_ORDER") return false;
 
   // Retry everything else (network errors, 5xx errors, timeouts)
   return true;
@@ -76,17 +76,10 @@ function defaultShouldRetry(error: ErrorWithCode): boolean {
  * );
  * ```
  */
-export async function withRetry<T>(
-  fn: () => Promise<T>,
-  options: RetryOptions = {}
-): Promise<T> {
-  const {
-    retries = 3,
-    backoff = 1000,
-    shouldRetry = defaultShouldRetry
-  } = options;
+export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
+  const { retries = 3, backoff = 1000, shouldRetry = defaultShouldRetry } = options;
 
-  let lastError: ErrorWithCode | Error = new Error('Retry failed');
+  let lastError: ErrorWithCode | Error = new Error("Retry failed");
 
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
@@ -98,7 +91,7 @@ export async function withRetry<T>(
       const shouldRetryError = shouldRetry(lastError);
 
       // Log retry attempt
-      console.log('[Retry]', {
+      console.log("[Retry]", {
         attempt: attempt + 1,
         maxRetries: retries,
         shouldRetry: shouldRetryError,
@@ -117,7 +110,7 @@ export async function withRetry<T>(
       console.log(`[Retry] Waiting ${delayMs}ms before retry ${attempt + 2}/${retries}`);
 
       // Wait before next retry
-      await new Promise(resolve => setTimeout(resolve, delayMs));
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
 
@@ -129,9 +122,7 @@ export async function withRetry<T>(
  * Retry utility for cart operations specifically
  * Uses shorter backoff and fewer retries for better UX
  */
-export async function withCartRetry<T>(
-  fn: () => Promise<T>
-): Promise<T> {
+export async function withCartRetry<T>(fn: () => Promise<T>): Promise<T> {
   return withRetry(fn, {
     retries: 2, // Only 2 retries for cart (faster feedback)
     backoff: 500, // Shorter backoff: 500ms, 1s

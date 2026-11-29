@@ -20,36 +20,36 @@ export interface ErrorResponse {
  */
 export const ERROR_MESSAGES: Record<string, string> = {
   // Authentication & Authorization
-  INVALID_CREDENTIALS: 'Invalid email or password. Please try again.',
-  TOKEN_EXPIRED: 'Your session has expired. Please log in again.',
-  TOKEN_INVALID: 'Invalid authentication token. Please log in again.',
-  UNAUTHORIZED: 'You need to be logged in to access this.',
-  FORBIDDEN: 'You do not have permission to perform this action.',
-  EMAIL_NOT_VERIFIED: 'Please verify your email address before continuing.',
+  INVALID_CREDENTIALS: "Invalid email or password. Please try again.",
+  TOKEN_EXPIRED: "Your session has expired. Please log in again.",
+  TOKEN_INVALID: "Invalid authentication token. Please log in again.",
+  UNAUTHORIZED: "You need to be logged in to access this.",
+  FORBIDDEN: "You do not have permission to perform this action.",
+  EMAIL_NOT_VERIFIED: "Please verify your email address before continuing.",
 
   // Validation
-  VALIDATION_ERROR: 'Please check your input and try again.',
-  INVALID_INPUT: 'The information provided is invalid.',
+  VALIDATION_ERROR: "Please check your input and try again.",
+  INVALID_INPUT: "The information provided is invalid.",
 
   // Resources
-  NOT_FOUND: 'The requested item was not found.',
-  ALREADY_EXISTS: 'This item already exists.',
-  DUPLICATE_ENTRY: 'A record with this information already exists.',
+  NOT_FOUND: "The requested item was not found.",
+  ALREADY_EXISTS: "This item already exists.",
+  DUPLICATE_ENTRY: "A record with this information already exists.",
 
   // Business Logic
-  INSUFFICIENT_STOCK: 'Not enough stock available for this item.',
-  ORDER_NOT_FOUND: 'Order not found.',
-  PRODUCT_UNAVAILABLE: 'This product is currently unavailable.',
-  CART_EMPTY: 'Your cart is empty.',
+  INSUFFICIENT_STOCK: "Not enough stock available for this item.",
+  ORDER_NOT_FOUND: "Order not found.",
+  PRODUCT_UNAVAILABLE: "This product is currently unavailable.",
+  CART_EMPTY: "Your cart is empty.",
 
   // System
-  INTERNAL_ERROR: 'Something went wrong. Please try again later.',
-  DATABASE_ERROR: 'A database error occurred. Please try again.',
-  RATE_LIMIT_EXCEEDED: 'Too many requests. Please wait a moment and try again.',
-  SERVICE_UNAVAILABLE: 'Service temporarily unavailable. Please try again later.',
+  INTERNAL_ERROR: "Something went wrong. Please try again later.",
+  DATABASE_ERROR: "A database error occurred. Please try again.",
+  RATE_LIMIT_EXCEEDED: "Too many requests. Please wait a moment and try again.",
+  SERVICE_UNAVAILABLE: "Service temporarily unavailable. Please try again later.",
 
   // Default
-  UNKNOWN_ERROR: 'An unexpected error occurred. Please try again.',
+  UNKNOWN_ERROR: "An unexpected error occurred. Please try again.",
 };
 
 /**
@@ -83,17 +83,17 @@ export function parseRetryAfterHeader(value?: string | null): number | undefined
  * Human-readable retry window, e.g. "in 15 minutes", "in about an hour".
  */
 export function formatRetryWindow(seconds?: number): string {
-  if (seconds === undefined || !Number.isFinite(seconds)) return 'in a few minutes';
-  if (seconds <= 60) return 'in a minute';
+  if (seconds === undefined || !Number.isFinite(seconds)) return "in a few minutes";
+  if (seconds <= 60) return "in a minute";
 
   const minutes = Math.ceil(seconds / 60);
   if (minutes < 60) return `in ${minutes} minutes`;
 
   const hours = Math.round(minutes / 60);
-  if (hours <= 1) return 'in about an hour';
+  if (hours <= 1) return "in about an hour";
   if (hours < 24) return `in about ${hours} hours`;
 
-  return 'tomorrow';
+  return "tomorrow";
 }
 
 /**
@@ -117,7 +117,7 @@ export function formatErrorResponse(error: ErrorResponse): {
   const userMessage = code ? getErrorMessage(code) : error.message;
 
   return {
-    title: 'Error',
+    title: "Error",
     message: userMessage,
     details: error.error?.details,
   };
@@ -127,7 +127,13 @@ export function formatErrorResponse(error: ErrorResponse): {
  * Check if error is authentication related
  */
 export function isAuthError(code?: string): boolean {
-  const authCodes = ['INVALID_CREDENTIALS', 'TOKEN_EXPIRED', 'TOKEN_INVALID', 'UNAUTHORIZED', 'EMAIL_NOT_VERIFIED'];
+  const authCodes = [
+    "INVALID_CREDENTIALS",
+    "TOKEN_EXPIRED",
+    "TOKEN_INVALID",
+    "UNAUTHORIZED",
+    "EMAIL_NOT_VERIFIED",
+  ];
   return code ? authCodes.includes(code) : false;
 }
 
@@ -135,7 +141,7 @@ export function isAuthError(code?: string): boolean {
  * Check if error requires user action
  */
 export function requiresUserAction(code?: string): boolean {
-  const actionableCodes = ['EMAIL_NOT_VERIFIED', 'VALIDATION_ERROR', 'INSUFFICIENT_STOCK'];
+  const actionableCodes = ["EMAIL_NOT_VERIFIED", "VALIDATION_ERROR", "INSUFFICIENT_STOCK"];
   return code ? actionableCodes.includes(code) : false;
 }
 
@@ -162,20 +168,16 @@ export function parseValidationErrors(details?: unknown): Record<string, string>
 export function handleApiError(error: unknown): ErrorResponse {
   // If it's already an ErrorResponse
   if (
-    typeof error === 'object' &&
+    typeof error === "object" &&
     error !== null &&
-    'success' in error &&
+    "success" in error &&
     error.success === false
   ) {
     return error as ErrorResponse;
   }
 
   // If it's an ApiClientError (has statusCode, code, details)
-  if (
-    error instanceof Error &&
-    'statusCode' in error &&
-    'code' in error
-  ) {
+  if (error instanceof Error && "statusCode" in error && "code" in error) {
     const apiError = error as any;
     return {
       success: false,

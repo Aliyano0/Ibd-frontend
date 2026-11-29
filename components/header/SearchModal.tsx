@@ -1,5 +1,7 @@
-'use client';
+"use client";
 
+import { formatRs } from "@/lib/shipping";
+import { cardPrice } from "@/lib/variantOptions";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { categoryPath } from "@/lib/collections";
@@ -28,7 +30,9 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
 
   // Close on Escape
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
@@ -48,7 +52,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
           setResults(response.data.products);
         }
       } catch (error) {
-        console.error('Search failed:', error);
+        console.error("Search failed:", error);
         setResults([]);
       } finally {
         setSearching(false);
@@ -90,7 +94,10 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
         className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl"
       >
         {/* Search input row */}
-        <form onSubmit={handleSubmit} className="max-w-300 mx-auto px-6 h-16 flex items-center gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="max-w-300 mx-auto px-6 h-16 flex items-center gap-4"
+        >
           <SearchIcon className="w-5 h-5 text-gray-400 shrink-0" />
           <input
             ref={inputRef}
@@ -102,17 +109,29 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
             className="flex-1 font-body text-base text-ibd-dark placeholder:text-gray-400 bg-transparent border-none outline-none"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")}
+            <button
+              type="button"
+              onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="text-gray-400 hover:text-gray-600 transition-colors shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           )}
-          <button type="button" onClick={onClose}
+          <button
+            type="button"
+            onClick={onClose}
             aria-label="Close search"
-            className="font-body text-sm text-gray-500 hover:text-ibd-dark transition-colors shrink-0">
+            className="font-body text-sm text-gray-500 hover:text-ibd-dark transition-colors shrink-0"
+          >
             Cancel
           </button>
         </form>
@@ -131,7 +150,8 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                 {results.length > 0 ? (
                   <>
                     <p className="font-body text-xs text-gray-400 uppercase tracking-widest mb-3">
-                      {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
+                      {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}
+                      &rdquo;
                     </p>
                     <div className="space-y-1">
                       {results.map((product) => (
@@ -144,7 +164,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                           <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={product.images?.[0]?.url || '/placeholder-product.svg'}
+                              src={product.images?.[0]?.url || "/placeholder-product.svg"}
                               alt={product.images?.[0]?.altText || product.name}
                               className="w-full h-full object-cover"
                             />
@@ -154,10 +174,17 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                               {product.name}
                             </p>
                             <p className="font-body text-xs text-gray-400">
-                              {typeof product.categories[0].category.name === 'string' ? product.categories[0].category.name : product.categories[0]?.category?.name || 'Uncategorized'}
+                              {typeof product.categories[0].category.name === "string"
+                                ? product.categories[0].category.name
+                                : product.categories[0]?.category?.name || "Uncategorized"}
                             </p>
                           </div>
-                          <p className="font-body font-bold text-sm text-ibd-navy shrink-0">Rs. {product.price}</p>
+                          <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
+                            {cardPrice(product).from && (
+                              <span className="font-normal text-xs text-gray-500 mr-1">From</span>
+                            )}
+                            {formatRs(cardPrice(product).amount)}
+                          </p>
                         </Link>
                       ))}
                     </div>
@@ -168,8 +195,18 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                       className="flex items-center justify-center gap-2 mt-3 py-2.5 font-body font-bold text-sm text-ibd-navy border border-ibd-navy/20 rounded-xl hover:bg-ibd-navy hover:text-white transition-all"
                     >
                       View all results for &ldquo;{query}&rdquo;
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                        />
                       </svg>
                     </Link>
                   </>
@@ -178,7 +215,9 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                     <p className="font-body text-sm text-gray-400">
                       No results found for &ldquo;{query}&rdquo;
                     </p>
-                    <p className="font-body text-xs text-gray-300 mt-1">Try a different keyword or browse by category.</p>
+                    <p className="font-body text-xs text-gray-300 mt-1">
+                      Try a different keyword or browse by category.
+                    </p>
                   </div>
                 )}
               </div>
@@ -189,7 +228,9 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
         {/* Empty state — quick links */}
         {query.trim().length <= 1 && (
           <div className="border-t border-gray-100 max-w-300 mx-auto px-6 py-4">
-            <p className="font-body text-xs text-gray-400 uppercase tracking-widest mb-3">Browse Categories</p>
+            <p className="font-body text-xs text-gray-400 uppercase tracking-widest mb-3">
+              Browse Categories
+            </p>
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => (
                 <Link
@@ -211,7 +252,15 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
 
 function SearchIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+    >
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.35-4.35" />
     </svg>

@@ -1,7 +1,7 @@
-'use server';
+"use server";
 
-import { auth } from '@/auth';
-import type { ApiResponse, User, LoginData } from '@/types/api';
+import { auth } from "@/auth";
+import type { ApiResponse, User, LoginData } from "@/types/api";
 import {
   loginUserAction,
   logoutUserAction,
@@ -13,7 +13,8 @@ import {
   changePassword as changePasswordNextAuth,
   logoutAllDevices as logoutAllDevicesNextAuth,
   deleteAccount as deleteAccountNextAuth,
-} from './auth-nextauth';
+} from "./auth-nextauth";
+import { backendFetch } from "@/lib/backend-fetch";
 
 /**
  * Get current authenticated user using NextAuth
@@ -25,7 +26,7 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
     if (!session || !session.user) {
       return {
         success: false,
-        message: 'Not authenticated',
+        message: "Not authenticated",
         data: undefined,
       };
     }
@@ -34,9 +35,9 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
     const user: User = {
       id: session.user.id!,
       email: session.user.email!,
-      fullName: session.user.name || '',
+      fullName: session.user.name || "",
       phoneNumber: null,
-      role: session.user.role as 'USER' | 'ADMIN' | 'MODERATOR',
+      role: session.user.role as "USER" | "ADMIN" | "MODERATOR",
       isEmailVerified: !!session.user.emailVerified,
       isActive: true,
       createdAt: new Date().toISOString(),
@@ -45,13 +46,13 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
 
     return {
       success: true,
-      message: 'User retrieved successfully',
+      message: "User retrieved successfully",
       data: user,
     };
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to get user data',
+      message: error.message || "Failed to get user data",
       data: undefined,
     };
   }
@@ -60,14 +61,16 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
 /**
  * Login user with email and password
  */
-export async function loginUser(data: LoginData): Promise<ApiResponse<{ user: User; message: string }>> {
+export async function loginUser(
+  data: LoginData,
+): Promise<ApiResponse<{ user: User; message: string }>> {
   try {
     const result = await loginUserAction(data.email, data.password, data.rememberMe || false);
 
     if (!result.success) {
       return {
         success: false,
-        message: result.error || 'Login failed',
+        message: result.error || "Login failed",
         data: undefined,
       };
     }
@@ -78,23 +81,23 @@ export async function loginUser(data: LoginData): Promise<ApiResponse<{ user: Us
     if (!userResponse.success || !userResponse.data) {
       return {
         success: false,
-        message: 'Login successful but failed to retrieve user data',
+        message: "Login successful but failed to retrieve user data",
         data: undefined,
       };
     }
 
     return {
       success: true,
-      message: 'Login successful',
+      message: "Login successful",
       data: {
         user: userResponse.data,
-        message: 'Login successful',
+        message: "Login successful",
       },
     };
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Login failed',
+      message: error.message || "Login failed",
       data: undefined,
     };
   }
@@ -107,7 +110,7 @@ export async function logoutUser(): Promise<ApiResponse<{ message: string }>> {
   const result = await logoutUserAction();
   return {
     success: result.success,
-    message: result.success ? 'Logged out successfully' : 'Logout failed',
+    message: result.success ? "Logged out successfully" : "Logout failed",
   };
 }
 
@@ -115,15 +118,17 @@ export async function logoutUser(): Promise<ApiResponse<{ message: string }>> {
  * Check if email is available for registration
  * Used in guest checkout to prevent email conflicts at order submission
  */
-export async function checkEmailAvailability(email: string): Promise<ApiResponse<{
-  available: boolean;
-  message?: string;
-}>> {
+export async function checkEmailAvailability(email: string): Promise<
+  ApiResponse<{
+    available: boolean;
+    message?: string;
+  }>
+> {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check-email`, {
-      method: 'POST',
+    const response = await backendFetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check-email`, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({ email }),
     });
@@ -133,7 +138,7 @@ export async function checkEmailAvailability(email: string): Promise<ApiResponse
     if (!response.ok) {
       return {
         success: false,
-        message: data.message || 'Failed to check email availability',
+        message: data.message || "Failed to check email availability",
         data: { available: false },
       };
     }
@@ -147,10 +152,10 @@ export async function checkEmailAvailability(email: string): Promise<ApiResponse
       },
     };
   } catch (error) {
-    console.error('[Auth] Email availability check failed:', error);
+    console.error("[Auth] Email availability check failed:", error);
     return {
       success: false,
-      message: 'Network error while checking email',
+      message: "Network error while checking email",
       data: { available: false },
     };
   }

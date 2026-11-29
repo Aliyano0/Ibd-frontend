@@ -2,15 +2,20 @@
  * Shipping address form step
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { checkEmailAvailability } from '@/app/actions/auth';
-import { getUserAddresses, addAddress } from '@/app/actions/user';
-import { toast } from 'sonner';
-import type { Address } from '@/types/api';
-import type { ShippingFormData, ShippingFormErrors, BillingFormData, BillingFormErrors } from '../types';
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { checkEmailAvailability } from "@/app/actions/auth";
+import { getUserAddresses, addAddress } from "@/app/actions/user";
+import { toast } from "sonner";
+import type { Address } from "@/types/api";
+import type {
+  ShippingFormData,
+  ShippingFormErrors,
+  BillingFormData,
+  BillingFormErrors,
+} from "../types";
 
 interface ShippingStepProps {
   data: ShippingFormData;
@@ -36,24 +41,24 @@ interface ShippingStepProps {
 }
 
 const PROVINCES = [
-  'Sindh',
-  'Punjab',
-  'Khyber Pakhtunkhwa',
-  'Balochistan',
-  'Islamabad Capital Territory',
-  'Azad Kashmir',
-  'Gilgit-Baltistan',
+  "Sindh",
+  "Punjab",
+  "Khyber Pakhtunkhwa",
+  "Balochistan",
+  "Islamabad Capital Territory",
+  "Azad Kashmir",
+  "Gilgit-Baltistan",
 ];
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-2.5 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     err
-      ? 'border-red-300 focus:ring-red-200 focus:border-red-400'
-      : 'border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy'
+      ? "border-red-300 focus:ring-red-200 focus:border-red-400"
+      : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
-const labelCls = 'block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5';
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const labelCls = "block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5";
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 14 },
@@ -65,7 +70,7 @@ function Field({
   label,
   error,
   children,
-  className = '',
+  className = "",
   id,
 }: {
   label: string;
@@ -76,7 +81,9 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className={labelCls}>{label}</label>
+      <label htmlFor={id} className={labelCls}>
+        {label}
+      </label>
       {children}
       {error && (
         <p className="font-body text-xs text-red-500 mt-1.5 flex items-center gap-1">
@@ -96,7 +103,13 @@ function Field({
 
 function StepIcon({ d }: { d: string }) {
   return (
-    <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4 text-ibd-navy"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
     </svg>
   );
@@ -118,7 +131,7 @@ export function ShippingStep({
   billingErrors,
   onBillingChange,
 }: ShippingStepProps) {
-  const [emailCheckError, setEmailCheckError] = useState<string>('');
+  const [emailCheckError, setEmailCheckError] = useState<string>("");
   const [checkingEmail, setCheckingEmail] = useState(false);
 
   // ── Saved addresses (Spec 040 §8) ──────────────────────────────
@@ -160,12 +173,12 @@ export function ShippingStep({
 
   const applySavedAddress = (address: Address) => {
     setSelectedAddressId(address.id);
-    onChange('fullName', address.fullName);
-    onChange('phone', address.phoneNumber);
-    onChange('address', address.addressLine1);
-    onChange('city', address.city);
-    onChange('province', address.state);
-    onChange('postalCode', address.postalCode);
+    onChange("fullName", address.fullName);
+    onChange("phone", address.phoneNumber);
+    onChange("address", address.addressLine1);
+    onChange("city", address.city);
+    onChange("province", address.state);
+    onChange("postalCode", address.postalCode);
   };
 
   /**
@@ -188,10 +201,10 @@ export function ShippingStep({
         city: data.city,
         state: data.province,
         postalCode: data.postalCode,
-        country: 'Pakistan',
+        country: "Pakistan",
       });
       // Best-effort: a rejected save must never block checkout
-      if (response.success) toast.success('Address saved to your address book');
+      if (response.success) toast.success("Address saved to your address book");
     }
   };
 
@@ -199,13 +212,15 @@ export function ShippingStep({
     // Only check if guest wants to create account and email is provided
     if (!isAuthenticated && guestCreateAccount && data.email && !errors.email) {
       setCheckingEmail(true);
-      setEmailCheckError('');
+      setEmailCheckError("");
 
       const result = await checkEmailAvailability(data.email);
       setCheckingEmail(false);
 
       if (result.success && result.data && !result.data.available) {
-        setEmailCheckError('This email is already registered. Please login or use a different email.');
+        setEmailCheckError(
+          "This email is already registered. Please login or use a different email.",
+        );
       }
     }
   };
@@ -246,8 +261,8 @@ export function ShippingStep({
                     onClick={() => applySavedAddress(address)}
                     className={`text-left p-3 rounded-xl border-2 transition-all ${
                       selectedAddressId === address.id
-                        ? 'border-ibd-navy bg-ibd-navy/5'
-                        : 'border-gray-200 hover:border-ibd-navy/40'
+                        ? "border-ibd-navy bg-ibd-navy/5"
+                        : "border-gray-200 hover:border-ibd-navy/40"
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -271,8 +286,8 @@ export function ShippingStep({
                   onClick={() => setSelectedAddressId(null)}
                   className={`text-left p-3 rounded-xl border-2 border-dashed transition-all ${
                     selectedAddressId === null
-                      ? 'border-ibd-navy text-ibd-navy'
-                      : 'border-gray-300 text-gray-500 hover:border-ibd-navy/40'
+                      ? "border-ibd-navy text-ibd-navy"
+                      : "border-gray-300 text-gray-500 hover:border-ibd-navy/40"
                   }`}
                 >
                   <span className="font-body font-bold text-sm">Use a different address</span>
@@ -287,7 +302,7 @@ export function ShippingStep({
             <input
               id="fullName"
               value={data.fullName}
-              onChange={(e) => onChange('fullName', e.target.value)}
+              onChange={(e) => onChange("fullName", e.target.value)}
               placeholder="Ayesha Khan"
               className={inputCls(errors.fullName)}
             />
@@ -300,20 +315,25 @@ export function ShippingStep({
               inputMode="tel"
               autoComplete="tel"
               value={data.phone}
-              onChange={(e) => onChange('phone', e.target.value)}
+              onChange={(e) => onChange("phone", e.target.value)}
               placeholder="03xx xxxxxxx"
               className={inputCls(errors.phone)}
             />
           </Field>
-          <Field label="Email" error={errors.email || emailCheckError} className="sm:col-span-2" id="email">
+          <Field
+            label="Email"
+            error={errors.email || emailCheckError}
+            className="sm:col-span-2"
+            id="email"
+          >
             <div className="relative">
               <input
                 id="email"
                 type="email"
                 value={data.email}
                 onChange={(e) => {
-                  onChange('email', e.target.value);
-                  setEmailCheckError(''); // Clear error on change
+                  onChange("email", e.target.value);
+                  setEmailCheckError(""); // Clear error on change
                 }}
                 onBlur={handleEmailBlur}
                 placeholder="you@example.com"
@@ -321,8 +341,19 @@ export function ShippingStep({
               />
               {checkingEmail && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <svg className="w-4 h-4 animate-spin text-ibd-navy" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <svg
+                    className="w-4 h-4 animate-spin text-ibd-navy"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
                     <path
                       className="opacity-75"
                       fill="currentColor"
@@ -333,11 +364,16 @@ export function ShippingStep({
               )}
             </div>
           </Field>
-          <Field label="Street Address" error={errors.address} className="sm:col-span-2" id="address">
+          <Field
+            label="Street Address"
+            error={errors.address}
+            className="sm:col-span-2"
+            id="address"
+          >
             <input
               id="address"
               value={data.address}
-              onChange={(e) => onChange('address', e.target.value)}
+              onChange={(e) => onChange("address", e.target.value)}
               placeholder="House/Flat No., Street, Area"
               className={inputCls(errors.address)}
             />
@@ -346,7 +382,7 @@ export function ShippingStep({
             <input
               id="city"
               value={data.city}
-              onChange={(e) => onChange('city', e.target.value)}
+              onChange={(e) => onChange("city", e.target.value)}
               placeholder="Karachi"
               className={inputCls(errors.city)}
             />
@@ -355,7 +391,7 @@ export function ShippingStep({
             <input
               id="postalCode"
               value={data.postalCode}
-              onChange={(e) => onChange('postalCode', e.target.value)}
+              onChange={(e) => onChange("postalCode", e.target.value)}
               placeholder="75600"
               className={inputCls(errors.postalCode)}
             />
@@ -364,7 +400,7 @@ export function ShippingStep({
             <select
               id="province"
               value={data.province}
-              onChange={(e) => onChange('province', e.target.value)}
+              onChange={(e) => onChange("province", e.target.value)}
               className={inputCls()}
             >
               {PROVINCES.map((p) => (
@@ -377,10 +413,10 @@ export function ShippingStep({
         {/* Honeypot - invisible to users, visible to bots */}
         <div
           style={{
-            position: 'absolute',
-            left: '-9999px',
+            position: "absolute",
+            left: "-9999px",
             opacity: 0,
-            pointerEvents: 'none',
+            pointerEvents: "none",
           }}
           aria-hidden="true"
         >
@@ -401,13 +437,13 @@ export function ShippingStep({
             <input
               type="checkbox"
               checked={data.saveAddress}
-              onChange={(e) => onChange('saveAddress', e.target.checked)}
+              onChange={(e) => onChange("saveAddress", e.target.checked)}
               className="peer sr-only"
             />
             <div
               aria-hidden="true"
               className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
-                data.saveAddress ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
+                data.saveAddress ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"
               }`}
             >
               {data.saveAddress && (
@@ -444,7 +480,7 @@ export function ShippingStep({
           <div
             aria-hidden="true"
             className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
-              !useSeparateBilling ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
+              !useSeparateBilling ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"
             }`}
           >
             {!useSeparateBilling && (
@@ -459,16 +495,14 @@ export function ShippingStep({
               </svg>
             )}
           </div>
-          <span className="font-body text-sm text-gray-700">
-            Billing address same as shipping
-          </span>
+          <span className="font-body text-sm text-gray-700">Billing address same as shipping</span>
         </label>
 
         <AnimatePresence>
           {useSeparateBilling && billingData && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
+              animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
               className="mt-4 space-y-4 overflow-hidden"
@@ -478,7 +512,7 @@ export function ShippingStep({
                   <input
                     id="billing-fullName"
                     value={billingData.fullName}
-                    onChange={(e) => onBillingChange('fullName', e.target.value)}
+                    onChange={(e) => onBillingChange("fullName", e.target.value)}
                     placeholder="Ayesha Khan"
                     className={inputCls(billingErrors.fullName)}
                   />
@@ -489,7 +523,7 @@ export function ShippingStep({
                     id="billing-email"
                     type="email"
                     value={billingData.email}
-                    onChange={(e) => onBillingChange('email', e.target.value)}
+                    onChange={(e) => onBillingChange("email", e.target.value)}
                     placeholder="you@example.com"
                     className={inputCls(billingErrors.email)}
                   />
@@ -500,7 +534,7 @@ export function ShippingStep({
                     id="billing-phone"
                     type="tel"
                     value={billingData.phone}
-                    onChange={(e) => onBillingChange('phone', e.target.value)}
+                    onChange={(e) => onBillingChange("phone", e.target.value)}
                     placeholder="+92 300 000 0000"
                     className={inputCls(billingErrors.phone)}
                   />
@@ -510,17 +544,22 @@ export function ShippingStep({
                   <input
                     id="billing-postalCode"
                     value={billingData.postalCode}
-                    onChange={(e) => onBillingChange('postalCode', e.target.value)}
+                    onChange={(e) => onBillingChange("postalCode", e.target.value)}
                     placeholder="75600"
                     className={inputCls(billingErrors.postalCode)}
                   />
                 </Field>
 
-                <Field label="Street Address" error={billingErrors.address} className="sm:col-span-2" id="billing-address">
+                <Field
+                  label="Street Address"
+                  error={billingErrors.address}
+                  className="sm:col-span-2"
+                  id="billing-address"
+                >
                   <input
                     id="billing-address"
                     value={billingData.address}
-                    onChange={(e) => onBillingChange('address', e.target.value)}
+                    onChange={(e) => onBillingChange("address", e.target.value)}
                     placeholder="House/Flat No., Street, Area"
                     className={inputCls(billingErrors.address)}
                   />
@@ -530,7 +569,7 @@ export function ShippingStep({
                   <input
                     id="billing-city"
                     value={billingData.city}
-                    onChange={(e) => onBillingChange('city', e.target.value)}
+                    onChange={(e) => onBillingChange("city", e.target.value)}
                     placeholder="Karachi"
                     className={inputCls(billingErrors.city)}
                   />
@@ -540,7 +579,7 @@ export function ShippingStep({
                   <select
                     id="billing-province"
                     value={billingData.province}
-                    onChange={(e) => onBillingChange('province', e.target.value)}
+                    onChange={(e) => onBillingChange("province", e.target.value)}
                     className={inputCls()}
                   >
                     {PROVINCES.map((p) => (
@@ -564,7 +603,14 @@ export function ShippingStep({
           {isValidating ? (
             <>
               <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
                 <path
                   className="opacity-75"
                   fill="currentColor"
@@ -576,8 +622,18 @@ export function ShippingStep({
           ) : (
             <>
               Continue to Payment
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                />
               </svg>
             </>
           )}

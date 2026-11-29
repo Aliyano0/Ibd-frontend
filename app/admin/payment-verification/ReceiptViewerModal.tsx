@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Receipt Viewer Modal (Spec 039 — Feature 7)
@@ -13,17 +13,18 @@
  * The signed receipt URL (1h TTL) comes from the list fetch and is never cached.
  */
 
-import { useEffect, useState } from 'react';
+import { formatRs } from "@/lib/shipping";
+import { useEffect, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
-import { motion } from 'motion/react';
-import type { PendingVerificationOrder } from '@/types/api';
-import { REJECT_QUICK_REASONS } from './rejectReasons';
+import { motion } from "motion/react";
+import type { PendingVerificationOrder } from "@/types/api";
+import { REJECT_QUICK_REASONS } from "./rejectReasons";
 
 const ACCOUNT_LABELS: Record<string, string> = {
-  bank: 'Bank Account',
-  easypaisa: 'Easypaisa',
-  jazzcash: 'JazzCash',
-  nayapay: 'Nayapay',
+  bank: "Bank Account",
+  easypaisa: "Easypaisa",
+  jazzcash: "JazzCash",
+  nayapay: "Nayapay",
 };
 
 interface ReceiptViewerModalProps {
@@ -44,19 +45,19 @@ export function ReceiptViewerModal({
 }: ReceiptViewerModalProps) {
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [pointerFine, setPointerFine] = useState(false);
 
   // Keyboard shortcuts are desktop-only (spec: disabled on touch)
   useEffect(() => {
-    setPointerFine(window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    setPointerFine(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   }, []);
 
   useEffect(() => {
     if (!pointerFine) return;
 
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         if (busy) return;
         if (rejectOpen) {
           setRejectOpen(false);
@@ -75,24 +76,21 @@ export function ReceiptViewerModal({
       const target = e.target as HTMLElement | null;
       const typing =
         !!target &&
-        (target.tagName === 'TEXTAREA' ||
-          target.tagName === 'INPUT' ||
-          target.isContentEditable);
+        (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.isContentEditable);
       if (typing) return;
 
       const key = e.key.toLowerCase();
-      if (key === 'a') setConfirmApprove(true);
-      if (key === 'r') setRejectOpen(true);
+      if (key === "a") setConfirmApprove(true);
+      if (key === "r") setRejectOpen(true);
     };
 
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
   }, [busy, confirmApprove, onClose, pointerFine, rejectOpen]);
 
   const accountLabel =
-    ACCOUNT_LABELS[order.paymentAccountUsed ?? ''] ?? order.paymentAccountUsed ?? '—';
-  const isPdf =
-    !!order.receiptUrl && order.receiptUrl.toLowerCase().split('?')[0].endsWith('.pdf');
+    ACCOUNT_LABELS[order.paymentAccountUsed ?? ""] ?? order.paymentAccountUsed ?? "—";
+  const isPdf = !!order.receiptUrl && order.receiptUrl.toLowerCase().split("?")[0].endsWith(".pdf");
 
   return (
     <div
@@ -206,7 +204,7 @@ export function ReceiptViewerModal({
                   )}
                 </div>
                 <p className="font-body text-xs text-gray-500 break-all">
-                  {order.customer.email ?? '—'}
+                  {order.customer.email ?? "—"}
                 </p>
               </div>
 
@@ -222,11 +220,9 @@ export function ReceiptViewerModal({
                     >
                       <span className="min-w-0 truncate">
                         {item.productName}
-                        {item.variantName ? ` (${item.variantName})` : ''} × {item.quantity}
+                        {item.variantName ? ` (${item.variantName})` : ""} × {item.quantity}
                       </span>
-                      <span className="text-gray-500 shrink-0">
-                        Rs. {item.price.toLocaleString()}
-                      </span>
+                      <span className="text-gray-500 shrink-0">{formatRs(item.price)}</span>
                     </li>
                   ))}
                 </ul>
@@ -236,7 +232,7 @@ export function ReceiptViewerModal({
                 <div className="flex items-center justify-between">
                   <span className="font-body text-xs text-gray-500">Expected amount</span>
                   <span className="font-body font-bold text-base text-ibd-navy">
-                    Rs. {order.total.toLocaleString()}
+                    {formatRs(order.total)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -247,9 +243,9 @@ export function ReceiptViewerModal({
                   <div className="flex items-center justify-between">
                     <span className="font-body text-xs text-gray-500">Uploaded</span>
                     <span className="font-body text-xs text-ibd-dark">
-                      {new Date(order.receiptUploadedAt).toLocaleString('en-US', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
+                      {new Date(order.receiptUploadedAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
                       })}
                     </span>
                   </div>
@@ -257,9 +253,9 @@ export function ReceiptViewerModal({
                 <div className="flex items-center justify-between">
                   <span className="font-body text-xs text-gray-500">Placed</span>
                   <span className="font-body text-xs text-ibd-dark">
-                    {new Date(order.createdAt).toLocaleString('en-US', {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
+                    {new Date(order.createdAt).toLocaleString("en-US", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
                     })}
                   </span>
                 </div>
@@ -317,12 +313,10 @@ export function ReceiptViewerModal({
               className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="font-heading text-base text-ibd-dark mb-2">
-                Confirm Approval
-              </h3>
+              <h3 className="font-heading text-base text-ibd-dark mb-2">Confirm Approval</h3>
               <p className="font-body text-sm text-gray-600 mb-5">
-                Confirm approval for Rs. {order.total.toLocaleString()}? The order will be
-                confirmed and the customer notified by email.
+                Confirm approval for {formatRs(order.total)}? The order will be confirmed and the
+                customer notified by email.
               </p>
               <div className="flex gap-3">
                 <button
@@ -342,7 +336,7 @@ export function ReceiptViewerModal({
                   {busy && (
                     <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   )}
-                  {busy ? 'Approving…' : 'Confirm'}
+                  {busy ? "Approving…" : "Confirm"}
                 </button>
               </div>
             </div>
@@ -359,9 +353,7 @@ export function ReceiptViewerModal({
               className="bg-white rounded-2xl shadow-xl w-full max-w-md p-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="font-heading text-base text-ibd-dark mb-2">
-                Reject Payment
-              </h3>
+              <h3 className="font-heading text-base text-ibd-dark mb-2">Reject Payment</h3>
               <p className="font-body text-xs text-gray-500 mb-4">
                 The customer will be emailed this reason along with their receipt and a link to
                 upload a new one.
@@ -376,8 +368,8 @@ export function ReceiptViewerModal({
                     disabled={busy}
                     className={`px-3 py-1.5 rounded-full font-body text-xs font-bold border transition-all disabled:opacity-50 ${
                       reason === quick
-                        ? 'bg-ibd-navy text-white border-ibd-navy'
-                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                        ? "bg-ibd-navy text-white border-ibd-navy"
+                        : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
                     }`}
                   >
                     {quick}
@@ -410,14 +402,14 @@ export function ReceiptViewerModal({
                   disabled={busy || reason.trim().length === 0}
                   className={`flex-1 px-4 py-2.5 font-body font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                     reason.trim().length > 0 && !busy
-                      ? 'bg-red-600 text-white hover:bg-red-700'
-                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      ? "bg-red-600 text-white hover:bg-red-700"
+                      : "bg-gray-200 text-gray-400 cursor-not-allowed"
                   }`}
                 >
                   {busy && (
                     <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   )}
-                  {busy ? 'Rejecting…' : 'Reject Payment'}
+                  {busy ? "Rejecting…" : "Reject Payment"}
                 </button>
               </div>
             </div>

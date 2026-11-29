@@ -2,10 +2,10 @@
  * Order review and confirmation step
  */
 
-'use client';
+"use client";
 
-import { motion } from 'motion/react';
-import type { CheckoutFormData } from '../types';
+import { motion } from "motion/react";
+import type { CheckoutFormData } from "../types";
 
 interface ReviewStepProps {
   formData: CheckoutFormData;
@@ -25,11 +25,17 @@ const fadeUp = {
   exit: { opacity: 0, y: -10, transition: { duration: 0.18 } },
 };
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
 function StepIcon({ d }: { d: string }) {
   return (
-    <svg className="w-4 h-4 text-ibd-navy" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4 text-ibd-navy"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      viewBox="0 0 24 24"
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d={d} />
     </svg>
   );
@@ -161,13 +167,13 @@ export function ReviewStep({
           </button>
         </div>
         <p className="font-body text-sm text-gray-700">
-          {payment.method === 'cod'
-            ? 'Cash on Delivery'
-            : payment.method === 'bank_transfer'
-              ? 'Bank Transfer'
-              : 'Pay Online (Card / Wallet)'}
+          {payment.method === "cod"
+            ? "Cash on Delivery"
+            : payment.method === "bank_transfer"
+              ? "Bank Transfer"
+              : "Pay Online (Card / Wallet)"}
         </p>
-        {payment.method === 'xpay' && (
+        {payment.method === "xpay" && (
           <p className="font-body text-xs text-gray-500 mt-1.5">
             You&apos;ll enter your card or wallet details on the next step — you won&apos;t leave
             this page.
@@ -179,7 +185,13 @@ export function ReviewStep({
       {!isAuthenticated && guest.createAccount && (
         <div className={sectionCls}>
           <div className="flex items-center gap-2 text-green-600">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -199,8 +211,18 @@ export function ReviewStep({
           disabled={isSubmitting}
           className="px-6 py-3 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50 flex items-center gap-2"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            />
           </svg>
           Back to Payment
         </motion.button>
@@ -214,19 +236,32 @@ export function ReviewStep({
           {isSubmitting ? (
             <>
               <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
                 <path
                   className="opacity-75"
                   fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              {payment.method === 'xpay' ? 'Creating order…' : 'Placing Order...'}
+              {payment.method === "xpay" ? "Creating order…" : "Placing Order..."}
             </>
           ) : (
             <>
-              {payment.method === 'xpay' ? 'Continue to Payment' : 'Place Order'}
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              {payment.method === "xpay" ? "Continue to Payment" : "Place Order"}
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

@@ -45,10 +45,16 @@ export default function HeroBrandSlide({ active }: { active: boolean }) {
             Handmade Notebooks &amp; Every Tool You Need to Bring Ideas to Life.
           </h2>
           <div className="flex gap-3 mt-6 flex-wrap">
-            <Link href="#featured" className="btn-primary font-hero-serif font-normal tracking-wide">
+            <Link
+              href="#featured"
+              className="btn-primary font-hero-serif font-normal tracking-wide"
+            >
               Shop Now
             </Link>
-            <Link href="#categories" className="btn-secondary font-hero-serif font-normal tracking-wide">
+            <Link
+              href="#categories"
+              className="btn-secondary font-hero-serif font-normal tracking-wide"
+            >
               Browse Categories
             </Link>
           </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -30,7 +30,9 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
 
   // Mobile bottom sheet state
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
-  const [selectedMobileCategory, setSelectedMobileCategory] = useState<CategoryWithChildren | null>(null);
+  const [selectedMobileCategory, setSelectedMobileCategory] = useState<CategoryWithChildren | null>(
+    null,
+  );
   const [isMobileView, setIsMobileView] = useState(false);
 
   useEffect(() => {
@@ -43,9 +45,9 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
     };
 
     checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
+    window.addEventListener("resize", checkScreenSize);
 
-    return () => window.removeEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
   const isActive = (categoryName: string) => {
@@ -65,7 +67,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
       const rect = buttonEl.getBoundingClientRect();
       setDropdownPosition({
         top: rect.bottom,
-        left: rect.left
+        left: rect.left,
       });
     }
   };
@@ -84,7 +86,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
     setTimeout(() => setSelectedMobileCategory(null), 300); // Clear after animation
   };
 
-  const hoveredCat = categories.find(c => c.id === hoveredCategory);
+  const hoveredCat = categories.find((c) => c.id === hoveredCategory);
 
   return (
     <>
@@ -95,7 +97,9 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
         return (
           <div
             key={cat.id}
-            ref={(el) => { buttonRefs.current[cat.id] = el; }}
+            ref={(el) => {
+              buttonRefs.current[cat.id] = el;
+            }}
             className="relative"
             onMouseEnter={() => handleMouseEnter(cat)}
             onMouseLeave={() => !isMobileView && setHoveredCategory(null)}
@@ -116,7 +120,12 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               )}
               <motion.span
@@ -132,113 +141,146 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
       })}
 
       {/* Desktop Hover Dropdown - Portal */}
-      {mounted && !isMobileView && hoveredCat && hasChildren(hoveredCat) && typeof window !== 'undefined' && createPortal(
-        <div
-          className="fixed bg-white shadow-xl rounded-lg py-2 min-w-50 z-9999 border border-gray-200"
-          style={{
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`
-          }}
-          onMouseEnter={() => setHoveredCategory(hoveredCat.id)}
-          onMouseLeave={() => setHoveredCategory(null)}
-        >
-          {hoveredCat.children!.filter(c => c.isActive).map((subcat) => (
-            <Link
-              key={subcat.id}
-              href={categoryPath(subcat.name)}
-              className="block px-4 py-2 font-body text-sm text-ibd-dark hover:bg-gray-50 hover:text-ibd-navy transition-colors"
-            >
-              {subcat.name}
-            </Link>
-          ))}
-        </div>,
-        document.body
-      )}
+      {mounted &&
+        !isMobileView &&
+        hoveredCat &&
+        hasChildren(hoveredCat) &&
+        typeof window !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed bg-white shadow-xl rounded-lg py-2 min-w-50 z-9999 border border-gray-200"
+            style={{
+              top: `${dropdownPosition.top}px`,
+              left: `${dropdownPosition.left}px`,
+            }}
+            onMouseEnter={() => setHoveredCategory(hoveredCat.id)}
+            onMouseLeave={() => setHoveredCategory(null)}
+          >
+            {hoveredCat
+              .children!.filter((c) => c.isActive)
+              .map((subcat) => (
+                <Link
+                  key={subcat.id}
+                  href={categoryPath(subcat.name)}
+                  className="block px-4 py-2 font-body text-sm text-ibd-dark hover:bg-gray-50 hover:text-ibd-navy transition-colors"
+                >
+                  {subcat.name}
+                </Link>
+              ))}
+          </div>,
+          document.body,
+        )}
 
       {/* Mobile Bottom Sheet - Portal */}
-      {mounted && isMobileView && typeof window !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {isMobileSheetOpen && selectedMobileCategory && (
-            <>
-              {/* Backdrop */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black/50 z-9998"
-                onClick={closeMobileSheet}
-              />
+      {mounted &&
+        isMobileView &&
+        typeof window !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {isMobileSheetOpen && selectedMobileCategory && (
+              <>
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed inset-0 bg-black/50 z-9998"
+                  onClick={closeMobileSheet}
+                />
 
-              {/* Bottom Sheet */}
-              <motion.div
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                exit={{ y: "100%" }}
-                transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-9999 max-h-[70vh] overflow-hidden"
-              >
-                {/* Handle */}
-                <div className="flex justify-center py-3 border-b border-gray-200">
-                  <div className="w-12 h-1 bg-gray-300 rounded-full" />
-                </div>
-
-                {/* Header */}
-                <div className="px-4 py-4 border-b border-gray-200 bg-gray-50">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-heading text-lg text-ibd-dark">
-                      {selectedMobileCategory.name}
-                    </h3>
-                    <button
-                      onClick={closeMobileSheet}
-                      className="p-2 hover:bg-gray-200 rounded-full transition-colors"
-                      aria-label="Close"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
+                {/* Bottom Sheet */}
+                <motion.div
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                  className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-9999 max-h-[70vh] overflow-hidden"
+                >
+                  {/* Handle */}
+                  <div className="flex justify-center py-3 border-b border-gray-200">
+                    <div className="w-12 h-1 bg-gray-300 rounded-full" />
                   </div>
-                  <p className="font-body text-sm text-gray-500 mt-1">
-                    {selectedMobileCategory.children?.filter(c => c.isActive).length || 0} subcategories
-                  </p>
-                </div>
 
-                {/* Subcategories List */}
-                <div className="overflow-y-auto max-h-[calc(70vh-120px)]">
-                  {selectedMobileCategory.children?.filter(c => c.isActive).map((subcat, index) => (
-                    <Link
-                      key={subcat.id}
-                      href={categoryPath(subcat.name)}
-                      onClick={closeMobileSheet}
-                      className="block px-6 py-4 font-body text-base text-ibd-dark hover:bg-gray-50 active:bg-gray-100 transition-colors border-b border-gray-100 last:border-b-0"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span>{subcat.name}</span>
-                        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  {/* Header */}
+                  <div className="px-4 py-4 border-b border-gray-200 bg-gray-50">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-heading text-lg text-ibd-dark">
+                        {selectedMobileCategory.name}
+                      </h3>
+                      <button
+                        onClick={closeMobileSheet}
+                        className="p-2 hover:bg-gray-200 rounded-full transition-colors"
+                        aria-label="Close"
+                      >
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
                         </svg>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                      </button>
+                    </div>
+                    <p className="font-body text-sm text-gray-500 mt-1">
+                      {selectedMobileCategory.children?.filter((c) => c.isActive).length || 0}{" "}
+                      subcategories
+                    </p>
+                  </div>
 
-                {/* View All Link */}
-                <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
-                  <Link
-                    href={categoryPath(selectedMobileCategory.name)}
-                    onClick={closeMobileSheet}
-                    className="block text-center font-body font-bold text-ibd-navy hover:text-ibd-dark transition-colors"
-                  >
-                    View All {selectedMobileCategory.name}
-                  </Link>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+                  {/* Subcategories List */}
+                  <div className="overflow-y-auto max-h-[calc(70vh-120px)]">
+                    {selectedMobileCategory.children
+                      ?.filter((c) => c.isActive)
+                      .map((subcat, index) => (
+                        <Link
+                          key={subcat.id}
+                          href={categoryPath(subcat.name)}
+                          onClick={closeMobileSheet}
+                          className="block px-6 py-4 font-body text-base text-ibd-dark hover:bg-gray-50 active:bg-gray-100 transition-colors border-b border-gray-100 last:border-b-0"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span>{subcat.name}</span>
+                            <svg
+                              className="w-5 h-5 text-gray-400"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M9 5l7 7-7 7"
+                              />
+                            </svg>
+                          </div>
+                        </Link>
+                      ))}
+                  </div>
+
+                  {/* View All Link */}
+                  <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+                    <Link
+                      href={categoryPath(selectedMobileCategory.name)}
+                      onClick={closeMobileSheet}
+                      className="block text-center font-body font-bold text-ibd-navy hover:text-ibd-dark transition-colors"
+                    >
+                      View All {selectedMobileCategory.name}
+                    </Link>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </>
   );
 }

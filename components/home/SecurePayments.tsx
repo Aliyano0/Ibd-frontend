@@ -24,13 +24,20 @@ export default function SecurePayments({ methods }: { methods: OnlineMethod[] })
       <div className="mx-auto max-w-300 px-6">
         <div className="grid gap-6 rounded-3xl bg-ibd-cream p-6 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-10 md:p-10">
           <div>
-            <p className="font-body mb-2 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy/70">Secure payments</p>
-            <h2 id="secure-payments-heading" className="font-heading mb-3 text-2xl leading-tight text-ibd-dark md:text-3xl">
+            <p className="font-body mb-2 text-xs font-bold uppercase tracking-[0.18em] text-ibd-navy/70">
+              Secure payments
+            </p>
+            <h2
+              id="secure-payments-heading"
+              className="font-heading mb-3 text-2xl leading-tight text-ibd-dark md:text-3xl"
+            >
               Pay online, safely
             </h2>
             <p className="font-body mb-4 max-w-prose text-sm leading-relaxed text-gray-700 md:text-base">
-              Pay by {methods.map((m) => m.phrase).join(" or ")} through <strong className="text-ibd-dark">XPay by PostEX</strong>, a
-              PCI-DSS certified payment gateway in Pakistan. Prefer cash? Cash on delivery and bank transfer are always available.
+              Pay by {methods.map((m) => m.phrase).join(" or ")} through{" "}
+              <strong className="text-ibd-dark">XPay by PostEX</strong>, a PCI-DSS certified payment
+              gateway in Pakistan. Prefer cash? Cash on delivery and bank transfer are always
+              available.
             </p>
             <ul className="mb-5 flex flex-wrap gap-2" aria-label="Online payment methods">
               {methods.map((m) => (
@@ -57,7 +64,9 @@ export default function SecurePayments({ methods }: { methods: OnlineMethod[] })
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ibd-cream text-ibd-navy">
                   <Icon className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
                 </span>
-                <span className="font-body pt-2 text-sm font-semibold leading-snug text-ibd-dark">{text}</span>
+                <span className="font-body pt-2 text-sm font-semibold leading-snug text-ibd-dark">
+                  {text}
+                </span>
               </li>
             ))}
           </ul>

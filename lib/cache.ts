@@ -1,4 +1,4 @@
-import { revalidateTag, updateTag } from 'next/cache';
+import { revalidateTag, updateTag } from "next/cache";
 
 /**
  * Storefront caching (frontend spec 047).
@@ -19,13 +19,13 @@ import { revalidateTag, updateTag } from 'next/cache';
 
 export const CACHE_TAGS = {
   /** Products, lists, variants, images, reviews, stock badges. */
-  catalog: 'catalog',
+  catalog: "catalog",
   /** The category tree and category pages. */
-  categories: 'categories',
+  categories: "categories",
   /** Active shipping methods (free-delivery amount in the banner, product page, cart). */
-  shipping: 'shipping',
+  shipping: "shipping",
   /** Feature switches and the gift-wrap fee. */
-  storeSettings: 'store-settings',
+  storeSettings: "store-settings",
 } as const;
 
 type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
@@ -56,7 +56,11 @@ interface Rule {
 }
 
 const RULES: Rule[] = [
-  { test: /^\/(admin\/)?categories(\/|$)/, tags: [CACHE_TAGS.categories, CACHE_TAGS.catalog], immediate: true },
+  {
+    test: /^\/(admin\/)?categories(\/|$)/,
+    tags: [CACHE_TAGS.categories, CACHE_TAGS.catalog],
+    immediate: true,
+  },
   { test: /^\/shipping-methods(\/|$)/, tags: [CACHE_TAGS.shipping], immediate: true },
   { test: /^\/admin\/features(\/|$)/, tags: [CACHE_TAGS.storeSettings], immediate: true },
   {
@@ -68,10 +72,14 @@ const RULES: Rule[] = [
   // Orders move stock: placing one takes it, cancelling one (customer or admin) puts it back.
   { test: /^\/orders$/, tags: [CACHE_TAGS.catalog], immediate: false },
   { test: /^\/orders\/[^/]+\/cancel$/, tags: [CACHE_TAGS.catalog], immediate: false },
-  { test: /^\/admin\/orders\/[^/]+\/(status|payment-status)$/, tags: [CACHE_TAGS.catalog], immediate: false },
+  {
+    test: /^\/admin\/orders\/[^/]+\/(status|payment-status)$/,
+    tags: [CACHE_TAGS.catalog],
+    immediate: false,
+  },
 ];
 
-const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /** The tags a successful write to `endpoint` must clear, and how. Exported for tests. */
 export function tagsForWrite(
@@ -81,7 +89,7 @@ export function tagsForWrite(
   const result = { immediate: [] as CacheTag[], background: [] as CacheTag[] };
   if (READ_METHODS.has(method.toUpperCase())) return result;
 
-  const path = endpoint.split('?')[0] ?? '';
+  const path = endpoint.split("?")[0] ?? "";
   for (const rule of RULES) {
     if (!rule.test.test(path)) continue;
     const bucket = rule.immediate ? result.immediate : result.background;
@@ -116,7 +124,7 @@ export function invalidateAfterWrite(endpoint: string, method: string): void {
 
   for (const tag of background) {
     try {
-      revalidateTag(tag, 'max');
+      revalidateTag(tag, "max");
     } catch (error) {
       console.error(`[cache] could not refresh "${tag}" after ${method} ${endpoint}`, error);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getAdminFeatures, updateAdminFeature } from "@/app/actions/adminFeatures";
@@ -40,7 +41,11 @@ export default function AdminFeaturesPage() {
           {error}
         </p>
       )}
-      {!features && !error && <p className="font-body mt-6 text-sm text-gray-500">Loading…</p>}
+      {!features && !error && (
+        <SkeletonRegion label="Loading features" className="mt-6">
+          <SkeletonCard className="h-32 shadow-none" />
+        </SkeletonRegion>
+      )}
 
       <ul className="mt-6 space-y-4">
         {features?.map((feature) => (
@@ -51,7 +56,13 @@ export default function AdminFeaturesPage() {
   );
 }
 
-function FeatureCard({ feature, onChange }: { feature: AdminFeature; onChange: (f: AdminFeature) => void }) {
+function FeatureCard({
+  feature,
+  onChange,
+}: {
+  feature: AdminFeature;
+  onChange: (f: AdminFeature) => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [value, setValue] = useState(feature.setting ? String(feature.setting.value) : "");
   const titleId = `feature-${feature.id}`;
@@ -76,7 +87,12 @@ function FeatureCard({ feature, onChange }: { feature: AdminFeature; onChange: (
 
   const setting = feature.setting;
   const parsed = Number(value);
-  const valueValid = setting !== null && value.trim() !== "" && Number.isFinite(parsed) && parsed >= setting.min && parsed <= setting.max;
+  const valueValid =
+    setting !== null &&
+    value.trim() !== "" &&
+    Number.isFinite(parsed) &&
+    parsed >= setting.min &&
+    parsed <= setting.max;
   const valueChanged = setting !== null && parsed !== setting.value;
 
   return (
@@ -102,7 +118,10 @@ function FeatureCard({ feature, onChange }: { feature: AdminFeature; onChange: (
           aria-labelledby={titleId}
           disabled={busy}
           onClick={() =>
-            save({ enabled: !feature.enabled }, `${feature.label} is now ${feature.enabled ? "off" : "on"}`)
+            save(
+              { enabled: !feature.enabled },
+              `${feature.label} is now ${feature.enabled ? "off" : "on"}`,
+            )
           }
           className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy disabled:opacity-50 ${
             feature.enabled ? "bg-ibd-navy" : "bg-gray-300"

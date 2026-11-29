@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useCartStore } from '@/store/useCartStore';
-import { isLineWrapped } from '@/lib/giftWrap';
-import { useStoreSettings } from '@/hooks/useStoreSettings';
+import { useCartStore } from "@/store/useCartStore";
+import { isLineWrapped } from "@/lib/giftWrap";
+import { useStoreSettings } from "@/hooks/useStoreSettings";
 
 /**
  * Gift-wrap amount for the cart as it stands: one fee per wrapped line, kept apart from the goods subtotal

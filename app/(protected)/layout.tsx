@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 /**
  * Shared layout for all protected/authentication pages.
@@ -23,10 +23,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProtectedLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

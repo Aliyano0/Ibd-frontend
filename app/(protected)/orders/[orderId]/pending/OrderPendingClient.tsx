@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Order Pending Verification client (Spec 039 — Feature 4)
@@ -7,15 +7,16 @@
  * Centered responsive card: max-w-md mobile / max-w-lg desktop.
  */
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { motion } from 'motion/react';
+import { formatRs } from "@/lib/shipping";
+import { useState } from "react";
+import Link from "next/link";
+import { motion } from "motion/react";
 
 const ACCOUNT_LABELS: Record<string, string> = {
-  bank: 'Bank Account',
-  easypaisa: 'Easypaisa',
-  jazzcash: 'JazzCash',
-  nayapay: 'Nayapay',
+  bank: "Bank Account",
+  easypaisa: "Easypaisa",
+  jazzcash: "JazzCash",
+  nayapay: "Nayapay",
 };
 
 interface OrderPendingClientProps {
@@ -27,7 +28,12 @@ interface OrderPendingClientProps {
   total: string;
 }
 
-export function OrderPendingClient({ orderNumber, displayNumber, account, total }: OrderPendingClientProps) {
+export function OrderPendingClient({
+  orderNumber,
+  displayNumber,
+  account,
+  total,
+}: OrderPendingClientProps) {
   const shownNumber = displayNumber || orderNumber;
   const [copied, setCopied] = useState(false);
 
@@ -41,7 +47,7 @@ export function OrderPendingClient({ orderNumber, displayNumber, account, total 
     }
   };
 
-  const accountLabel = ACCOUNT_LABELS[account] ?? 'Bank / Mobile Wallet';
+  const accountLabel = ACCOUNT_LABELS[account] ?? "Bank / Mobile Wallet";
 
   return (
     <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4 py-12">
@@ -55,7 +61,7 @@ export function OrderPendingClient({ orderNumber, displayNumber, account, total 
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 14, delay: 0.15 }}
+          transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.15 }}
           className="w-20 h-20 mx-auto mb-5 rounded-full bg-green-50 border-2 border-green-200 flex items-center justify-center"
         >
           <motion.svg
@@ -90,18 +96,18 @@ export function OrderPendingClient({ orderNumber, displayNumber, account, total 
             Order Number
           </p>
           <div className="flex items-center justify-center gap-3">
-            <p className="font-heading text-xl text-ibd-navy">{shownNumber || '—'}</p>
+            <p className="font-heading text-xl text-ibd-navy">{shownNumber || "—"}</p>
             <button
               type="button"
               onClick={handleCopy}
               aria-label="Copy order number"
               className={`font-body text-xs font-bold px-3 min-h-8 rounded-lg transition-all ${
                 copied
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-white border border-gray-200 text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40'
+                  ? "bg-green-100 text-green-700"
+                  : "bg-white border border-gray-200 text-gray-600 hover:text-ibd-navy hover:border-ibd-navy/40"
               }`}
             >
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? "Copied!" : "Copy"}
             </button>
           </div>
         </div>
@@ -116,18 +122,22 @@ export function OrderPendingClient({ orderNumber, displayNumber, account, total 
             <p className="font-body text-xs text-gray-500">via {accountLabel}</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3.5">
-            <p className="font-body text-xs uppercase tracking-widest text-gray-400 mb-1">
-              Amount
-            </p>
+            <p className="font-body text-xs uppercase tracking-widest text-gray-400 mb-1">Amount</p>
             <p className="font-body font-bold text-sm text-ibd-dark">
-              {total ? `Rs. ${Number(total).toLocaleString()}` : '—'}
+              {total ? formatRs(Number(total)) : "—"}
             </p>
           </div>
         </div>
 
         {/* Receipt status */}
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-100 rounded-full mb-6">
-          <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <svg
+            className="w-4 h-4 text-green-600"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
           <span className="font-body text-xs font-bold text-green-700">Receipt Uploaded ✓</span>

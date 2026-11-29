@@ -38,18 +38,18 @@
  *    the previous element is torn out of the container first.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import type { XpayMethod } from '@/types/api';
-import type { XPayInstance, XPayReadinessEvent } from '@/types/xpay';
-import { logger } from '../utils/logger';
+import { useEffect, useRef } from "react";
+import type { XpayMethod } from "@/types/api";
+import type { XPayInstance, XPayReadinessEvent } from "@/types/xpay";
+import { logger } from "../utils/logger";
 
 /** Stable container id — the SDK mounts by selector. */
-export const XPAY_ELEMENT_CONTAINER_ID = 'xpay-element';
+export const XPAY_ELEMENT_CONTAINER_ID = "xpay-element";
 
 /** The only origin the element's iframe can legitimately post from (S8's host). */
-export const XPAY_IFRAME_ORIGIN = 'https://js.xstak.com';
+export const XPAY_IFRAME_ORIGIN = "https://js.xstak.com";
 
 /**
  * The messages the element's iframe posts once the form inside it can be used.
@@ -59,7 +59,7 @@ export const XPAY_IFRAME_ORIGIN = 'https://js.xstak.com';
  * inside the iframe has booted), so observing them is observing the SDK's own definition
  * of "the element is usable".
  */
-const ELEMENT_USABLE_EVENTS: readonly string[] = ['xpay-ready', 'iframeLoaded'];
+const ELEMENT_USABLE_EVENTS: readonly string[] = ["xpay-ready", "iframeLoaded"];
 
 /**
  * How long the element has to report in.
@@ -84,10 +84,10 @@ export const XPAY_ELEMENT_READY_BUDGET_MS = 15_000;
  * development instead of silently guessing.
  */
 export function interpretReadinessEvent(event: XPayReadinessEvent | undefined): boolean | null {
-  if (!event || typeof event !== 'object') return null;
+  if (!event || typeof event !== "object") return null;
 
   for (const candidate of [event.valid, event.isValid, event.complete]) {
-    if (typeof candidate === 'boolean') return candidate;
+    if (typeof candidate === "boolean") return candidate;
   }
 
   return null;
@@ -138,8 +138,8 @@ const traceReadinessShape = (event: XPayReadinessEvent | undefined) => {
   // Keys only — this payload describes form state, and the element owns the values.
   // Logged through the checkout logger rather than `console` so it is dropped in
   // production, like every other diagnostic on this flow (spec 041 §7.2 spirit).
-  logger.debug('[XPay] readiness event (unrecognised shape)', {
-    keys: event && typeof event === 'object' ? Object.keys(event) : null,
+  logger.debug("[XPay] readiness event (unrecognised shape)", {
+    keys: event && typeof event === "object" ? Object.keys(event) : null,
   });
 };
 
@@ -172,6 +172,8 @@ export function XPayElementMount({
 
     /** The element has reported in, so the budget below has nothing left to say. */
     let reported = false;
+    // Assigned once, further down; the closure below reads it, so it cannot be a const declared after.
+    // eslint-disable-next-line prefer-const
     let budget: ReturnType<typeof setTimeout> | undefined;
 
     /** Stop treating a silent element as a broken one. */
@@ -198,10 +200,10 @@ export function XPayElementMount({
       if (event.origin !== XPAY_IFRAME_ORIGIN) return;
 
       const data = event.data as XPayReadinessEvent | null;
-      if (!data || typeof data !== 'object') return;
+      if (!data || typeof data !== "object") return;
       if (!ELEMENT_USABLE_EVENTS.includes(String(data.event))) return;
 
-      const frame = container.querySelector('iframe');
+      const frame = container.querySelector("iframe");
       if (!frame || !frame.contentWindow || event.source !== frame.contentWindow) return;
 
       // The message is the signal; a recognised flag is honoured when the payload happens
@@ -213,7 +215,7 @@ export function XPayElementMount({
       readinessRef.current(valid ?? true);
     };
 
-    window.addEventListener('message', onMessage);
+    window.addEventListener("message", onMessage);
 
     // The SDK's own readiness hook — its static `XPay.onReady` calls `window.xpayIsReady`
     // when it is defined. Honouring it costs nothing, and a build that does invoke it then
@@ -252,7 +254,7 @@ export function XPayElementMount({
     }, XPAY_ELEMENT_READY_BUDGET_MS);
 
     return () => {
-      window.removeEventListener('message', onMessage);
+      window.removeEventListener("message", onMessage);
       if (budget !== undefined) clearTimeout(budget);
       if (window.xpayIsReady === markUsable) {
         if (previousIsReady) window.xpayIsReady = previousIsReady;
@@ -260,7 +262,7 @@ export function XPayElementMount({
       }
       // A method switch must not leave the previous iframe behind, and the stale
       // instance must not be reachable from the state machine any more.
-      container.innerHTML = '';
+      container.innerHTML = "";
       if (instanceRef) instanceRef.current = null;
     };
   }, [sdkReady, publishableKey, accountId, method, instanceRef, attempt]);

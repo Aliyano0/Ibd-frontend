@@ -9,11 +9,11 @@
  * - The mobile bottom sheet opens by clicking a category that has children
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor, fireEvent, act } from '@testing-library/react';
-import { renderWithProviders, userEvent, createMockCategory } from '@/tests/utils';
-import CategoryBar from '@/components/header/CategoryBar';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { screen, waitFor, fireEvent, act } from "@testing-library/react";
+import { renderWithProviders, userEvent, createMockCategory } from "@/tests/utils";
+import CategoryBar from "@/components/header/CategoryBar";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
 // jsdom does not implement scrollIntoView
 Element.prototype.scrollIntoView = vi.fn();
@@ -21,48 +21,48 @@ Element.prototype.scrollIntoView = vi.fn();
 function setViewport(width: number) {
   act(() => {
     global.innerWidth = width;
-    global.dispatchEvent(new Event('resize'));
+    global.dispatchEvent(new Event("resize"));
   });
 }
 
-describe('CategoryBar', () => {
+describe("CategoryBar", () => {
   const mockCategories = [
     createMockCategory({
-      id: 'cat-1',
-      name: 'Notebooks',
-      slug: 'notebooks',
+      id: "cat-1",
+      name: "Notebooks",
+      slug: "notebooks",
       children: [
         createMockCategory({
-          id: 'cat-1-1',
-          name: 'Spiral Notebooks',
-          slug: 'spiral-notebooks',
-          parentId: 'cat-1',
+          id: "cat-1-1",
+          name: "Spiral Notebooks",
+          slug: "spiral-notebooks",
+          parentId: "cat-1",
         }),
         createMockCategory({
-          id: 'cat-1-2',
-          name: 'Hardcover Notebooks',
-          slug: 'hardcover-notebooks',
-          parentId: 'cat-1',
+          id: "cat-1-2",
+          name: "Hardcover Notebooks",
+          slug: "hardcover-notebooks",
+          parentId: "cat-1",
         }),
       ],
     }),
     createMockCategory({
-      id: 'cat-2',
-      name: 'Diaries',
-      slug: 'diaries',
+      id: "cat-2",
+      name: "Diaries",
+      slug: "diaries",
       children: [
         createMockCategory({
-          id: 'cat-2-1',
-          name: 'Daily Diaries',
-          slug: 'daily-diaries',
-          parentId: 'cat-2',
+          id: "cat-2-1",
+          name: "Daily Diaries",
+          slug: "daily-diaries",
+          parentId: "cat-2",
         }),
       ],
     }),
     createMockCategory({
-      id: 'cat-3',
-      name: 'Registers',
-      slug: 'registers',
+      id: "cat-3",
+      name: "Registers",
+      slug: "registers",
       children: [],
     }),
   ];
@@ -79,213 +79,213 @@ describe('CategoryBar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useRouter).mockReturnValue(mockRouter as any);
-    vi.mocked(usePathname).mockReturnValue('/products');
+    vi.mocked(usePathname).mockReturnValue("/products");
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any);
   });
 
-  describe('Rendering', () => {
-    it('should render all parent categories', () => {
+  describe("Rendering", () => {
+    it("should render all parent categories", () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      expect(screen.getByText('Notebooks')).toBeInTheDocument();
-      expect(screen.getByText('Diaries')).toBeInTheDocument();
-      expect(screen.getByText('Registers')).toBeInTheDocument();
+      expect(screen.getByText("Notebooks")).toBeInTheDocument();
+      expect(screen.getByText("Diaries")).toBeInTheDocument();
+      expect(screen.getByText("Registers")).toBeInTheDocument();
     });
 
-    it('should render categories as links pointing to the products page', () => {
+    it("should render categories as links pointing to the products page", () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      const notebooksLink = screen.getByText('Notebooks').closest('a');
-      expect(notebooksLink).toHaveAttribute('href', '/products?category=notebooks');
+      const notebooksLink = screen.getByText("Notebooks").closest("a");
+      expect(notebooksLink).toHaveAttribute("href", "/products?category=notebooks");
 
-      const registersLink = screen.getByText('Registers').closest('a');
-      expect(registersLink).toHaveAttribute('href', '/products?category=registers');
+      const registersLink = screen.getByText("Registers").closest("a");
+      expect(registersLink).toHaveAttribute("href", "/products?category=registers");
     });
 
-    it('should not render child categories initially', () => {
+    it("should not render child categories initially", () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      expect(screen.queryByText('Spiral Notebooks')).not.toBeInTheDocument();
-      expect(screen.queryByText('Hardcover Notebooks')).not.toBeInTheDocument();
+      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
+      expect(screen.queryByText("Hardcover Notebooks")).not.toBeInTheDocument();
     });
 
-    it('should render nothing when no categories', () => {
+    it("should render nothing when no categories", () => {
       const { container } = renderWithProviders(<CategoryBar categories={[]} />);
 
       expect(container.firstChild).toBeNull();
     });
   });
 
-  describe('Desktop Hover Dropdown', () => {
+  describe("Desktop Hover Dropdown", () => {
     beforeEach(() => {
       // The component treats anything below 1280px as mobile
       setViewport(1440);
     });
 
-    it('should show dropdown on hover', async () => {
+    it("should show dropdown on hover", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
-        expect(screen.getByText('Hardcover Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
       });
     });
 
-    it('should hide dropdown on mouse leave', async () => {
+    it("should hide dropdown on mouse leave", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
-      await user.unhover(screen.getByText('Notebooks'));
+      await user.unhover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.queryByText('Spiral Notebooks')).not.toBeInTheDocument();
+        expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
       });
     });
 
-    it('should keep dropdown open when hovering over dropdown content', async () => {
+    it("should keep dropdown open when hovering over dropdown content", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
       // Simulate the pointer moving from the category onto the dropdown:
       // the wrapper fires mouseleave and the dropdown container immediately
       // fires mouseenter, both batched together (as a real browser does).
-      const wrapper = screen.getByText('Notebooks').closest('div.relative')!;
-      const dropdown = screen.getByText('Spiral Notebooks').closest('div')!;
+      const wrapper = screen.getByText("Notebooks").closest("div.relative")!;
+      const dropdown = screen.getByText("Spiral Notebooks").closest("div")!;
 
       await act(async () => {
         fireEvent.mouseOut(wrapper);
         fireEvent.mouseOver(dropdown);
       });
 
-      expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
-      expect(screen.getByText('Hardcover Notebooks')).toBeInTheDocument();
+      expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+      expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
     });
 
-    it('should switch dropdown when hovering over different category', async () => {
+    it("should switch dropdown when hovering over different category", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
-      await user.hover(screen.getByText('Diaries'));
+      await user.hover(screen.getByText("Diaries"));
 
       await waitFor(() => {
-        expect(screen.getByText('Daily Diaries')).toBeInTheDocument();
+        expect(screen.getByText("Daily Diaries")).toBeInTheDocument();
       });
-      expect(screen.queryByText('Spiral Notebooks')).not.toBeInTheDocument();
+      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
     });
 
-    it('should not show dropdown for categories without children', async () => {
+    it("should not show dropdown for categories without children", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Registers'));
+      await user.hover(screen.getByText("Registers"));
 
-      expect(screen.queryByText('Spiral Notebooks')).not.toBeInTheDocument();
+      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
     });
 
-    it('should rotate chevron indicator when hovered', async () => {
+    it("should rotate chevron indicator when hovered", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      const chevron = screen.getByText('Notebooks').closest('a')!.querySelector('svg');
-      expect(chevron).toHaveStyle({ transform: 'rotate(0)' });
+      const chevron = screen.getByText("Notebooks").closest("a")!.querySelector("svg");
+      expect(chevron).toHaveStyle({ transform: "rotate(0)" });
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(chevron).toHaveStyle({ transform: 'rotate(180deg)' });
+        expect(chevron).toHaveStyle({ transform: "rotate(180deg)" });
       });
     });
 
-    it('should link child categories to their product pages', async () => {
+    it("should link child categories to their product pages", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
+        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
         expect(spiralLink).toHaveAttribute(
-          'href',
-          `/products?category=${encodeURIComponent('spiral notebooks')}`
+          "href",
+          `/products?category=${encodeURIComponent("spiral notebooks")}`,
         );
       });
     });
   });
 
-  describe('Mobile Bottom Sheet', () => {
+  describe("Mobile Bottom Sheet", () => {
     beforeEach(() => {
       setViewport(375);
     });
 
-    it('should open bottom sheet when a category with children is clicked', async () => {
+    it("should open bottom sheet when a category with children is clicked", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByRole('heading', { name: 'Notebooks' })).toBeInTheDocument();
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
-        expect(screen.getByText('Hardcover Notebooks')).toBeInTheDocument();
-        expect(screen.getByText('View All Notebooks')).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Notebooks" })).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
+        expect(screen.getByText("View All Notebooks")).toBeInTheDocument();
       });
     });
 
-    it('should not open bottom sheet for categories without children', async () => {
+    it("should not open bottom sheet for categories without children", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Registers'));
+      await user.click(screen.getByText("Registers"));
 
       expect(screen.queryByText(/subcategories/i)).not.toBeInTheDocument();
     });
 
-    it('should close bottom sheet when close button clicked', async () => {
+    it("should close bottom sheet when close button clicked", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
-      await user.click(screen.getByRole('button', { name: /close/i }));
+      await user.click(screen.getByRole("button", { name: /close/i }));
 
       await waitFor(() => {
-        expect(screen.queryByText('View All Notebooks')).not.toBeInTheDocument();
+        expect(screen.queryByText("View All Notebooks")).not.toBeInTheDocument();
       });
     });
 
-    it('should close bottom sheet when backdrop clicked', async () => {
+    it("should close bottom sheet when backdrop clicked", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
       const backdrop = document.body.querySelector('div[class*="bg-black"]');
@@ -293,32 +293,32 @@ describe('CategoryBar', () => {
       fireEvent.click(backdrop!);
 
       await waitFor(() => {
-        expect(screen.queryByText('View All Notebooks')).not.toBeInTheDocument();
+        expect(screen.queryByText("View All Notebooks")).not.toBeInTheDocument();
       });
     });
 
-    it('should close bottom sheet after selecting a subcategory', async () => {
+    it("should close bottom sheet after selecting a subcategory", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
-      await user.click(screen.getByText('Spiral Notebooks'));
+      await user.click(screen.getByText("Spiral Notebooks"));
 
       await waitFor(() => {
-        expect(screen.queryByText('View All Notebooks')).not.toBeInTheDocument();
+        expect(screen.queryByText("View All Notebooks")).not.toBeInTheDocument();
       });
     });
 
-    it('should show subcategory count in bottom sheet header', async () => {
+    it("should show subcategory count in bottom sheet header", async () => {
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
         expect(screen.getByText(/2 subcategories/i)).toBeInTheDocument();
@@ -326,137 +326,137 @@ describe('CategoryBar', () => {
     });
   });
 
-  describe('Navigation', () => {
-    it('should navigate to parent category page (desktop uses link href)', () => {
+  describe("Navigation", () => {
+    it("should navigate to parent category page (desktop uses link href)", () => {
       setViewport(1440);
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
       // The component navigates via <Link>, not router.push
-      const notebooksLink = screen.getByText('Notebooks').closest('a');
-      expect(notebooksLink).toHaveAttribute('href', '/products?category=notebooks');
+      const notebooksLink = screen.getByText("Notebooks").closest("a");
+      expect(notebooksLink).toHaveAttribute("href", "/products?category=notebooks");
     });
 
-    it('should navigate to child category page from dropdown', async () => {
+    it("should navigate to child category page from dropdown", async () => {
       setViewport(1440);
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
+        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
         expect(spiralLink).toHaveAttribute(
-          'href',
-          `/products?category=${encodeURIComponent('spiral notebooks')}`
+          "href",
+          `/products?category=${encodeURIComponent("spiral notebooks")}`,
         );
       });
     });
 
-    it('should navigate to subcategory from mobile bottom sheet', async () => {
+    it("should navigate to subcategory from mobile bottom sheet", async () => {
       setViewport(375);
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText('Spiral Notebooks').closest('a');
+        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
         expect(spiralLink).toHaveAttribute(
-          'href',
-          `/products?category=${encodeURIComponent('spiral notebooks')}`
+          "href",
+          `/products?category=${encodeURIComponent("spiral notebooks")}`,
         );
       });
     });
   });
 
-  describe('Keyboard Accessibility', () => {
-    it('should be keyboard navigable', async () => {
+  describe("Keyboard Accessibility", () => {
+    it("should be keyboard navigable", async () => {
       setViewport(1440);
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
       // Tab to first category
       await user.tab();
-      expect(screen.getByText('Notebooks')).toHaveFocus();
+      expect(screen.getByText("Notebooks")).toHaveFocus();
 
       // Tab to next category
       await user.tab();
-      expect(screen.getByText('Diaries')).toHaveFocus();
+      expect(screen.getByText("Diaries")).toHaveFocus();
     });
   });
 
-  describe('Performance', () => {
-    it('should not re-render unnecessarily', () => {
+  describe("Performance", () => {
+    it("should not re-render unnecessarily", () => {
       setViewport(1440);
       const { rerender } = renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      const initialRender = screen.getByText('Notebooks');
+      const initialRender = screen.getByText("Notebooks");
 
       rerender(<CategoryBar categories={mockCategories} />);
 
-      const afterRerender = screen.getByText('Notebooks');
+      const afterRerender = screen.getByText("Notebooks");
       expect(initialRender).toBe(afterRerender);
     });
 
-    it('should handle large category list', () => {
+    it("should handle large category list", () => {
       setViewport(1440);
       const largeCategories = Array.from({ length: 50 }, (_, i) =>
         createMockCategory({
           id: `cat-${i}`,
           name: `Category ${i}`,
           slug: `category-${i}`,
-        })
+        }),
       );
 
       renderWithProviders(<CategoryBar categories={largeCategories} />);
 
-      expect(screen.getByText('Category 0')).toBeInTheDocument();
-      expect(screen.getByText('Category 49')).toBeInTheDocument();
+      expect(screen.getByText("Category 0")).toBeInTheDocument();
+      expect(screen.getByText("Category 49")).toBeInTheDocument();
     });
   });
 
-  describe('Responsive Behavior', () => {
-    it('should use desktop hover mode on wide viewports (>= 1280px)', async () => {
+  describe("Responsive Behavior", () => {
+    it("should use desktop hover mode on wide viewports (>= 1280px)", async () => {
       setViewport(1440);
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
       // On desktop, hovering shows the dropdown instead of a bottom sheet
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
       expect(screen.queryByText(/subcategories/i)).not.toBeInTheDocument();
     });
 
-    it('should use mobile sheet mode on narrow viewports (< 1280px)', async () => {
+    it("should use mobile sheet mode on narrow viewports (< 1280px)", async () => {
       setViewport(375);
       const user = userEvent.setup();
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
         expect(screen.getByText(/subcategories/i)).toBeInTheDocument();
       });
     });
 
-    it('should switch layout on resize', async () => {
+    it("should switch layout on resize", async () => {
       setViewport(1440);
       const user = userEvent.setup();
       const { rerender } = renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      await user.hover(screen.getByText('Notebooks'));
+      await user.hover(screen.getByText("Notebooks"));
       await waitFor(() => {
-        expect(screen.getByText('Spiral Notebooks')).toBeInTheDocument();
+        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
       });
 
       // Switch to mobile viewport
       setViewport(375);
       rerender(<CategoryBar categories={mockCategories} />);
 
-      await user.click(screen.getByText('Notebooks'));
+      await user.click(screen.getByText("Notebooks"));
       await waitFor(() => {
         expect(screen.getByText(/subcategories/i)).toBeInTheDocument();
       });

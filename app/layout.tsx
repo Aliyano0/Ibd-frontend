@@ -11,7 +11,7 @@ import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
 import { getCategoryTreeView } from "@/app/actions/products";
 import { getStoreSettings } from "@/app/actions/storeSettings";
@@ -50,7 +50,7 @@ const jacquesFrancois = Jacques_Francois({
   variable: "--font-jacques",
   display: "swap",
   preload: false,
-  fallback: ['serif'],
+  fallback: ["serif"],
   adjustFontFallback: true,
 });
 
@@ -60,87 +60,88 @@ const italianno = Italianno({
   variable: "--font-italianno",
   display: "swap",
   preload: false,
-  fallback: ['cursive'],
+  fallback: ["cursive"],
   adjustFontFallback: true,
 });
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#2d3473' },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#2d3473" },
   ],
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://iqbalbookdepot.com'),
+  metadataBase: new URL("https://iqbalbookdepot.com"),
   title: {
-    default: 'Premium Stationery & Office Supplies in Pakistan',
-    template: '%s | Iqbal Book Depot',
+    default: "Premium Stationery & Office Supplies in Pakistan",
+    template: "%s | Iqbal Book Depot",
   },
   description:
-    'Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.',
+    "Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
   keywords: [
-    'stationery Pakistan',
-    'office supplies Pakistan',
-    'notebooks Pakistan',
-    'handmade notebooks',
-    'pens Pakistan',
-    'art supplies',
-    'school supplies',
-    'office equipment',
-    'stationery shop',
-    'Iqbal Book Depot',
-    'student supplies',
-    'writing instruments',
-    'desk accessories',
-    'paper products',
-    'business stationery',
+    "stationery Pakistan",
+    "office supplies Pakistan",
+    "notebooks Pakistan",
+    "handmade notebooks",
+    "pens Pakistan",
+    "art supplies",
+    "school supplies",
+    "office equipment",
+    "stationery shop",
+    "Iqbal Book Depot",
+    "student supplies",
+    "writing instruments",
+    "desk accessories",
+    "paper products",
+    "business stationery",
   ],
-  authors: [{ name: 'Iqbal Book Depot' }],
-  creator: 'Iqbal Book Depot',
-  publisher: 'Iqbal Book Depot',
+  authors: [{ name: "Iqbal Book Depot" }],
+  creator: "Iqbal Book Depot",
+  publisher: "Iqbal Book Depot",
   formatDetection: {
     telephone: false,
   },
   openGraph: {
-    type: 'website',
-    locale: 'en_PK',
-    url: 'https://iqbalbookdepot.com',
-    siteName: 'Iqbal Book Depot',
-    title: 'Iqbal Book Depot - Premium Stationery & Office Supplies',
-    description: 'Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.',
+    type: "website",
+    locale: "en_PK",
+    url: "https://iqbalbookdepot.com",
+    siteName: "Iqbal Book Depot",
+    title: "Iqbal Book Depot - Premium Stationery & Office Supplies",
+    description:
+      "Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
     images: [
       {
-        url: '/ibd-logo-main.png',
+        url: "/ibd-logo-main.png",
         width: 1415,
         height: 367,
-        alt: 'Iqbal Book Depot Logo',
-        type: 'image/png',
+        alt: "Iqbal Book Depot Logo",
+        type: "image/png",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Iqbal Book Depot - Premium Stationery & Office Supplies',
-    description: 'Shop premium stationery, office supplies, and school essentials in Pakistan.',
-    images: ['/ibd-logo-main.png'],
+    card: "summary_large_image",
+    title: "Iqbal Book Depot - Premium Stationery & Office Supplies",
+    description: "Shop premium stationery, office supplies, and school essentials in Pakistan.",
+    images: ["/ibd-logo-main.png"],
   },
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
   robots: {
     index: true,
     follow: true,
     googleBot: {
-      index: true, 
+      index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   // verification: {
@@ -165,37 +166,43 @@ export default async function RootLayout({
       <head>
         <OrganizationSchema />
         <WebSiteSchema />
-        {process.env.NODE_ENV === 'production' && <SpeedInsights />}
+        {process.env.NODE_ENV === "production" && <SpeedInsights />}
       </head>
       <body
         className={`${fraunces.variable} ${dmSans.variable} ${jacquesFrancois.variable} ${italianno.variable}`}
       >
         <SessionProvider>
-          <StoreSettingsProvider settings={settings.success && settings.data ? settings.data : null}>
-          <SessionErrorHandler />
-          <AuthSync />
-          <Toaster position="top-right" richColors />
-          {/* Skip link (spec 043 H-10): first focusable element on every page. */}
-          <a
-            href="#main-content"
-            className="font-body sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ibd-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          <StoreSettingsProvider
+            settings={settings.success && settings.data ? settings.data : null}
           >
-            Skip to main content
-          </a>
-          <HideOnAdmin>
-            <HideOnFocusPages>
-              <AnnouncementBanner />
-            </HideOnFocusPages>
-            <Header initialCategories={categories.success && categories.data ? categories.data.categories : undefined} />
-          </HideOnAdmin>
-          <main id="main-content" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <HideOnAdmin>
-            <HideOnFocusPages>
-              <Footer/>
-            </HideOnFocusPages>
-          </HideOnAdmin>
+            <SessionErrorHandler />
+            <AuthSync />
+            <Toaster position="top-right" richColors />
+            {/* Skip link (spec 043 H-10): first focusable element on every page. */}
+            <a
+              href="#main-content"
+              className="font-body sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ibd-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              Skip to main content
+            </a>
+            <HideOnAdmin>
+              <HideOnFocusPages>
+                <AnnouncementBanner />
+              </HideOnFocusPages>
+              <Header
+                initialCategories={
+                  categories.success && categories.data ? categories.data.categories : undefined
+                }
+              />
+            </HideOnAdmin>
+            <main id="main-content" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+            <HideOnAdmin>
+              <HideOnFocusPages>
+                <Footer />
+              </HideOnFocusPages>
+            </HideOnAdmin>
           </StoreSettingsProvider>
         </SessionProvider>
       </body>

@@ -99,8 +99,8 @@ export default function VariantSelector({
                       isSelected
                         ? "border-ibd-navy bg-ibd-navy text-white"
                         : isAvailable
-                        ? "border-gray-200 text-gray-700 hover:border-ibd-navy hover:text-ibd-navy"
-                        : "border-gray-200 text-gray-300 cursor-not-allowed line-through"
+                          ? "border-gray-200 text-gray-700 hover:border-ibd-navy hover:text-ibd-navy"
+                          : "border-gray-200 text-gray-300 cursor-not-allowed line-through"
                     }`}
                   >
                     {value}
@@ -177,18 +177,14 @@ export default function VariantSelector({
 
       {/* Selected Variant Info */}
       {selectedVariant && (
-        <div className="text-xs font-body text-gray-500">
-          SKU: {selectedVariant.sku}
-        </div>
+        <div className="text-xs font-body text-gray-500">SKU: {selectedVariant.sku}</div>
       )}
     </div>
   );
 }
 
 // Helper function to extract attribute groups from variants
-function extractAttributeGroups(
-  variants: ProductVariant[]
-): { name: string; values: string[] }[] {
+function extractAttributeGroups(variants: ProductVariant[]): { name: string; values: string[] }[] {
   const attributeMap = new Map<string, Set<string>>();
 
   variants.forEach((variant) => {
@@ -209,12 +205,12 @@ function extractAttributeGroups(
 // Helper function to find variant matching selected attributes
 function findMatchingVariant(
   variants: ProductVariant[],
-  selectedAttributes: Record<string, string>
+  selectedAttributes: Record<string, string>,
 ): ProductVariant | null {
   return (
     variants.find((variant) => {
       return Object.entries(selectedAttributes).every(
-        ([key, value]) => variant.attributes[key] === value
+        ([key, value]) => variant.attributes[key] === value,
       );
     }) || null
   );

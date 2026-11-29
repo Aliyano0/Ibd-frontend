@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { Component, type ReactNode } from 'react';
+import { Component, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Log error to console in development
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Error caught by boundary:', error, errorInfo);
+    if (process.env.NODE_ENV === "development") {
+      console.error("Error caught by boundary:", error, errorInfo);
     }
 
     // Call optional error handler
@@ -63,13 +63,11 @@ export class ErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            <h1 className="font-heading text-2xl text-ibd-dark mb-2">
-              Something went wrong
-            </h1>
+            <h1 className="font-heading text-2xl text-ibd-dark mb-2">Something went wrong</h1>
             <p className="font-body text-sm text-gray-600 mb-6">
               We're sorry, but something unexpected happened. Please refresh the page and try again.
             </p>
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {process.env.NODE_ENV === "development" && this.state.error && (
               <details className="text-left mb-4">
                 <summary className="font-body text-xs text-gray-500 cursor-pointer mb-2">
                   Error details (Development only)

@@ -1,15 +1,15 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import type { ApiResponse } from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import type { ApiResponse } from "@/types/api";
 
 // ─── Promo Code Types ──────────────────────────────────────────
 
 export interface PromoCode {
   id: string;
   code: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
   discountValue: number;
   maxDiscount?: number;
   minOrderValue?: number;
@@ -32,7 +32,7 @@ export interface PromoCodeStats {
 
 export interface CreatePromoCodeData {
   code: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
   discountValue: number;
   maxDiscount?: number;
   minOrderValue?: number;
@@ -45,7 +45,7 @@ export interface CreatePromoCodeData {
 
 export interface UpdatePromoCodeData {
   code?: string;
-  discountType?: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
   discountValue?: number;
   maxDiscount?: number;
   minOrderValue?: number;
@@ -60,7 +60,7 @@ export interface UpdatePromoCodeData {
 
 export async function getAllPromoCodes(): Promise<ApiResponse<{ promoCodes: PromoCode[] }>> {
   try {
-    const response = await apiClient<{ promoCodes: PromoCode[] }>('/admin/promo-codes', {
+    const response = await apiClient<{ promoCodes: PromoCode[] }>("/admin/promo-codes", {
       requireAuth: true,
     });
 
@@ -98,12 +98,10 @@ export async function getPromoCodeStats(id: string): Promise<ApiResponse<PromoCo
 
 // ─── Create Promo Code ─────────────────────────────────────────
 
-export async function createPromoCode(
-  data: CreatePromoCodeData
-): Promise<ApiResponse<PromoCode>> {
+export async function createPromoCode(data: CreatePromoCodeData): Promise<ApiResponse<PromoCode>> {
   try {
-    const response = await apiClient<PromoCode>('/admin/promo-codes', {
-      method: 'POST',
+    const response = await apiClient<PromoCode>("/admin/promo-codes", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -124,11 +122,11 @@ export async function createPromoCode(
 
 export async function updatePromoCode(
   id: string,
-  data: UpdatePromoCodeData
+  data: UpdatePromoCodeData,
 ): Promise<ApiResponse<PromoCode>> {
   try {
     const response = await apiClient<PromoCode>(`/admin/promo-codes/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -150,7 +148,7 @@ export async function updatePromoCode(
 export async function deletePromoCode(id: string): Promise<ApiResponse<void>> {
   try {
     const response = await apiClient<void>(`/admin/promo-codes/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 

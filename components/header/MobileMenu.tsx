@@ -1,5 +1,6 @@
-'use client';
+"use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "motion/react";
 import Link from "next/link";
 import Image from "next/image";
@@ -25,7 +26,7 @@ export default function MobileMenu({
   pathname,
   session,
   isLoggedIn,
-  isLoading
+  isLoading,
 }: MobileMenuProps) {
   // The store's profile is API-backed, so a renamed account is reflected here
   // without waiting for the JWT (and its `name` claim) to be reissued.
@@ -59,11 +60,7 @@ export default function MobileMenu({
       >
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-6 h-16 border-b border-gray-100 shrink-0">
-          <Link
-            href="/"
-            className="flex items-center"
-            onClick={onClose}
-          >
+          <Link href="/" className="flex items-center" onClick={onClose}>
             <Image
               src="/ibd-logo-main.png"
               alt="Iqbal Book Depot"
@@ -77,7 +74,13 @@ export default function MobileMenu({
             aria-label="Close menu"
             className="p-2 text-ibd-dark hover:text-ibd-navy transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -122,7 +125,7 @@ export default function MobileMenu({
             <p className="font-body text-xs text-gray-400 uppercase tracking-widest">My Account</p>
 
             {isLoading ? (
-              <div className="w-full h-12 bg-gray-100 rounded-xl animate-pulse" />
+              <Skeleton className="h-12 w-full rounded-xl bg-gray-100" />
             ) : isLoggedIn ? (
               <>
                 <Link
@@ -133,7 +136,7 @@ export default function MobileMenu({
                   <ProfileIcon fill="#1a1a2e" />
                   <div className="flex-1 min-w-0">
                     <p className="font-body font-bold text-sm text-ibd-dark truncate">
-                      {profile?.name || session?.user?.name || session?.user?.email || 'My Profile'}
+                      {profile?.name || session?.user?.name || session?.user?.email || "My Profile"}
                     </p>
                     <p className="font-body text-xs text-gray-500">View profile</p>
                   </div>
@@ -141,7 +144,7 @@ export default function MobileMenu({
                 <button
                   onClick={() => {
                     onClose();
-                    signOut({ callbackUrl: '/' });
+                    signOut({ callbackUrl: "/" });
                   }}
                   className="w-full font-body text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
                 >
@@ -166,7 +169,16 @@ export default function MobileMenu({
 
 function ProfileIcon({ fill }: { fill?: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={fill ?? "#1a1a2e"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={fill ?? "#1a1a2e"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>

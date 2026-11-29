@@ -1,8 +1,8 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import type { ApiResponse, ShippingMethod } from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import type { ApiResponse, ShippingMethod } from "@/types/api";
 
 // ─── Shipping Method Types ─────────────────────────────────────
 
@@ -32,11 +32,16 @@ export interface UpdateShippingMethodData {
 
 // ─── Get All Shipping Methods (Admin) ──────────────────────────
 
-export async function getAllShippingMethodsAdmin(): Promise<ApiResponse<{ shippingMethods: ShippingMethod[] }>> {
+export async function getAllShippingMethodsAdmin(): Promise<
+  ApiResponse<{ shippingMethods: ShippingMethod[] }>
+> {
   try {
-    const response = await apiClient<{ shippingMethods: ShippingMethod[] }>('/shipping-methods/admin/all', {
-      requireAuth: true,
-    });
+    const response = await apiClient<{ shippingMethods: ShippingMethod[] }>(
+      "/shipping-methods/admin/all",
+      {
+        requireAuth: true,
+      },
+    );
 
     return response;
   } catch (error: any) {
@@ -53,11 +58,11 @@ export async function getAllShippingMethodsAdmin(): Promise<ApiResponse<{ shippi
 // ─── Create Shipping Method ────────────────────────────────────
 
 export async function createShippingMethod(
-  data: CreateShippingMethodData
+  data: CreateShippingMethodData,
 ): Promise<ApiResponse<ShippingMethod>> {
   try {
-    const response = await apiClient<ShippingMethod>('/shipping-methods/admin', {
-      method: 'POST',
+    const response = await apiClient<ShippingMethod>("/shipping-methods/admin", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -78,11 +83,11 @@ export async function createShippingMethod(
 
 export async function updateShippingMethod(
   id: string,
-  data: UpdateShippingMethodData
+  data: UpdateShippingMethodData,
 ): Promise<ApiResponse<ShippingMethod>> {
   try {
     const response = await apiClient<ShippingMethod>(`/shipping-methods/admin/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -104,7 +109,7 @@ export async function updateShippingMethod(
 export async function deleteShippingMethod(id: string): Promise<ApiResponse<void>> {
   try {
     const response = await apiClient<void>(`/shipping-methods/admin/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 

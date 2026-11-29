@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useState } from "react";
 import type { Category } from "@/types/api";
 
@@ -20,12 +21,12 @@ export default function CategorySelector({
   selectedIds,
   onToggle,
   loading = false,
-  error = null
+  error = null,
 }: CategorySelectorProps) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
   const toggleExpand = (categoryId: string) => {
-    setExpandedCategories(prev => {
+    setExpandedCategories((prev) => {
       const next = new Set(prev);
       if (next.has(categoryId)) {
         next.delete(categoryId);
@@ -63,7 +64,11 @@ export default function CategorySelector({
                 strokeWidth={2}
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                />
               </svg>
             </button>
           ) : (
@@ -78,19 +83,17 @@ export default function CategorySelector({
               onChange={() => onToggle(cat.id)}
               className="w-5 h-5 text-ibd-navy border-gray-300 rounded focus:ring-2 focus:ring-ibd-navy/20 cursor-pointer"
             />
-            <span className="font-body text-sm text-ibd-dark select-none truncate">
-              {cat.name}
-            </span>
-            {!cat.isActive && (
-              <span className="text-xs text-gray-400 font-body">(Inactive)</span>
-            )}
+            <span className="font-body text-sm text-ibd-dark select-none truncate">{cat.name}</span>
+            {!cat.isActive && <span className="text-xs text-gray-400 font-body">(Inactive)</span>}
           </label>
         </div>
 
         {/* Render children if expanded */}
         {hasChildren && isExpanded && (
           <div className="mt-0.5">
-            {cat.children!.filter(c => c.isActive).map(child => renderCategory(child, depth + 1))}
+            {cat
+              .children!.filter((c) => c.isActive)
+              .map((child) => renderCategory(child, depth + 1))}
           </div>
         )}
       </div>
@@ -99,11 +102,11 @@ export default function CategorySelector({
 
   if (loading) {
     return (
-      <div className="space-y-2">
+      <SkeletonRegion label="Loading categories" className="space-y-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-10 bg-gray-100 rounded-lg animate-pulse" />
+          <Skeleton key={i} className="h-10 rounded-lg bg-gray-100" />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   }
 
@@ -133,13 +136,13 @@ export default function CategorySelector({
   return (
     <div className="border border-gray-200 rounded-xl p-3 max-h-96 overflow-y-auto">
       <div className="space-y-0.5">
-        {categories.filter(c => c.isActive).map(cat => renderCategory(cat))}
+        {categories.filter((c) => c.isActive).map((cat) => renderCategory(cat))}
       </div>
 
       {selectedIds.length > 0 && (
         <div className="mt-3 pt-3 border-t border-gray-100">
           <p className="font-body text-xs text-gray-500">
-            {selectedIds.length} {selectedIds.length === 1 ? 'category' : 'categories'} selected
+            {selectedIds.length} {selectedIds.length === 1 ? "category" : "categories"} selected
           </p>
         </div>
       )}

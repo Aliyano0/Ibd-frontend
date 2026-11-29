@@ -1,7 +1,11 @@
 import { Product, PromoCodeValidationResult } from "@/types/api";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { removeFromCart as removeFromCartAPI, updateCartItem, clearCart as clearCartAPI } from "@/app/actions/cart";
+import {
+  removeFromCart as removeFromCartAPI,
+  updateCartItem,
+  clearCart as clearCartAPI,
+} from "@/app/actions/cart";
 
 export interface CartItem {
   id: string;
@@ -40,7 +44,12 @@ interface CartStore {
   removeItem: (id: string, variantId?: string) => void;
   updateQuantity: (id: string, quantity: number, variantId?: string) => void;
   /** Turn gift wrap on/off for a line (turning it off also clears the message) */
-  setGiftWrap: (id: string, variantId: string | undefined, giftWrap: boolean, giftMessage?: string) => void;
+  setGiftWrap: (
+    id: string,
+    variantId: string | undefined,
+    giftWrap: boolean,
+    giftMessage?: string,
+  ) => void;
   clearCart: () => void;
   setHydrated: () => void;
   /**
@@ -79,7 +88,7 @@ export const useCartStore = create<CartStore>()(
           // A cart line is identified by (product id, variant id) so different
           // variants of the same product stay on separate lines
           const existing = state.items.find(
-            (i) => i.id === item.id && (i.variantId ?? undefined) === (item.variantId ?? undefined)
+            (i) => i.id === item.id && (i.variantId ?? undefined) === (item.variantId ?? undefined),
           );
           if (existing) {
             return {
@@ -91,7 +100,7 @@ export const useCartStore = create<CartStore>()(
                       // Asking for wrap on a line that already exists wraps the line (still one fee)
                       ...(item.giftWrap ? { giftWrap: true, giftMessage: item.giftMessage } : {}),
                     }
-                  : i
+                  : i,
               ),
             };
           }
@@ -99,10 +108,11 @@ export const useCartStore = create<CartStore>()(
         });
       },
 
+      // Exactly one line: product plus option. `undefined` means the line with no option, never "all options".
       removeItem: (id, variantId) =>
         set((state) => ({
           items: state.items.filter(
-            (i) => !(i.id === id && (variantId === undefined || i.variantId === variantId))
+            (i) => !(i.id === id && (i.variantId ?? undefined) === (variantId ?? undefined)),
           ),
         })),
 
@@ -113,9 +123,9 @@ export const useCartStore = create<CartStore>()(
         }
         set((state) => ({
           items: state.items.map((i) =>
-            i.id === id && (variantId === undefined || i.variantId === variantId)
+            i.id === id && (i.variantId ?? undefined) === (variantId ?? undefined)
               ? { ...i, quantity }
-              : i
+              : i,
           ),
         }));
       },
@@ -127,7 +137,7 @@ export const useCartStore = create<CartStore>()(
               ? giftWrap
                 ? { ...i, giftWrap: true, giftMessage: giftMessage ?? i.giftMessage }
                 : { ...i, giftWrap: false, giftMessage: undefined }
-              : i
+              : i,
           ),
         })),
 
@@ -137,11 +147,9 @@ export const useCartStore = create<CartStore>()(
 
       setHydrated: () => set({ isHydrated: true }),
 
-      totalItems: () =>
-        get().items.reduce((sum, i) => sum + i.quantity, 0),
+      totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
 
-      subtotal: () =>
-        get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0),
+      subtotal: () => get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0),
 
       // ── Promo code state ──────────────────────────
       promoValidation: null,
@@ -190,6 +198,6 @@ export const useCartStore = create<CartStore>()(
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();
       },
-    }
-  )
+    },
+  ),
 );

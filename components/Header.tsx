@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState, Suspense, useEffect } from "react";
 import { formatRs } from "@/lib/shipping";
 import Link from "next/link";
@@ -19,16 +20,15 @@ import { isFocusPage } from "./HideOnFocusPages";
 const ICON_BTN = "flex min-h-11 min-w-11 items-center justify-center";
 
 // Dynamic imports for non-critical components
-const SearchModal = dynamic(() => import('./header/SearchModal'), { ssr: false });
-const MobileMenu = dynamic(() => import('./header/MobileMenu'), { ssr: false });
-const CategoryBar = dynamic(() => import('./header/CategoryBar'));
+const SearchModal = dynamic(() => import("./header/SearchModal"), { ssr: false });
+const MobileMenu = dynamic(() => import("./header/MobileMenu"), { ssr: false });
+const CategoryBar = dynamic(() => import("./header/CategoryBar"));
 
 const NAV_LINKS: NavLink[] = [
-  { label: "Home",     href: "/" },
+  { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
   { label: "About us", href: "/about" },
 ];
-
 
 /** Top-level categories for the bar: active ones only, in the order the owner set in admin (displayOrder). */
 function parentCategories(tree: Category[]): Category[] {
@@ -46,10 +46,10 @@ interface HeaderProps {
 }
 
 export default function Header({ initialCategories }: HeaderProps = {}) {
-  const [menuOpen, setMenuOpen]     = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>(() =>
-    initialCategories ? parentCategories(initialCategories) : []
+    initialCategories ? parentCategories(initialCategories) : [],
   );
   const pathname = usePathname();
   const { data: session, status } = useSession();
@@ -74,7 +74,7 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
           setCategories(parentCategories(response.data.categories));
         }
       } catch (error) {
-        console.error('Failed to fetch categories:', error);
+        console.error("Failed to fetch categories:", error);
       }
     }
     fetchCategories();
@@ -88,7 +88,6 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
       {/* ── Main Navbar ── */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm overflow-visible">
         <div className="max-w-300 mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
-
           {/* Logo - Desktop only */}
           <Link href="/" className="hidden md:block shrink-0">
             <Image
@@ -108,7 +107,9 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
                 key={link.label}
                 href={link.href}
                 className={`font-body text-sm py-2 transition-colors duration-200 relative ${
-                  isNavActive(link.href) ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                  isNavActive(link.href)
+                    ? "text-ibd-navy font-bold"
+                    : "text-ibd-dark hover:text-ibd-navy"
                 }`}
               >
                 {link.label}
@@ -126,7 +127,9 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
             <Link
               href={isLoggedIn ? "/user/orders" : "/track-order"}
               className={`font-body text-sm py-2 transition-colors duration-200 relative ${
-                isNavActive(isLoggedIn ? "/user/orders" : "/track-order") ? "text-ibd-navy font-bold" : "text-ibd-dark hover:text-ibd-navy"
+                isNavActive(isLoggedIn ? "/user/orders" : "/track-order")
+                  ? "text-ibd-navy font-bold"
+                  : "text-ibd-dark hover:text-ibd-navy"
               }`}
             >
               {isLoggedIn ? "My orders" : "Track order"}
@@ -134,7 +137,9 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
                 layoutId="nav-underline-orders"
                 className="absolute bottom-1 left-0 right-0 h-0.5 bg-ibd-navy rounded-full"
                 initial={false}
-                animate={{ opacity: isNavActive(isLoggedIn ? "/user/orders" : "/track-order") ? 1 : 0 }}
+                animate={{
+                  opacity: isNavActive(isLoggedIn ? "/user/orders" : "/track-order") ? 1 : 0,
+                }}
                 transition={{ duration: 0.2 }}
               />
             </Link>
@@ -157,22 +162,30 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
             </button>
 
             {/* Wishlist */}
-            <Link href="/user/wishlist" aria-label={`Wishlist${isCartHydrated && wishlistCount > 0 ? `, ${wishlistCount} saved` : ""}`} className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}>
+            <Link
+              href="/user/wishlist"
+              aria-label={`Wishlist${isCartHydrated && wishlistCount > 0 ? `, ${wishlistCount} saved` : ""}`}
+              className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}
+            >
               <HeartIcon fill={isNavActive("/user/wishlist") ? "#2d3473" : "#1a1a2e"} />
               {isCartHydrated && wishlistCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 bg-ibd-navy text-white text-xs font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
-                  {wishlistCount > 99 ? '99+' : wishlistCount}
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}
             </Link>
 
             {/* Cart */}
-            <Link href="/cart" aria-label="Shopping Cart" className="relative flex min-h-11 min-w-11 items-center justify-center gap-2 transition-opacity duration-200 hover:opacity-60">
+            <Link
+              href="/cart"
+              aria-label="Shopping Cart"
+              className="relative flex min-h-11 min-w-11 items-center justify-center gap-2 transition-opacity duration-200 hover:opacity-60"
+            >
               <div className="relative">
                 <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
                 {isCartHydrated && totalCartItems > 0 && (
                   <span className="absolute -top-1 -right-1 bg-ibd-navy text-white text-xs font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
-                    {totalCartItems > 99 ? '99+' : totalCartItems}
+                    {totalCartItems > 99 ? "99+" : totalCartItems}
                   </span>
                 )}
               </div>
@@ -186,9 +199,13 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
             {/* Auth: profile icon when logged in, Login/Signup when logged out */}
             {isLoading ? (
               // Skeleton placeholder while loading NextAuth session to prevent layout shift
-              <div className="w-16 h-5 bg-gray-100 rounded-full animate-pulse" />
+              <Skeleton className="h-5 w-16 rounded-full bg-gray-100" />
             ) : isLoggedIn ? (
-              <Link href="/user" aria-label="Profile" className={`${ICON_BTN} transition-opacity duration-200 hover:opacity-60`}>
+              <Link
+                href="/user"
+                aria-label="Profile"
+                className={`${ICON_BTN} transition-opacity duration-200 hover:opacity-60`}
+              >
                 <ProfileIcon fill={isNavActive("/user") ? "#2d3473" : "#1a1a2e"} />
               </Link>
             ) : (
@@ -211,12 +228,18 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
                 aria-label="Toggle navigation menu"
                 aria-expanded={menuOpen}
               >
-                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                  style={{ transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }} />
-                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                  style={{ opacity: menuOpen ? 0 : 1 }} />
-                <span className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
-                  style={{ transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }} />
+                <span
+                  className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ transform: menuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }}
+                />
+                <span
+                  className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ opacity: menuOpen ? 0 : 1 }}
+                />
+                <span
+                  className="block w-6 h-0.5 bg-ibd-dark rounded-sm transition-all duration-300"
+                  style={{ transform: menuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }}
+                />
               </button>
               <button
                 onClick={() => setSearchOpen(true)}
@@ -240,11 +263,15 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
             </Link>
 
             {/* Right: Cart with badge */}
-            <Link href="/cart" aria-label="Shopping Cart" className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}>
+            <Link
+              href="/cart"
+              aria-label="Shopping Cart"
+              className={`${ICON_BTN} relative transition-opacity duration-200 hover:opacity-60`}
+            >
               <CartIcon fill={isNavActive("/cart") ? "#2d3473" : "#1a1a2e"} />
               {isCartHydrated && totalCartItems > 0 && (
                 <span className="absolute top-0.5 right-0.5 bg-ibd-navy text-white text-[10px] font-body font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center">
-                  {totalCartItems > 99 ? '99+' : totalCartItems}
+                  {totalCartItems > 99 ? "99+" : totalCartItems}
                 </span>
               )}
             </Link>
@@ -291,7 +318,15 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
 // ── Icons ──────────────────────────────────────────────────────
 function SearchIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+    >
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.35-4.35" />
     </svg>
@@ -300,7 +335,16 @@ function SearchIcon({ className }: { className?: string }) {
 
 function CartIcon({ fill }: { fill?: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={fill ?? "#1a1a2e"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={fill ?? "#1a1a2e"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="9" cy="21" r="1" />
       <circle cx="20" cy="21" r="1" />
       <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
@@ -310,7 +354,17 @@ function CartIcon({ fill }: { fill?: string }) {
 
 function HeartIcon({ fill }: { fill?: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={fill ?? "#1a1a2e"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={fill ?? "#1a1a2e"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
   );
@@ -318,7 +372,16 @@ function HeartIcon({ fill }: { fill?: string }) {
 
 function ProfileIcon({ fill }: { fill?: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={fill ?? "#1a1a2e"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={fill ?? "#1a1a2e"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
     </svg>

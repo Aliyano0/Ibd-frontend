@@ -1,8 +1,9 @@
 import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
+import { backendFetch } from "@/lib/backend-fetch";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 /**
  * Dev-only diagnostic trace (spec 041 F2).
@@ -18,8 +19,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1
  * using a redacted `console.error` so they still surface in production logs.
  */
 const trace = (...args: unknown[]): void => {
-  if (process.env.NODE_ENV !== 'production') {
-    console.log('[NextAuth]', ...args);
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[NextAuth]", ...args);
   }
 };
 
@@ -28,19 +29,19 @@ const trace = (...args: unknown[]): void => {
  */
 function decodeJWT(token: string): { exp?: number } {
   try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
     const jsonPayload = decodeURIComponent(
       atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join(""),
     );
     return JSON.parse(jsonPayload);
   } catch {
     // No raw error and no payload (F2): decodeJWT runs on every refresh, and the
     // thrown error's message can contain the malformed token itself.
-    console.error('[NextAuth] Failed to decode JWT', { reason: 'malformed_token' });
+    console.error("[NextAuth] Failed to decode JWT", { reason: "malformed_token" });
     return {};
   }
 }
@@ -54,10 +55,10 @@ function getTokenExpiry(token: string): number {
   if (decoded.exp) {
     // Convert exp (seconds) to milliseconds and subtract 5-minute buffer
     const REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes
-    return (decoded.exp * 1000) - REFRESH_BUFFER;
+    return decoded.exp * 1000 - REFRESH_BUFFER;
   }
   // Fallback: assume 1 hour expiry with buffer
-  return Date.now() + (55 * 60 * 1000);
+  return Date.now() + 55 * 60 * 1000;
 }
 
 // Login schema validation
@@ -98,8 +99,8 @@ export default {
           if (!validatedFields.success) {
             // Zod issues name the offending fields but never their values, so this
             // stays safe to log; no `console.log` (F2).
-            console.error('[NextAuth] Credentials validation failed', {
-              reason: 'invalid_input',
+            console.error("[NextAuth] Credentials validation failed", {
+              reason: "invalid_input",
             });
             return null;
           }
@@ -107,9 +108,9 @@ export default {
           const { email, password, rememberMe } = validatedFields.data;
 
           // Call backend login API
-          const response = await fetch(`${API_URL}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const response = await backendFetch(`${API_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password, rememberMe }),
           });
 
@@ -117,7 +118,7 @@ export default {
             // Redacted (F2): the backend message is a safe machine reason, but the
             // typed email address is PII and never leaves this function.
             const errorData = await response.json().catch(() => ({}));
-            console.error('[NextAuth] Login rejected', {
+            console.error("[NextAuth] Login rejected", {
               reason: errorData?.message || `http_${response.status}`,
             });
             return null;
@@ -126,8 +127,8 @@ export default {
           const data = await response.json();
 
           if (!data.success || !data.data) {
-            console.error('[NextAuth] Login response malformed', {
-              reason: 'invalid_response_shape',
+            console.error("[NextAuth] Login response malformed", {
+              reason: "invalid_response_shape",
             });
             return null;
           }
@@ -149,8 +150,8 @@ export default {
         } catch (error) {
           // Redacted (F2): never log the credential payload or the thrown error's
           // message, which can echo the request body.
-          console.error('[NextAuth] Auth error', {
-            reason: error instanceof Error ? error.name : 'unknown_error',
+          console.error("[NextAuth] Auth error", {
+            reason: error instanceof Error ? error.name : "unknown_error",
           });
           return null;
         }
@@ -167,8 +168,8 @@ export default {
       async authorize(credentials) {
         try {
           if (!credentials?.accessToken || !credentials?.refreshToken || !credentials?.userJson) {
-            console.error('[NextAuth] Google OAuth credentials incomplete', {
-              reason: 'missing_credentials',
+            console.error("[NextAuth] Google OAuth credentials incomplete", {
+              reason: "missing_credentials",
             });
             return null;
           }
@@ -188,8 +189,8 @@ export default {
           };
         } catch (error) {
           // Redacted (F2): no email, no token material.
-          console.error('[NextAuth] Google OAuth error', {
-            reason: error instanceof Error ? error.name : 'unknown_error',
+          console.error("[NextAuth] Google OAuth error", {
+            reason: error instanceof Error ? error.name : "unknown_error",
           });
           return null;
         }
@@ -201,7 +202,7 @@ export default {
       // Initial sign in
       if (account && user) {
         const accessTokenExpires = getTokenExpiry(user.accessToken as string);
-        trace('initial sign in; tokens stored');
+        trace("initial sign in; tokens stored");
 
         return {
           ...token,
@@ -225,7 +226,7 @@ export default {
       }
 
       // Access token has expired or will expire soon, try to refresh it
-      trace('access token expired or expiring soon; refreshing');
+      trace("access token expired or expiring soon; refreshing");
       return await refreshAccessToken(token);
     },
     async session({ session, token }) {
@@ -242,8 +243,8 @@ export default {
     },
   },
   pages: {
-    signIn: '/login',
-    error: '/login',
+    signIn: "/login",
+    error: "/login",
   },
   session: {
     strategy: "jwt",
@@ -256,11 +257,11 @@ export default {
  */
 async function refreshAccessToken(token: any) {
   try {
-    trace('refreshing access token');
+    trace("refreshing access token");
 
-    const response = await fetch(`${API_URL}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await backendFetch(`${API_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         refreshToken: token.refreshToken,
       }),
@@ -288,14 +289,14 @@ async function refreshAccessToken(token: any) {
   } catch (error) {
     // Single redacted error (F2): a machine reason only — never the refresh token,
     // the new access token or the expiry.
-    console.error('[NextAuth] Token refresh failed', {
-      reason: error instanceof Error ? error.message : 'unknown_error',
+    console.error("[NextAuth] Token refresh failed", {
+      reason: error instanceof Error ? error.message : "unknown_error",
     });
 
     // Return token with error flag - this will force user to re-login
     return {
       ...token,
-      error: 'RefreshAccessTokenError',
+      error: "RefreshAccessTokenError",
     };
   }
 }

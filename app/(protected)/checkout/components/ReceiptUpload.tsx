@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Receipt Upload Component (Spec 039 — Feature 2)
@@ -12,12 +12,12 @@
  * Reusable: checkout payment step + re-upload modals (profile, track-order).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { uploadPaymentReceipt } from '@/app/actions/payment';
-import { getCSRFTokenPair } from '@/app/actions/csrf';
-import { getRateLimitMessage } from '@/lib/errors';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { uploadPaymentReceipt } from "@/app/actions/payment";
+import { getCSRFTokenPair } from "@/app/actions/csrf";
+import { getRateLimitMessage } from "@/lib/errors";
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf'];
+const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "application/pdf"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export interface ReceiptUploadProps {
@@ -46,8 +46,8 @@ interface UploadError {
   message: string;
 }
 
-const UPLOAD_FAILED_TITLE = 'Upload failed';
-const RATE_LIMITED_TITLE = 'Too many upload attempts';
+const UPLOAD_FAILED_TITLE = "Upload failed";
+const RATE_LIMITED_TITLE = "Too many upload attempts";
 
 const formatFileSize = (bytes: number): string => {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -68,14 +68,14 @@ export function ReceiptUpload({
   const [internalError, setInternalError] = useState<UploadError | null>(null);
   const [fileMeta, setFileMeta] = useState<FileMeta | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
-  const [honeypot, setHoneypot] = useState('');
+  const [honeypot, setHoneypot] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isUploading = externalUploading || internalUploading;
   const displayError: UploadError | null = externalError
     ? { title: externalErrorTitle ?? UPLOAD_FAILED_TITLE, message: externalError }
     : internalError;
-  const isImage = fileMeta?.mimeType.startsWith('image/') ?? false;
+  const isImage = fileMeta?.mimeType.startsWith("image/") ?? false;
 
   // Clear local preview when the parent clears the token (re-upload/reset)
   useEffect(() => {
@@ -85,16 +85,16 @@ export function ReceiptUpload({
         return null;
       });
       setInternalError(null);
-      if (inputRef.current) inputRef.current.value = '';
+      if (inputRef.current) inputRef.current.value = "";
     }
   }, [receiptToken]);
 
   const validateFile = useCallback((file: File): string | null => {
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return 'Invalid file type. Only JPEG, PNG, WebP, or PDF files are allowed.';
+      return "Invalid file type. Only JPEG, PNG, WebP, or PDF files are allowed.";
     }
     if (file.size > MAX_SIZE_BYTES) {
-      return 'File is too large. Maximum size is 5MB.';
+      return "File is too large. Maximum size is 5MB.";
     }
     return null;
   }, []);
@@ -105,12 +105,12 @@ export function ReceiptUpload({
 
       const validationError = validateFile(file);
       if (validationError) {
-        setInternalError({ title: 'File not accepted', message: validationError });
+        setInternalError({ title: "File not accepted", message: validationError });
         return;
       }
 
       // Local preview
-      const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+      const previewUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
       setFileMeta({ name: file.name, size: file.size, mimeType: file.type, previewUrl });
 
       setInternalUploading(true);
@@ -127,7 +127,7 @@ export function ReceiptUpload({
           });
           setInternalError({
             title: UPLOAD_FAILED_TITLE,
-            message: 'Could not prepare the secure upload. Please refresh the page and try again.',
+            message: "Could not prepare the secure upload. Please refresh the page and try again.",
           });
           setInternalUploading(false);
           return;
@@ -144,12 +144,12 @@ export function ReceiptUpload({
             return null;
           });
 
-          const rateLimited = response.error?.code === 'RATE_LIMIT_EXCEEDED';
+          const rateLimited = response.error?.code === "RATE_LIMIT_EXCEEDED";
           setInternalError({
             title: rateLimited ? RATE_LIMITED_TITLE : UPLOAD_FAILED_TITLE,
             message: rateLimited
               ? getRateLimitMessage(response.error?.details)
-              : response.message || 'Upload failed. Please try again.',
+              : response.message || "Upload failed. Please try again.",
           });
         }
       } catch (err: any) {
@@ -162,13 +162,13 @@ export function ReceiptUpload({
           title: rateLimited ? RATE_LIMITED_TITLE : UPLOAD_FAILED_TITLE,
           message: rateLimited
             ? getRateLimitMessage(err?.details)
-            : 'Network error during upload. Please check your connection and try again.',
+            : "Network error during upload. Please check your connection and try again.",
         });
       } finally {
         setInternalUploading(false);
       }
     },
-    [honeypot, onUploadSuccess, validateFile]
+    [honeypot, onUploadSuccess, validateFile],
   );
 
   const handleDrop = useCallback(
@@ -179,7 +179,7 @@ export function ReceiptUpload({
       const file = e.dataTransfer.files?.[0];
       if (file) void handleFile(file);
     },
-    [handleFile, isUploading]
+    [handleFile, isUploading],
   );
 
   const handleRemove = useCallback(() => {
@@ -188,7 +188,7 @@ export function ReceiptUpload({
       return null;
     });
     setInternalError(null);
-    if (inputRef.current) inputRef.current.value = '';
+    if (inputRef.current) inputRef.current.value = "";
     onRemove();
   }, [onRemove]);
 
@@ -223,7 +223,7 @@ export function ReceiptUpload({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && !isUploading) {
+            if ((e.key === "Enter" || e.key === " ") && !isUploading) {
               e.preventDefault();
               inputRef.current?.click();
             }
@@ -231,9 +231,9 @@ export function ReceiptUpload({
           aria-disabled={isUploading}
           className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
             isDragActive
-              ? 'border-ibd-navy bg-ibd-navy/5'
-              : 'border-gray-200 hover:border-ibd-navy/40 hover:bg-gray-50'
-          } ${isUploading ? 'opacity-60 cursor-wait' : ''}`}
+              ? "border-ibd-navy bg-ibd-navy/5"
+              : "border-gray-200 hover:border-ibd-navy/40 hover:bg-gray-50"
+          } ${isUploading ? "opacity-60 cursor-wait" : ""}`}
         >
           <svg
             className="w-8 h-8 mx-auto text-gray-400 mb-2"
@@ -284,9 +284,7 @@ export function ReceiptUpload({
       {/* Error states: wrong type / too large / network failure / rate limited */}
       {displayError && (
         <div className="p-3 bg-red-50 border border-red-100 rounded-xl mt-2" role="alert">
-          <p className="font-body text-xs font-bold text-red-700 mb-0.5">
-            {displayError.title}
-          </p>
+          <p className="font-body text-xs font-bold text-red-700 mb-0.5">{displayError.title}</p>
           <p className="font-body text-xs text-red-600">{displayError.message}</p>
         </div>
       )}
@@ -295,7 +293,7 @@ export function ReceiptUpload({
       {fileMeta && (
         <div
           className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
-            hasToken ? 'bg-green-50 border-green-100' : 'bg-gray-50 border-gray-100'
+            hasToken ? "bg-green-50 border-green-100" : "bg-gray-50 border-gray-100"
           }`}
         >
           <div className="w-12 h-12 rounded-lg overflow-hidden bg-white border border-gray-100 shrink-0 flex items-center justify-center">
@@ -307,7 +305,13 @@ export function ReceiptUpload({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+              <svg
+                className="w-6 h-6 text-red-500"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

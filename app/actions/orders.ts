@@ -1,14 +1,14 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   Order,
   CreateOrderData,
   OrderFilters,
   PaginationMeta,
-} from '@/types/api';
+} from "@/types/api";
 
 /**
  * Place a new order from the cart (supports both authenticated and guest checkout)
@@ -16,7 +16,7 @@ import type {
 export async function placeOrder(
   data: CreateOrderData,
   csrfToken?: string | null,
-  csrfSignature?: string | null
+  csrfSignature?: string | null,
 ): Promise<ApiResponse<Order>> {
   try {
     const headers: Record<string, string> = {};
@@ -26,13 +26,13 @@ export async function placeOrder(
 
     // Add CSRF token and signature for guest checkout
     if (isGuestCheckout && csrfToken && csrfSignature) {
-      headers['X-XSRF-TOKEN'] = csrfToken;
-      headers['X-XSRF-SIGNATURE'] = csrfSignature;
+      headers["X-XSRF-TOKEN"] = csrfToken;
+      headers["X-XSRF-SIGNATURE"] = csrfSignature;
     }
 
-    const response = await apiClient<Order>('/orders', {
-      method: 'POST',
-      requireAuth: !isGuestCheckout,  // Require auth for authenticated users, allow guest
+    const response = await apiClient<Order>("/orders", {
+      method: "POST",
+      requireAuth: !isGuestCheckout, // Require auth for authenticated users, allow guest
       body: JSON.stringify(data),
       headers,
     });
@@ -53,7 +53,7 @@ export async function placeOrder(
  * Get user's orders with optional filters
  */
 export async function getOrders(
-  filters: Omit<OrderFilters, 'userId'> = {}
+  filters: Omit<OrderFilters, "userId"> = {},
 ): Promise<ApiResponse<{ orders: Order[]; pagination: PaginationMeta }>> {
   try {
     const queryParams = new URLSearchParams();
@@ -64,7 +64,7 @@ export async function getOrders(
       }
     });
 
-    const endpoint = `/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const endpoint = `/orders${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     const response = await apiClient<{ orders: Order[]; pagination: PaginationMeta }>(endpoint, {
       requireAuth: true,
     });
@@ -105,13 +105,10 @@ export async function getOrderById(orderId: string): Promise<ApiResponse<Order>>
 /**
  * Cancel an order
  */
-export async function cancelOrder(
-  orderId: string,
-  reason?: string
-): Promise<ApiResponse<Order>> {
+export async function cancelOrder(orderId: string, reason?: string): Promise<ApiResponse<Order>> {
   try {
     const response = await apiClient<Order>(`/orders/${orderId}/cancel`, {
-      method: 'POST',
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify({ reason }),
     });
@@ -131,9 +128,11 @@ export async function cancelOrder(
 /**
  * Download order invoice (returns blob URL)
  */
-export async function downloadInvoice(orderId: string): Promise<{ success: boolean; url?: string; error?: string }> {
+export async function downloadInvoice(
+  orderId: string,
+): Promise<{ success: boolean; url?: string; error?: string }> {
   try {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
     // Note: This would need to be called from client-side with fetch
     // as we need to handle blob download in the browser
@@ -144,7 +143,7 @@ export async function downloadInvoice(orderId: string): Promise<{ success: boole
   } catch (error: any) {
     return {
       success: false,
-      error: error.message || 'Failed to get invoice URL',
+      error: error.message || "Failed to get invoice URL",
     };
   }
 }
@@ -154,11 +153,11 @@ export async function downloadInvoice(orderId: string): Promise<{ success: boole
  */
 export async function trackGuestOrder(
   email: string,
-  orderNumber: string
+  orderNumber: string,
 ): Promise<ApiResponse<Order>> {
   try {
-    const response = await apiClient<Order>('/orders/track', {
-      method: 'POST',
+    const response = await apiClient<Order>("/orders/track", {
+      method: "POST",
       requireAuth: false,
       body: JSON.stringify({ email, orderNumber }),
     });

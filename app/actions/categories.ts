@@ -22,13 +22,9 @@ interface Category {
 /**
  * Get category tree view with hierarchy and product counts
  */
-export async function getCategoryTreeView(): Promise<
-  ApiResponse<{ categories: Category[] }>
-> {
+export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: Category[] }>> {
   try {
-    const response = await apiClient<{ categories: Category[] }>(
-      "/categories/tree-view"
-    );
+    const response = await apiClient<{ categories: Category[] }>("/categories/tree-view");
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -55,7 +51,7 @@ export async function updateCategory(
     isActive?: boolean;
     /** Cloudinary URL for the homepage tile; `null` removes the photo. */
     imageUrl?: string | null;
-  }
+  },
 ): Promise<ApiResponse<Category>> {
   try {
     const response = await apiClient<Category>(`/categories/${categoryId}`, {
@@ -79,7 +75,7 @@ export async function updateCategory(
  * Reorder categories (for drag-and-drop)
  */
 export async function reorderCategories(
-  updates: Array<{ id: string; displayOrder: number }>
+  updates: Array<{ id: string; displayOrder: number }>,
 ): Promise<ApiResponse<{ count: number }>> {
   try {
     const response = await apiClient<{ count: number }>("/categories/reorder", {
@@ -132,9 +128,7 @@ export async function createCategory(categoryData: {
 /**
  * Delete a category
  */
-export async function deleteCategory(
-  categoryId: string
-): Promise<ApiResponse<void>> {
+export async function deleteCategory(categoryId: string): Promise<ApiResponse<void>> {
   try {
     const response = await apiClient<void>(`/categories/${categoryId}`, {
       method: "DELETE",
@@ -163,7 +157,7 @@ export async function bulkCreateCategories(
     parentId?: string | null;
     displayOrder?: number;
     isActive?: boolean;
-  }>
+  }>,
 ): Promise<ApiResponse<{ categories: Category[]; count: number }>> {
   try {
     const response = await apiClient<{
@@ -190,17 +184,14 @@ export async function bulkCreateCategories(
  * Bulk delete categories
  */
 export async function bulkDeleteCategories(
-  categoryIds: string[]
+  categoryIds: string[],
 ): Promise<ApiResponse<{ count: number }>> {
   try {
-    const response = await apiClient<{ count: number }>(
-      "/categories/bulk-delete",
-      {
-        method: "DELETE",
-        body: JSON.stringify({ categoryIds }),
-        requireAuth: true,
-      }
-    );
+    const response = await apiClient<{ count: number }>("/categories/bulk-delete", {
+      method: "DELETE",
+      body: JSON.stringify({ categoryIds }),
+      requireAuth: true,
+    });
     return response;
   } catch (error: any) {
     const errorResponse = handleApiError(error);
@@ -212,4 +203,3 @@ export async function bulkDeleteCategories(
     };
   }
 }
-

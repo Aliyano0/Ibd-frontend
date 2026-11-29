@@ -30,8 +30,6 @@ export interface Review {
   verified: boolean;
 }
 
-
-
 export interface Category {
   id: string; // Changed from number to string
   label: string;
@@ -54,9 +52,6 @@ export interface NavLink {
   href: string;
 }
 
-
-
-
 export interface FilterState {
   search: string;
   categories: string[];
@@ -66,13 +61,7 @@ export interface FilterState {
   ratings: number[];
 }
 
-export type SortOption =
-  | "featured"
-  | "price-asc"
-  | "price-desc"
-  | "rating"
-  | "newest";
-
+export type SortOption = "featured" | "price-asc" | "price-desc" | "rating" | "newest";
 
 // ─── Filter Sidebar ───────────────────────────────────────────
 export interface FilterSidebarProps {

@@ -1,8 +1,15 @@
-'use client';
+"use client";
 
-import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react';
-import { getStoreSettings } from '@/app/actions/storeSettings';
-import type { StoreSettings } from '@/types/api';
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { getStoreSettings } from "@/app/actions/storeSettings";
+import type { StoreSettings } from "@/types/api";
 
 /**
  * The shop's feature switches and fees, shared by every component (spec 045 Phase 5).

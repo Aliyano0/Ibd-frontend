@@ -5,7 +5,10 @@ import { STORE } from "@/lib/business";
 import { categoryPath } from "@/lib/collections";
 import { whatsAppUrl } from "@/lib/whatsapp";
 
-const COLUMNS: ReadonlyArray<{ title: string; links: ReadonlyArray<{ label: string; href: string }> }> = [
+const COLUMNS: ReadonlyArray<{
+  title: string;
+  links: ReadonlyArray<{ label: string; href: string }>;
+}> = [
   {
     title: "Shop",
     links: [
@@ -74,7 +77,9 @@ export default function Footer() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
                 <address className="not-italic text-white/75">
                   {STORE.addressLines.map((line) => (
-                    <span key={line} className="block">{line}</span>
+                    <span key={line} className="block">
+                      {line}
+                    </span>
                   ))}
                 </address>
               </li>
@@ -82,19 +87,27 @@ export default function Footer() {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
                 <span className="text-white/75">
                   {STORE.hours.map((line) => (
-                    <span key={line} className="block">{line}</span>
+                    <span key={line} className="block">
+                      {line}
+                    </span>
                   ))}
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
-                <a href={`tel:${STORE.phoneTel}`} className="inline-flex min-h-9 items-center text-white/75 hover:text-white">
+                <a
+                  href={`tel:${STORE.phoneTel}`}
+                  className="inline-flex min-h-9 items-center text-white/75 hover:text-white"
+                >
                   {STORE.phoneDisplay}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
-                <a href={`mailto:${STORE.email}`} className="inline-flex min-h-9 items-center break-all text-white/75 hover:text-white">
+                <a
+                  href={`mailto:${STORE.email}`}
+                  className="inline-flex min-h-9 items-center break-all text-white/75 hover:text-white"
+                >
                   {STORE.email}
                 </a>
               </li>
@@ -125,7 +138,9 @@ export default function Footer() {
               </span>
             ))}
           </div>
-          <p className="m-0">© {new Date().getFullYear()} {STORE.name}. All rights reserved.</p>
+          <p className="m-0">
+            © {new Date().getFullYear()} {STORE.name}. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
   User,
@@ -10,14 +10,14 @@ import type {
   ActiveDraftSummary,
   DraftResumeResult,
   WishlistProductItem,
-} from '@/types/api';
+} from "@/types/api";
 
 /**
  * Get user profile
  */
 export async function getUserProfile(): Promise<ApiResponse<User>> {
   try {
-    const response = await apiClient<User>('/users/profile', {
+    const response = await apiClient<User>("/users/profile", {
       requireAuth: true,
     });
 
@@ -37,11 +37,11 @@ export async function getUserProfile(): Promise<ApiResponse<User>> {
  * Update user profile
  */
 export async function updateUserProfile(
-  data: Partial<Pick<User, 'fullName' | 'phoneNumber'>>
+  data: Partial<Pick<User, "fullName" | "phoneNumber">>,
 ): Promise<ApiResponse<User>> {
   try {
-    const response = await apiClient<User>('/users/profile', {
-      method: 'PUT',
+    const response = await apiClient<User>("/users/profile", {
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -63,11 +63,11 @@ export async function updateUserProfile(
  */
 export async function updatePassword(
   currentPassword: string,
-  newPassword: string
+  newPassword: string,
 ): Promise<ApiResponse<{ message: string }>> {
   try {
-    const response = await apiClient<{ message: string }>('/users/password', {
-      method: 'PUT',
+    const response = await apiClient<{ message: string }>("/users/password", {
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify({ currentPassword, newPassword }),
     });
@@ -88,7 +88,7 @@ export async function updatePassword(
  */
 export async function getUserAddresses(): Promise<ApiResponse<Address[]>> {
   try {
-    const response = await apiClient<Address[]>('/users/addresses', {
+    const response = await apiClient<Address[]>("/users/addresses", {
       requireAuth: true,
     });
 
@@ -109,8 +109,8 @@ export async function getUserAddresses(): Promise<ApiResponse<Address[]>> {
  */
 export async function addAddress(data: CreateAddressData): Promise<ApiResponse<Address>> {
   try {
-    const response = await apiClient<Address>('/users/addresses', {
-      method: 'POST',
+    const response = await apiClient<Address>("/users/addresses", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -132,11 +132,11 @@ export async function addAddress(data: CreateAddressData): Promise<ApiResponse<A
  */
 export async function updateAddress(
   addressId: string,
-  data: Partial<CreateAddressData>
+  data: Partial<CreateAddressData>,
 ): Promise<ApiResponse<Address>> {
   try {
     const response = await apiClient<Address>(`/users/addresses/${addressId}`, {
-      method: 'PUT',
+      method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
@@ -159,7 +159,7 @@ export async function updateAddress(
 export async function deleteAddress(addressId: string): Promise<ApiResponse<null>> {
   try {
     const response = await apiClient<null>(`/users/addresses/${addressId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
 
@@ -188,7 +188,7 @@ export async function deleteAddress(addressId: string): Promise<ApiResponse<null
  */
 export async function getMyDraft(): Promise<ApiResponse<ActiveDraftSummary | null>> {
   try {
-    return await apiClient<ActiveDraftSummary | null>('/users/me/draft', {
+    return await apiClient<ActiveDraftSummary | null>("/users/me/draft", {
       requireAuth: true,
     });
   } catch (error: any) {
@@ -208,8 +208,8 @@ export async function getMyDraft(): Promise<ApiResponse<ActiveDraftSummary | nul
  */
 export async function resumeMyDraft(): Promise<ApiResponse<DraftResumeResult>> {
   try {
-    return await apiClient<DraftResumeResult>('/users/me/draft/resume', {
-      method: 'POST',
+    return await apiClient<DraftResumeResult>("/users/me/draft/resume", {
+      method: "POST",
       requireAuth: true,
     });
   } catch (error: any) {
@@ -226,8 +226,8 @@ export async function resumeMyDraft(): Promise<ApiResponse<DraftResumeResult>> {
 /** Discard the active draft ("Discard" in the account area). */
 export async function discardMyDraft(): Promise<ApiResponse<{ deleted: number }>> {
   try {
-    return await apiClient<{ deleted: number }>('/users/me/draft', {
-      method: 'DELETE',
+    return await apiClient<{ deleted: number }>("/users/me/draft", {
+      method: "DELETE",
       requireAuth: true,
     });
   } catch (error: any) {
@@ -248,7 +248,7 @@ export async function discardMyDraft(): Promise<ApiResponse<{ deleted: number }>
 /** Server-backed wishlist (newest first, joined with product data). */
 export async function getWishlist(): Promise<ApiResponse<{ items: WishlistProductItem[] }>> {
   try {
-    return await apiClient<{ items: WishlistProductItem[] }>('/users/me/wishlist', {
+    return await apiClient<{ items: WishlistProductItem[] }>("/users/me/wishlist", {
       requireAuth: true,
     });
   } catch (error: any) {
@@ -267,11 +267,11 @@ export async function getWishlist(): Promise<ApiResponse<{ items: WishlistProduc
  * is harmless.
  */
 export async function addWishlistItem(
-  productId: string
+  productId: string,
 ): Promise<ApiResponse<WishlistProductItem>> {
   try {
-    return await apiClient<WishlistProductItem>('/users/me/wishlist', {
-      method: 'POST',
+    return await apiClient<WishlistProductItem>("/users/me/wishlist", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify({ productId }),
     });
@@ -289,7 +289,7 @@ export async function addWishlistItem(
 export async function removeWishlistItem(productId: string): Promise<ApiResponse<null>> {
   try {
     return await apiClient<null>(`/users/me/wishlist/${productId}`, {
-      method: 'DELETE',
+      method: "DELETE",
       requireAuth: true,
     });
   } catch (error: any) {
@@ -308,11 +308,11 @@ export async function removeWishlistItem(productId: string): Promise<ApiResponse
  * Skips unknown/inactive products; safe to call repeatedly.
  */
 export async function mergeWishlist(
-  productIds: string[]
+  productIds: string[],
 ): Promise<ApiResponse<{ added: number; skipped: number }>> {
   try {
-    return await apiClient<{ added: number; skipped: number }>('/users/me/wishlist/merge', {
-      method: 'POST',
+    return await apiClient<{ added: number; skipped: number }>("/users/me/wishlist/merge", {
+      method: "POST",
       requireAuth: true,
       body: JSON.stringify({ productIds }),
     });

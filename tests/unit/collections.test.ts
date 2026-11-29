@@ -4,7 +4,9 @@ import { categoryPath, displayCategoryName } from "@/lib/collections";
 describe("categoryPath", () => {
   it("builds the lower-case canonical URL that proxy.ts, the sitemap and canonical tags use", () => {
     expect(categoryPath("Office Supplies")).toBe("/products?category=office%20supplies");
-    expect(categoryPath("Notebooks & Registers")).toBe("/products?category=notebooks%20%26%20registers");
+    expect(categoryPath("Notebooks & Registers")).toBe(
+      "/products?category=notebooks%20%26%20registers",
+    );
   });
 
   it("is idempotent and trims", () => {
@@ -14,7 +16,13 @@ describe("categoryPath", () => {
 });
 
 describe("displayCategoryName", () => {
-  const tree = [{ name: "Office Supplies", slug: "office-supplies", children: [{ name: "Staplers & Punches", slug: "staplers-punches" }] }];
+  const tree = [
+    {
+      name: "Office Supplies",
+      slug: "office-supplies",
+      children: [{ name: "Staplers & Punches", slug: "staplers-punches" }],
+    },
+  ];
 
   it("restores the real name from a lower-case URL value", () => {
     expect(displayCategoryName("office supplies", tree)).toBe("Office Supplies");

@@ -11,7 +11,7 @@ interface CategoryWithChildren extends Category {
   children?: CategoryWithChildren[];
 }
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default function AddProductPage() {
   const router = useRouter();
@@ -90,8 +90,8 @@ export default function AddProductPage() {
       const slug = formData.name
         .trim()
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
 
       const productData = {
         name: formData.name.trim(),
@@ -120,7 +120,7 @@ export default function AddProductPage() {
         if (productId) {
           router.push(`/admin/products/${productId}?created=true`);
         } else {
-          router.push('/admin/products');
+          router.push("/admin/products");
         }
       } else {
         setError(response.message || "Failed to create product");
@@ -132,35 +132,37 @@ export default function AddProductPage() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
     const { name, value, type } = e.target;
 
     if (type === "checkbox") {
       const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({ ...prev, [name]: checked }));
+      setFormData((prev) => ({ ...prev, [name]: checked }));
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const toggleCategory = (categoryId: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       categoryIds: prev.categoryIds.includes(categoryId)
-        ? prev.categoryIds.filter(id => id !== categoryId)
-        : [...prev.categoryIds, categoryId]
+        ? prev.categoryIds.filter((id) => id !== categoryId)
+        : [...prev.categoryIds, categoryId],
     }));
   };
 
   const toggleBadge = (badge: string) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const currentBadges = prev.badges;
 
       // If badge is already selected, remove it
       if (currentBadges.includes(badge)) {
         return {
           ...prev,
-          badges: currentBadges.filter(b => b !== badge)
+          badges: currentBadges.filter((b) => b !== badge),
         };
       }
 
@@ -172,7 +174,7 @@ export default function AddProductPage() {
       // Add the badge
       return {
         ...prev,
-        badges: [...currentBadges, badge]
+        badges: [...currentBadges, badge],
       };
     });
   };
@@ -187,17 +189,23 @@ export default function AddProductPage() {
             aria-label="Go back"
             className="flex h-11 w-11 items-center justify-center hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            <svg
+              className="w-5 h-5 text-gray-600"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+              />
             </svg>
           </button>
           <div>
-            <h1 className="font-heading text-2xl text-ibd-dark">
-              Add New Product
-            </h1>
-            <p className="font-body text-sm text-gray-500">
-              Create a new product in your catalog
-            </p>
+            <h1 className="font-heading text-2xl text-ibd-dark">Add New Product</h1>
+            <p className="font-body text-sm text-gray-500">Create a new product in your catalog</p>
           </div>
         </div>
       </div>
@@ -212,10 +220,14 @@ export default function AddProductPage() {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="page-product-name" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-product-name"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Product Name *
               </label>
-              <input id="page-product-name"
+              <input
+                id="page-product-name"
                 type="text"
                 name="name"
                 value={formData.name}
@@ -227,10 +239,14 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label htmlFor="page-description" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-description"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Description *
               </label>
-              <textarea id="page-description"
+              <textarea
+                id="page-description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
@@ -243,10 +259,14 @@ export default function AddProductPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="page-sku" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+                <label
+                  htmlFor="page-sku"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+                >
                   SKU *
                 </label>
-                <input id="page-sku"
+                <input
+                  id="page-sku"
                   type="text"
                   name="sku"
                   value={formData.sku}
@@ -284,10 +304,10 @@ export default function AddProductPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { value: 'SALE', label: 'Sale', color: 'bg-red-500' },
-              { value: 'HOT', label: 'Hot', color: 'bg-orange-500' },
-              { value: 'NEW', label: 'New', color: 'bg-green-500' },
-              { value: 'LIMITED', label: 'Limited', color: 'bg-purple-500' }
+              { value: "SALE", label: "Sale", color: "bg-red-500" },
+              { value: "HOT", label: "Hot", color: "bg-orange-500" },
+              { value: "NEW", label: "New", color: "bg-green-500" },
+              { value: "LIMITED", label: "Limited", color: "bg-purple-500" },
             ].map((badge) => (
               <button
                 key={badge.value}
@@ -297,10 +317,12 @@ export default function AddProductPage() {
                 className={`p-3 rounded-xl border-2 transition-all font-body text-sm font-bold flex items-center justify-center gap-2 ${
                   formData.badges.includes(badge.value)
                     ? `${badge.color} text-white border-transparent`
-                    : 'border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed'
+                    : "border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 }`}
               >
-                <span className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? 'bg-white' : badge.color}`} />
+                <span
+                  className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? "bg-white" : badge.color}`}
+                />
                 {badge.label}
               </button>
             ))}
@@ -308,8 +330,8 @@ export default function AddProductPage() {
 
           {formData.badges.length > 0 && (
             <p className="font-body text-xs text-gray-500 mt-3">
-              {formData.badges.length} {formData.badges.length === 1 ? 'badge' : 'badges'} selected
-              {formData.badges.length >= 2 && ' (maximum reached)'}
+              {formData.badges.length} {formData.badges.length === 1 ? "badge" : "badges"} selected
+              {formData.badges.length >= 2 && " (maximum reached)"}
             </p>
           )}
         </div>
@@ -322,10 +344,14 @@ export default function AddProductPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="page-price-rs" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-price-rs"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Price (Rs.) *
               </label>
-              <input id="page-price-rs"
+              <input
+                id="page-price-rs"
                 type="number"
                 name="price"
                 value={formData.price}
@@ -336,16 +362,18 @@ export default function AddProductPage() {
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                 placeholder="0.00"
               />
-              <p className="font-body text-xs text-gray-400 mt-1">
-                Current selling price
-              </p>
+              <p className="font-body text-xs text-gray-400 mt-1">Current selling price</p>
             </div>
 
             <div>
-              <label htmlFor="page-original-price-rs" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-original-price-rs"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Original Price (Rs.)
               </label>
-              <input id="page-original-price-rs"
+              <input
+                id="page-original-price-rs"
                 type="number"
                 name="originalPrice"
                 value={formData.originalPrice}
@@ -361,10 +389,14 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label htmlFor="page-stock-quantity" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-stock-quantity"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Stock Quantity
               </label>
-              <input id="page-stock-quantity"
+              <input
+                id="page-stock-quantity"
                 type="number"
                 name="stockQuantity"
                 value={formData.stockQuantity}
@@ -376,10 +408,14 @@ export default function AddProductPage() {
             </div>
 
             <div>
-              <label htmlFor="page-low-stock-threshold" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5">
+              <label
+                htmlFor="page-low-stock-threshold"
+                className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
+              >
                 Low Stock Threshold
               </label>
-              <input id="page-low-stock-threshold"
+              <input
+                id="page-low-stock-threshold"
                 type="number"
                 name="lowStockThreshold"
                 value={formData.lowStockThreshold}
@@ -406,7 +442,7 @@ export default function AddProductPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, inStock: !prev.inStock }))}
+                onClick={() => setFormData((prev) => ({ ...prev, inStock: !prev.inStock }))}
                 role="switch"
                 aria-checked={formData.inStock}
                 aria-label="In stock"
@@ -432,7 +468,9 @@ export default function AddProductPage() {
               />
               <div>
                 <p className="font-body font-bold text-sm text-ibd-dark">Featured Product</p>
-                <p className="font-body text-xs text-gray-500">Display this product prominently on the homepage</p>
+                <p className="font-body text-xs text-gray-500">
+                  Display this product prominently on the homepage
+                </p>
               </div>
             </label>
 
@@ -474,7 +512,9 @@ export default function AddProductPage() {
               />
               <div>
                 <p className="font-body font-bold text-sm text-ibd-dark">Gift wrap available</p>
-                <p className="font-body text-xs text-gray-500">Customers can add gift wrap (only while the Gift wrap feature is on)</p>
+                <p className="font-body text-xs text-gray-500">
+                  Customers can add gift wrap (only while the Gift wrap feature is on)
+                </p>
               </div>
             </label>
 

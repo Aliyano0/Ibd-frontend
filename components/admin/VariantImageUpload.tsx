@@ -2,7 +2,11 @@
 
 import { useState, useRef } from "react";
 import Image from "next/image";
-import { uploadVariantImages, deleteVariantImage, type VariantImage } from "@/app/actions/variant-images";
+import {
+  uploadVariantImages,
+  deleteVariantImage,
+  type VariantImage,
+} from "@/app/actions/variant-images";
 
 interface VariantImageUploadProps {
   variantId: string;
@@ -64,9 +68,7 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block font-body font-bold text-sm text-gray-700">
-          Variant Images
-        </label>
+        <label className="block font-body font-bold text-sm text-gray-700">Variant Images</label>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -116,12 +118,7 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
                 onClick={() => handleDelete(image.id)}
                 className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"

@@ -1,36 +1,36 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { formatRs } from "@/lib/shipping";
-import { motion, AnimatePresence } from 'motion/react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { trackGuestOrder } from '@/app/actions/orders';
-import { WHATSAPP_MESSAGES, whatsAppUrl } from '@/lib/whatsapp';
-import { ReceiptReUploadModal } from '@/app/(protected)/user/ReceiptReUploadModal';
-import type { Order } from '@/types/api';
+import { motion, AnimatePresence } from "motion/react";
+import Link from "next/link";
+import Image from "next/image";
+import { trackGuestOrder } from "@/app/actions/orders";
+import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
+import { ReceiptReUploadModal } from "@/app/(protected)/user/ReceiptReUploadModal";
+import type { Order } from "@/types/api";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
 
 export default function TrackOrderPage() {
-  const [email, setEmail] = useState('');
-  const [orderNumber, setOrderNumber] = useState('');
+  const [email, setEmail] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   // Receipt re-upload for rejected bank-transfer payments (Spec 039 — Feature 5)
   const [reUploadOpen, setReUploadOpen] = useState(false);
 
   // Prefill the order number from /track-order?orderNumber={n}
   // (checkout redirects guests here after a bank-transfer order is placed)
   useEffect(() => {
-    const prefill = new URLSearchParams(window.location.search).get('orderNumber');
+    const prefill = new URLSearchParams(window.location.search).get("orderNumber");
     if (prefill) setOrderNumber(prefill);
   }, []);
 
   const handleTrack = async () => {
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       const response = await trackGuestOrder(email, orderNumber);
@@ -38,10 +38,10 @@ export default function TrackOrderPage() {
       if (response.success && response.data) {
         setOrder(response.data);
       } else {
-        setError(response.message || 'Order not found');
+        setError(response.message || "Order not found");
       }
     } catch (err: any) {
-      setError('Failed to track order. Please try again.');
+      setError("Failed to track order. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -49,16 +49,16 @@ export default function TrackOrderPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'DELIVERED':
-        return 'bg-green-500';
-      case 'CANCELLED':
-      case 'REFUNDED':
-      case 'PAYMENT_REJECTED':
-        return 'bg-red-500';
-      case 'SHIPPED':
-        return 'bg-blue-500';
+      case "DELIVERED":
+        return "bg-green-500";
+      case "CANCELLED":
+      case "REFUNDED":
+      case "PAYMENT_REJECTED":
+        return "bg-red-500";
+      case "SHIPPED":
+        return "bg-blue-500";
       default:
-        return 'bg-yellow-500';
+        return "bg-yellow-500";
     }
   };
 
@@ -68,20 +68,20 @@ export default function TrackOrderPage() {
    * rejected payments → "Payment Rejected".
    */
   const getStatusLabel = (o: Order) => {
-    if (o.status === 'PENDING' && o.paymentMethod === 'BANK_TRANSFER') {
-      return 'Payment Verification Pending';
+    if (o.status === "PENDING" && o.paymentMethod === "BANK_TRANSFER") {
+      return "Payment Verification Pending";
     }
-    if (o.status === 'PAYMENT_REJECTED') {
-      return 'Payment Rejected';
+    if (o.status === "PAYMENT_REJECTED") {
+      return "Payment Rejected";
     }
-    return o.status.replace('_', ' ');
+    return o.status.replace("_", " ");
   };
 
   const formatDate = (date: string | Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+    return new Date(date).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
   };
 
@@ -90,14 +90,17 @@ export default function TrackOrderPage() {
       {/* Header */}
       <div className="bg-ibd-navy py-10">
         <div className="max-w-300 mx-auto px-6">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 [&_a]:tap-link font-body text-xs text-white/60 mb-4">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 [&_a]:tap-link font-body text-xs text-white/60 mb-4"
+          >
+            <Link href="/" className="hover:text-white transition-colors">
+              Home
+            </Link>
             <span>/</span>
             <span className="text-white">Track Order</span>
           </nav>
-          <h1 className="font-heading text-white text-3xl md:text-4xl">
-            Track Your Order
-          </h1>
+          <h1 className="font-heading text-white text-3xl md:text-4xl">Track Your Order</h1>
         </div>
       </div>
 
@@ -114,10 +117,14 @@ export default function TrackOrderPage() {
 
             <div className="space-y-4">
               <div>
-                <label htmlFor="page-email-address" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label
+                  htmlFor="page-email-address"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2"
+                >
                   Email Address
                 </label>
-                <input id="page-email-address"
+                <input
+                  id="page-email-address"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -127,10 +134,14 @@ export default function TrackOrderPage() {
               </div>
 
               <div>
-                <label htmlFor="page-order-number" className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <label
+                  htmlFor="page-order-number"
+                  className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-2"
+                >
                   Order Number
                 </label>
-                <input id="page-order-number"
+                <input
+                  id="page-order-number"
                   type="text"
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
@@ -139,8 +150,14 @@ export default function TrackOrderPage() {
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl font-body focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy transition-all"
                 />
                 <p id="order-number-help" className="font-body mt-2 text-xs text-gray-500">
-                  Your order number (like IBD-QK418) is in the confirmation email we sent you. Can&apos;t find it?{" "}
-                  <a href={whatsAppUrl(WHATSAPP_MESSAGES.trackOrder)} target="_blank" rel="noopener noreferrer" className="tap-link font-semibold text-ibd-navy underline">
+                  Your order number (like IBD-QK418) is in the confirmation email we sent you.
+                  Can&apos;t find it?{" "}
+                  <a
+                    href={whatsAppUrl(WHATSAPP_MESSAGES.trackOrder)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tap-link font-semibold text-ibd-navy underline"
+                  >
                     Message us on WhatsApp
                   </a>
                   .
@@ -155,8 +172,18 @@ export default function TrackOrderPage() {
                     exit={{ opacity: 0 }}
                     className="flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-100 rounded-xl"
                   >
-                    <svg className="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    <svg
+                      className="w-4 h-4 text-red-500 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
                     </svg>
                     <p className="font-body text-sm text-red-700">{error}</p>
                   </motion.div>
@@ -170,13 +197,19 @@ export default function TrackOrderPage() {
               >
                 {loading ? (
                   <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <svg
+                      className="w-4 h-4 animate-spin"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
                       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
                     </svg>
                     Tracking...
                   </>
                 ) : (
-                  'Track Order'
+                  "Track Order"
                 )}
               </button>
             </div>
@@ -200,28 +233,48 @@ export default function TrackOrderPage() {
               </div>
 
               {/* Pending bank-transfer verification notice */}
-              {order.status === 'PENDING' && order.paymentMethod === 'BANK_TRANSFER' && (
+              {order.status === "PENDING" && order.paymentMethod === "BANK_TRANSFER" && (
                 <div className="flex items-start gap-2.5 p-3.5 bg-orange-50 border border-orange-100 rounded-xl mb-3">
-                  <svg className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    className="w-4 h-4 text-orange-600 shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   <p className="font-body text-xs text-orange-800">
-                    Your transfer receipt is being verified — usually within 24 hours. You&apos;ll get
-                    an email as soon as your payment is confirmed.
+                    Your transfer receipt is being verified — usually within 24 hours. You&apos;ll
+                    get an email as soon as your payment is confirmed.
                   </p>
                 </div>
               )}
 
               {/* Rejected payment — recovery (Spec 039 — Feature 5) */}
-              {order.status === 'PAYMENT_REJECTED' && (
+              {order.status === "PAYMENT_REJECTED" && (
                 <div className="p-3.5 bg-red-50 border border-red-100 rounded-xl mb-3">
                   <div className="flex items-start gap-2.5 mb-3">
-                    <svg className="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    <svg
+                      className="w-4 h-4 text-red-600 shrink-0 mt-0.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
                     </svg>
                     <p className="font-body text-xs text-red-700">
-                      Your payment receipt could not be verified. Please upload a new receipt and our
-                      team will verify it again.
+                      Your payment receipt could not be verified. Please upload a new receipt and
+                      our team will verify it again.
                     </p>
                   </div>
                   <button
@@ -235,12 +288,16 @@ export default function TrackOrderPage() {
 
               {order.trackingNumber && (
                 <p className="font-body text-sm text-gray-600 mb-2">
-                  Tracking Number: <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
+                  Tracking Number:{" "}
+                  <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
                 </p>
               )}
               {order.estimatedDelivery && (
                 <p className="font-body text-sm text-gray-600">
-                  Estimated Delivery: <span className="font-bold text-ibd-dark">{formatDate(order.estimatedDelivery)}</span>
+                  Estimated Delivery:{" "}
+                  <span className="font-bold text-ibd-dark">
+                    {formatDate(order.estimatedDelivery)}
+                  </span>
                 </p>
               )}
               <p className="font-body text-sm text-gray-500 mt-2">
@@ -268,7 +325,9 @@ export default function TrackOrderPage() {
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="font-body font-bold text-sm text-ibd-dark">{item.productName}</p>
+                      <p className="font-body font-bold text-sm text-ibd-dark">
+                        {item.productName}
+                      </p>
                       <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
                       <GiftWrapLine item={item} audience="customer" />
                     </div>
@@ -302,11 +361,20 @@ export default function TrackOrderPage() {
                   Delivery Address
                 </h3>
                 <div className="font-body text-sm text-gray-700 space-y-1">
-                  <p className="font-bold text-ibd-dark">{(order.shippingAddress as any).fullName}</p>
+                  <p className="font-bold text-ibd-dark">
+                    {(order.shippingAddress as any).fullName}
+                  </p>
                   <p>{(order.shippingAddress as any).addressLine1}</p>
-                  {(order.shippingAddress as any).addressLine2 && <p>{(order.shippingAddress as any).addressLine2}</p>}
-                  <p>{(order.shippingAddress as any).city}, {(order.shippingAddress as any).state} {(order.shippingAddress as any).postalCode}</p>
-                  <p className="text-gray-500">Phone: {(order.shippingAddress as any).phoneNumber}</p>
+                  {(order.shippingAddress as any).addressLine2 && (
+                    <p>{(order.shippingAddress as any).addressLine2}</p>
+                  )}
+                  <p>
+                    {(order.shippingAddress as any).city}, {(order.shippingAddress as any).state}{" "}
+                    {(order.shippingAddress as any).postalCode}
+                  </p>
+                  <p className="text-gray-500">
+                    Phone: {(order.shippingAddress as any).phoneNumber}
+                  </p>
                 </div>
               </div>
             )}
@@ -314,13 +382,23 @@ export default function TrackOrderPage() {
             <button
               onClick={() => {
                 setOrder(null);
-                setEmail('');
-                setOrderNumber('');
+                setEmail("");
+                setOrderNumber("");
               }}
               className="text-ibd-navy hover:underline font-body text-sm flex items-center gap-2"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+                />
               </svg>
               Track Another Order
             </button>

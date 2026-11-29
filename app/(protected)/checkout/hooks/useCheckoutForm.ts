@@ -3,11 +3,11 @@
  * Handles form data, validation, persistence, and updates
  */
 
-import { useState, useEffect, useCallback } from 'react';
-import { useUserStore } from '@/store/userStore';
-import { useFormPersistence } from './useFormPersistence';
-import { validateShippingForm } from '../utils/validation';
-import { logger } from '../utils/logger';
+import { useState, useEffect, useCallback } from "react";
+import { useUserStore } from "@/store/userStore";
+import { useFormPersistence } from "./useFormPersistence";
+import { validateShippingForm } from "../utils/validation";
+import { logger } from "../utils/logger";
 import type {
   CheckoutFormData,
   CheckoutErrors,
@@ -16,34 +16,34 @@ import type {
   BillingFormData,
   PaymentFormData,
   ReceiptState,
-} from '../types';
+} from "../types";
 
 const INITIAL_FORM_DATA: CheckoutFormData = {
   shipping: {
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    city: '',
-    province: 'Sindh',
-    postalCode: '',
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    province: "Sindh",
+    postalCode: "",
     saveAddress: true,
   },
   billing: null,
   useSeparateBilling: false,
   payment: {
-    method: 'cod',
+    method: "cod",
     account: null,
   },
-  shippingMethodId: '',
+  shippingMethodId: "",
   promo: {
     code: null,
     applied: false,
   },
   guest: {
     createAccount: false,
-    password: '',
-    honeypot: '',
+    password: "",
+    honeypot: "",
   },
   receipt: null,
 };
@@ -62,13 +62,13 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     return {
       ...INITIAL_FORM_DATA,
       shipping: {
-        fullName: profile.name ?? '',
-        email: profile.email ?? '',
-        phone: profile.phone ?? '',
-        address: profile.address ?? '',
-        city: profile.city ?? '',
-        province: 'Sindh', // Not stored in profile
-        postalCode: '', // Not stored in profile
+        fullName: profile.name ?? "",
+        email: profile.email ?? "",
+        phone: profile.phone ?? "",
+        address: profile.address ?? "",
+        city: profile.city ?? "",
+        province: "Sindh", // Not stored in profile
+        postalCode: "", // Not stored in profile
         saveAddress: true,
       },
     };
@@ -78,9 +78,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   const [hasRestoredData, setHasRestoredData] = useState(false);
 
   // Form persistence (only for guest users to avoid privacy issues)
-  const { savedData, save, clear } = useFormPersistence<CheckoutFormData>(
-    'checkout-form'
-  );
+  const { savedData, save, clear } = useFormPersistence<CheckoutFormData>("checkout-form");
 
   // Clear localStorage when user is authenticated
   useEffect(() => {
@@ -98,11 +96,11 @@ export function useCheckoutForm(isAuthenticated: boolean) {
         // Don't restore password or honeypot
         guest: {
           ...savedData.guest,
-          password: '',
-          honeypot: '',
+          password: "",
+          honeypot: "",
         },
       }));
-      logger.info('Restored form data from localStorage');
+      logger.info("Restored form data from localStorage");
       setHasRestoredData(true);
     }
     setIsHydrated(true);
@@ -124,60 +122,54 @@ export function useCheckoutForm(isAuthenticated: boolean) {
       setFormData((prev) => ({
         ...prev,
         billing: {
-          fullName: '',
-          email: '',
-          phone: '',
-          address: '',
-          city: '',
-          province: 'Sindh',
-          postalCode: '',
+          fullName: "",
+          email: "",
+          phone: "",
+          address: "",
+          city: "",
+          province: "Sindh",
+          postalCode: "",
         },
       }));
     }
   }, [formData.useSeparateBilling, formData.billing]);
 
   // Update single field
-  const updateField = useCallback(
-    (section: keyof CheckoutFormData, field: string, value: any) => {
-      setFormData((prev) => ({
-        ...prev,
-        [section]: {
-          ...(prev[section] as any),
-          [field]: value,
-        },
-      }));
+  const updateField = useCallback((section: keyof CheckoutFormData, field: string, value: any) => {
+    setFormData((prev) => ({
+      ...prev,
+      [section]: {
+        ...(prev[section] as any),
+        [field]: value,
+      },
+    }));
 
-      // Clear error for this field (only for sections that have error tracking)
-      const errorSections: Array<keyof CheckoutErrors> = ['shipping', 'billing', 'payment', 'guest'];
-      if (errorSections.includes(section as keyof CheckoutErrors)) {
-        setErrors((prev) => ({
-          ...prev,
-          [section]: {
-            ...(prev[section as keyof CheckoutErrors] as any),
-            [field]: undefined,
-          },
-        }));
-      }
-    },
-    []
-  );
-
-  // Update entire section
-  const updateSection = useCallback(
-    (section: keyof CheckoutFormData, data: any) => {
-      setFormData((prev) => ({
-        ...prev,
-        [section]: data,
-      }));
-
-      // Clear errors for this section
+    // Clear error for this field (only for sections that have error tracking)
+    const errorSections: Array<keyof CheckoutErrors> = ["shipping", "billing", "payment", "guest"];
+    if (errorSections.includes(section as keyof CheckoutErrors)) {
       setErrors((prev) => ({
         ...prev,
-        [section]: {},
+        [section]: {
+          ...(prev[section as keyof CheckoutErrors] as any),
+          [field]: undefined,
+        },
       }));
-    },
-    []
-  );
+    }
+  }, []);
+
+  // Update entire section
+  const updateSection = useCallback((section: keyof CheckoutFormData, data: any) => {
+    setFormData((prev) => ({
+      ...prev,
+      [section]: data,
+    }));
+
+    // Clear errors for this section
+    setErrors((prev) => ({
+      ...prev,
+      [section]: {},
+    }));
+  }, []);
 
   // Restore a resumed draft (Spec 039 — Feature 8).
   // Prefills shipping/billing/payment/shipping method from the draft. The
@@ -198,29 +190,31 @@ export function useCheckoutForm(isAuthenticated: boolean) {
           shipping,
           // Draft addresses carry no email (OrderAddress has no email field), so
           // billing reuses the shipping email collected in this session
-          billing: patch.billing ? { ...patch.billing, email: patch.billing.email || email } : prev.billing,
+          billing: patch.billing
+            ? { ...patch.billing, email: patch.billing.email || email }
+            : prev.billing,
           useSeparateBilling: patch.useSeparateBilling,
           payment: patch.payment,
           shippingMethodId: patch.shippingMethodId ?? prev.shippingMethodId,
           // Never restore guest credentials
-          guest: { ...prev.guest, password: '', honeypot: '' },
+          guest: { ...prev.guest, password: "", honeypot: "" },
           // Receipt state is never restored — a fresh receipt is required
           receipt: null,
         };
       });
       setErrors({});
-      logger.info('Checkout form restored from draft');
+      logger.info("Checkout form restored from draft");
     },
-    []
+    [],
   );
 
   // Validate specific step
   const validateStep = useCallback(
     async (step: CheckoutStep): Promise<boolean> => {
-      let stepErrors: CheckoutErrors = {};
+      const stepErrors: CheckoutErrors = {};
 
       switch (step) {
-        case 'shipping':
+        case "shipping":
           const shippingErrors = validateShippingForm(formData.shipping);
           if (Object.keys(shippingErrors).length > 0) {
             stepErrors.shipping = shippingErrors;
@@ -235,16 +229,16 @@ export function useCheckoutForm(isAuthenticated: boolean) {
           }
           break;
 
-        case 'payment':
+        case "payment":
           // COD doesn't need validation currently
           // Bank transfer requires an account selection + uploaded receipt (Spec 039)
-          if (formData.payment.method === 'bank_transfer') {
+          if (formData.payment.method === "bank_transfer") {
             const paymentErrors: Record<string, string> = {};
             if (!formData.payment.account) {
-              paymentErrors.account = 'Please select a bank account or mobile wallet';
+              paymentErrors.account = "Please select a bank account or mobile wallet";
             }
             if (!formData.receipt?.token) {
-              paymentErrors.receipt = 'Please upload your payment receipt before continuing';
+              paymentErrors.receipt = "Please upload your payment receipt before continuing";
             }
             if (Object.keys(paymentErrors).length > 0) {
               stepErrors.payment = paymentErrors;
@@ -252,7 +246,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
           }
           break;
 
-        case 'review':
+        case "review":
           // Final validation before submission
           const finalShippingErrors = validateShippingForm(formData.shipping);
           if (Object.keys(finalShippingErrors).length > 0) {
@@ -263,7 +257,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
           if (!isAuthenticated && formData.guest.createAccount) {
             if (!formData.guest.password || formData.guest.password.length < 8) {
               stepErrors.guest = {
-                password: 'Password must be at least 8 characters',
+                password: "Password must be at least 8 characters",
               };
             }
           }
@@ -274,12 +268,12 @@ export function useCheckoutForm(isAuthenticated: boolean) {
       const isValid = Object.keys(stepErrors).length === 0;
 
       if (!isValid) {
-        logger.warn('Step validation failed', { step, errors: stepErrors });
+        logger.warn("Step validation failed", { step, errors: stepErrors });
       }
 
       return isValid;
     },
-    [formData, isAuthenticated]
+    [formData, isAuthenticated],
   );
 
   // Clear form and persistence
@@ -287,7 +281,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
     clear();
     setFormData(getInitialFormData());
     setErrors({});
-    logger.info('Form cleared');
+    logger.info("Form cleared");
   }, [clear, getInitialFormData]);
 
   // Set shipping method ID

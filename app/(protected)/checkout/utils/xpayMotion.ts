@@ -24,9 +24,9 @@
  * accessibility task, not part of this spec.
  */
 
-'use client';
+"use client";
 
-import { useReducedMotion } from 'motion/react';
+import { useReducedMotion } from "motion/react";
 
 export interface XPayMotionPresets {
   /** True when the visitor asked for reduced motion */

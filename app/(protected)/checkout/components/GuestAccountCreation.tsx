@@ -2,24 +2,24 @@
  * Guest account creation section with password strength indicator
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { validatePassword } from '../utils/validation';
-import type { GuestFormData } from '../types';
+import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { validatePassword } from "../utils/validation";
+import type { GuestFormData } from "../types";
 
 interface GuestAccountCreationProps {
   data: GuestFormData;
   onChange: (field: keyof GuestFormData, value: any) => void;
 }
 
-const sectionCls = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-6';
+const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 const inputCls = (error?: boolean) =>
   `w-full px-4 py-2.5 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
     error
-      ? 'border-red-300 focus:ring-red-200 focus:border-red-400'
-      : 'border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy'
+      ? "border-red-300 focus:ring-red-200 focus:border-red-400"
+      : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
 export function GuestAccountCreation({ data, onChange }: GuestAccountCreationProps) {
@@ -32,13 +32,13 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
         <input
           type="checkbox"
           checked={data.createAccount}
-          onChange={(e) => onChange('createAccount', e.target.checked)}
+          onChange={(e) => onChange("createAccount", e.target.checked)}
           className="peer sr-only"
         />
         <div
           aria-hidden="true"
           className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all mt-0.5 shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ibd-navy ${
-            data.createAccount ? 'bg-ibd-navy border-ibd-navy' : 'border-gray-300'
+            data.createAccount ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"
           }`}
         >
           {data.createAccount && (
@@ -67,7 +67,7 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
         {data.createAccount && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
             className="mt-4 space-y-3"
@@ -78,9 +78,9 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
               </label>
               <input
                 id="guest-password"
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 value={data.password}
-                onChange={(e) => onChange('password', e.target.value)}
+                onChange={(e) => onChange("password", e.target.value)}
                 placeholder="Create a password (min. 8 characters)"
                 className={inputCls(validation && !validation.isValid ? true : undefined)}
               />
@@ -88,10 +88,16 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -99,24 +105,30 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                     />
                   </svg>
                 ) : (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
                     />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
                   </svg>
                 )}
               </button>
             </div>
 
             {data.password && validation && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="space-y-2"
-              >
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
                 {/* Password Strength Bar */}
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-1.5 rounded-full bg-gray-200 overflow-hidden">
@@ -124,22 +136,22 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                       initial={{ width: 0 }}
                       animate={{
                         width:
-                          validation.strength === 'strong'
-                            ? '100%'
-                            : validation.strength === 'good'
-                            ? '75%'
-                            : validation.strength === 'fair'
-                            ? '50%'
-                            : '25%',
+                          validation.strength === "strong"
+                            ? "100%"
+                            : validation.strength === "good"
+                              ? "75%"
+                              : validation.strength === "fair"
+                                ? "50%"
+                                : "25%",
                       }}
                       className={`h-full transition-all ${
-                        validation.strength === 'strong'
-                          ? 'bg-green-500'
-                          : validation.strength === 'good'
-                          ? 'bg-blue-500'
-                          : validation.strength === 'fair'
-                          ? 'bg-yellow-500'
-                          : 'bg-red-500'
+                        validation.strength === "strong"
+                          ? "bg-green-500"
+                          : validation.strength === "good"
+                            ? "bg-blue-500"
+                            : validation.strength === "fair"
+                              ? "bg-yellow-500"
+                              : "bg-red-500"
                       }`}
                     />
                   </div>

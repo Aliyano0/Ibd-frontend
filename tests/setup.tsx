@@ -1,6 +1,6 @@
-import '@testing-library/jest-dom';
-import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import "@testing-library/jest-dom";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 
 // Cleanup after each test
 afterEach(() => {
@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 // Mock Next.js router
-vi.mock('next/navigation', () => ({
+vi.mock("next/navigation", () => ({
   useRouter: vi.fn(() => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({
     forward: vi.fn(),
     refresh: vi.fn(),
   })),
-  usePathname: vi.fn(() => '/'),
+  usePathname: vi.fn(() => "/"),
   useSearchParams: vi.fn(() => new URLSearchParams() as any),
   useParams: vi.fn(() => ({})),
 }));
@@ -25,15 +25,15 @@ vi.mock('next/navigation', () => ({
 // Mock Next.js Image component
 // Shop feature switches (gift wrap …): every feature OFF by default, exactly like a fresh shop. A test that
 // needs a feature on overrides this with vi.mocked(getStoreSettings).
-vi.mock('@/app/actions/storeSettings', () => ({
+vi.mock("@/app/actions/storeSettings", () => ({
   getStoreSettings: vi.fn(async () => ({
     success: true,
-    message: 'ok',
+    message: "ok",
     data: { features: { giftWrap: false }, giftWrapFee: 200 },
   })),
 }));
 
-vi.mock('next/image', () => ({
+vi.mock("next/image", () => ({
   default: (props: any) => {
     // eslint-disable-next-line jsx-a11y/alt-text
     return <img {...props} />;
@@ -41,7 +41,7 @@ vi.mock('next/image', () => ({
 }));
 
 // Mock Next.js Link component
-vi.mock('next/link', () => ({
+vi.mock("next/link", () => ({
   default: ({ children, href, ...props }: any) => {
     return (
       <a href={href} {...props}>
@@ -52,10 +52,10 @@ vi.mock('next/link', () => ({
 }));
 
 // Mock NextAuth
-vi.mock('next-auth/react', () => ({
+vi.mock("next-auth/react", () => ({
   useSession: vi.fn(() => ({
     data: null,
-    status: 'unauthenticated',
+    status: "unauthenticated",
   })),
   signIn: vi.fn(),
   signOut: vi.fn(),
@@ -66,30 +66,30 @@ vi.mock('next-auth/react', () => ({
 // so implicit ARIA roles (e.g. role="button") are preserved in tests,
 // while all motion-specific props are stripped before rendering.
 // Components are cached per tag name so React sees a stable element type.
-vi.mock('motion/react', async () => {
-  const { createElement } = await import('react');
+vi.mock("motion/react", async () => {
+  const { createElement } = await import("react");
 
   const MOTION_ONLY_PROPS = new Set([
-    'animate',
-    'initial',
-    'exit',
-    'whileHover',
-    'whileTap',
-    'whileInView',
-    'whileFocus',
-    'whileDrag',
-    'variants',
-    'transition',
-    'layout',
-    'layoutId',
-    'viewport',
-    'drag',
-    'dragConstraints',
-    'dragElastic',
-    'onAnimationComplete',
-    'onViewportEnter',
-    'onViewportLeave',
-    'custom',
+    "animate",
+    "initial",
+    "exit",
+    "whileHover",
+    "whileTap",
+    "whileInView",
+    "whileFocus",
+    "whileDrag",
+    "variants",
+    "transition",
+    "layout",
+    "layoutId",
+    "viewport",
+    "drag",
+    "dragConstraints",
+    "dragElastic",
+    "onAnimationComplete",
+    "onViewportEnter",
+    "onViewportLeave",
+    "custom",
   ]);
 
   const componentCache = new Map<string, any>();
@@ -118,7 +118,7 @@ vi.mock('motion/react', async () => {
           }
           return componentCache.get(prop);
         },
-      }
+      },
     ),
     AnimatePresence: ({ children }: any) => <>{children}</>,
     // Present so components can call `useReducedMotion()` (spec 041 FE-10 via
@@ -130,7 +130,7 @@ vi.mock('motion/react', async () => {
 });
 
 // Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
     matches: false,

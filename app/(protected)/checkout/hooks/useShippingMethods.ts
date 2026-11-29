@@ -3,14 +3,14 @@
  * Handles fetching, selecting, and managing shipping methods with dynamic cost calculation
  */
 
-import { useState, useEffect, useMemo } from 'react';
-import { getShippingMethods } from '@/app/actions/shippingMethods';
-import { logger } from '../utils/logger';
-import type { ShippingMethod } from '@/types/api';
+import { useState, useEffect, useMemo } from "react";
+import { getShippingMethods } from "@/app/actions/shippingMethods";
+import { logger } from "../utils/logger";
+import type { ShippingMethod } from "@/types/api";
 
 export function useShippingMethods(subtotal: number = 0) {
   const [methods, setMethods] = useState<ShippingMethod[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('');
+  const [selectedId, setSelectedId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,26 +32,26 @@ export function useShippingMethods(subtotal: number = 0) {
         // Auto-select first method if available
         if (shippingMethods.length > 0 && !selectedId) {
           setSelectedId(shippingMethods[0].id);
-          logger.info('Auto-selected first shipping method', {
+          logger.info("Auto-selected first shipping method", {
             methodId: shippingMethods[0].id,
             methodName: shippingMethods[0].name,
           });
         }
 
-        logger.info('Shipping methods loaded', {
+        logger.info("Shipping methods loaded", {
           count: shippingMethods.length,
         });
       } else {
-        const errorMsg = response.message || 'Failed to load shipping methods';
+        const errorMsg = response.message || "Failed to load shipping methods";
         setError(errorMsg);
-        logger.error('Failed to load shipping methods', {
+        logger.error("Failed to load shipping methods", {
           message: response.message,
         });
       }
     } catch (err: any) {
-      const errorMsg = 'An error occurred loading shipping methods';
+      const errorMsg = "An error occurred loading shipping methods";
       setError(errorMsg);
-      logger.error('Shipping methods fetch error', { error: err.message });
+      logger.error("Shipping methods fetch error", { error: err.message });
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export function useShippingMethods(subtotal: number = 0) {
   // Memoized selected method
   const selectedMethod = useMemo(
     () => methods.find((m) => m.id === selectedId),
-    [methods, selectedId]
+    [methods, selectedId],
   );
 
   // Calculate dynamic shipping cost based on subtotal and conditional pricing

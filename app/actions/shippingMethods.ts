@@ -1,9 +1,9 @@
-'use server';
+"use server";
 
-import { apiClient } from '@/lib/api-client';
-import { handleApiError } from '@/lib/errors';
-import { CACHE_TAGS, cachedFetch } from '@/lib/cache';
-import type { ApiResponse, ShippingMethod } from '@/types/api';
+import { apiClient } from "@/lib/api-client";
+import { handleApiError } from "@/lib/errors";
+import { CACHE_TAGS, cachedFetch } from "@/lib/cache";
+import type { ApiResponse, ShippingMethod } from "@/types/api";
 
 /**
  * Get active shipping methods (public).
@@ -12,9 +12,11 @@ import type { ApiResponse, ShippingMethod } from '@/types/api';
  * root layout reads this on every page, so a shorter lifetime would make every cached page refresh
  * that often too.
  */
-export async function getShippingMethods(): Promise<ApiResponse<{ shippingMethods: ShippingMethod[] }>> {
+export async function getShippingMethods(): Promise<
+  ApiResponse<{ shippingMethods: ShippingMethod[] }>
+> {
   try {
-    const response = await apiClient<{ shippingMethods: ShippingMethod[] }>('/shipping-methods', {
+    const response = await apiClient<{ shippingMethods: ShippingMethod[] }>("/shipping-methods", {
       requireAuth: false,
       ...cachedFetch([CACHE_TAGS.shipping]),
     });

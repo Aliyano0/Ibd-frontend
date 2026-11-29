@@ -6,13 +6,20 @@ export const GIFT_MESSAGE_MAX = 120;
 
 /** Same rules as the server: control characters and line breaks become spaces, runs of spaces collapse, capped at 120. */
 export function cleanGiftMessage(raw: string | null | undefined): string {
-  if (!raw) return '';
+  if (!raw) return "";
   // eslint-disable-next-line no-control-regex
-  return raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, GIFT_MESSAGE_MAX);
+  return raw
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, GIFT_MESSAGE_MAX);
 }
 
 /** One fee per wrapped product line, whatever the quantity (owner decision). */
-export function giftWrapTotalFor(items: ReadonlyArray<{ giftWrap?: boolean }>, fee: number): number {
+export function giftWrapTotalFor(
+  items: ReadonlyArray<{ giftWrap?: boolean }>,
+  fee: number,
+): number {
   return items.reduce((sum, item) => sum + (item.giftWrap ? fee : 0), 0);
 }
 
@@ -30,7 +37,7 @@ export function isLineWrapped(
   return featureEnabled && item.giftWrap === true && item.giftWrapAvailable !== false;
 }
 
-export type WrapProgress = 'none' | 'done' | 'todo' | 'waiting' | 'missed';
+export type WrapProgress = "none" | "done" | "todo" | "waiting" | "missed";
 
 /**
  * Where an order stands on gift wrap, for the admin order list (spec 045 Phase 7b):
@@ -42,9 +49,9 @@ export function wrapProgress(order: {
   items?: ReadonlyArray<{ giftWrap?: boolean; wrappedAt?: string | null }>;
 }): WrapProgress {
   const lines = (order.items ?? []).filter((i) => i.giftWrap);
-  if (lines.length === 0) return 'none';
-  if (lines.every((i) => i.wrappedAt)) return 'done';
-  if (order.status === 'CONFIRMED' || order.status === 'PROCESSING') return 'todo';
-  if (order.status === 'PENDING') return 'waiting';
-  return 'missed';
+  if (lines.length === 0) return "none";
+  if (lines.every((i) => i.wrappedAt)) return "done";
+  if (order.status === "CONFIRMED" || order.status === "PROCESSING") return "todo";
+  if (order.status === "PENDING") return "waiting";
+  return "missed";
 }

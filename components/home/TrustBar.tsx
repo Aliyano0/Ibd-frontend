@@ -14,7 +14,11 @@ interface TrustItem {
  * passed in from the active `standard` shipping method — when there is none, the claim is replaced
  * by the plain Karachi delivery line instead of inventing a number.
  */
-export default function TrustBar({ freeDeliveryThreshold }: { freeDeliveryThreshold: number | null }) {
+export default function TrustBar({
+  freeDeliveryThreshold,
+}: {
+  freeDeliveryThreshold: number | null;
+}) {
   const items: TrustItem[] = [
     { icon: Wallet, title: "Cash on delivery", sub: "Pay when your order arrives" },
     {
@@ -24,7 +28,11 @@ export default function TrustBar({ freeDeliveryThreshold }: { freeDeliveryThresh
       href: "/terms-and-conditions#returns",
     },
     freeDeliveryThreshold
-      ? { icon: Truck, title: "Free delivery", sub: `On orders over ${formatRs(freeDeliveryThreshold)}` }
+      ? {
+          icon: Truck,
+          title: "Free delivery",
+          sub: `On orders over ${formatRs(freeDeliveryThreshold)}`,
+        }
       : { icon: Truck, title: "Delivery in Karachi", sub: "More cities coming soon" },
     { icon: Award, title: "Since 1975", sub: "Landhi 6, Karachi" },
   ];
@@ -40,14 +48,19 @@ export default function TrustBar({ freeDeliveryThreshold }: { freeDeliveryThresh
               </span>
               <span className="min-w-0">
                 <span className="font-body block text-sm font-bold text-ibd-dark">{title}</span>
-                <span className="font-body block text-[13px] leading-snug text-gray-600">{sub}</span>
+                <span className="font-body block text-[13px] leading-snug text-gray-600">
+                  {sub}
+                </span>
               </span>
             </>
           );
           return (
             <li key={title}>
               {href ? (
-                <Link href={href} className="flex items-center gap-3 rounded-lg hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy">
+                <Link
+                  href={href}
+                  className="flex items-center gap-3 rounded-lg hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy"
+                >
                   {body}
                 </Link>
               ) : (

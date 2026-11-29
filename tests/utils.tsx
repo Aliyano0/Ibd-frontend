@@ -1,15 +1,12 @@
-import { render, RenderOptions } from '@testing-library/react';
-import { ReactElement } from 'react';
-import { vi } from 'vitest';
-import type { Product, ProductVariant, Category } from '@/types/api';
+import { render, RenderOptions } from "@testing-library/react";
+import { ReactElement } from "react";
+import { vi } from "vitest";
+import type { Product, ProductVariant, Category } from "@/types/api";
 
 /**
  * Custom render function that wraps components with common providers
  */
-export function renderWithProviders(
-  ui: ReactElement,
-  options?: Omit<RenderOptions, 'wrapper'>
-) {
+export function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptions, "wrapper">) {
   // For now, no providers needed
   // In the future, add Zustand store providers, React Query providers, etc.
   return render(ui, options);
@@ -51,9 +48,9 @@ export function mockFetch(data: any, success = true) {
       json: async () => ({
         success,
         data,
-        message: success ? 'Success' : 'Error',
+        message: success ? "Success" : "Error",
       }),
-    } as Response)
+    } as Response),
   );
 }
 
@@ -63,13 +60,13 @@ export function mockFetch(data: any, success = true) {
 export function createMockProduct(overrides: Record<string, any> = {}) {
   const now = new Date().toISOString();
   return {
-    id: 'prod-123',
-    name: 'Test Product',
-    slug: 'test-product',
-    description: 'Test product description',
+    id: "prod-123",
+    name: "Test Product",
+    slug: "test-product",
+    description: "Test product description",
     badges: [],
     inStock: true,
-    sku: 'TEST-SKU',
+    sku: "TEST-SKU",
     price: 250,
     originalPrice: null,
     stockQuantity: 100,
@@ -96,13 +93,13 @@ export function createMockProduct(overrides: Record<string, any> = {}) {
 export function createMockVariant(overrides: Record<string, any> = {}) {
   const now = new Date().toISOString();
   return {
-    id: 'var-123',
-    productId: 'prod-123',
-    name: 'Test Variant',
-    sku: 'TEST-SKU',
+    id: "var-123",
+    productId: "prod-123",
+    name: "Test Variant",
+    sku: "TEST-SKU",
     price: 250,
     stockQuantity: 100,
-    attributes: JSON.stringify({ size: 'A4', color: 'Red' }),
+    attributes: JSON.stringify({ size: "A4", color: "Red" }),
     isActive: true,
     isDefault: false,
     sortOrder: 0,
@@ -118,10 +115,10 @@ export function createMockVariant(overrides: Record<string, any> = {}) {
 export function createMockCategory(overrides: Record<string, any> = {}) {
   const now = new Date().toISOString();
   return {
-    id: 'cat-123',
-    name: 'Test Category',
-    slug: 'test-category',
-    description: 'Test category description',
+    id: "cat-123",
+    name: "Test Category",
+    slug: "test-category",
+    description: "Test category description",
     parentId: undefined,
     isActive: true,
     order: 0,
@@ -138,15 +135,15 @@ export function createMockCategory(overrides: Record<string, any> = {}) {
  */
 export function createMockVariantImage(overrides = {}) {
   return {
-    id: 'img-123',
-    variantId: 'var-123',
-    url: 'https://example.com/image.jpg',
-    altText: 'Test image',
+    id: "img-123",
+    variantId: "var-123",
+    url: "https://example.com/image.jpg",
+    altText: "Test image",
     displayOrder: 0,
     createdAt: new Date().toISOString(),
     ...overrides,
   };
 }
 
-export * from '@testing-library/react';
-export { default as userEvent } from '@testing-library/user-event';
+export * from "@testing-library/react";
+export { default as userEvent } from "@testing-library/user-event";

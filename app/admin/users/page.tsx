@@ -1,13 +1,15 @@
 "use client";
 
+import { AdminTableSkeleton, AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { getUsers, updateUserRole, updateUserStatus } from "@/app/actions/admin";
 import type { AdminUser, UserRole } from "@/types/api";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-const roleLabel = (role: string) => (role === "MODERATOR" ? "Moderator" : role === "ADMIN" ? "Admin" : "Customer");
+const roleLabel = (role: string) =>
+  role === "MODERATOR" ? "Moderator" : role === "ADMIN" ? "Admin" : "Customer";
 const roleBadgeClass = (role: string) =>
   role === "ADMIN"
     ? "bg-amber-50 text-amber-700 border border-amber-200"
@@ -32,7 +34,7 @@ export default function AdminUsersPage() {
         const response = await getUsers({
           page: 1,
           limit: 100,
-          role: roleFilter === "all" ? undefined : roleFilter
+          role: roleFilter === "all" ? undefined : roleFilter,
         });
         if (response.success && response.data) {
           setUsers(response.data.users);
@@ -41,7 +43,7 @@ export default function AdminUsersPage() {
           setUsers([]);
         }
       } catch (error: any) {
-        console.error('Failed to fetch users:', error);
+        console.error("Failed to fetch users:", error);
         setError(error.message || "An error occurred while loading users");
         setUsers([]);
       } finally {
@@ -51,9 +53,10 @@ export default function AdminUsersPage() {
     fetchUsers();
   }, [roleFilter]);
 
-  const filteredUsers = users.filter((u) =>
-    u.fullName.toLowerCase().includes(search.toLowerCase()) ||
-    u.email.toLowerCase().includes(search.toLowerCase())
+  const filteredUsers = users.filter(
+    (u) =>
+      u.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      u.email.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -72,8 +75,15 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4">
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
           <div className="relative flex-1">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
             </svg>
             <input
               type="text"
@@ -88,7 +98,9 @@ export default function AdminUsersPage() {
               onClick={() => setRoleFilter("all")}
               disabled={loading}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
-                roleFilter === "all" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                roleFilter === "all"
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               All Users
@@ -97,7 +109,9 @@ export default function AdminUsersPage() {
               onClick={() => setRoleFilter("ADMIN")}
               disabled={loading}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
-                roleFilter === "ADMIN" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                roleFilter === "ADMIN"
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               Admins
@@ -106,7 +120,9 @@ export default function AdminUsersPage() {
               onClick={() => setRoleFilter("MODERATOR")}
               disabled={loading}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
-                roleFilter === "MODERATOR" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                roleFilter === "MODERATOR"
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               Moderators
@@ -115,7 +131,9 @@ export default function AdminUsersPage() {
               onClick={() => setRoleFilter("USER")}
               disabled={loading}
               className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl font-body font-bold text-xs sm:text-sm transition-all disabled:opacity-50 ${
-                roleFilter === "USER" ? "bg-ibd-navy text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                roleFilter === "USER"
+                  ? "bg-ibd-navy text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               Users
@@ -128,8 +146,18 @@ export default function AdminUsersPage() {
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            <svg
+              className="w-5 h-5 text-red-500 shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+              />
             </svg>
             <div>
               <p className="font-body font-bold text-sm text-red-700">Error Loading Users</p>
@@ -142,41 +170,52 @@ export default function AdminUsersPage() {
       {/* Users - Desktop Table View */}
       <div className="hidden md:block bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-body text-sm text-gray-500 mt-3">Loading users...</p>
-          </div>
+          <AdminTableSkeleton label="Loading users" rows={8} columns={5} />
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
-                    {["Name", "Email", "Role", "Status", "Verified", "Joined", "Actions"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left font-body font-bold text-xs uppercase tracking-widest text-gray-400">
-                        {h}
-                      </th>
-                    ))}
+                    {["Name", "Email", "Role", "Status", "Verified", "Joined", "Actions"].map(
+                      (h) => (
+                        <th
+                          key={h}
+                          className="px-4 py-3 text-left font-body font-bold text-xs uppercase tracking-widest text-gray-400"
+                        >
+                          {h}
+                        </th>
+                      ),
+                    )}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredUsers.map((user) => (
-                    <tr key={user.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                      <td className="px-4 py-3 font-body font-bold text-sm text-ibd-dark">{user.fullName}</td>
+                    <tr
+                      key={user.id}
+                      className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
+                    >
+                      <td className="px-4 py-3 font-body font-bold text-sm text-ibd-dark">
+                        {user.fullName}
+                      </td>
                       <td className="px-4 py-3 font-body text-sm text-gray-500">{user.email}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
-                          roleBadgeClass(user.role)
-                        }`}>
+                        <span
+                          className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${roleBadgeClass(
+                            user.role,
+                          )}`}
+                        >
                           {roleLabel(user.role)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
-                          user.isActive
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-red-50 text-red-600 border border-red-200"
-                        }`}>
+                        <span
+                          className={`inline-block font-body font-bold text-xs px-2.5 py-1 rounded-full ${
+                            user.isActive
+                              ? "bg-green-50 text-green-700 border border-green-200"
+                              : "bg-red-50 text-red-600 border border-red-200"
+                          }`}
+                        >
                           {user.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
@@ -221,10 +260,7 @@ export default function AdminUsersPage() {
       {/* Users - Mobile Card View */}
       <div className="md:hidden space-y-3">
         {loading ? (
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-ibd-navy border-t-transparent" />
-            <p className="font-body text-sm text-gray-500 mt-3">Loading users...</p>
-          </div>
+          <AdminCardListSkeleton label="Loading users" rows={4} />
         ) : filteredUsers.length === 0 ? (
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
             <p className="font-body text-sm text-gray-400">No users found.</p>
@@ -240,24 +276,28 @@ export default function AdminUsersPage() {
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1 min-w-0">
-                    <p className="font-body font-bold text-sm text-ibd-dark truncate">{user.fullName}</p>
+                    <p className="font-body font-bold text-sm text-ibd-dark truncate">
+                      {user.fullName}
+                    </p>
                     <p className="font-body text-xs text-gray-400 truncate">{user.email}</p>
                   </div>
-                  {user.emailVerified && (
-                    <span className="text-green-600 shrink-0 ml-2">✓</span>
-                  )}
+                  {user.emailVerified && <span className="text-green-600 shrink-0 ml-2">✓</span>}
                 </div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
-                    roleBadgeClass(user.role)
-                  }`}>
+                  <span
+                    className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${roleBadgeClass(
+                      user.role,
+                    )}`}
+                  >
                     {roleLabel(user.role)}
                   </span>
-                  <span className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
-                    user.isActive
-                      ? "bg-green-50 text-green-700 border border-green-200"
-                      : "bg-red-50 text-red-600 border border-red-200"
-                  }`}>
+                  <span
+                    className={`inline-block font-body font-bold text-xs px-2 py-0.5 rounded-full ${
+                      user.isActive
+                        ? "bg-green-50 text-green-700 border border-green-200"
+                        : "bg-red-50 text-red-600 border border-red-200"
+                    }`}
+                  >
                     {user.isActive ? "Active" : "Inactive"}
                   </span>
                   <span className="font-body text-xs text-gray-400 ml-auto">
@@ -306,13 +346,11 @@ export default function AdminUsersPage() {
 
                 if (success) {
                   // Update the user in the list
-                  setUsers(users.map(u =>
-                    u.id === userId ? { ...u, ...updates } : u
-                  ));
+                  setUsers(users.map((u) => (u.id === userId ? { ...u, ...updates } : u)));
                   setSelectedUser({ ...selectedUser, ...updates });
                 }
               } catch (error) {
-                console.error('Failed to update user:', error);
+                console.error("Failed to update user:", error);
               } finally {
                 setUpdating(false);
               }
@@ -330,7 +368,7 @@ function EditUserModal({
   user,
   onClose,
   onUpdate,
-  updating
+  updating,
 }: {
   user: AdminUser;
   onClose: () => void;
@@ -376,9 +414,7 @@ function EditUserModal({
           {/* Header */}
           <div className="sticky top-0 bg-white border-b border-gray-100 p-4 sm:p-6 flex items-center justify-between z-10">
             <div>
-              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">
-                Edit User
-              </h2>
+              <h2 className="font-heading text-lg sm:text-xl text-ibd-dark">Edit User</h2>
               <p className="font-body text-xs text-gray-400 mt-1">
                 Manage user role and account status
               </p>
@@ -387,7 +423,13 @@ function EditUserModal({
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600 transition-colors p-1"
             >
-              <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <svg
+                className="w-5 h-5 sm:w-6 sm:h-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -407,7 +449,11 @@ function EditUserModal({
                 {user.emailVerified && (
                   <span className="inline-flex items-center gap-1 font-body text-xs text-green-600">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     Verified
                   </span>
@@ -431,8 +477,18 @@ function EditUserModal({
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                      />
                     </svg>
                     <span>User</span>
                   </div>
@@ -447,8 +503,18 @@ function EditUserModal({
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                      />
                     </svg>
                     <span>Moderator</span>
                   </div>
@@ -463,8 +529,18 @@ function EditUserModal({
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                      />
                     </svg>
                     <span>Admin</span>
                   </div>
@@ -495,8 +571,18 @@ function EditUserModal({
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <span>Active</span>
                   </div>
@@ -511,8 +597,18 @@ function EditUserModal({
                   }`}
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    <svg
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                      />
                     </svg>
                     <span>Inactive</span>
                   </div>
