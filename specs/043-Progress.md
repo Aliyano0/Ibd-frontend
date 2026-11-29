@@ -14,9 +14,11 @@
 | 1 — Quick fixes | 🟢 Done 2026-10-11 (uncommitted on this branch) |
 | 2 — Foundations (fonts, palette) | 🟢 Done 2026-10-11 (uncommitted) |
 | 3 — Hero | 🟢 Done 2026-10-11 (uncommitted) |
-| 4 — Quick category row | ⬜ Ready (icons first; photos need backend 045 Part B) |
-| 5 — Server-rendered sections | ⬜ Google reviews ✅ received (4 screenshots, 4.6 ★ / 95); still needs shop photos and backend 045 for the form |
-| 6 — Header / footer / announcement | ⬜ Ready |
+| 4 — Quick category row | 🟢 Done · `components/home/QuickCategoryRow.tsx`, imported by `app/page.tsx` |
+| 5 — Server-rendered sections | 🟢 Done · TrustBar, PopularProducts, BulkAndSchoolBand, SecurePayments, HeritageSection, Testimonials and VisitStore are imported by `app/page.tsx`; real 4.6 ★ / 95 reviews are in Testimonials. The backend inquiry endpoint exists (`inquiry.routes.ts`, spec 045) and the form is wired in `/bulk-order`. Only real shop photos remain a content choice — the heritage panel has a finished typographic fallback |
+| 6 — Header / footer / announcement | 🟢 Done · `Header`, `Footer` and `AnnouncementBanner` are in the root layout |
+
+Statuses checked against the merged code on 2026-11-29; the log below is historical.
 
 ## Log
 

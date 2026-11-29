@@ -4,12 +4,15 @@ Spec: [045-ux-fixes-batch-1.md](./045-ux-fixes-batch-1.md)
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Content & consistency (delivery 2–4, tab titles, legal layout, price format, manifest) | 🟡 delivery ✅ · tab titles ✅ · Terms/Privacy layout, price format, manifest ⬜ |
-| 2 | Accessibility (`<main>`, control names, headings, tap targets, WhatsApp button) | ✅ storefront · admin parts move to Phase 6 |
-| 3 | Mobile UX (two-column /products, product page, cart, checkout, track-order help) | ⬜ |
-| 4 | Short order numbers `IBD-AB000` (backend + frontend + emails) | ⬜ |
-| 5 | Gift wrap option, Rs. 200 (backend + frontend) — flow to be agreed | ⬜ |
-| 6 | Admin: shell + every dashboard improvement + orders/products polish (**last**) | ⬜ |
+| 1 | Content & consistency (delivery 2–4, tab titles, legal layout, price format, manifest) | ✅ done 2026-10-11 · `formatRs`, Terms/Privacy layout and manifest icons are in `main`; delivery text is in `lib/business.ts` |
+| 2 | Accessibility (`<main>`, control names, headings, tap targets, WhatsApp button) | ✅ done 2026-10-11 |
+| 3 | Mobile UX (two-column /products, product page, cart, checkout, track-order help) | ✅ done 2026-10-11 · two-column grid in `ProductsPageClient`, sticky PDP bar, cart/checkout/track-order changes all in `main` |
+| 4 | Short order numbers `IBD-AB000` (backend + frontend + emails) | ✅ done 2026-10-11, live · `lib/orderNumber.ts`, backend spec 046 `displayNumber`, short numbers in emails and both order screens |
+| 5 | Gift wrap option, Rs. 200 (backend + frontend) | ✅ code done 2026-10-11, merged · `GiftWrapLine`, admin Features page, backend spec 047; production switch is **off** (`GET /store-settings` → `giftWrap: false`), so this is not live |
+| 6 | Admin: shell + every dashboard improvement + orders/products polish | ✅ done 2026-10-12 · `/admin` shell, `MODERATOR` role, dashboard, role-aware navigation; small deferrals remain in spec §8.5 |
+
+All six phases were built and committed; the dated log below records the work as it happened. Checked against the
+merged code on 2026-11-29, when only this status table was stale.
 
 ## 2026-10-11 — spec written
 - Decisions recorded: delivery 2–4 days, short order numbers, two-column mobile product grid, admin without storefront chrome, free packaging stays + Rs. 200 gift wrap, SALE badges/empty stars deferred, "Test Notebooks" is dev-only.

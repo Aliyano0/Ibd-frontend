@@ -11,7 +11,7 @@ Spec: [047-vercel-usage-and-storefront-caching.md](./047-vercel-usage-and-storef
 | 5 | Refresh intervals (homepage / FAQ / shipping → 1 h; layout data long-lived) | ✅ 2026-11-08 |
 | 6 | Hover-only prefetch on product cards | ✅ 2026-11-08 |
 | 7 | Tests, production build, browser check | ✅ 2026-11-08 — see test cases; the browser check found `/products` sending its request 3× → fixed (spec §4.5) |
-| 8 | Deploy and watch Vercel usage + Neon for 24–48 h | ⏳ owner (backend first, see spec §4.7) |
+| 8 | Deploy and watch Vercel usage + Neon for 24–48 h | ✅ deployed 2026-11-29 with the spec 048/049 releases; ⏳ owner watch remains — backend 050 is live (`X-Cache`, `imageCount`) and the storefront is on Vercel |
 | 9 | `proxy.ts` reads the session only on login/register/user/admin | ✅ 2026-11-09 |
 | 10 | Variant photos: shown in the gallery, loaded with the page, never fetched when a variant has none | ✅ 2026-11-09 |
 
