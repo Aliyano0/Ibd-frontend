@@ -17,7 +17,7 @@ Spec: [048-production-foundation-and-signed-api-calls.md](./048-production-found
 | 11 | Guest orders send the chosen option (spec §8) | ✅ released 2026-11-27 on its own (`main` `72fe16a`, owner approved, no CI); on this branch as `edc5240`, pushed |
 | 12 | GitHub CI for the latest commits | ✅ 2026-11-29: rerun of run 46018015368 on `6ea634a` green (the repos are public now, so the Actions limit no longer applies). Merge `5661174` into `main` green (run 46289324060). Local on the merge: 392 passed; format, types, build; lint 440 warnings |
 | 13 | Release 2026-11-29: `main` merged and deployed | ✅ 2026-11-29: the API deployed first (`34f8441`), then `main` `5661174` merged and Vercel deployed it. The live storefront `https://iqbalbookdepot.com` is signing: its catalogue calls left no `internal signature check failed` in the Space logs, while a deliberately unsigned call logged `missing_signature` |
-| 14 | Order screens: chosen option and product slug links (spec §9) | ✅ 2026-11-29: fixed in customer/admin order details, the compact customer list and guest tracking; `tests/unit/order-item.test.ts` added (9 cases). Bundled with the spec 052 rollout |
+| 14 | Order screens: chosen option and product slug links (spec §9) | ✅ deployed 2026-11-29 | Fixed in customer/admin order details, the compact customer list and guest tracking; `tests/unit/order-item.test.ts` added (9 cases). Shipped with spec 049/052 |
 
 ## Known gaps
 - Quarantined in `vitest.config.mts`: `tests/integration/user-flows.test.tsx` (imports a removed component) and
