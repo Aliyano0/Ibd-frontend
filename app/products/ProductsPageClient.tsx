@@ -21,8 +21,11 @@ import {
   GridIcon,
   ListIcon,
 } from "@/components/SVGs";
-import { getProducts, getCategoryTreeView } from "@/app/actions/products";
-import type { Product, Category } from "@/types/api";
+import { getCategoryTreeView } from "@/app/actions/products";
+import { getCatalogue } from "@/app/actions/catalogue";
+import { BrandFilterList } from "@/components/product/BrandFilterList";
+import { BRAND_TYPE_LABELS, brandOptionFilters } from "@/lib/brands";
+import type { Product, Category, BrandOption } from "@/types/api";
 import { useProductFilters, PRICE_MAX } from "@/hooks/useProductFilters";
 
 interface CategoryWithChildren extends Category {
@@ -60,9 +63,14 @@ interface ProductsPageClientProps {
    * not fetch it again; `undefined` means the server could not load it, so the browser tries.
    */
   initialCategories?: CategoryWithChildren[];
+  /** The category's brand sentence, written on the server so it is in the HTML (spec 049 §7) */
+  categoryIntro?: { categoryId: string; text: string } | null;
 }
 
-export default function ProductsPageClient({ initialCategories }: ProductsPageClientProps = {}) {
+export default function ProductsPageClient({
+  initialCategories,
+  categoryIntro = null,
+}: ProductsPageClientProps = {}) {
   // Categories state
   const [categories, setCategories] = useState<CategoryWithChildren[]>(() =>
     initialCategories ? activeTree(initialCategories) : [],
@@ -80,10 +88,13 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
     apiParams,
     activeFilterCount,
     unknownCategory,
+    unknownBrands,
+    dropUnknownBrands,
     collectionLabel,
     isSearching,
     updateFilter,
     toggleCategory,
+    toggleBrand,
     resetFilters,
     setPage,
   } = useProductFilters(allCategories);
@@ -93,6 +104,10 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  // `null`: the choices could not be loaded, so the filter is not shown. The rest of the page works.
+  const [brandOptions, setBrandOptions] = useState<BrandOption[] | null>(null);
+  // Names seen so far, for the chips of ticked brands
+  const [brandNames, setBrandNames] = useState<Record<string, string>>({});
 
   // UI state
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -166,7 +181,10 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
       const startTime = Date.now();
 
       try {
-        const response = await getProducts(apiParams);
+        const { products: response, brands } = await getCatalogue(
+          apiParams,
+          brandOptionFilters(apiParams),
+        );
 
         if (cancelled) return; // Prevent state update if unmounted
 
@@ -174,6 +192,21 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
           setProducts(response.data.products);
           setTotalPages(response.data.pagination.totalPages);
           setTotalCount(response.data.pagination.total);
+        }
+
+        if (brands.success && brands.data) {
+          const options = brands.data.brands;
+          setBrandOptions(options);
+          setBrandNames((known) => ({
+            ...known,
+            ...Object.fromEntries(options.map((option) => [option.slug, option.name])),
+          }));
+          // A ticked brand the answer leaves out is unknown or hidden (backend spec 052)
+          const asked = typeof apiParams.brand === "string" ? apiParams.brand.split(",") : [];
+          const missing = asked.filter((slug) => !options.some((option) => option.slug === slug));
+          if (missing.length) dropUnknownBrands(missing);
+        } else {
+          setBrandOptions(null);
         }
       } catch (error) {
         if (!cancelled) {
@@ -255,6 +288,12 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
           <p className="font-body text-white/70 mt-1 text-sm">
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
+          {/* Only while that one category is what is shown: ticking changes the list without the server */}
+          {categoryIntro &&
+            filters.categories.length === 1 &&
+            filters.categories[0] === categoryIntro.categoryId && (
+              <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{categoryIntro.text}</p>
+            )}
         </div>
       </div>
 
@@ -266,6 +305,16 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
           >
             We couldn&apos;t find a category called &ldquo;{unknownCategory}&rdquo;, so you&apos;re
             seeing all products. Try the category bar at the top or the filters.
+          </div>
+        )}
+
+        {unknownBrands.length > 0 && (
+          <div
+            role="status"
+            className="mb-5 break-words rounded-xl border border-ibd-clay/30 bg-ibd-clay-soft px-4 py-3 text-sm font-body text-ibd-clay-dark"
+          >
+            We couldn&apos;t find the brand or publisher &ldquo;{unknownBrands.join(", ")}
+            &rdquo;, so it was removed from your filters.
           </div>
         )}
 
@@ -362,6 +411,13 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
                 <FilterChip key={catId} label={cat.name} onRemove={() => toggleCategory(catId)} />
               ) : null;
             })}
+            {filters.brands.map((slug) => (
+              <FilterChip
+                key={slug}
+                label={brandNames[slug] ?? slug}
+                onRemove={() => toggleBrand(slug)}
+              />
+            ))}
             {filters.inStockOnly && (
               <FilterChip label="In Stock" onRemove={() => updateFilter("inStockOnly", false)} />
             )}
@@ -392,6 +448,8 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
             <FilterSidebar
               filters={filters}
               onToggleCategory={toggleCategory}
+              onToggleBrand={toggleBrand}
+              brandOptions={brandOptions}
               onUpdateFilter={updateFilter}
               onReset={resetFilters}
               activeCount={activeFilterCount}
@@ -493,6 +551,8 @@ export default function ProductsPageClient({ initialCategories }: ProductsPageCl
                 <FilterSidebar
                   filters={filters}
                   onToggleCategory={toggleCategory}
+                  onToggleBrand={toggleBrand}
+                  brandOptions={brandOptions}
                   onUpdateFilter={updateFilter}
                   onReset={resetFilters}
                   activeCount={activeFilterCount}
@@ -526,7 +586,11 @@ function FilterSidebar({
   categories,
   categoriesLoading,
   categoriesError,
+  onToggleBrand,
+  brandOptions,
 }: FilterSidebarProps & {
+  onToggleBrand: (slug: string) => void;
+  brandOptions: BrandOption[] | null;
   categories: CategoryWithChildren[];
   categoriesLoading: boolean;
   categoriesError: string | null;
@@ -672,6 +736,16 @@ function FilterSidebar({
           <div className="space-y-1">{categories.map((cat) => renderCategory(cat))}</div>
         )}
       </FilterBlock>
+
+      {/* Brand, then Publisher: each only when it has choices (spec 049 §4) */}
+      {(["BRAND", "PUBLISHER"] as const).map((type) => {
+        const options = brandOptions?.filter((option) => option.type === type) ?? [];
+        return options.length ? (
+          <FilterBlock key={type} title={BRAND_TYPE_LABELS[type]}>
+            <BrandFilterList options={options} selected={filters.brands} onToggle={onToggleBrand} />
+          </FilterBlock>
+        ) : null;
+      })}
 
       {/* Price Range */}
       <FilterBlock title="Price Range">

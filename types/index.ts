@@ -55,6 +55,8 @@ export interface NavLink {
 export interface FilterState {
   search: string;
   categories: string[];
+  /** Ticked brand and publisher slugs (spec 049) */
+  brands: string[];
   priceRange: [number, number];
   sortBy: SortOption;
   inStockOnly: boolean;
@@ -67,7 +69,11 @@ export type SortOption = "featured" | "price-asc" | "price-desc" | "rating" | "n
 export interface FilterSidebarProps {
   filters: FilterState;
   onToggleCategory: (cat: string) => void;
-  onUpdateFilter: <K extends keyof FilterState>(key: K, value: FilterState[K]) => void;
+  /** Categories and brands are not here: they live in the address (spec 049 §5) */
+  onUpdateFilter: <K extends Exclude<keyof FilterState, "categories" | "brands">>(
+    key: K,
+    value: FilterState[K],
+  ) => void;
   onReset: () => void;
   activeCount: number;
 }

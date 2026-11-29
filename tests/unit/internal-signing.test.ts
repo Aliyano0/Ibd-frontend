@@ -67,6 +67,7 @@ describe("isServiceRead", () => {
     expect([...SERVICE_GET_PREFIXES]).toEqual([
       "/products",
       "/categories",
+      "/brands",
       "/shipping-methods",
       "/store-settings",
       "/variants",
