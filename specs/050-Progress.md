@@ -19,7 +19,7 @@ Test cases: [050-security-hardening-TEST-CASES.md](./050-security-hardening-TEST
   its phase 3 was partly written (schema, migration, order-service hook and a DB test) but had no service.
 - Backend phase 3 finished: `src/services/idempotency.service.ts`, controller header wiring, cleanup job entry,
   test updates and the rotation runbook (`specs/053-secret-rotation-runbook.md`). Local Docker Postgres `ibd-local-db`
-  restarted and migration applied to `ibd_test` only. 81 suites / 1486 tests pass; format, typecheck, build and
+  restarted and migration applied to `ibd_test` only. 81 suites / 1490 tests pass; format, typecheck, build and
   `lint:ci` pass (0 errors, 280 warnings, cap unchanged).
 - Storefront phases 1–3 built on `main` in this session (no branch switch, no commit):
   - Revoked sessions: `lib/session-signout.ts` + `SessionErrorHandler` sign out once with a return address;
