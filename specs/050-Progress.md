@@ -34,6 +34,8 @@ Test cases: [050-security-hardening-TEST-CASES.md](./050-security-hardening-TEST
     `ORDER_IN_PROGRESS` is retried twice with the same key before showing a message.
 - New tests: `tests/unit/checkout-idempotency.test.ts` (9) and `tests/unit/session-revoked.test.ts` (11). Whole suite:
   38 files / 473 tests pass; format, typecheck, build and `lint:ci` pass (0 errors, 440 warnings, cap unchanged).
+- Required-key decision (2026-11-30, backend spec 053 §1 #9): the storefront's checkout action always sends a key, and
+  the admin order form in spec 051 will too. Backend deploys first, then the single Vercel frontend.
 - No push, merge or deploy. Browser checks for the 375px screens and the double-click/slow-network cases remain an
   owner step (see the test cases file).
 

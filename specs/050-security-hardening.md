@@ -52,7 +52,8 @@ Every form behind a new limit shows the wait time from `details.retryAfter`.
 - Make one key (`crypto.randomUUID()`) for each distinct checkout attempt in
   `app/(protected)/checkout/hooks/useOrderSubmission.ts`. Keep it for retries of the **same** contents; make a new one
   when anything in the order changes. Keep it through a page reload (session storage).
-- The server action forwards it as `Idempotency-Key`.
+- The server action forwards it as `Idempotency-Key`. The backend now **requires** the header on `POST /orders` and
+  `POST /admin/orders` (spec 053 owner decision 9), so every filled-in order must have a key.
 - The button stays disabled while sending. On `ORDER_IN_PROGRESS`, wait and retry with the same key, then say that
   the order is being processed.
 
