@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
+import { getRateLimitMessage } from "@/lib/errors";
 import { toast } from "sonner";
 
 const inputCls = (err?: string) =>
@@ -34,6 +35,7 @@ function LoginForm() {
     text: string;
   } | null>(null);
   const [sessionExpired, setSessionExpired] = useState(errorParam === "SessionExpired");
+  const [passwordChanged, setPasswordChanged] = useState(errorParam === "PasswordChanged");
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -52,6 +54,7 @@ function LoginForm() {
     setNeedsVerification(false);
     setResendMessage(null);
     setSessionExpired(false);
+    setPasswordChanged(false);
 
     try {
       const result = await loginUserAction(form.email, form.password, form.rememberMe);
@@ -61,7 +64,12 @@ function LoginForm() {
         if (result.error?.toLowerCase().includes("verify your email")) {
           setNeedsVerification(true);
         }
-        throw new Error(result.error || "Login failed");
+        // Spec 050 §2: rate-limited logins show the wait from details.retryAfter.
+        throw new Error(
+          result.retryAfter !== undefined
+            ? getRateLimitMessage({ retryAfter: result.retryAfter })
+            : result.error || "Login failed",
+        );
       }
 
       // Force NextAuth to update session immediately
@@ -137,6 +145,34 @@ function LoginForm() {
                 <p className="font-body font-bold text-sm text-blue-900">Session Expired</p>
                 <p className="font-body text-xs text-blue-700 mt-0.5">
                   Your session has expired. Please sign in again to continue.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Password changed — every device was signed out (spec 050 §1) */}
+        <AnimatePresence>
+          {passwordChanged && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="flex items-center gap-2.5 p-3.5 bg-green-50 border border-green-200 rounded-xl"
+            >
+              <svg
+                className="w-4 h-4 text-green-600 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <div>
+                <p className="font-body font-bold text-sm text-green-900">Password changed</p>
+                <p className="font-body text-xs text-green-700 mt-0.5">
+                  For your security, every device was signed out. Please sign in again.
                 </p>
               </div>
             </motion.div>

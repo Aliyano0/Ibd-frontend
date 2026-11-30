@@ -23,6 +23,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "Invalid email or password. Please try again.",
   TOKEN_EXPIRED: "Your session has expired. Please log in again.",
   TOKEN_INVALID: "Invalid authentication token. Please log in again.",
+  // Spec 050 §1: the backend ended this session (logout-all, password change,
+  // reset, role change, deactivation). One clear message, then sign in again.
+  TOKEN_REVOKED: "Your session has ended. Please sign in again to continue.",
   UNAUTHORIZED: "You need to be logged in to access this.",
   FORBIDDEN: "You do not have permission to perform this action.",
   EMAIL_NOT_VERIFIED: "Please verify your email address before continuing.",
@@ -39,6 +42,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   // Business Logic
   INSUFFICIENT_STOCK: "Not enough stock available for this item.",
   ORDER_NOT_FOUND: "Order not found.",
+  // Spec 050 §3 / backend 053 §5: the same checkout attempt is still running.
+  ORDER_IN_PROGRESS:
+    "Your order is still being processed. Please wait a moment and try again — do not place it again.",
+  IDEMPOTENCY_MISMATCH:
+    "These order details changed since the first attempt. Please review your order and try again.",
   PRODUCT_UNAVAILABLE: "This product is currently unavailable.",
   CART_EMPTY: "Your cart is empty.",
 
@@ -131,10 +139,22 @@ export function isAuthError(code?: string): boolean {
     "INVALID_CREDENTIALS",
     "TOKEN_EXPIRED",
     "TOKEN_INVALID",
+    "TOKEN_REVOKED",
     "UNAUTHORIZED",
     "EMAIL_NOT_VERIFIED",
   ];
   return code ? authCodes.includes(code) : false;
+}
+
+/**
+ * Spec 050 §1: the backend ended this session, so the storefront must sign the
+ * person out cleanly instead of retrying. `TOKEN_REVOKED` comes from the API;
+ * `SessionRevoked`/`RefreshAccessTokenError` come from the Auth.js session.
+ */
+export function isRevokedSession(code?: string): boolean {
+  return (
+    code === "TOKEN_REVOKED" || code === "SessionRevoked" || code === "RefreshAccessTokenError"
+  );
 }
 
 /**

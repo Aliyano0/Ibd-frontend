@@ -1,19 +1,23 @@
 "use server";
 
 import { signIn, signOut } from "@/auth";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { apiClient } from "@/lib/api-client";
 import { handleApiError } from "@/lib/errors";
 import type { ApiResponse, User, RegisterData } from "@/types/api";
 
 /**
- * Login user with NextAuth
+ * Login user with NextAuth.
+ *
+ * Spec 050 §2: a rate-limited login returns the wait time so the form can show
+ * "try again in X minutes" instead of "invalid email or password". The backend's
+ * 429 is carried out of `authorize` as a `CredentialsSignin` code.
  */
 export async function loginUserAction(
   email: string,
   password: string,
   rememberMe: boolean = false,
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; retryAfter?: number }> {
   try {
     await signIn("credentials", {
       email,
@@ -25,12 +29,19 @@ export async function loginUserAction(
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return { success: false, error: "Invalid email or password" };
-        default:
-          return { success: false, error: "Something went wrong" };
+      if (error.type === "CredentialsSignin") {
+        const code = (error as CredentialsSignin).code;
+        if (code?.startsWith("rate_limit_")) {
+          const seconds = Number(code.slice("rate_limit_".length));
+          return {
+            success: false,
+            error: "Too many sign-in attempts.",
+            ...(Number.isFinite(seconds) && seconds > 0 ? { retryAfter: seconds } : {}),
+          };
+        }
+        return { success: false, error: "Invalid email or password" };
       }
+      return { success: false, error: "Something went wrong" };
     }
     throw error;
   }
@@ -81,9 +92,12 @@ export async function verifyEmail(token: string): Promise<ApiResponse<{ message:
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || "Email verification failed",
+      message: errorResponse.message || "Email verification failed",
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }
@@ -102,9 +116,12 @@ export async function resendVerificationEmail(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || "Failed to resend verification email",
+      message: errorResponse.message || "Failed to resend verification email",
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }
@@ -123,9 +140,12 @@ export async function requestPasswordReset(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || "Failed to send password reset email",
+      message: errorResponse.message || "Failed to send password reset email",
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }
@@ -145,9 +165,12 @@ export async function resetPassword(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || "Password reset failed",
+      message: errorResponse.message || "Password reset failed",
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }
@@ -168,9 +191,12 @@ export async function changePassword(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
     return {
       success: false,
-      message: error.message || "Failed to change password",
+      message: errorResponse.message || "Failed to change password",
+      error: errorResponse.error,
+      data: undefined,
     };
   }
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { verifyEmail, resendVerificationEmail } from "@/app/actions/auth";
+import { getRateLimitMessage } from "@/lib/errors";
 
 export default function VerifyEmailPage() {
   return (
@@ -22,6 +23,7 @@ function VerifyEmailClient() {
   const [status, setStatus] = useState<Status>("verifying");
   const [email, setEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [resendMessage, setResendMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -38,6 +40,10 @@ function VerifyEmailClient() {
         const result = await verifyEmail(token);
 
         if (!result.success) {
+          // Spec 050 §2: a rate-limited verification shows the wait window.
+          if (result.error?.code === "RATE_LIMIT_EXCEEDED") {
+            setVerifyError(getRateLimitMessage(result.error.details));
+          }
           throw new Error(result.message);
         }
 
@@ -71,7 +77,13 @@ function VerifyEmailClient() {
         });
         setEmail("");
       } else {
-        setResendMessage({ type: "error", text: result.message || "Failed to send email" });
+        setResendMessage({
+          type: "error",
+          text:
+            result.error?.code === "RATE_LIMIT_EXCEEDED"
+              ? getRateLimitMessage(result.error.details)
+              : result.message || "Failed to send email",
+        });
       }
     } catch (error) {
       setResendMessage({ type: "error", text: "An error occurred. Please try again." });
@@ -174,8 +186,8 @@ function VerifyEmailClient() {
               </div>
               <h1 className="font-body font-bold text-xl text-ibd-dark">Verification Failed</h1>
               <p className="font-body text-sm text-gray-500">
-                This verification link is invalid or has expired. Enter your email below to receive
-                a new verification link.
+                {verifyError ??
+                  "This verification link is invalid or has expired. Enter your email below to receive a new verification link."}
               </p>
 
               {/* Resend Verification Form */}

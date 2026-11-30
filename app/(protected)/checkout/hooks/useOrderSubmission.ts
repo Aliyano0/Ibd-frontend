@@ -15,6 +15,12 @@ import type { CheckoutFormData, OrderSubmissionResult } from "../types";
 import type { CreateOrderData } from "@/types/api";
 import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { isLineWrapped } from "@/lib/giftWrap";
+import { SESSION_ENDED_MESSAGE, signOutSessionEnded } from "@/lib/session-signout";
+import {
+  checkoutFingerprint,
+  clearIdempotencyKey,
+  getOrCreateIdempotencyKey,
+} from "@/lib/checkout-idempotency";
 
 /**
  * UI payment method → the value `POST /orders` validates (spec 041 §5.4).
@@ -202,17 +208,39 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         };
 
         // Use server action for both authenticated and guest checkout
-        // Server actions automatically forward cookies and bypass CORS
-        const response = await placeOrder(
-          orderData,
-          !isAuthenticated ? csrfToken : undefined,
-          !isAuthenticated ? csrfSignature : undefined,
-        );
+        // Server actions automatically forward cookies and bypass CORS.
+        //
+        // Spec 050 §3: one idempotency key per distinct attempt. It is reused by
+        // every retry of the same contents (including a page reload), and any edit
+        // to the order produces a new key.
+        const idempotencyKey = getOrCreateIdempotencyKey(checkoutFingerprint(orderData));
+
+        const send = () =>
+          placeOrder(
+            orderData,
+            !isAuthenticated ? csrfToken : undefined,
+            !isAuthenticated ? csrfSignature : undefined,
+            idempotencyKey,
+          );
+
+        let response = await send();
+
+        // A still-running attempt is retried with the SAME key, so it can only
+        // ever replay the one order. These short waits cover a slow double submit;
+        // after them the message below says the order is being processed.
+        for (const delayMs of [1200, 2400]) {
+          if (response.success || response.error?.code !== "ORDER_IN_PROGRESS") break;
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          response = await send();
+        }
 
         if (response.success && response.data) {
           logger.info("Order placed successfully", {
             orderNumber: response.data.orderNumber,
           });
+
+          // The attempt is finished; the next checkout starts with a new key.
+          clearIdempotencyKey();
 
           // For `xpay` this is deliberately NOT set (spec 041 §3.1). The order exists but
           // is unpaid, and `orderNumber` is what drives the success screen — setting it
@@ -258,6 +286,16 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             message: response.message,
             code: response.error?.code,
           });
+
+          // Spec 050 §1: a revoked session must not silently become a guest order.
+          // Keep the cart, sign out once, and let the login page explain.
+          if (response.error?.code === "TOKEN_REVOKED") {
+            setError(SESSION_ENDED_MESSAGE);
+            if (typeof window !== "undefined") {
+              signOutSessionEnded(window.location.pathname);
+            }
+            return { success: false, error: SESSION_ENDED_MESSAGE };
+          }
 
           const errorMsg = getErrorMessage(response.error?.code, response.message);
           setError(errorMsg);
@@ -339,6 +377,13 @@ function getErrorMessage(errorCode?: string, defaultMessage?: string): string {
 
     case "PROMO_CODE_USAGE_LIMIT":
       return "This promo code has reached its usage limit.";
+
+    // Spec 050 §3 / backend 053 §5
+    case "ORDER_IN_PROGRESS":
+      return "Your order is still being processed. Please wait a moment and try again — do not place it again.";
+
+    case "IDEMPOTENCY_MISMATCH":
+      return "These order details changed since the first attempt. Please review your order and try again.";
 
     default:
       return defaultMessage || "Failed to place order. Please try again.";
