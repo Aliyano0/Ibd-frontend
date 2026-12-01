@@ -295,18 +295,24 @@ export interface ProductFilters extends PaginationParams {
 
 // ─── Review Types ──────────────────────────────────────────────────────
 
+export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+
 export interface Review {
   id: string;
   productId: string;
-  userId: string;
+  /** Null for guest reviews created through an emailed invite (spec 056 §3). */
+  userId?: string | null;
   rating: number;
-  title?: string;
-  comment?: string;
+  title?: string | null;
+  comment?: string | null;
   isVerifiedPurchase: boolean;
+  status: ReviewStatus;
   isApproved: boolean;
+  /** Display name for guests and accounts — never exposed as a user id on public reads. */
+  displayName: string;
   createdAt: string;
-  updatedAt: string;
-  user: {
+  updatedAt?: string;
+  user?: {
     id: string;
     fullName: string;
   };
@@ -316,6 +322,43 @@ export interface Review {
     slug: string;
     images?: ProductImage[];
   };
+}
+
+/** Spec 056 §8 — star breakdown for a product's approved reviews. */
+export interface ReviewRatingCount {
+  rating: number;
+  count: number;
+}
+
+export interface ProductReviewsResponse {
+  reviews: Review[];
+  ratings: ReviewRatingCount[];
+  pagination: PaginationMeta;
+}
+
+/** Spec 056 §6 — signed-out invite lookup (no email, address, prices or order number). */
+export interface ReviewInviteProduct {
+  id: string;
+  name: string;
+  image: string | null;
+  option: string | null;
+  reviewed: boolean;
+}
+
+export interface ReviewInviteLookup {
+  firstName: string;
+  suggestedDisplayName: string;
+  expiresAt: string;
+  products: ReviewInviteProduct[];
+}
+
+export interface SubmitInviteReviewData {
+  token: string;
+  productId: string;
+  rating: number;
+  title?: string;
+  comment?: string;
+  displayName: string;
 }
 
 export interface CreateReviewData {
@@ -1217,6 +1260,7 @@ export interface DashboardOverview {
     giftWrapsToDo: number;
     lowStock: number;
     outOfStock: number;
+    reviewsPending: number;
   };
   today: { orders: number; revenue: number; yesterdayOrders: number; yesterdayRevenue: number };
   /** One entry per Karachi day, oldest first */

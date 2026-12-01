@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "/forgot-password",
           "/reset-password",
           "/cdn-cgi/",
+          "/review/",
           // /_next/ removed - crawlers need these assets to render JavaScript-based pages
         ],
       },

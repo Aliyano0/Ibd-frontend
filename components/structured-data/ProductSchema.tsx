@@ -98,8 +98,18 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
         url: "https://iqbalbookdepot.com/terms-and-conditions#returns",
       },
     },
-    // No aggregateRating: products have no verified reviews yet. Add it from real review data only
-    // (spec 043 H-17) — never a hard-coded value.
+    // Spec 053 §2 — only real approved-review aggregates, never a hard-coded rating.
+    ...(Number(product.totalReviews) > 0 && product.averageRating != null
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(product.averageRating),
+            reviewCount: Number(product.totalReviews),
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
   };
 
   // Add category if available

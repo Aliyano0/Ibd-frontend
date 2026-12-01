@@ -112,3 +112,45 @@ describe("ProductSchema offer", () => {
     expect(offerFor("950", null)).not.toHaveProperty("shippingDetails");
   });
 });
+
+describe("ProductSchema aggregateRating (spec 053 §2)", () => {
+  const schemaFor = (product: Record<string, unknown>) => {
+    const { container } = render(
+      <ProductSchema
+        product={
+          {
+            id: "p1",
+            name: "Pen",
+            slug: "pen",
+            description: "A pen",
+            price: "950",
+            inStock: true,
+            updatedAt: "2026-11-01T00:00:00Z",
+            ...product,
+          } as unknown as Product
+        }
+        shippingMethods={null}
+      />,
+    );
+    return JSON.parse(container.querySelector("script")!.innerHTML);
+  };
+
+  it("omits aggregateRating with no approved reviews", () => {
+    expect(schemaFor({ averageRating: null, totalReviews: 0 })).not.toHaveProperty(
+      "aggregateRating",
+    );
+    expect(schemaFor({ averageRating: 4.5, totalReviews: 0 })).not.toHaveProperty(
+      "aggregateRating",
+    );
+  });
+
+  it("adds aggregateRating with the same numbers the page shows", () => {
+    expect(schemaFor({ averageRating: 4.5, totalReviews: 3 }).aggregateRating).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.5,
+      reviewCount: 3,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+});

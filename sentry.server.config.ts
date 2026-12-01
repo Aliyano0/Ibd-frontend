@@ -3,9 +3,14 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { scrubReviewToken } from "@/lib/sentryPrivacy";
 
 Sentry.init({
   dsn: "https://3bf714770fb1481245735622cf8337b2@o4512002683437056.ingest.de.sentry.io/4512002739470416",
+
+  // Spec 053 §3 — never send a private review token in a URL to Sentry.
+  beforeSend: (event) => scrubReviewToken(event),
+  beforeSendTransaction: (event) => scrubReviewToken(event),
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 0.1,

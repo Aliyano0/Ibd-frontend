@@ -167,6 +167,12 @@ function NeedsAttention({ attention }: { attention: DashboardOverview["attention
       cta: "Wrap them",
     },
     {
+      count: attention.reviewsPending ?? 0,
+      label: "Reviews waiting for approval",
+      href: "/admin/reviews",
+      cta: "Moderate",
+    },
+    {
       count: attention.outOfStock,
       label: "Products out of stock",
       href: "/admin/products",
