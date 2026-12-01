@@ -595,6 +595,15 @@ export interface Order {
     paidAt?: string | null;
     createdAt: string;
   };
+  // Manual orders (spec 054) — staff answers only; customers never receive these.
+  source?: OrderSource;
+  channel?: ManualOrderChannel | null;
+  createdByStaffId?: string | null;
+  createdByStaff?: { id: string; fullName: string } | null;
+  /** The delivery method's cost when an admin overrode the fee for this order. */
+  listShippingCost?: string | number | null;
+  discountAmount?: string | number;
+  discountReason?: string | null;
 }
 
 export interface OrderItem {
@@ -610,6 +619,8 @@ export interface OrderItem {
   unitPrice: string | number;
   totalPrice: string | number;
   price: number;
+  /** Spec 054: catalogue price snapshot when an admin overrode this line's price. */
+  listUnitPrice?: string | number | null;
   /** Gift wrap (spec 047): fee charged at purchase, the printed message, and when staff wrapped it */
   giftWrap?: boolean;
   giftWrapFee?: string | number;
@@ -659,6 +670,46 @@ export interface CreateOrderData {
   // Bank transfer payment (spec 023/039) — required when paymentMethod is BANK_TRANSFER
   paymentAccountSelected?: PaymentAccount;
   receiptToken?: string;
+}
+
+// ─── Manual orders (spec 051 / backend 054) ───────────────────────────
+
+export type OrderSource = "WEB" | "MANUAL";
+
+export type ManualOrderChannel = "WHATSAPP" | "MESSENGER" | "PHONE" | "IN_STORE" | "OTHER";
+
+export interface CreateManualOrderItem {
+  productId: string;
+  variantId?: string;
+  quantity: number;
+  /** Admins only — omit for a catalogue price. */
+  unitPrice?: number;
+  giftWrap?: boolean;
+  giftMessage?: string;
+}
+
+export interface CreateManualOrderData {
+  channel: ManualOrderChannel;
+  fullName: string;
+  phoneNumber: string;
+  email?: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode?: string;
+  items: CreateManualOrderItem[];
+  shippingMethodId: string;
+  /** Admins only — overrides the method's fee for this order. */
+  shippingCost?: number;
+  /** Admins only. */
+  discountAmount?: number;
+  discountReason?: string;
+  paymentMethod: "COD" | "BANK_TRANSFER";
+  paymentReceived?: boolean;
+  paymentAccountSelected?: PaymentAccount;
+  notes?: string;
+  expectedTotal: number;
 }
 
 export interface OrderFilters extends PaginationParams {
@@ -806,6 +857,8 @@ export interface PendingVerificationOrder {
   };
   total: number;
   paymentAccountUsed: string | null;
+  /** Spec 054 — MANUAL means the shop entered the transfer; a receipt was never uploaded. */
+  source?: OrderSource | null;
   receiptUrl: string | null;
   receiptUploadedAt: string | null;
   createdAt: string;
@@ -842,6 +895,8 @@ export interface VerificationHistoryEntry {
   amount: number;
   status: "approved" | "rejected";
   rejectedReason: string | null;
+  /** Spec 054 — a manual order has no customer receipt. */
+  source?: OrderSource | null;
   receiptUrl: string | null;
   verifiedBy: string | null;
   verifiedAt: string | null;

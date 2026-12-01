@@ -24,6 +24,7 @@ describe("canOpenAdminPath", () => {
   const moderatorPages = [
     "/admin/dashboard",
     "/admin/orders",
+    "/admin/orders/new",
     "/admin/payment-verification",
     "/admin/products",
     "/admin/products/",

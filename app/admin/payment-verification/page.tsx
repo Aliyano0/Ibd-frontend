@@ -197,8 +197,8 @@ export default function PaymentVerificationPage() {
           Payment Verification
         </h1>
         <p className="font-body text-xs sm:text-sm text-gray-500">
-          Verify bank-transfer receipts — approve to confirm the order, reject with a reason to
-          request a new receipt
+          Verify bank transfers — approve to confirm the order, reject with a reason. A website
+          order then asks the customer for a new receipt; a manual order just stays unpaid.
         </p>
       </div>
 
@@ -411,6 +411,11 @@ function PendingList({
                     GUEST
                   </span>
                 )}
+                {order.source === "MANUAL" && (
+                  <span className="font-body text-[10px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
+                    MANUAL
+                  </span>
+                )}
                 <span className="font-body text-xs text-gray-400 truncate max-w-full sm:max-w-56">
                   {order.customer.email ?? "—"}
                 </span>
@@ -430,7 +435,7 @@ function PendingList({
                   onClick={() => onView(order)}
                   className="flex-1 sm:flex-none px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-xs rounded-xl hover:bg-gray-200 transition-all text-center"
                 >
-                  View Receipt
+                  {order.source === "MANUAL" ? "Review Payment" : "View Receipt"}
                 </button>
                 <button
                   onClick={() => onView(order)}
