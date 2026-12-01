@@ -36,6 +36,7 @@ import AddressesTab from "./AddressesTab";
 import { ReceiptReUploadModal } from "../ReceiptReUploadModal";
 import type { Order } from "@/types/api";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
+import ShipmentDetails from "@/components/order/ShipmentDetails";
 
 // ── Tab type ───────────────────────────────────────────────────
 type Tab = "overview" | "orders" | "addresses" | "wishlist" | "settings";
@@ -1208,6 +1209,9 @@ function OrderDetailsTab({ order }: { order: Order }) {
         </div>
       </div>
 
+      {/* Spec 052 §2 — courier details on the account order view */}
+      <ShipmentDetails shipment={order.shipment} />
+
       {/* Payment Method */}
       <div>
         <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">
@@ -1630,6 +1634,9 @@ function OrderTracking({ order }: { order: Order }) {
           </div>
         </div>
       )}
+
+      {/* Spec 052 §2 — courier, copyable number and https tracking link */}
+      <ShipmentDetails shipment={order.shipment} className="mb-5" />
 
       {/* Timeline */}
       <div className="relative">

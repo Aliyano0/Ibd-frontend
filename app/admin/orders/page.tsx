@@ -23,8 +23,15 @@ import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import type { Order, OrderStatus } from "@/types/api";
+import type { Order, OrderStatus, ShipmentInput } from "@/types/api";
 import { toast } from "sonner";
+import CourierPanel, { CourierFields } from "@/components/admin/CourierPanel";
+import {
+  emptyCourierForm,
+  hasAnyCourierField,
+  validateCourierFields,
+  type CourierFormValues,
+} from "@/lib/courier";
 
 export const dynamic = "force-dynamic";
 
@@ -712,14 +719,33 @@ function AdminOrdersContent() {
                           order={order}
                           updating={updating}
                           onWrapChanged={() => void fetchOrders({ silent: true })}
-                          onStatusUpdate={async (newStatus) => {
+                          onCourierSaved={(updated) =>
+                            setOrders((current) =>
+                              current.map((o) => (o.id === updated.id ? updated : o)),
+                            )
+                          }
+                          onStatusUpdate={async (newStatus, shipment) => {
                             setUpdating(true);
                             try {
-                              const response = await updateOrderStatus(order.id, newStatus);
+                              const response = await updateOrderStatus(
+                                order.id,
+                                newStatus,
+                                undefined,
+                                shipment,
+                              );
                               if (response.success) {
-                                setOrders(
-                                  orders.map((o) =>
-                                    o.id === order.id ? { ...o, status: newStatus } : o,
+                                const updated = response.data;
+                                setOrders((current) =>
+                                  current.map((o) =>
+                                    o.id === order.id
+                                      ? {
+                                          ...o,
+                                          status: newStatus,
+                                          shipment: updated?.shipment ?? o.shipment,
+                                          trackingNumber:
+                                            updated?.trackingNumber ?? o.trackingNumber,
+                                        }
+                                      : o,
                                   ),
                                 );
                                 toast.success(
@@ -1003,6 +1029,7 @@ function AdminOrderDetailsTab({
   order,
   updating,
   onStatusUpdate,
+  onCourierSaved,
   onSaveNote,
   onPaymentStatusUpdate,
   onPaymentRejected,
@@ -1010,7 +1037,9 @@ function AdminOrderDetailsTab({
 }: {
   order: Order;
   updating: boolean;
-  onStatusUpdate: (status: OrderStatus) => Promise<void>;
+  onStatusUpdate: (status: OrderStatus, shipment?: ShipmentInput) => Promise<void>;
+  /** A courier save returned the refreshed admin order; replace it in the list. */
+  onCourierSaved: (order: Order) => void;
   /** Persists an admin note onto the order (backend `adminNotes` field) */
   onSaveNote: (note: string) => Promise<{ success: boolean; message?: string }>;
   /** Mirrors a manual payment-status change locally after a successful save */
@@ -1022,6 +1051,12 @@ function AdminOrderDetailsTab({
 }) {
   const [copied, setCopied] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(order.status);
+  // Spec 052 §1 — the SHIPPED step offers the same fields; leaving them blank ships without tracking.
+  const [shippingFields, setShippingFields] = useState<CourierFormValues>(emptyCourierForm);
+  const [shippingError, setShippingError] = useState<{
+    field: keyof CourierFormValues;
+    message: string;
+  } | null>(null);
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [note, setNote] = useState("");
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -1075,9 +1110,20 @@ function AdminOrderDetailsTab({
   };
 
   const handleUpdateStatus = async () => {
-    if (selectedStatus !== order.status) {
-      await onStatusUpdate(selectedStatus);
+    if (selectedStatus === order.status) return;
+
+    // Spec 055 §5 — optional on the SHIPPED step, but identical validation when supplied.
+    let shipment: ShipmentInput | undefined;
+    if (selectedStatus === "SHIPPED" && hasAnyCourierField(shippingFields)) {
+      const checked = validateCourierFields(shippingFields);
+      if (!checked.valid) {
+        setShippingError({ field: checked.field, message: checked.message });
+        return;
+      }
+      shipment = checked.value;
     }
+    setShippingError(null);
+    await onStatusUpdate(selectedStatus, shipment);
   };
 
   /**
@@ -1199,6 +1245,9 @@ function AdminOrderDetailsTab({
           )}
         </button>
       </div>
+
+      {/* Spec 052 §1 — courier details live in their own component */}
+      <CourierPanel order={order} onSaved={onCourierSaved} />
 
       {/* Customer Contact Information - Clickable */}
       <div>
@@ -1611,6 +1660,29 @@ function AdminOrderDetailsTab({
               </button>
             ))}
           </div>
+          {selectedStatus === "SHIPPED" && (
+            <div className="mb-3 space-y-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3">
+              <div>
+                <p className="font-body font-bold text-xs uppercase tracking-widest text-blue-700">
+                  Courier details
+                </p>
+                <p className="font-body text-xs text-gray-600 mt-1">
+                  Leave all three blank to ship without tracking. Otherwise the courier name and
+                  tracking number are required and are saved with this status change.
+                </p>
+              </div>
+              <CourierFields
+                values={shippingFields}
+                onChange={(next) => {
+                  setShippingFields(next);
+                  setShippingError(null);
+                }}
+                idPrefix={`ship-status-${order.id}`}
+                disabled={updating}
+                error={shippingError}
+              />
+            </div>
+          )}
           {rejectOpen ? (
             <div className="p-3 bg-red-50/60 border border-red-200 rounded-xl space-y-3">
               <div>

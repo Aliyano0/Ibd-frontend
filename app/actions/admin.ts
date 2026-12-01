@@ -17,6 +17,7 @@ import type {
   PaginationMeta,
   Order,
   OrderFilters,
+  ShipmentInput,
   LowStockProduct,
 } from "@/types/api";
 import { backendFetch } from "@/lib/backend-fetch";
@@ -281,16 +282,74 @@ export async function updateOrderStatus(
   orderId: string,
   status: string,
   notes?: string,
+  /** Spec 055 §5 — optional on the SHIPPED step; omitted means ship without tracking. */
+  shipment?: ShipmentInput,
 ): Promise<ApiResponse<Order>> {
   try {
     const response = await apiClient<Order>(`/admin/orders/${orderId}/status`, {
       method: "PUT",
       requireAuth: true,
-      body: JSON.stringify({ status, notes }),
+      body: JSON.stringify({
+        status,
+        notes,
+        ...(shipment ? { shipment } : {}),
+      }),
     });
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Spec 055 §5 — save/edit a courier shipment, or add a re-send with `newShipment=true`.
+ * Returns the admin-shaped order so the panel can refresh from one answer.
+ */
+export async function saveOrderShipment(
+  orderId: string,
+  shipment: ShipmentInput,
+  newShipment = false,
+): Promise<ApiResponse<Order>> {
+  try {
+    const response = await apiClient<Order>(
+      `/admin/orders/${orderId}/shipment${newShipment ? "?newShipment=true" : ""}`,
+      {
+        method: "PUT",
+        requireAuth: true,
+        body: JSON.stringify(shipment),
+      },
+    );
+    return response;
+  } catch (error) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Spec 055 §3 — distinct courier names used before, for the admin datalist.
+ * Deliberately uncached: a newly recorded courier name must appear immediately.
+ */
+export async function getCourierNames(): Promise<ApiResponse<{ names: string[] }>> {
+  try {
+    return await apiClient<{ names: string[] }>("/admin/orders/courier-names", {
+      method: "GET",
+      requireAuth: true,
+      cache: "no-store",
+    });
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
