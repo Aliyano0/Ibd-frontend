@@ -45,7 +45,7 @@ export default function CategorySelector({
     return (
       <div key={cat.id} className="mb-1">
         <div
-          className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors"
+          className="flex min-h-11 items-center gap-2 px-3 rounded-lg hover:bg-gray-50 transition-colors"
           style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}
         >
           {/* Expand/Collapse button for parents */}
@@ -76,7 +76,7 @@ export default function CategorySelector({
           )}
 
           {/* Checkbox */}
-          <label className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0">
+          <label className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0 self-stretch">
             <input
               type="checkbox"
               checked={isChecked}

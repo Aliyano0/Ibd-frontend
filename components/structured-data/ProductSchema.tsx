@@ -1,5 +1,6 @@
 import type { Product, ShippingMethod } from "@/types/api";
 import { getStandardDelivery } from "@/lib/shipping";
+import { saleHasEnded } from "@/lib/saleDisplay";
 
 interface ProductSchemaProps {
   product: Product;
@@ -10,8 +11,10 @@ interface ProductSchemaProps {
 /**
  * Google reads this as a claim about the offer, so every value must match what a shopper is really charged.
  * Delivery comes from the standard method in the database for a one-item order of this product; the admin can change
- * it at any time, so nothing about it is written into this file. There is no `priceValidUntil`: prices have no
- * scheduled end, and a date that passes can stop the listing from showing.
+ * it at any time, so nothing about it is written into this file. The price is the sale price while a timed sale is
+ * live, else the normal price (spec 054 FE 2). There is no `priceValidUntil`, even for a sale with an end date
+ * (an end date once stopped a listing from showing; add it only if the owner asks). When a sale starts or ends,
+ * the API clears this page's cache, so the markup follows the price.
  */
 function shippingDetails(price: number, methods: ShippingMethod[] | null | undefined) {
   const delivery = getStandardDelivery(price, methods);
@@ -64,7 +67,21 @@ function maker(brand: Product["brand"]) {
   };
 }
 
+/** What a shopper is charged for the product itself right now. */
+export function currentOfferPrice(product: Product, now: number = Date.now()): string | number {
+  const sale = product.salePrice;
+  if (
+    sale != null &&
+    Number(sale) < Number(product.price) &&
+    !saleHasEnded(product.saleEndsAt, now)
+  ) {
+    return Number(sale);
+  }
+  return product.price; // as the API sent it, so the markup is unchanged while nothing is on sale
+}
+
 export default function ProductSchema({ product, shippingMethods }: ProductSchemaProps) {
+  const price = currentOfferPrice(product);
   const schema = {
     "@context": "https://schema.org",
     ...maker(product.brand),
@@ -76,7 +93,7 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
       "@type": "Offer",
       url: `https://iqbalbookdepot.com/product/${product.slug}`,
       priceCurrency: "PKR",
-      price: product.price,
+      price,
       validFrom: product.updatedAt
         ? new Date(product.updatedAt).toISOString().split("T")[0]
         : new Date().toISOString().split("T")[0],
@@ -88,7 +105,7 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
         "@type": "Organization",
         name: "Iqbal Book Depot",
       },
-      shippingDetails: shippingDetails(Number(product.price), shippingMethods),
+      shippingDetails: shippingDetails(Number(price), shippingMethods),
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "PK",

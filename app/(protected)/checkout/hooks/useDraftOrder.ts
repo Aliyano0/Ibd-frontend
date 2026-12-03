@@ -22,11 +22,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
-import { useCartStore, type CartItem } from "@/store/useCartStore";
+import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore";
+import { cartKitKey, kitRequests } from "@/lib/cartKits";
 import { saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
 import { getProductById } from "@/app/actions/products";
-import { removeFromCart } from "@/app/actions/cart";
-import { validatePromoCode } from "@/app/actions/promoCode";
+import { removeCartKit, removeFromCart } from "@/app/actions/cart";
 import { normalizePhone } from "@/lib/validators/checkout";
 import { getRateLimitMessage } from "@/lib/errors";
 import { logger } from "../utils/logger";
@@ -69,6 +69,8 @@ interface UseDraftOrderParams {
   step: CheckoutStep;
   formData: CheckoutFormData;
   totals: DraftTotals;
+  /** The code the server applied to the basket (from the quote); null when none */
+  appliedPromoCode: string | null;
   isAuthenticated: boolean;
   /** Guest CSRF token/signature (forwarded to the draft endpoint) */
   csrfToken: string | null;
@@ -82,6 +84,7 @@ export function useDraftOrder({
   step,
   formData,
   totals,
+  appliedPromoCode,
   isAuthenticated,
   csrfToken,
   csrfSignature,
@@ -115,10 +118,9 @@ export function useDraftOrder({
         formData,
         totals,
         useCartStore.getState().items,
+        useCartStore.getState().kits,
         isAuthenticated,
-        useCartStore.getState().promoValidation?.valid
-          ? (useCartStore.getState().promoValidation?.code ?? null)
-          : null,
+        appliedPromoCode,
       )
     : null;
   payloadRef.current = payload;
@@ -145,23 +147,9 @@ export function useDraftOrder({
     const draft = response.data;
     const { notices } = await reconcileCart(draft);
 
-    // Promo code is re-validated against the rebuilt cart so the summary,
-    // discount and submission all use the same current values
-    const cart = useCartStore.getState();
-    const promoCode = draft.draftOrder.promoCode;
-    if (promoCode) {
-      const revalidatedPromo = await validatePromoCode({
-        code: promoCode,
-        subtotal: cart.subtotal(),
-      });
-      if (revalidatedPromo.success && revalidatedPromo.data?.valid) {
-        cart.setPromoValidation(revalidatedPromo.data);
-      } else {
-        cart.clearPromoValidation();
-      }
-    } else {
-      cart.clearPromoValidation();
-    }
+    // The saved code goes back in the cart; the basket quote decides whether it still works (spec 054 FE 4b).
+    // A code that no longer works is dropped with its reason, like one typed by hand.
+    useCartStore.getState().setPromoCode(draft.draftOrder.promoCode ?? null);
 
     setResumeNotices(collectNotices(draft, notices));
     setResumePatch({
@@ -180,8 +168,8 @@ export function useDraftOrder({
       shippingMethodId: draft.draftOrder.shippingMethodId,
     });
 
-    if (draft.revalidated.items.length === 0) {
-      // Every item went out of stock - nothing left to restore
+    if (draft.revalidated.items.length === 0 && useCartStore.getState().kits.length === 0) {
+      // Every item (and kit) went out of stock - nothing left to restore
       setResumeStatus("empty");
       setResumeMessage("All items in this checkout are no longer available.");
       return;
@@ -290,10 +278,11 @@ function buildDraftPayload(
   formData: CheckoutFormData,
   totals: DraftTotals,
   cartItems: CartItem[],
+  cartKits: CartKit[],
   isAuthenticated: boolean,
   promoCode: string | null,
 ): CreateDraftOrderData | null {
-  if (cartItems.length === 0) return null;
+  if (cartItems.length === 0 && cartKits.length === 0) return null;
   if (!formData.shipping.fullName || !formData.shipping.address) return null;
 
   const shippingAddress = toOrderAddress(formData.shipping);
@@ -313,6 +302,7 @@ function buildDraftPayload(
       quantity: item.quantity,
       ...(item.giftWrap ? { giftWrap: true, giftMessage: item.giftMessage || null } : {}),
     })),
+    ...(cartKits.length > 0 ? { kits: kitRequests(cartKits) } : {}),
     paymentMethod: formData.payment.method === "bank_transfer" ? "BANK_TRANSFER" : "COD",
     ...(formData.payment.method === "bank_transfer" && formData.payment.account
       ? { paymentAccountSelected: formData.payment.account }
@@ -340,6 +330,8 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
   const notices: ResumeNotice[] = [];
   const cart = useCartStore.getState();
   const previous = cart.items;
+  const previousKits = cart.kits;
+  const removedKitIds: string[] = [];
 
   const productCache = new Map<string, Product | null>();
   const rebuilt: CartItem[] = [];
@@ -418,12 +410,59 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
     }
   }
 
+  // Kits (spec 054 FE 5b): rebuilt from the saved kit list and today's figures. A kit that can no longer be
+  // bought is dropped with its reason, and for a signed-in shopper its account cart line goes too.
+  const rebuiltKits: CartKit[] = [];
+  const savedKits = draft.draftOrder.kits ?? [];
+  const pricedKits = draft.revalidated.kits ?? [];
+  for (const [index, saved] of savedKits.entries()) {
+    const priced = pricedKits.find((k) => k.index === index && k.kitId === saved.kitId);
+    const existing = previousKits.find(
+      (k) => cartKitKey(k) === cartKitKey({ kitId: saved.kitId, choices: saved.choices }),
+    );
+    if (!priced || !priced.available) {
+      // The server's change report names a kit it could not keep; do not say it twice
+      if (!draft.changes.some((c) => c.type === "kit" && c.kitId === saved.kitId)) {
+        notices.push({
+          kind: "unavailable",
+          message: `${priced?.name ?? "A kit"} is no longer available - it has been removed.`,
+        });
+      }
+      if (existing?.cartKitId) removedKitIds.push(existing.cartKitId);
+      continue;
+    }
+    const labels = priced.parts
+      .filter((part) => saved.choices?.[part.partId] && part.variantName)
+      .map((part) => `${part.name}: ${part.variantName}`);
+    rebuiltKits.push({
+      kitId: saved.kitId,
+      slug: priced.slug ?? existing?.slug ?? "",
+      name: priced.name ?? existing?.name ?? "Kit",
+      image: priced.images[0] ?? existing?.image ?? "",
+      price: priced.kitPrice,
+      quantity: saved.quantity,
+      ...(saved.choices && Object.keys(saved.choices).length > 0 ? { choices: saved.choices } : {}),
+      ...(labels.length > 0 ? { choiceLabels: labels } : {}),
+      ...(existing?.cartKitId ? { cartKitId: existing.cartKitId } : {}),
+    });
+  }
+  for (const cartKitId of removedKitIds) {
+    const response = await removeCartKit(cartKitId);
+    if (!response.success) {
+      logger.warn("Failed to remove kit line while resuming checkout", {
+        cartKitId,
+        message: response.message,
+      });
+    }
+  }
+
   // Replace local cart contents. `clearCart` also drops a stale promo
   // validation, which the resume flow re-applies immediately afterwards.
   cart.clearCart();
   for (const line of rebuilt) {
     useCartStore.getState().addItem(line, line.quantity);
   }
+  useCartStore.getState().setCartKits(rebuiltKits);
 
   return { notices };
 }
@@ -442,6 +481,12 @@ function collectNotices(draft: DraftResumeResponse, clientNotices: ResumeNotice[
         break;
       case "stock":
         notices.push({ kind: "stock", message: "An item is now out of stock and was removed." });
+        break;
+      case "kit":
+        notices.push({
+          kind: "unavailable",
+          message: change.message ?? "A kit in your checkout is no longer available.",
+        });
         break;
       case "promo":
         notices.push({

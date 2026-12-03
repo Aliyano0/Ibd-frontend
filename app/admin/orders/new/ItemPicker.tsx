@@ -9,11 +9,13 @@ import { GIFT_MESSAGE_MAX, cleanGiftMessage } from "@/lib/giftWrap";
 import {
   cataloguePriceFor,
   itemLabel,
+  isHandPriced,
   stockFor,
   toAmount,
   type ManualDraftItem,
 } from "@/lib/manualOrder";
 import type { Product } from "@/types/api";
+import type { QuoteLine } from "@/types/quote";
 
 /**
  * The item section of the manual-order form (spec 051 §1): search the staff catalogue, add a
@@ -27,6 +29,8 @@ export default function ItemPicker({
   giftWrapEnabled,
   giftWrapFee,
   errors,
+  quoteLines,
+  hasKits,
 }: {
   items: ManualDraftItem[];
   onChange: (items: ManualDraftItem[]) => void;
@@ -34,6 +38,10 @@ export default function ItemPicker({
   giftWrapEnabled: boolean;
   giftWrapFee: number;
   errors: Record<string, string>;
+  /** The server's price for each line it priced, by the form's item key (spec 054 FE 5c) */
+  quoteLines: Record<string, QuoteLine>;
+  /** The form also holds kits, so "no items yet" is not an empty form */
+  hasKits: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
@@ -41,6 +49,12 @@ export default function ItemPicker({
   const [adding, setAdding] = useState<string | null>(null);
   const [searchError, setSearchError] = useState("");
   const requestId = useRef(0);
+  // The newest list of lines. Adding a product waits for its options to load; staff may edit another line meanwhile,
+  // so the add must build on the list as it is when the load finishes, not as it was when the product was clicked.
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   // Search as the staff member types, but never on every keystroke.
   useEffect(() => {
@@ -109,13 +123,20 @@ export default function ItemPicker({
       const unitPrice = toAmount(chosen?.price ?? product.price);
       const key = `${product.id}:${chosen?.id ?? "base"}`;
 
-      const existing = items.find((item) => item.key === key);
+      const current = itemsRef.current;
+      const existing = current.find((item) => item.key === key);
       if (existing) {
         const stock = stockFor(existing);
-        updateItem(existing.key, { quantity: Math.min(existing.quantity + 1, Math.max(stock, 1)) });
+        onChange(
+          current.map((item) =>
+            item.key === existing.key
+              ? { ...item, quantity: Math.min(existing.quantity + 1, Math.max(stock, 1)) }
+              : item,
+          ),
+        );
       } else {
         onChange([
-          ...items,
+          ...current,
           {
             key,
             productId: product.id,
@@ -246,15 +267,21 @@ export default function ItemPicker({
 
       {/* Lines */}
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center font-body text-sm text-gray-500">
-          Search above to add the first item.
-        </p>
+        hasKits ? null : (
+          <p className="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center font-body text-sm text-gray-500">
+            Search above to add the first item.
+          </p>
+        )
       ) : (
         <ul className="space-y-3">
           {items.map((item) => {
             const stock = stockFor(item);
             const catalogue = cataloguePriceFor(item);
             const canWrap = giftWrapEnabled && item.giftWrapAvailable;
+            // What the server charges: a sale or quantity price, once its answer for these exact lines is here.
+            const priced = isHandPriced(item, isAdmin) ? undefined : quoteLines[item.key];
+            const deal =
+              priced && priced.dealType && priced.savingsPerUnit > 0 ? priced : undefined;
             return (
               <li key={item.key} className="rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -428,7 +455,18 @@ export default function ItemPicker({
                       </>
                     ) : (
                       <p className="font-body text-sm font-bold text-ibd-dark">
-                        {formatRs(catalogue)}
+                        {formatRs(priced?.unitPrice ?? catalogue)}
+                        {deal && (
+                          <span className="ml-2 font-normal text-gray-400 line-through">
+                            {formatRs(deal.regularUnitPrice)}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                    {deal && (
+                      <p className="mt-1 font-body text-[11px] font-semibold text-green-700">
+                        {deal.dealName ?? "Deal price"}: {formatRs(deal.unitPrice)} each, saves{" "}
+                        {formatRs(deal.savingsPerUnit * deal.quantity)}
                       </p>
                     )}
                     {errors[`item.${item.key}.price`] && (

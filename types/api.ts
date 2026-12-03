@@ -1,6 +1,7 @@
 // API Response Types for Iqbal Book Depot Backend
 
 import { StaticImageData } from "next/image";
+import type { KitRequest, QuoteKit, ServerCartKit } from "@/types/kits";
 
 // ─── Base API Response Types ───────────────────────────────────────────
 
@@ -165,6 +166,24 @@ export interface BrandOption {
   count: number;
 }
 
+/** One step of a quantity deal as the product page shows it. `unitPrice` is null where the step would take the price to zero. */
+export interface ProductQuantityTier {
+  minQuantity: number;
+  type: "PERCENTAGE" | "FIXED_AMOUNT";
+  value: number;
+  unitPrice: number | null;
+  /** The same by option id, for a product with options */
+  variantUnitPrices?: Record<string, number | null>;
+}
+
+export interface ProductQuantityDeal {
+  id: string;
+  name: string;
+  scope: "SAME_PRODUCT" | "MIXED_GROUP";
+  endsAt: string | null;
+  tiers: ProductQuantityTier[];
+}
+
 export interface Product {
   id: string;
   /** `null` without a visible brand; absent from answers that do not name it */
@@ -181,6 +200,17 @@ export interface Product {
   sku: string;
   price: string | number;
   originalPrice?: string | number | null;
+  /**
+   * Timed sale (backend spec 057). `regularPrice` is the normal price, `salePrice` the price while a sale is live
+   * (`null` when none), `saleEndsAt` when it ends (ISO, the end moment is not included). Absent from older
+   * answers. While a sale is live, `originalPrice` is ignored and `regularPrice` is the struck-through price.
+   */
+  regularPrice?: number;
+  salePrice?: number | null;
+  saleEndsAt?: string | null;
+  dealName?: string | null;
+  /** Live quantity deals reaching this product (product answers only; `[]` or absent when none). Backend spec 057 BE 3b. */
+  quantityDeals?: ProductQuantityDeal[];
   stockQuantity: number;
   lowStockThreshold: number;
   isFeatured: boolean;
@@ -227,6 +257,8 @@ export interface ImageUploadResponse {
 export interface VariantOptions {
   fromPrice: number;
   priceVaries: boolean;
+  /** Lowest option price once a live sale applies; present only when a sale lowers an option (spec 057) */
+  fromSalePrice?: number | null;
 }
 
 export interface ProductVariant {
@@ -236,6 +268,9 @@ export interface ProductVariant {
   sku: string;
   price: string | number;
   originalPrice?: string | number;
+  /** Present only on an option a live sale lowers (backend spec 057): its normal price and sale price. */
+  regularPrice?: number;
+  salePrice?: number | null;
   stockQuantity: number;
   attributes: Record<string, string> | string;
   isActive?: boolean;
@@ -436,10 +471,13 @@ export interface CartResponse {
     updatedAt: string;
   };
   items: CartItem[];
+  /** Kit lines (spec 057 BE 4b); absent from an older API */
+  kits?: ServerCartKit[];
   summary: {
     subtotal: number;
     totalItems: number;
     giftWrapTotal?: number;
+    kitsTotal?: number;
   };
 }
 
@@ -663,6 +701,13 @@ export interface Order {
   listShippingCost?: string | number | null;
   discountAmount?: string | number;
   discountReason?: string | null;
+  /**
+   * Spec 057 (FE 4c): what sales and quantity deals already took off. It is INSIDE `subtotal` (information only,
+   * never subtract it again). `spendDealName` is set when `discountAmount` is a spend and save deal's saving.
+   */
+  autoDiscountAmount?: string | number;
+  autoDiscountName?: string | null;
+  spendDealName?: string | null;
 }
 
 export interface OrderItem {
@@ -680,6 +725,21 @@ export interface OrderItem {
   price: number;
   /** Spec 054: catalogue price snapshot when an admin overrode this line's price. */
   listUnitPrice?: string | number | null;
+  /**
+   * Spec 057 (FE 4c): the regular unit price before any deal, and the deal that set this line's price
+   * (`SALE`, `QUANTITY`, or `KIT`). `unitPrice` already holds the deal price.
+   */
+  regularUnitPrice?: string | number | null;
+  dealType?: string | null;
+  dealName?: string | null;
+  /**
+   * Kits: a kit is one line per part, all sharing `kitGroupId`. `totalPrice` is the truth for a part (the kit price
+   * split to the paisa), not `unitPrice` × `quantity`. `kitQuantity` is how many kits were bought.
+   */
+  kitId?: string | null;
+  kitName?: string | null;
+  kitGroupId?: string | null;
+  kitQuantity?: number | null;
   /** Gift wrap (spec 047): fee charged at purchase, the printed message, and when staff wrapped it */
   giftWrap?: boolean;
   giftWrapFee?: string | number;
@@ -717,6 +777,8 @@ export interface CreateOrderData {
     variantId?: string;
     quantity: number;
   }>;
+  /** Kits for a guest order (a signed-in shopper's kits come from the account cart) — spec 054 FE 5b */
+  kits?: KitRequest[];
   createAccount?: boolean;
   password?: string;
   _honeypot?: string;
@@ -758,6 +820,8 @@ export interface CreateManualOrderData {
   state: string;
   postalCode?: string;
   items: CreateManualOrderItem[];
+  /** Kits at their set price, never hand-priced (spec 054 FE 5c). An order needs at least one item or kit. */
+  kits?: Array<{ kitId: string; quantity: number; choices?: Record<string, string> }>;
   shippingMethodId: string;
   /** Admins only — overrides the method's fee for this order. */
   shippingCost?: number;
@@ -839,6 +903,8 @@ export interface CreateDraftOrderData {
   billingAddress: OrderAddress;
   sameAsShipping?: boolean;
   items: DraftOrderItem[];
+  /** Kits in the saved checkout (spec 054 FE 5b); a checkout needs at least one item or kit */
+  kits?: KitRequest[];
   paymentMethod: "COD" | "BANK_TRANSFER";
   paymentAccountSelected?: PaymentAccount;
   subtotal: number;
@@ -870,7 +936,9 @@ export interface ResumedDraftItem {
 }
 
 export interface DraftResumeChange {
-  type: "price" | "stock" | "unavailable" | "promo" | "shipping" | "giftWrap";
+  type: "price" | "stock" | "unavailable" | "promo" | "shipping" | "giftWrap" | "kit";
+  /** For a `kit` change: which kit and why */
+  kitId?: string;
   productId?: string;
   variantId?: string;
   available?: boolean;
@@ -885,6 +953,8 @@ export interface DraftResumeResponse {
     shippingAddress: OrderAddress;
     billingAddress: OrderAddress;
     items: DraftOrderItem[];
+    /** Absent from an older API */
+    kits?: KitRequest[];
     paymentMethod: "COD" | "BANK_TRANSFER";
     paymentAccountSelected: PaymentAccount | null;
     promoCode: string | null;
@@ -894,6 +964,8 @@ export interface DraftResumeResponse {
   };
   revalidated: {
     items: ResumedDraftItem[];
+    /** Kit lines priced today, in the order of `draftOrder.kits` (absent from an older API) */
+    kits?: QuoteKit[];
     subtotal: number;
     shippingCost: number;
     discountAmount: number;

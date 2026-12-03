@@ -6,6 +6,7 @@
 "use client";
 
 import { cartLineKey } from "@/lib/cartLines";
+import { cartKitKey, kitProblem } from "@/lib/cartKits";
 import { memo } from "react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
@@ -14,24 +15,21 @@ import { useCartStore } from "@/store/useCartStore";
 import { PromoCodeInput } from "./PromoCodeInput";
 import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { isLineWrapped } from "@/lib/giftWrap";
+import type { CartPricing } from "@/hooks/useCartPricing";
+import { LineDealNote, SpendHintNote } from "@/components/cart/PricingNotices";
 
+/** Every number comes from the basket quote through `pricing` (spec 054 FE 4b), or is the regular price if it failed. */
 interface OrderSummaryProps {
-  shippingCost: number;
-  discount: number;
-  total: number;
-  onPromoApplied?: () => void;
+  pricing: CartPricing;
 }
 
 const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
-export const OrderSummary = memo(function OrderSummary({
-  shippingCost,
-  discount,
-  total,
-  onPromoApplied,
-}: OrderSummaryProps) {
-  const { items, subtotal } = useCartStore();
-  const { enabled: giftWrapEnabled, giftWrapTotal } = useGiftWrapTotals();
+export const OrderSummary = memo(function OrderSummary({ pricing }: OrderSummaryProps) {
+  const { items, kits } = useCartStore();
+  const { enabled: giftWrapEnabled } = useGiftWrapTotals();
+  const { view, quote } = pricing;
+  const { shippingCost, giftWrapTotal, total } = view;
 
   return (
     <div className="space-y-5">
@@ -43,46 +41,109 @@ export const OrderSummary = memo(function OrderSummary({
 
         {/* Cart Items */}
         <div className="space-y-4 mb-5 max-h-64 overflow-y-auto">
-          {items.map((item) => (
-            <div key={cartLineKey(item)} className="flex gap-3">
-              <div className="relative w-16 h-20 bg-gray-100 rounded-lg overflow-hidden shrink-0">
-                {item.image ? (
-                  <Image src={item.image} alt={item.name} fill className="object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-400">
-                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
+          {items.map((item) => {
+            const priced = pricing.lineFor(item);
+            const regular =
+              priced && priced.regularUnitPrice > priced.unitPrice ? priced.regularUnitPrice : null;
+            return (
+              <div key={cartLineKey(item)} className="flex gap-3">
+                <div className="relative w-16 h-20 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                  {item.image ? (
+                    <Image src={item.image} alt={item.name} fill className="object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <svg
+                        className="w-8 h-8"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-body text-sm font-bold text-ibd-dark truncate">
+                    {item.name}
+                  </h3>
+                  <p className="font-body text-xs text-gray-500 truncate">{item.category}</p>
+                  {item.variantLabel && (
+                    <p className="font-body text-xs text-gray-600 truncate mt-0.5">
+                      {item.variantLabel}
+                    </p>
+                  )}
+                  {isLineWrapped(item, giftWrapEnabled) && (
+                    <p className="font-body text-xs text-amber-800 mt-0.5">
+                      🎁 Gift wrapped{item.giftMessage ? ` · “${item.giftMessage}”` : ""}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-body text-xs text-gray-500">Qty: {item.quantity}</span>
+                    <span className="font-body text-sm font-bold text-ibd-navy">
+                      {regular !== null && (
+                        <span className="mr-1.5 text-xs font-normal text-gray-400 line-through">
+                          {formatRs(regular * item.quantity)}
+                        </span>
+                      )}
+                      {formatRs(priced?.lineTotal ?? item.priceValue * item.quantity)}
+                    </span>
                   </div>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-body text-sm font-bold text-ibd-dark truncate">{item.name}</h3>
-                <p className="font-body text-xs text-gray-500 truncate">{item.category}</p>
-                {item.variantLabel && (
-                  <p className="font-body text-xs text-gray-600 truncate mt-0.5">
-                    {item.variantLabel}
-                  </p>
-                )}
-                {isLineWrapped(item, giftWrapEnabled) && (
-                  <p className="font-body text-xs text-amber-800 mt-0.5">
-                    🎁 Gift wrapped{item.giftMessage ? ` · “${item.giftMessage}”` : ""}
-                  </p>
-                )}
-                <div className="flex items-center justify-between mt-1">
-                  <span className="font-body text-xs text-gray-500">Qty: {item.quantity}</span>
-                  <span className="font-body text-sm font-bold text-ibd-navy">
-                    {formatRs(item.priceValue * item.quantity)}
-                  </span>
+                  <LineDealNote line={priced} />
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+          {kits.map((kit) => {
+            const priced = pricing.kitFor(kit);
+            const problem = kitProblem(priced);
+            const contents = priced
+              ? priced.parts
+                  .map(
+                    (p) => `${p.name}${p.variantName ? ` (${p.variantName})` : ""} × ${p.quantity}`,
+                  )
+                  .join(", ")
+              : (kit.choiceLabels ?? []).join(", ");
+            return (
+              <div key={`kit:${cartKitKey(kit)}`} className="flex gap-3" data-testid="summary-kit">
+                <div className="relative w-16 h-20 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                  {kit.image ? (
+                    <Image src={kit.image} alt={kit.name} fill className="object-cover" />
+                  ) : null}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-body text-sm font-bold text-ibd-dark truncate">{kit.name}</h3>
+                  <p className="font-body text-xs text-green-800">Kit</p>
+                  {contents && (
+                    <p className="font-body text-xs text-gray-600 line-clamp-2 mt-0.5">
+                      {contents}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-body text-xs text-gray-500">Qty: {kit.quantity}</span>
+                    <span className="font-body text-sm font-bold text-ibd-navy">
+                      {formatRs(priced?.lineTotal || kit.price * kit.quantity)}
+                    </span>
+                  </div>
+                  {priced?.saving ? (
+                    <p className="font-body text-xs text-green-700 mt-0.5">
+                      Kit price: you save {formatRs(priced.saving)}
+                    </p>
+                  ) : null}
+                  {problem && (
+                    <p role="alert" className="font-body text-xs text-amber-900 mt-0.5">
+                      {problem}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {/* Edit Cart Link */}
@@ -107,11 +168,18 @@ export const OrderSummary = memo(function OrderSummary({
         </Link>
 
         {/* Price Breakdown */}
-        <div className="border-t border-gray-100 pt-4 space-y-2.5">
+        <div
+          className={`border-t border-gray-100 pt-4 space-y-2.5 transition-opacity ${pricing.updating ? "opacity-60" : ""}`}
+        >
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Subtotal</span>
-            <span className="text-ibd-dark">{formatRs(subtotal())}</span>
+            <span className="text-ibd-dark">{formatRs(view.subtotal)}</span>
           </div>
+          {view.itemSavings > 0 && (
+            <p className="font-body text-xs text-green-700 -mt-1">
+              Includes {formatRs(view.itemSavings)} off with sale and quantity prices
+            </p>
+          )}
 
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Shipping</span>
@@ -127,10 +195,10 @@ export const OrderSummary = memo(function OrderSummary({
             </div>
           )}
 
-          {discount > 0 && (
-            <div className="flex items-center justify-between font-body text-sm">
-              <span className="text-green-600">Discount</span>
-              <span className="text-green-600">- {formatRs(discount)}</span>
+          {view.discount > 0 && (
+            <div className="flex items-center justify-between gap-3 font-body text-sm">
+              <span className="text-green-600">{view.discountLabel ?? "Discount"}</span>
+              <span className="shrink-0 text-green-600">- {formatRs(view.discount)}</span>
             </div>
           )}
 
@@ -141,8 +209,10 @@ export const OrderSummary = memo(function OrderSummary({
         </div>
       </div>
 
+      <SpendHintNote hint={quote?.spend.hint} />
+
       {/* Promo Code */}
-      <PromoCodeInput onApplied={onPromoApplied} />
+      <PromoCodeInput pricing={pricing} />
 
       {/* Security Badge */}
       <div className="bg-green-50 border border-green-100 rounded-xl p-4">

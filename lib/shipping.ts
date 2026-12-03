@@ -92,6 +92,25 @@ export function deliveryCostFor(
 }
 
 /**
+ * How close a goods subtotal is to a method's free-delivery threshold, for the progress bar. Null when the method has
+ * no threshold (or there is no method). Uses the same threshold rule as {@link deliveryCostFor}.
+ */
+export function freeShippingProgressFor(
+  method: ShippingMethod | null | undefined,
+  goodsSubtotal: number,
+): { threshold: number; remaining: number; isEligible: boolean; percentage: number } | null {
+  if (!method?.freeShippingThreshold) return null;
+  const threshold = Number(method.freeShippingThreshold);
+  if (!Number.isFinite(threshold) || threshold <= 0) return null;
+  return {
+    threshold,
+    remaining: Math.max(threshold - goodsSubtotal, 0),
+    isEligible: goodsSubtotal >= threshold,
+    percentage: Math.min((goodsSubtotal / threshold) * 100, 100),
+  };
+}
+
+/**
  * The one way a price is written on the storefront: "Rs. 1,200" (whole rupees; paisa only when present, "Rs. 99.50").
  * The formatting itself lives in `lib/currency.ts` (fixed locale, thousands grouping); this name stays because every
  * storefront screen already imports it. Accepts the strings the API returns ("950.00").

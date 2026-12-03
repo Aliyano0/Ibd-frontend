@@ -17,6 +17,8 @@ interface ReviewStepProps {
   onEditShipping: () => void;
   onEditPayment: () => void;
   onSubmit: () => void;
+  /** Why the order cannot be placed right now (prices not confirmed yet, an item gone); null when it can */
+  submitBlockedReason?: string | null;
 }
 
 const fadeUp = {
@@ -51,6 +53,7 @@ export function ReviewStep({
   onEditShipping,
   onEditPayment,
   onSubmit,
+  submitBlockedReason = null,
 }: ReviewStepProps) {
   const { shipping, billing, useSeparateBilling, payment, guest } = formData;
 
@@ -203,6 +206,12 @@ export function ReviewStep({
         </div>
       )}
 
+      {submitBlockedReason && (
+        <p role="status" className="mb-3 font-body text-xs text-amber-900">
+          {submitBlockedReason}
+        </p>
+      )}
+
       {/* Navigation Buttons */}
       <div className="flex items-center justify-between">
         <motion.button
@@ -230,7 +239,7 @@ export function ReviewStep({
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onSubmit}
-          disabled={isSubmitting}
+          disabled={isSubmitting || !!submitBlockedReason}
           className="px-8 py-3 bg-green-600 text-white font-body font-bold text-sm rounded-xl hover:bg-green-700 transition-all disabled:opacity-70 flex items-center gap-2"
         >
           {isSubmitting ? (

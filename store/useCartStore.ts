@@ -1,4 +1,6 @@
-import { Product, PromoCodeValidationResult } from "@/types/api";
+import { Product } from "@/types/api";
+import type { KitChoices } from "@/types/kits";
+import { MAX_KITS_PER_LINE, cartKitKey } from "@/lib/cartKits";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
@@ -26,6 +28,25 @@ export interface CartItem {
   giftWrapAvailable?: boolean;
 }
 
+/**
+ * A kit in the cart (spec 054 FE 5b): a kit plus the options the shopper chose, with `quantity` kits. Identified by
+ * `cartKitKey` (kit + choices). `price` is the set price of one kit when it was added; the quote gives the real one.
+ */
+export interface CartKit {
+  kitId: string;
+  slug: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+  /** Part id → option id, for the parts the shopper chose */
+  choices?: KitChoices;
+  /** "Notebook: Ruled" for each chosen option, so the cart can say what was picked without another request */
+  choiceLabels?: string[];
+  /** Backend cart line id for signed-in shoppers */
+  cartKitId?: string;
+}
+
 // export interface WishlistItem {
 //   id: number;
 //   name: string;
@@ -38,6 +59,8 @@ export interface CartItem {
 interface CartStore {
   // ── Cart ──────────────────────────────────────────
   items: CartItem[];
+  /** Kit lines (spec 054 FE 5b) */
+  kits: CartKit[];
   isHydrated: boolean;
 
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
@@ -50,6 +73,15 @@ interface CartStore {
     giftWrap: boolean,
     giftMessage?: string,
   ) => void;
+  /** Add kits; the same kit with the same choices is one line (at most {@link MAX_KITS_PER_LINE} per line) */
+  addKit: (kit: Omit<CartKit, "quantity">, quantity?: number) => void;
+  /** Remove one kit line, by `cartKitKey` */
+  removeKit: (key: string) => void;
+  updateKitQuantity: (key: string, quantity: number) => void;
+  /** Record the account's id for a kit line once the server has it */
+  setCartKitId: (key: string, cartKitId: string | undefined) => void;
+  /** Replace every kit line at once (sign-in merge, checkout resume) */
+  setCartKits: (kits: CartKit[]) => void;
   clearCart: () => void;
   setHydrated: () => void;
   /**
@@ -62,9 +94,13 @@ interface CartStore {
   subtotal: () => number;
 
   // ── Promo Code ────────────────────────────────────
-  promoValidation: PromoCodeValidationResult | null;
-  setPromoValidation: (validation: PromoCodeValidationResult | null) => void;
-  clearPromoValidation: () => void;
+  /**
+   * The code the shopper typed. Only the code is kept: whether it works, and what it is worth, is the quote's answer
+   * (spec 054 FE 4b), so a code can never show a stale saving.
+   */
+  promoCode: string | null;
+  setPromoCode: (code: string | null) => void;
+  clearPromoCode: () => void;
 
   // ── Wishlist ──────────────────────────────────────
   wishlist: Product[];
@@ -81,6 +117,7 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       // ── Cart state ────────────────────────────────
       items: [],
+      kits: [],
       isHydrated: false,
 
       addItem: (item, quantity = 1) => {
@@ -141,22 +178,66 @@ export const useCartStore = create<CartStore>()(
           ),
         })),
 
-      clearCart: () => set({ items: [], promoValidation: null }),
+      addKit: (kit, quantity = 1) =>
+        set((state) => {
+          const key = cartKitKey(kit);
+          const existing = state.kits.find((k) => cartKitKey(k) === key);
+          if (existing) {
+            return {
+              kits: state.kits.map((k) =>
+                cartKitKey(k) === key
+                  ? { ...k, quantity: Math.min(MAX_KITS_PER_LINE, k.quantity + quantity) }
+                  : k,
+              ),
+            };
+          }
+          return {
+            kits: [...state.kits, { ...kit, quantity: Math.min(MAX_KITS_PER_LINE, quantity) }],
+          };
+        }),
+
+      removeKit: (key) =>
+        set((state) => ({ kits: state.kits.filter((k) => cartKitKey(k) !== key) })),
+
+      updateKitQuantity: (key, quantity) => {
+        if (quantity < 1) {
+          get().removeKit(key);
+          return;
+        }
+        set((state) => ({
+          kits: state.kits.map((k) =>
+            cartKitKey(k) === key ? { ...k, quantity: Math.min(MAX_KITS_PER_LINE, quantity) } : k,
+          ),
+        }));
+      },
+
+      setCartKitId: (key, cartKitId) =>
+        set((state) => ({
+          kits: state.kits.map((k) => (cartKitKey(k) === key ? { ...k, cartKitId } : k)),
+        })),
+
+      setCartKits: (kits) => set({ kits }),
+
+      clearCart: () => set({ items: [], kits: [], promoCode: null }),
 
       setCartItems: (items) => set({ items }),
 
       setHydrated: () => set({ isHydrated: true }),
 
-      totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
+      totalItems: () =>
+        get().items.reduce((sum, i) => sum + i.quantity, 0) +
+        get().kits.reduce((sum, k) => sum + k.quantity, 0),
 
-      subtotal: () => get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0),
+      subtotal: () =>
+        get().items.reduce((sum, i) => sum + i.priceValue * i.quantity, 0) +
+        get().kits.reduce((sum, k) => sum + k.price * k.quantity, 0),
 
       // ── Promo code state ──────────────────────────
-      promoValidation: null,
+      promoCode: null,
 
-      setPromoValidation: (validation) => set({ promoValidation: validation }),
+      setPromoCode: (code) => set({ promoCode: code?.trim() ? code.trim().toUpperCase() : null }),
 
-      clearPromoValidation: () => set({ promoValidation: null }),
+      clearPromoCode: () => set({ promoCode: null }),
 
       // ── Wishlist state ────────────────────────────
       wishlist: [],
@@ -192,9 +273,24 @@ export const useCartStore = create<CartStore>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         items: state.items,
+        kits: state.kits,
         wishlist: state.wishlist,
-        promoValidation: state.promoValidation,
+        promoCode: state.promoCode,
       }),
+      // Version 1 (spec 054 FE 4b): the saved promo answer became just the code. Carry a code that was applied.
+      // Version 2 (FE 5b): kit lines; an older cart has none.
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Record<string, unknown>;
+        if (version < 1) {
+          const old = state.promoValidation as
+            { valid?: boolean; code?: string } | null | undefined;
+          state.promoCode = old?.valid && old.code ? old.code : null;
+          delete state.promoValidation;
+        }
+        if (version < 2 && !Array.isArray(state.kits)) state.kits = [];
+        return state as never;
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();
       },

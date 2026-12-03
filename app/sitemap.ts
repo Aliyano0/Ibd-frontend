@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getProducts, getCategories } from "@/app/actions/products";
+import { getCampaignSlugs } from "@/app/actions/campaigns";
+import { getKits } from "@/app/actions/kits";
+import { kitPath } from "@/lib/kitDisplay";
+import { campaignPath } from "@/lib/campaigns";
 import { features } from "@/lib/features";
 import { categoryPath } from "@/lib/collections";
 
@@ -122,6 +126,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Continue with empty category pages - at least static pages will be in sitemap
   }
 
+  // Live campaign pages (spec 054 FE 3). An ended one stays reachable but is not offered to search engines.
+  let campaignPages: MetadataRoute.Sitemap = [];
+  try {
+    const campaigns = await getCampaignSlugs();
+    campaignPages =
+      campaigns.success && campaigns.data
+        ? campaigns.data.campaigns
+            .filter((entry) => entry.status === "live")
+            .map((entry) => ({
+              url: `${baseUrl}${campaignPath(entry.slug)}`,
+              lastModified: new Date(),
+              changeFrequency: "daily" as const,
+              priority: 0.8,
+            }))
+        : [];
+  } catch (error) {
+    console.error("[Sitemap ERROR] Failed to fetch campaigns:", error);
+  }
+
+  // Kits (spec 054 FE 5c): the list and each live kit's page. The API lists nothing while the Kits switch is off,
+  // so a 404 is never offered; with no live kit there is no `/kits` entry either (the page would say "none").
+  let kitPages: MetadataRoute.Sitemap = [];
+  try {
+    const kits = await getKits();
+    const live = kits.success && kits.data ? kits.data.kits : [];
+    kitPages =
+      live.length > 0
+        ? [
+            {
+              url: `${baseUrl}/kits`,
+              lastModified: new Date(),
+              changeFrequency: "daily" as const,
+              priority: 0.7,
+            },
+            ...live.map((kit) => ({
+              url: `${baseUrl}${kitPath(kit.slug)}`,
+              lastModified: new Date(),
+              changeFrequency: "daily" as const,
+              priority: 0.7,
+              images: kit.images[0] ? [kit.images[0]] : [],
+            })),
+          ]
+        : [];
+  } catch (error) {
+    console.error("[Sitemap ERROR] Failed to fetch kits:", error);
+  }
+
   // Always return at least static pages
-  return [...staticPages, ...productPages, ...categoryPages];
+  return [...staticPages, ...productPages, ...categoryPages, ...campaignPages, ...kitPages];
 }

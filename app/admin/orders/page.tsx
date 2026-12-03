@@ -2,6 +2,12 @@
 
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
+import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
+import {
+  OrderKitBlock,
+  OrderLineDealNote,
+  OrderSummaryRowsView,
+} from "@/components/order/OrderPricingParts";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion, AnimatePresence } from "motion/react";
@@ -1193,6 +1199,7 @@ function AdminOrderDetailsTab({
   };
 
   const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
+  const summaryRows = orderSummaryRows(order, order.items);
 
   return (
     <motion.div
@@ -1342,122 +1349,116 @@ function AdminOrderDetailsTab({
           Order Items
         </h4>
         <div className="space-y-3">
-          {order.items.map((item, idx) => (
-            <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-200 shrink-0">
-                {item.product?.images?.[0]?.url ? (
-                  <Image
-                    src={item.product.images[0].url}
-                    alt={item.productName}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                    <svg
-                      className="w-6 h-6 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      viewBox="0 0 24 24"
+          {groupOrderLines(order.items).map((entry, idx) => {
+            if (entry.kind === "kit") {
+              return <OrderKitBlock key={entry.groupId} group={entry} audience="admin" />;
+            }
+            const item = entry.item;
+            return (
+              <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-200 shrink-0">
+                  {item.product?.images?.[0]?.url ? (
+                    <Image
+                      src={item.product.images[0].url}
+                      alt={item.productName}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                      <svg
+                        className="w-6 h-6 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  {orderItemProductHref(item) ? (
+                    <Link
+                      href={orderItemProductHref(item)!}
+                      className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                {orderItemProductHref(item) ? (
-                  <Link
-                    href={orderItemProductHref(item)!}
-                    className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
-                  >
-                    {item.productName}
-                  </Link>
-                ) : (
-                  <span className="font-body font-bold text-sm text-ibd-dark">
-                    {item.productName}
-                  </span>
-                )}
-                {orderItemVariantLabel(item) && (
-                  <p className="font-body text-xs text-ibd-navy mt-0.5">
-                    {orderItemVariantLabel(item)}
-                  </p>
-                )}
-                <p className="font-body text-xs text-gray-500 mt-1">
-                  Qty: {item.quantity} × {formatRs(item.price)}
-                </p>
-                {item.listUnitPrice != null &&
-                  toAmount(item.listUnitPrice) !== toAmount(item.price) && (
-                    <p className="font-body text-[11px] text-amber-700 mt-0.5">
-                      Price changed for this order — catalogue{" "}
-                      <span className="line-through">{formatRs(toAmount(item.listUnitPrice))}</span>
+                      {item.productName}
+                    </Link>
+                  ) : (
+                    <span className="font-body font-bold text-sm text-ibd-dark">
+                      {item.productName}
+                    </span>
+                  )}
+                  {orderItemVariantLabel(item) && (
+                    <p className="font-body text-xs text-ibd-navy mt-0.5">
+                      {orderItemVariantLabel(item)}
                     </p>
                   )}
-                <GiftWrapLine
-                  audience="admin"
-                  item={{
-                    ...item,
-                    wrappedAt:
-                      item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt,
-                  }}
-                >
-                  {order.status !== "CANCELLED" && (
-                    <button
-                      type="button"
-                      disabled={wrapBusy === item.id}
-                      onClick={() =>
-                        toggleWrapped(
-                          item.id,
-                          !(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt),
-                        )
-                      }
-                      className="mt-2 min-h-8 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
-                    >
-                      {(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt)
-                        ? "Undo: not wrapped"
-                        : "Mark as wrapped"}
-                    </button>
-                  )}
-                </GiftWrapLine>
+                  <p className="font-body text-xs text-gray-500 mt-1">
+                    Qty: {item.quantity} × {formatRs(toAmount(item.unitPrice ?? item.price))}
+                  </p>
+                  <OrderLineDealNote item={item} />
+                  {item.listUnitPrice != null &&
+                    toAmount(item.listUnitPrice) !== toAmount(item.unitPrice ?? item.price) && (
+                      <p className="font-body text-[11px] text-amber-700 mt-0.5">
+                        Price changed for this order — catalogue{" "}
+                        <span className="line-through">
+                          {formatRs(toAmount(item.listUnitPrice))}
+                        </span>
+                      </p>
+                    )}
+                  <GiftWrapLine
+                    audience="admin"
+                    item={{
+                      ...item,
+                      wrappedAt:
+                        item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt,
+                    }}
+                  >
+                    {order.status !== "CANCELLED" && (
+                      <button
+                        type="button"
+                        disabled={wrapBusy === item.id}
+                        onClick={() =>
+                          toggleWrapped(
+                            item.id,
+                            !(item.id in wrappedOverride
+                              ? wrappedOverride[item.id]
+                              : item.wrappedAt),
+                          )
+                        }
+                        className="mt-2 min-h-8 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        {(item.id in wrappedOverride ? wrappedOverride[item.id] : item.wrappedAt)
+                          ? "Undo: not wrapped"
+                          : "Mark as wrapped"}
+                      </button>
+                    )}
+                  </GiftWrapLine>
+                </div>
+                <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
+                  {formatRs(item.totalPrice)}
+                </p>
               </div>
-              <p className="font-body font-bold text-sm text-ibd-navy shrink-0">
-                {formatRs(item.totalPrice)}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
       {/* Price Breakdown */}
       <div className="border-t border-gray-200 pt-4">
-        <div className="space-y-2">
-          <div className="flex justify-between font-body text-sm">
-            <span className="text-gray-500">Subtotal:</span>
-            <span className="text-ibd-dark">{formatRs(Number(order.subtotal ?? subtotal))}</span>
-          </div>
-          {Number(order.giftWrapTotal) > 0 && (
-            <div className="flex justify-between font-body text-sm">
-              <span className="text-gray-500">Gift wrap:</span>
-              <span className="text-ibd-dark">{formatRs(Number(order.giftWrapTotal))}</span>
-            </div>
-          )}
-          <div className="flex justify-between font-body text-sm">
-            <span className="text-gray-500">Shipping Fee:</span>
-            <span className="text-ibd-dark">
-              {Number(order.shippingCost ?? 0) === 0 ? (
-                <span className="text-green-600 font-bold">FREE</span>
-              ) : (
-                formatRs(Number(order.shippingCost))
-              )}
-            </span>
-          </div>
-          {order.listShippingCost != null &&
-            toAmount(order.listShippingCost) !== toAmount(order.shippingCost) && (
+        <OrderSummaryRowsView
+          rows={summaryRows}
+          skin="admin"
+          shippingNote={
+            order.listShippingCost != null &&
+            toAmount(order.listShippingCost) !== toAmount(order.shippingCost) ? (
               <p className="text-right font-body text-[11px] text-amber-700">
                 Fee changed for this order — method price{" "}
                 {toAmount(order.listShippingCost) === 0
@@ -1465,29 +1466,16 @@ function AdminOrderDetailsTab({
                   : `was ${formatRs(toAmount(order.listShippingCost))}`}
                 .
               </p>
-            )}
-          {toAmount(order.discountAmount) > 0 && (
-            <>
-              <div className="flex justify-between font-body text-sm">
-                <span className="text-gray-500">Discount:</span>
-                <span className="text-green-700 font-semibold">
-                  −{formatRs(toAmount(order.discountAmount))}
-                </span>
-              </div>
-              {order.discountReason && (
-                <p className="text-right font-body text-[11px] text-gray-500">
-                  Reason: {order.discountReason}
-                </p>
-              )}
-            </>
-          )}
-          <div className="flex justify-between font-body text-base pt-2 border-t border-gray-200">
-            <span className="font-bold text-gray-700">Total:</span>
-            <span className="font-heading text-xl text-ibd-navy">
-              {formatRs(Number(order.total))}
-            </span>
-          </div>
-        </div>
+            ) : null
+          }
+          discountNote={
+            order.discountReason ? (
+              <p className="text-right font-body text-[11px] text-gray-500">
+                Reason: {order.discountReason}
+              </p>
+            ) : null
+          }
+        />
       </div>
 
       {/* Shipping Address */}

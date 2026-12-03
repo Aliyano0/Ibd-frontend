@@ -4,6 +4,12 @@ import { useState, useEffect } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { formatRs } from "@/lib/shipping";
+import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
+import {
+  OrderKitBlock,
+  OrderLineDealNote,
+  OrderSummaryRowsView,
+} from "@/components/order/OrderPricingParts";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import Image from "next/image";
@@ -309,60 +315,59 @@ export default function TrackOrderPage() {
                 Order Items
               </h3>
               <div className="space-y-3">
-                {order.items?.map((item: any) => (
-                  <div key={item.id} className="flex items-center gap-4">
-                    <div className="relative w-16 h-16 rounded-lg bg-gray-50 overflow-hidden">
-                      {item.product?.images?.[0]?.url && (
-                        <Image
-                          src={item.product.images[0].url}
-                          alt={item.productName}
-                          fill
-                          className="object-cover"
-                          sizes="64px"
-                        />
-                      )}
+                {groupOrderLines(order.items ?? []).map((entry) => {
+                  if (entry.kind === "kit") {
+                    return <OrderKitBlock key={entry.groupId} group={entry} audience="customer" />;
+                  }
+                  const item = entry.item;
+                  return (
+                    <div key={item.id} className="flex items-center gap-4">
+                      <div className="relative w-16 h-16 rounded-lg bg-gray-50 overflow-hidden">
+                        {item.product?.images?.[0]?.url && (
+                          <Image
+                            src={item.product.images[0].url}
+                            alt={item.productName}
+                            fill
+                            className="object-cover"
+                            sizes="64px"
+                          />
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        {orderItemProductHref(item) ? (
+                          <Link
+                            href={orderItemProductHref(item)!}
+                            className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
+                          >
+                            {item.productName}
+                          </Link>
+                        ) : (
+                          <p className="font-body font-bold text-sm text-ibd-dark">
+                            {item.productName}
+                          </p>
+                        )}
+                        {orderItemVariantLabel(item) && (
+                          <p className="font-body text-xs text-ibd-navy mt-0.5">
+                            {orderItemVariantLabel(item)}
+                          </p>
+                        )}
+                        <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
+                        <OrderLineDealNote item={item} />
+                        <GiftWrapLine item={item} audience="customer" />
+                      </div>
+                      <span className="font-body font-bold text-sm text-ibd-navy">
+                        {formatRs(Number(item.totalPrice))}
+                      </span>
                     </div>
-                    <div className="flex-1">
-                      {orderItemProductHref(item) ? (
-                        <Link
-                          href={orderItemProductHref(item)!}
-                          className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy hover:underline"
-                        >
-                          {item.productName}
-                        </Link>
-                      ) : (
-                        <p className="font-body font-bold text-sm text-ibd-dark">
-                          {item.productName}
-                        </p>
-                      )}
-                      {orderItemVariantLabel(item) && (
-                        <p className="font-body text-xs text-ibd-navy mt-0.5">
-                          {orderItemVariantLabel(item)}
-                        </p>
-                      )}
-                      <p className="font-body text-xs text-gray-500">Qty: {item.quantity}</p>
-                      <GiftWrapLine item={item} audience="customer" />
-                    </div>
-                    <span className="font-body font-bold text-sm text-ibd-navy">
-                      {formatRs(Number(item.totalPrice))}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
-              {Number(order.giftWrapTotal) > 0 && (
-                <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between font-body text-sm text-gray-600">
-                  <span>Gift wrap</span>
-                  <span>{formatRs(Number(order.giftWrapTotal))}</span>
-                </div>
-              )}
-
-              {/* Total */}
-              <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-                <span className="font-body font-bold text-base text-ibd-dark">Total</span>
-                <span className="font-body font-bold text-base text-ibd-dark">
-                  {formatRs(Number(order.total))}
-                </span>
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <OrderSummaryRowsView
+                  rows={orderSummaryRows(order, order.items ?? [])}
+                  skin="tracking"
+                />
               </div>
             </div>
 

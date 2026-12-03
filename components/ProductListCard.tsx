@@ -2,7 +2,8 @@
 
 import { motion } from "motion/react";
 import { formatRs } from "@/lib/shipping";
-import { cardPrice } from "@/lib/variantOptions";
+import { cardPriceView } from "@/lib/saleDisplay";
+import { useNow } from "@/hooks/useNow";
 import Image from "next/image";
 // Spec 047: product links prefetch on hover only, not for every card in view.
 import HoverPrefetchLink from "@/components/HoverPrefetchLink";
@@ -29,7 +30,14 @@ export default memo(
     const [isHovered, setIsHovered] = useState(false);
 
     // With sizes or colours, the card shows their lowest price (spec 048)
-    const { amount: displayPrice, from, originalAmount } = cardPrice(product);
+    const now = useNow();
+    const {
+      amount: displayPrice,
+      from,
+      was: originalAmount,
+      percentOff,
+      endsLabel,
+    } = cardPriceView(product, now);
 
     return (
       <motion.article
@@ -153,7 +161,7 @@ export default memo(
                     {...discountVariant}
                     className="font-body font-bold text-xs text-ibd-clay-dark bg-ibd-clay-soft px-2 py-0.5 rounded"
                   >
-                    {Math.round(((originalAmount - displayPrice) / originalAmount) * 100)}% OFF
+                    {percentOff}% OFF
                   </motion.span>
                 </div>
               )}
@@ -162,6 +170,10 @@ export default memo(
                 {from && <span className="font-normal text-xs text-gray-500 mr-1">From</span>}
                 {formatRs(displayPrice)}
               </span>
+
+              {endsLabel && (
+                <span className="font-body text-xs text-ibd-clay-dark">{endsLabel}</span>
+              )}
             </div>
             <div className="flex gap-2">
               <WishListButton product={product} type="list" />
@@ -177,6 +189,8 @@ export default memo(
     return (
       prevProps.product.id === nextProps.product.id &&
       prevProps.product.price === nextProps.product.price &&
+      prevProps.product.salePrice === nextProps.product.salePrice &&
+      prevProps.product.saleEndsAt === nextProps.product.saleEndsAt &&
       prevProps.product.variantOptions === nextProps.product.variantOptions &&
       prevProps.product.inStock === nextProps.product.inStock &&
       prevProps.product.images === nextProps.product.images &&
