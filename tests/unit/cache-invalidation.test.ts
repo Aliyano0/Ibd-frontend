@@ -66,6 +66,7 @@ describe("tagsForWrite", () => {
       ["/orders/o1/cancel", "POST"],
       ["/admin/orders/o1/status", "PUT"],
       ["/admin/orders/o1/payment-status", "PUT"],
+      ["/admin/orders", "POST"],
     ]) {
       expect(tagsForWrite(endpoint, method)).toEqual({
         immediate: [],

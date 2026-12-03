@@ -79,6 +79,8 @@ const RULES: Rule[] = [
     tags: [CACHE_TAGS.catalog],
     immediate: false,
   },
+  // A manual order (spec 054) takes stock the moment it is saved, so shoppers see the new figure.
+  { test: /^\/admin\/orders$/, tags: [CACHE_TAGS.catalog], immediate: false },
 ];
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

@@ -12,6 +12,8 @@ export const isStaffRole = (role: AppRole): boolean => role === "ADMIN" || role 
 const MODERATOR_PAGES = [
   "/admin/dashboard",
   "/admin/orders",
+  // Entering a manual order is part of a moderator's job (spec 051); price/fee/discount changes stay admin-only.
+  "/admin/orders/new",
   "/admin/payment-verification",
   "/admin/products",
 ] as const;

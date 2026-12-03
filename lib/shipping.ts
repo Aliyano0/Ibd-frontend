@@ -66,6 +66,32 @@ export function getStandardDelivery(
 }
 
 /**
+ * The delivery cost a shipping method charges for a goods subtotal — the rule the backend applies
+ * (spec 054, manual orders) and the storefront uses: at/above the free threshold it is free; below it,
+ * the conditional cost (falling back to base); with no threshold, base cost. Returns 0 when there is no
+ * method. This is the single cost function used by both `lib/shipping.ts` (checkout) and `lib/manualOrder.ts`
+ * (the manual-order form), so the two screens can never drift apart.
+ */
+export function deliveryCostFor(
+  method: ShippingMethod | null | undefined,
+  goodsSubtotal: number,
+): number {
+  if (!method) return 0;
+  const base = Number.isFinite(method.baseCost) ? method.baseCost : 0;
+  const threshold =
+    method.freeShippingThreshold != null && Number.isFinite(method.freeShippingThreshold)
+      ? Number(method.freeShippingThreshold)
+      : null;
+  if (threshold === null) return base;
+  if (goodsSubtotal >= threshold) return 0;
+  const conditional =
+    method.conditionalCost != null && Number.isFinite(method.conditionalCost)
+      ? Number(method.conditionalCost)
+      : null;
+  return conditional ?? base;
+}
+
+/**
  * The one way a price is written on the storefront: "Rs. 1,200" (whole rupees; paisa only when present, "Rs. 99.50").
  * The formatting itself lives in `lib/currency.ts` (fixed locale, thousands grouping); this name stays because every
  * storefront screen already imports it. Accepts the strings the API returns ("950.00").

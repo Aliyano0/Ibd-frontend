@@ -18,6 +18,7 @@ import {
 import GiftWrapLine from "@/components/order/GiftWrapLine";
 import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
+import { manualChannelLabel, toAmount } from "@/lib/manualOrder";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
@@ -282,12 +283,33 @@ function AdminOrdersContent() {
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
-          Order Management
-        </h1>
-        <p className="font-body text-xs sm:text-sm text-gray-500">
-          View and manage customer orders
-        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="font-heading text-xl sm:text-2xl text-ibd-dark mb-1 sm:mb-2">
+              Order Management
+            </h1>
+            <p className="font-body text-xs sm:text-sm text-gray-500">
+              View and manage customer orders
+            </p>
+          </div>
+          {/* Spec 051: enter an order taken on WhatsApp, Messenger, the phone or in the shop */}
+          <Link
+            href="/admin/orders/new"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ibd-navy px-4 font-body text-sm font-bold text-white transition-colors hover:bg-ibd-dark"
+          >
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            New order
+          </Link>
+        </div>
       </div>
 
       {/* Gift wraps waiting — spec 045 Phase 7b */}
@@ -519,6 +541,12 @@ function AdminOrdersContent() {
                         {STATUS_LABELS[order.status] ?? order.status}
                       </span>
                       <WrapBadge progress={wrapProgress(order)} />
+                      {/* Manual order (spec 051): entered by staff, not placed on the website */}
+                      {order.source === "MANUAL" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-ibd-navy/20 bg-ibd-navy/5 px-2 py-0.5 font-body text-[11px] font-bold text-ibd-navy">
+                          Manual · {manualChannelLabel(order.channel)}
+                        </span>
+                      )}
                       {/* Payment method chip (COD vs Bank Transfer + account) */}
                       {order.paymentMethod === "BANK_TRANSFER" ? (
                         <span className="inline-flex items-center gap-1 font-body text-[11px] font-bold text-ibd-navy bg-ibd-navy/5 border border-ibd-navy/20 px-2 py-0.5 rounded-full">
@@ -584,7 +612,9 @@ function AdminOrdersContent() {
                         <span className="font-body text-gray-400">
                           {order.user?.email ??
                             order.guestEmail ??
-                            "Guest order — no email on file"}
+                            (order.source === "MANUAL"
+                              ? "Manual order — no email on file"
+                              : "Guest order — no email on file")}
                         </span>
                       </div>
                       <div className="hidden sm:block text-gray-300">•</div>
@@ -1203,10 +1233,33 @@ function AdminOrderDetailsTab({
               </a>
             </div>
           )}
-          {!order.user && (
+          {!order.user && order.source === "MANUAL" ? (
             <p className="font-body text-[11px] text-gray-400 pt-1 border-t border-gray-200">
-              Guest order — no account. Contact the customer by email or phone for any follow-up.
+              Manual order — no account. The customer&apos;s address and phone above are what the
+              shop recorded.
             </p>
+          ) : (
+            !order.user && (
+              <p className="font-body text-[11px] text-gray-400 pt-1 border-t border-gray-200">
+                Guest order — no account. Contact the customer by email or phone for any follow-up.
+              </p>
+            )
+          )}
+          {order.source === "MANUAL" && (
+            <>
+              <div className="flex justify-between items-center gap-3 border-t border-gray-200 pt-2">
+                <span className="font-body text-sm text-gray-500">From:</span>
+                <span className="font-body font-bold text-sm text-ibd-dark">
+                  {manualChannelLabel(order.channel)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center gap-3">
+                <span className="font-body text-sm text-gray-500">Entered by:</span>
+                <span className="font-body font-bold text-sm text-ibd-dark">
+                  {order.createdByStaff?.fullName ?? "—"}
+                </span>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -1289,6 +1342,13 @@ function AdminOrderDetailsTab({
                 <p className="font-body text-xs text-gray-500 mt-1">
                   Qty: {item.quantity} × {formatRs(item.price)}
                 </p>
+                {item.listUnitPrice != null &&
+                  toAmount(item.listUnitPrice) !== toAmount(item.price) && (
+                    <p className="font-body text-[11px] text-amber-700 mt-0.5">
+                      Price changed for this order — catalogue{" "}
+                      <span className="line-through">{formatRs(toAmount(item.listUnitPrice))}</span>
+                    </p>
+                  )}
                 <GiftWrapLine
                   audience="admin"
                   item={{
@@ -1347,6 +1407,31 @@ function AdminOrderDetailsTab({
               )}
             </span>
           </div>
+          {order.listShippingCost != null &&
+            toAmount(order.listShippingCost) !== toAmount(order.shippingCost) && (
+              <p className="text-right font-body text-[11px] text-amber-700">
+                Fee changed for this order — method price{" "}
+                {toAmount(order.listShippingCost) === 0
+                  ? "was free"
+                  : `was ${formatRs(toAmount(order.listShippingCost))}`}
+                .
+              </p>
+            )}
+          {toAmount(order.discountAmount) > 0 && (
+            <>
+              <div className="flex justify-between font-body text-sm">
+                <span className="text-gray-500">Discount:</span>
+                <span className="text-green-700 font-semibold">
+                  −{formatRs(toAmount(order.discountAmount))}
+                </span>
+              </div>
+              {order.discountReason && (
+                <p className="text-right font-body text-[11px] text-gray-500">
+                  Reason: {order.discountReason}
+                </p>
+              )}
+            </>
+          )}
           <div className="flex justify-between font-body text-base pt-2 border-t border-gray-200">
             <span className="font-bold text-gray-700">Total:</span>
             <span className="font-heading text-xl text-ibd-navy">
@@ -1533,7 +1618,9 @@ function AdminOrderDetailsTab({
                   Reject Payment
                 </p>
                 <p className="font-body text-xs text-gray-600 mt-1">
-                  The customer is emailed this reason with a link to upload a new receipt.
+                  {order.source === "MANUAL"
+                    ? "The customer is emailed this reason. A manual order has no receipt to re-upload, so it just stays unpaid."
+                    : "The customer is emailed this reason with a link to upload a new receipt."}
                 </p>
               </div>
 
