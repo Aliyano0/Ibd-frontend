@@ -28,26 +28,39 @@ const mockClearCart = vi.fn();
 const mockQuoteBasket = vi.fn();
 const mockToastError = vi.fn();
 
-let panelProps: any = null;
+/** What the checkout hands the payment panel, as far as these tests read it. */
+type PanelProps = {
+  orderId: string;
+  orderNumber: string;
+  total: number;
+  config: unknown;
+  guestEmail?: string;
+  csrfToken?: string | null;
+  onPaid: () => void;
+  onSwitchMethod: (method: string) => void;
+  [key: string]: unknown;
+};
+
+let panelProps: PanelProps | null = null;
 
 const XPAY_ORDER = { id: "order-1", orderNumber: "IBD-1001" };
 
 vi.mock("@/app/actions/orders", () => ({
-  placeOrder: (...args: any[]) => mockPlaceOrder(...args),
+  placeOrder: (...args: unknown[]) => mockPlaceOrder(...args),
 }));
 
 vi.mock("@/app/actions/payment", () => ({
-  getXpayConfig: (...args: any[]) => mockGetXpayConfig(...args),
+  getXpayConfig: (...args: unknown[]) => mockGetXpayConfig(...args),
   getPaymentAccounts: vi.fn(),
   uploadPaymentReceipt: vi.fn(),
 }));
 
 vi.mock("@/app/actions/csrf", () => ({
-  getCSRFTokenPair: (...args: any[]) => mockGetCSRFTokenPair(...args),
+  getCSRFTokenPair: (...args: unknown[]) => mockGetCSRFTokenPair(...args),
 }));
 
 vi.mock("@/lib/csrf", () => ({
-  purgeLegacyCsrfSignature: (...args: any[]) => mockPurgeLegacyCsrfSignature(...args),
+  purgeLegacyCsrfSignature: (...args: unknown[]) => mockPurgeLegacyCsrfSignature(...args),
 }));
 
 vi.mock("sonner", () => ({
@@ -74,7 +87,7 @@ vi.mock("@/store/useCartStore", () => ({
     subtotal: () => 1649,
     isHydrated: true,
     promoValidation: null,
-    clearCart: (...args: any[]) => mockClearCart(...args),
+    clearCart: (...args: unknown[]) => mockClearCart(...args),
   }),
 }));
 
@@ -167,7 +180,12 @@ vi.mock("@/app/(protected)/checkout/components/ShippingStep", () => ({
 }));
 
 vi.mock("@/app/(protected)/checkout/components/PaymentStep", () => ({
-  PaymentStep: (props: any) => {
+  PaymentStep: (props: {
+    data: { method: string };
+    showXpay?: boolean;
+    gatewayUnavailable?: boolean;
+    onNext: () => void;
+  }) => {
     return (
       <>
         <div data-testid="payment-method">{props.data.method}</div>
@@ -203,7 +221,7 @@ vi.mock("@/app/(protected)/checkout/components/ReviewStep", () => ({
 }));
 
 vi.mock("@/app/(protected)/checkout/components/XPayPaymentPanel", () => ({
-  XPayPaymentPanel: (props: any) => {
+  XPayPaymentPanel: (props: PanelProps) => {
     panelProps = props;
     return (
       <div data-testid="xpay-panel">
@@ -334,12 +352,12 @@ describe("CheckoutClient — XPay path", () => {
     const panel = await screen.findByTestId("xpay-panel");
 
     // The order is created, so the panel gets its real context: id, number and total
-    expect(panelProps.orderId).toBe(XPAY_ORDER.id);
-    expect(panelProps.orderNumber).toBe(XPAY_ORDER.orderNumber);
-    expect(panelProps.total).toBe(1649 + 250);
-    expect(panelProps.config).toEqual(ENABLED_CONFIG);
-    expect(panelProps.guestEmail).toBe("ayesha@example.com");
-    expect(panelProps.csrfToken).toBe("csrf-token");
+    expect(panelProps!.orderId).toBe(XPAY_ORDER.id);
+    expect(panelProps!.orderNumber).toBe(XPAY_ORDER.orderNumber);
+    expect(panelProps!.total).toBe(1649 + 250);
+    expect(panelProps!.config).toEqual(ENABLED_CONFIG);
+    expect(panelProps!.guestEmail).toBe("ayesha@example.com");
+    expect(panelProps!.csrfToken).toBe("csrf-token");
 
     // "Order created" must not read as "paid" (the success screen would claim it)
     expect(screen.queryByText("Order Placed Successfully!")).not.toBeInTheDocument();

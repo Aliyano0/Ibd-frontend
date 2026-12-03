@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { uploadPaymentReceipt } from "@/app/actions/payment";
 import { getCSRFTokenPair } from "@/app/actions/csrf";
-import { getRateLimitMessage } from "@/lib/errors";
+import { getRateLimitMessage, thrownFields } from "@/lib/errors";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "application/pdf"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -152,16 +152,16 @@ export function ReceiptUpload({
               : response.message || "Upload failed. Please try again.",
           });
         }
-      } catch (err: any) {
+      } catch (err) {
         setFileMeta((prev) => {
           if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
           return null;
         });
-        const rateLimited = err?.statusCode === 429;
+        const rateLimited = thrownFields(err).statusCode === 429;
         setInternalError({
           title: rateLimited ? RATE_LIMITED_TITLE : UPLOAD_FAILED_TITLE,
           message: rateLimited
-            ? getRateLimitMessage(err?.details)
+            ? getRateLimitMessage(thrownFields(err).details)
             : "Network error during upload. Please check your connection and try again.",
         });
       } finally {

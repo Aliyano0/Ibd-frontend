@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 import { loginUserAction, resendVerificationEmail } from "@/app/actions/auth-nextauth";
-import { getRateLimitMessage } from "@/lib/errors";
+import { getRateLimitMessage, thrownFields } from "@/lib/errors";
 import { toast } from "sonner";
 
 const inputCls = (err?: string) =>
@@ -91,8 +91,8 @@ function LoginForm() {
       // Redirect to callback URL or home page on success
       router.push(callbackUrl);
       router.refresh();
-    } catch (err: any) {
-      setApiError(err.message ?? "Login failed. Please try again.");
+    } catch (err) {
+      setApiError(thrownFields(err).message ?? "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }

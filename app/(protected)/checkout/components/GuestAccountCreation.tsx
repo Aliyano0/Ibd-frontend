@@ -11,7 +11,7 @@ import type { GuestFormData } from "../types";
 
 interface GuestAccountCreationProps {
   data: GuestFormData;
-  onChange: (field: keyof GuestFormData, value: any) => void;
+  onChange: (field: keyof GuestFormData, value: string | boolean) => void;
 }
 
 const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";

@@ -378,20 +378,16 @@ export default function TrackOrderPage() {
                   Delivery Address
                 </h3>
                 <div className="font-body text-sm text-gray-700 space-y-1">
-                  <p className="font-bold text-ibd-dark">
-                    {(order.shippingAddress as any).fullName}
-                  </p>
-                  <p>{(order.shippingAddress as any).addressLine1}</p>
-                  {(order.shippingAddress as any).addressLine2 && (
-                    <p>{(order.shippingAddress as any).addressLine2}</p>
+                  <p className="font-bold text-ibd-dark">{order.shippingAddress.fullName}</p>
+                  <p>{order.shippingAddress.addressLine1}</p>
+                  {order.shippingAddress.addressLine2 && (
+                    <p>{order.shippingAddress.addressLine2}</p>
                   )}
                   <p>
-                    {(order.shippingAddress as any).city}, {(order.shippingAddress as any).state}{" "}
-                    {(order.shippingAddress as any).postalCode}
+                    {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+                    {order.shippingAddress.postalCode}
                   </p>
-                  <p className="text-gray-500">
-                    Phone: {(order.shippingAddress as any).phoneNumber}
-                  </p>
+                  <p className="text-gray-500">Phone: {order.shippingAddress.phoneNumber}</p>
                 </div>
               </div>
             )}

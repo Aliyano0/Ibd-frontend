@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminTableSkeleton, AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
 import { useEffect, useState } from "react";
@@ -31,7 +32,7 @@ export default function AdminProductsPage() {
         if (filter === "low-stock") {
           const response = await getLowStockProducts(1, 100);
           if (response.success && response.data) {
-            setProducts(response.data.products as any);
+            setProducts(response.data.products);
           } else {
             setError(response.message || "Failed to fetch low stock products");
             setProducts([]);
@@ -48,9 +49,9 @@ export default function AdminProductsPage() {
             setProducts([]);
           }
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error("Failed to fetch products:", error);
-        setError(error.message || "An error occurred while fetching products");
+        setError(thrownFields(error).message || "An error occurred while fetching products");
         setProducts([]);
       } finally {
         setLoading(false);

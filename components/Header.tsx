@@ -38,8 +38,8 @@ const KITS_LINK: NavLink = { label: "Kits", href: "/kits" };
 /** Top-level categories for the bar: active ones only, in the order the owner set in admin (displayOrder). */
 function parentCategories(tree: Category[]): Category[] {
   return tree
-    .filter((c: any) => c.isActive)
-    .sort((a: any, b: any) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+    .filter((c) => c.isActive)
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 }
 
 interface HeaderProps {

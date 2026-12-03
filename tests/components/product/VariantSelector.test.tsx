@@ -12,7 +12,7 @@ import { VariantSelector } from "@/components/product/VariantSelector";
 const mockGetProductVariants = vi.fn();
 
 vi.mock("@/app/actions/variants", () => ({
-  getProductVariants: (...args: any[]) => mockGetProductVariants(...args),
+  getProductVariants: (...args: unknown[]) => mockGetProductVariants(...args),
 }));
 
 describe("VariantSelector", () => {

@@ -135,41 +135,52 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   }, [formData.useSeparateBilling, formData.billing]);
 
   // Update single field
-  const updateField = useCallback((section: keyof CheckoutFormData, field: string, value: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [section]: {
-        ...(prev[section] as any),
-        [field]: value,
-      },
-    }));
-
-    // Clear error for this field (only for sections that have error tracking)
-    const errorSections: Array<keyof CheckoutErrors> = ["shipping", "billing", "payment", "guest"];
-    if (errorSections.includes(section as keyof CheckoutErrors)) {
-      setErrors((prev) => ({
+  const updateField = useCallback(
+    (section: keyof CheckoutFormData, field: string, value: unknown) => {
+      setFormData((prev) => ({
         ...prev,
         [section]: {
-          ...(prev[section as keyof CheckoutErrors] as any),
-          [field]: undefined,
+          ...(prev[section] as object),
+          [field]: value,
         },
       }));
-    }
-  }, []);
+
+      // Clear error for this field (only for sections that have error tracking)
+      const errorSections: Array<keyof CheckoutErrors> = [
+        "shipping",
+        "billing",
+        "payment",
+        "guest",
+      ];
+      if (errorSections.includes(section as keyof CheckoutErrors)) {
+        setErrors((prev) => ({
+          ...prev,
+          [section]: {
+            ...(prev[section as keyof CheckoutErrors] as object),
+            [field]: undefined,
+          },
+        }));
+      }
+    },
+    [],
+  );
 
   // Update entire section
-  const updateSection = useCallback((section: keyof CheckoutFormData, data: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [section]: data,
-    }));
+  const updateSection = useCallback(
+    (section: keyof CheckoutFormData, data: CheckoutFormData[keyof CheckoutFormData]) => {
+      setFormData((prev) => ({
+        ...prev,
+        [section]: data,
+      }));
 
-    // Clear errors for this section
-    setErrors((prev) => ({
-      ...prev,
-      [section]: {},
-    }));
-  }, []);
+      // Clear errors for this section
+      setErrors((prev) => ({
+        ...prev,
+        [section]: {},
+      }));
+    },
+    [],
+  );
 
   // Restore a resumed draft (Spec 039 — Feature 8).
   // Prefills shipping/billing/payment/shipping method from the draft. The
@@ -222,7 +233,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
 
           // If separate billing, validate it too
           if (formData.useSeparateBilling && formData.billing) {
-            const billingErrors = validateShippingForm(formData.billing as any);
+            const billingErrors = validateShippingForm(formData.billing);
             if (Object.keys(billingErrors).length > 0) {
               stepErrors.billing = billingErrors;
             }

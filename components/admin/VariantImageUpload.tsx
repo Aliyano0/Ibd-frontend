@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
@@ -42,8 +43,8 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
       } else {
         setError(response.message || "Failed to upload images");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     } finally {
       setUploading(false);
     }
@@ -60,8 +61,8 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
       } else {
         setError(response.message || "Failed to delete image");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     }
   };
 

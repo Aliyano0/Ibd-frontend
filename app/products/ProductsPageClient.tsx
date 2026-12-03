@@ -1,4 +1,5 @@
 "use client";
+import { thrownFields } from "@/lib/errors";
 import { ProductGridSkeleton, Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import Link from "next/link";
 import ProductGridCard from "@/components/ProductGridCard";
@@ -34,7 +35,7 @@ interface CategoryWithChildren extends Category {
 
 /** Active top-level categories (the tree-view answer as the sidebar shows it). */
 const activeTree = (tree: CategoryWithChildren[]): CategoryWithChildren[] =>
-  tree.filter((c: any) => c.isActive);
+  tree.filter((c) => c.isActive);
 
 /** Tree → flat list, for the filter logic. */
 const flattenTree = (tree: CategoryWithChildren[]): Category[] => {
@@ -126,7 +127,7 @@ export default function ProductsPageClient({
         const response = await getCategoryTreeView();
 
         if (response.success && response.data) {
-          const treeData = response.data.categories.filter((c: any) => c.isActive);
+          const treeData = response.data.categories.filter((c) => c.isActive);
           setCategories(treeData);
 
           // Flatten for filter logic
@@ -135,7 +136,7 @@ export default function ProductsPageClient({
         } else {
           throw new Error(response.message || "Failed to load categories");
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error("Failed to fetch categories:", error);
 
         // Retry logic
@@ -144,7 +145,7 @@ export default function ProductsPageClient({
           setTimeout(fetchCategories, 1000 * retryCount); // Exponential backoff
         } else {
           setCategoriesError(
-            error.message || "Failed to load categories. Please refresh the page.",
+            thrownFields(error).message || "Failed to load categories. Please refresh the page.",
           );
         }
       } finally {

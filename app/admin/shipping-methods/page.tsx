@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
 import { useState, useEffect } from "react";
@@ -140,7 +141,7 @@ export default function AdminShippingMethodsPage() {
         // Parse validation errors if available
         if (response?.error?.details && Array.isArray(response.error.details)) {
           const errors: Record<string, string> = {};
-          response.error.details.forEach((detail: any) => {
+          (response.error.details as { field?: string; message?: string }[]).forEach((detail) => {
             if (detail.field && detail.message) {
               errors[detail.field] = detail.message;
             }
@@ -151,8 +152,8 @@ export default function AdminShippingMethodsPage() {
           setError(response?.message || "Failed to save shipping method");
         }
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to save shipping method");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to save shipping method");
     } finally {
       setFormLoading(false);
     }
@@ -176,8 +177,8 @@ export default function AdminShippingMethodsPage() {
       } else {
         setError(response.message || "Failed to delete shipping method");
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to delete shipping method");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to delete shipping method");
     } finally {
       setFormLoading(false);
     }

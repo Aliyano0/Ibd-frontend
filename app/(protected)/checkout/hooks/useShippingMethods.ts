@@ -4,6 +4,7 @@
  * fallback rule is `deliveryCostFor` in lib/shipping.ts), because it depends on the goods after deals.
  */
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useEffect, useMemo } from "react";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { logger } from "../utils/logger";
@@ -49,10 +50,10 @@ export function useShippingMethods() {
           message: response.message,
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       const errorMsg = "An error occurred loading shipping methods";
       setError(errorMsg);
-      logger.error("Shipping methods fetch error", { error: err.message });
+      logger.error("Shipping methods fetch error", { error: thrownFields(err).message });
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -13,7 +14,7 @@ import CategorySelector from "@/components/admin/CategorySelector";
 import { savedLocallyManufactured } from "@/lib/adminProductForm";
 import { BrandSelect } from "@/components/admin/BrandSelect";
 import { brandPatch } from "@/lib/brands";
-import type { Product, Category } from "@/types/api";
+import type { Product, Category, BulkVariantInput } from "@/types/api";
 import { toast } from "sonner";
 
 interface CategoryWithChildren extends Category {
@@ -70,8 +71,7 @@ export default function AdminProductEditPage() {
           setProduct(productResponse.data);
 
           // Extract category IDs from the product's categories
-          const categoryIds =
-            productResponse.data.categories?.map((pc: any) => pc.category.id) || [];
+          const categoryIds = productResponse.data.categories?.map((pc) => pc.category.id) || [];
 
           setFormData({
             name: productResponse.data.name,
@@ -106,9 +106,9 @@ export default function AdminProductEditPage() {
         } else {
           setCategoriesError(categoriesResponse.message || "Failed to load categories");
         }
-      } catch (err: any) {
+      } catch (err) {
         setError("Failed to load product");
-        setCategoriesError(err.message || "An error occurred loading categories");
+        setCategoriesError(thrownFields(err).message || "An error occurred loading categories");
       } finally {
         setLoading(false);
         setCategoriesLoading(false);
@@ -135,7 +135,7 @@ export default function AdminProductEditPage() {
   // ── Bulk Variant Wizard ──────────────────────────────────────
   const [isBulkWizardOpen, setIsBulkWizardOpen] = useState(false);
 
-  const handleBulkGenerate = async (variants: any[]) => {
+  const handleBulkGenerate = async (variants: BulkVariantInput[]) => {
     const response = await bulkCreateVariants(productId, variants);
 
     if (response.success) {

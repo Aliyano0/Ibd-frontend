@@ -182,13 +182,16 @@ export function parseValidationErrors(details?: unknown): Record<string, string>
   return errors;
 }
 
-/** The fields a server action reads off whatever was thrown, which need not be an `Error`. */
-export function thrownFields(error: unknown): {
+type ThrownFields = {
   message?: string;
   code?: string;
   statusCode?: number;
-} {
-  return (error ?? {}) as { message?: string; code?: string; statusCode?: number };
+  details?: unknown;
+};
+
+/** The fields a caller reads off whatever was thrown, which need not be an `Error`. */
+export function thrownFields(error: unknown): ThrownFields {
+  return (error ?? {}) as ThrownFields;
 }
 
 /**

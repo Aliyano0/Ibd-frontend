@@ -1,5 +1,7 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
+import type { BulkVariantInput } from "@/types/api";
 import { formatRs } from "@/lib/shipping";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,7 +11,7 @@ interface BulkVariantWizardProps {
   isOpen: boolean;
   onClose: () => void;
   productId: string;
-  onGenerate: (variants: any[]) => Promise<void>;
+  onGenerate: (variants: BulkVariantInput[]) => Promise<void>;
 }
 
 interface AttributeDefinition {
@@ -169,8 +171,8 @@ export default function BulkVariantWizard({ isOpen, onClose, onGenerate }: BulkV
     try {
       await onGenerate(variantPreviews);
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to generate variants");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to generate variants");
     } finally {
       setGenerating(false);
     }

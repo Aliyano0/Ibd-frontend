@@ -25,23 +25,23 @@ const mockUpdateCartItem = vi.fn();
 const mockRemoveFromCart = vi.fn();
 
 vi.mock("@/app/actions/products", () => ({
-  getProducts: (...args: any[]) => mockGetProducts(...args),
-  getProductBySlug: (...args: any[]) => mockGetProductBySlug(...args),
+  getProducts: (...args: unknown[]) => mockGetProducts(...args),
+  getProductBySlug: (...args: unknown[]) => mockGetProductBySlug(...args),
 }));
 
 vi.mock("@/app/actions/variants", () => ({
-  getProductVariants: (...args: any[]) => mockGetProductVariants(...args),
+  getProductVariants: (...args: unknown[]) => mockGetProductVariants(...args),
 }));
 
 vi.mock("@/app/actions/categories", () => ({
-  getCategories: (...args: any[]) => mockGetCategories(...args),
+  getCategories: (...args: unknown[]) => mockGetCategories(...args),
 }));
 
 vi.mock("@/app/actions/cart", () => ({
-  addToCart: (...args: any[]) => mockAddToCart(...args),
-  getCart: (...args: any[]) => mockGetCart(...args),
-  updateCartItem: (...args: any[]) => mockUpdateCartItem(...args),
-  removeFromCart: (...args: any[]) => mockRemoveFromCart(...args),
+  addToCart: (...args: unknown[]) => mockAddToCart(...args),
+  getCart: (...args: unknown[]) => mockGetCart(...args),
+  updateCartItem: (...args: unknown[]) => mockUpdateCartItem(...args),
+  removeFromCart: (...args: unknown[]) => mockRemoveFromCart(...args),
 }));
 
 // Mock Next.js navigation
@@ -49,7 +49,14 @@ import { useSession } from "next-auth/react";
 vi.mocked(useSession).mockReturnValue({
   data: { user: { id: "user-123", email: "test@example.com" } },
   status: "authenticated",
-} as any);
+} as ReturnType<typeof useSession>);
+
+/** The stand-in cart line used when the real component is not there. */
+type StubCartItemProps = {
+  item: { id: string; quantity: number; variant: { name: string } };
+  onUpdate: (id: string, quantity: number) => void;
+  onRemove: (id: string) => void;
+};
 
 describe("Frontend Integration Tests - User Flows", () => {
   const mockRouter = {
@@ -137,7 +144,9 @@ describe("Frontend Integration Tests - User Flows", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue(mockRouter as any);
+    vi.mocked(useRouter).mockReturnValue(
+      mockRouter as Partial<ReturnType<typeof useRouter>> as ReturnType<typeof useRouter>,
+    );
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams());
 
     mockGetCategories.mockResolvedValue({
@@ -369,7 +378,7 @@ describe("Frontend Integration Tests - User Flows", () => {
 
       // Render cart component
       const { CartItem } = await import("@/components/cart/CartItem").catch(() => ({
-        CartItem: ({ item, onUpdate, onRemove }: any) => (
+        CartItem: ({ item, onUpdate, onRemove }: StubCartItemProps) => (
           <div>
             <span>{item.variant.name}</span>
             <span>Quantity: {item.quantity}</span>

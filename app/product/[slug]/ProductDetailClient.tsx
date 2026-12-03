@@ -634,7 +634,7 @@ export default function ProductDetailClient({
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 {product.categories && product.categories.length > 0 ? (
-                  product.categories.map((pc: any, idx: number) => (
+                  product.categories.map((pc, idx) => (
                     <Link
                       key={pc.category.id}
                       href={categoryPath(pc.category.name)}

@@ -70,10 +70,10 @@ vi.mock("@/app/actions/payment", () => ({
  *  hangs off, so the fake records its options — including `onReady` — and injects an
  *  iframe into the container the way the real SDK does (same technique as
  *  `xpay-element-mount.test.tsx`). */
-const elementCalls: Array<{ selector: string; options?: Record<string, any> }> = [];
+const elementCalls: Array<{ selector: string; options?: Record<string, unknown> }> = [];
 
 class FakeXPay {
-  element(selector: string, options?: Record<string, any>) {
+  element(selector: string, options?: Record<string, unknown>) {
     elementCalls.push({ selector, options });
     const container = document.querySelector(selector);
     if (container) {

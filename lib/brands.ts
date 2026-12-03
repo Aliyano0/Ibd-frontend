@@ -1,7 +1,7 @@
 /**
  * Brand and publisher rules shared by the screens (spec 049).
  */
-import type { Brand, BrandType, ProductBrand } from "@/types/api";
+import type { Brand, BrandType, ProductBrand, ProductFilters } from "@/types/api";
 
 export const BRAND_NAME_MAX = 60;
 
@@ -58,7 +58,7 @@ export function brandOptionFilters({
   limit: _limit,
   sortBy: _sortBy,
   ...filters
-}: Record<string, unknown>): Record<string, string | number | boolean> {
+}: ProductFilters): Record<string, string | number | boolean> {
   return filters as Record<string, string | number | boolean>;
 }
 

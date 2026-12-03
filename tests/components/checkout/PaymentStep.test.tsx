@@ -18,7 +18,7 @@ import type { PaymentFormData, ReceiptState } from "@/app/(protected)/checkout/t
 const mockGetPaymentAccounts = vi.fn();
 
 vi.mock("@/app/actions/payment", () => ({
-  getPaymentAccounts: (...args: any[]) => mockGetPaymentAccounts(...args),
+  getPaymentAccounts: (...args: unknown[]) => mockGetPaymentAccounts(...args),
   uploadPaymentReceipt: vi.fn(),
 }));
 

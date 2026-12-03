@@ -7,7 +7,7 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 0. Decisions and spec | Owner answers | ✅ done | 2026-11-28 | |
 | 1. Unused values | All | ✅ done | 2026-12-03 | 436 → 368, limit 368 |
 | 2. Types in actions and lib | `any` | ✅ done | 2026-12-03 | 368 → 198, limit 198 |
-| 3. Types in screens and tests | `any` | ⬜ not started | | |
+| 3. Types in screens and tests | `any` | ✅ done | 2026-12-03 | 198 → 73, limit 73; no `any` left |
 | 4. React Hooks rules | Screen by screen | ⬜ not started | | |
 
 2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
@@ -27,3 +27,9 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 - One disable with its reason in `lib/api-client.ts`: the signed-out redirect is a full page load on purpose.
 - Noted: nothing imports `lib/performance.ts`; typed, not deleted.
 - Checks: format, lint (198), typecheck, 796/796 tests, build.
+
+### Phase 3 (2026-12-03)
+- Screens, hooks and components: caught errors are `unknown`; field handlers, variant attributes, addresses and the
+  token refresh are typed. `BulkVariantInput` added to `types/api.ts`.
+- Tests: typed mocks; globals are replaced with `vi.stubGlobal`.
+- Checks: format, lint (73), typecheck, 796/796 tests, build.

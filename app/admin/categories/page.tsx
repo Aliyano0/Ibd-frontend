@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
 import CategoryTreeWithInlineEdit from "@/components/admin/CategoryTreeWithInlineEdit";
@@ -198,8 +199,8 @@ export default function AdminCategoriesPage() {
       } else {
         toast.error(response.message || "Failed to create category");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     } finally {
       setModalLoading(false);
     }

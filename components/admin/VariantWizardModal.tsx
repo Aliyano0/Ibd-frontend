@@ -164,7 +164,11 @@ export default function VariantWizardModal({
     setError(null);
   };
 
-  const updateVariant = (index: number, field: keyof VariantPreview, value: any) => {
+  const updateVariant = (
+    index: number,
+    field: keyof VariantPreview,
+    value: VariantPreview[keyof VariantPreview],
+  ) => {
     const updated = [...variants];
     updated[index] = { ...updated[index], [field]: value };
     setVariants(updated);

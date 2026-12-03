@@ -78,9 +78,13 @@ describe("CategoryBar", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue(mockRouter as any);
+    vi.mocked(useRouter).mockReturnValue(
+      mockRouter as Partial<ReturnType<typeof useRouter>> as ReturnType<typeof useRouter>,
+    );
     vi.mocked(usePathname).mockReturnValue("/products");
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any);
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams() as ReturnType<typeof useSearchParams>,
+    );
   });
 
   describe("Rendering", () => {

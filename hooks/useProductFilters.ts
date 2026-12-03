@@ -3,7 +3,7 @@ import { productsQuery, readBrandParam } from "@/lib/productsUrl";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import type { FilterState, SortOption } from "@/types";
-import type { Category } from "@/types/api";
+import type { Category, ProductFilters } from "@/types/api";
 
 const PRICE_MAX = 10000;
 
@@ -183,7 +183,7 @@ export function useProductFilters(categories: Category[]) {
 
   // Build API query params (memoized)
   const apiParams = useMemo(() => {
-    const params: Record<string, any> = {
+    const params: ProductFilters = {
       page,
       limit: 9,
     };
@@ -219,7 +219,7 @@ export function useProductFilters(categories: Category[]) {
     if (collection) Object.assign(params, COLLECTIONS[collection].params);
 
     // Map sort option to API format
-    const sortMapping: Record<SortOption, string> = {
+    const sortMapping: Record<SortOption, NonNullable<ProductFilters["sortBy"]>> = {
       featured: "popular",
       "price-asc": "price_asc",
       "price-desc": "price_desc",

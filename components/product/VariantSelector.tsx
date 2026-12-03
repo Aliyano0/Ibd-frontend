@@ -53,8 +53,8 @@ export function VariantSelector({
     onVariantChange?.(variant);
   };
 
-  const parseAttributes = (attrs: any) => {
-    return typeof attrs === "string" ? JSON.parse(attrs) : attrs || {};
+  const parseAttributes = (attrs: string | Record<string, string> | null | undefined) => {
+    return typeof attrs === "string" ? (JSON.parse(attrs) as Record<string, string>) : attrs || {};
   };
 
   if (loading) {

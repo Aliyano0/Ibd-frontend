@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { resetPassword } from "@/app/actions/auth";
-import { getRateLimitMessage } from "@/lib/errors";
+import { getRateLimitMessage, thrownFields } from "@/lib/errors";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -104,8 +104,8 @@ function ResetPasswordClient() {
 
       setDone(true);
       setTimeout(() => router.push("/login"), 3000);
-    } catch (err: any) {
-      setApiError(err.message || "Reset failed. The link may have expired.");
+    } catch (err) {
+      setApiError(thrownFields(err).message || "Reset failed. The link may have expired.");
     } finally {
       setLoading(false);
     }

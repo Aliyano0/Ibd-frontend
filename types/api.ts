@@ -330,6 +330,17 @@ export interface CategoryWriteInput {
   imageUrl?: string | null;
 }
 
+/** One variant as the bulk wizard sends it. */
+export interface BulkVariantInput {
+  name: string;
+  sku: string;
+  price: number;
+  originalPrice?: number;
+  stockQuantity: number;
+  attributes?: Record<string, string | number>;
+  isActive?: boolean;
+}
+
 export interface Category {
   id: string;
   name: string;

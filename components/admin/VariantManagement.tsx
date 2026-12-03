@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { formatRs } from "@/lib/shipping";
 import { useState, useEffect } from "react";
 import type { ProductVariant } from "@/types/api";
@@ -211,8 +212,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to save variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     } finally {
       setModalLoading(false);
     }
@@ -231,8 +232,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to delete variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     }
   };
 
@@ -246,8 +247,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to set default variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     }
   };
 
@@ -261,9 +262,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
     }));
   };
 
-  const formatAttributes = (attrs: any) => {
+  const formatAttributes = (attrs: string | Record<string, unknown> | null | undefined) => {
     if (!attrs) return "No attributes";
-    const parsed = typeof attrs === "string" ? JSON.parse(attrs) : attrs;
+    const parsed =
+      typeof attrs === "string" ? (JSON.parse(attrs) as Record<string, unknown>) : attrs;
     const entries = Object.entries(parsed).filter(([_, v]) => v);
     if (entries.length === 0) return "No attributes";
     return entries.map(([k, v]) => `${k}: ${v}`).join(", ");

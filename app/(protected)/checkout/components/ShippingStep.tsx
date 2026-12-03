@@ -24,7 +24,7 @@ interface ShippingStepProps {
   guestCreateAccount: boolean;
   honeypot: string;
   setHoneypot: (value: string) => void;
-  onChange: (field: keyof ShippingFormData, value: any) => void;
+  onChange: (field: keyof ShippingFormData, value: string | boolean) => void;
   /**
    * Advance to the payment step. Returns whether validation passed (the parent
    * owns validation), so this step can persist a new address only for data that
@@ -37,7 +37,7 @@ interface ShippingStepProps {
   setUseSeparateBilling: (value: boolean) => void;
   billingData: BillingFormData | null;
   billingErrors: BillingFormErrors;
-  onBillingChange: (field: keyof BillingFormData, value: any) => void;
+  onBillingChange: (field: keyof BillingFormData, value: string | boolean) => void;
 }
 
 const PROVINCES = [

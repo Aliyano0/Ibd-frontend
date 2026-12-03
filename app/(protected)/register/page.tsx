@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -79,8 +80,8 @@ export default function RegisterPage() {
       }
 
       setSubmitted(true);
-    } catch (err: any) {
-      setApiError(err.message ?? "Registration failed. Please try again.");
+    } catch (err) {
+      setApiError(thrownFields(err).message ?? "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }

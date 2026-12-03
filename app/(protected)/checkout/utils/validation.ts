@@ -3,12 +3,12 @@
  */
 
 import { shippingAddressSchema } from "@/lib/validators/checkout";
-import type { ShippingFormData, ShippingFormErrors, PasswordValidation } from "../types";
+import type { ShippingFormErrors, PasswordValidation, BillingFormData } from "../types";
 
 /**
  * Validate shipping form using Zod schema
  */
-export function validateShippingForm(data: ShippingFormData): ShippingFormErrors {
+export function validateShippingForm(data: BillingFormData): ShippingFormErrors {
   const result = shippingAddressSchema.safeParse({
     fullName: data.fullName,
     email: data.email,

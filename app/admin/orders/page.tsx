@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
 import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
@@ -179,9 +180,9 @@ function AdminOrdersContent() {
         setError(response.message || "Failed to load orders");
         setOrders([]);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Failed to fetch orders:", error);
-      setError(error.message || "An error occurred while loading orders");
+      setError(thrownFields(error).message || "An error occurred while loading orders");
       setOrders([]);
     } finally {
       setLoading(false);

@@ -3,6 +3,7 @@
  * Handles order placement, error handling, and success state
  */
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { placeOrder } from "@/app/actions/orders";
@@ -277,9 +278,9 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             ...(isReceiptTokenError && { receiptExpired: true }),
           };
         }
-      } catch (err: any) {
-        logger.error("Order submission error", { error: err.message });
-        setError(err.message || "An unexpected error occurred. Please try again.");
+      } catch (err) {
+        logger.error("Order submission error", { error: thrownFields(err).message });
+        setError(thrownFields(err).message || "An unexpected error occurred. Please try again.");
         return { success: false };
       } finally {
         setIsSubmitting(false);

@@ -160,7 +160,7 @@ export const useUserStore = create<UserStore>()(
             isAdmin: apiUser.role === "ADMIN",
             isStaff: apiUser.role === "ADMIN" || apiUser.role === "MODERATOR",
             role: apiUser.role,
-            googleId: (apiUser as any).googleId || null,
+            googleId: (apiUser as { googleId?: string | null }).googleId || null,
           },
         });
       },

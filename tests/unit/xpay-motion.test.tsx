@@ -52,12 +52,14 @@ const motionState = vi.hoisted(() => ({
   tap: [] as string[],
 }));
 
+type MotionStubProps = { children?: React.ReactNode; initial?: unknown; whileTap?: unknown };
+
 vi.mock("motion/react", async () => {
   const { createElement } = await import("react");
-  const cache = new Map<string, any>();
+  const cache = new Map<string, unknown>();
 
   const recordingComponent = (tag: string) => {
-    const Component = ({ children, initial, whileTap, ...props }: any) => {
+    const Component = ({ children, initial, whileTap, ...props }: MotionStubProps) => {
       motionState.initial.push(JSON.stringify(initial ?? null));
       motionState.tap.push(whileTap ? "on" : "off");
 
@@ -85,7 +87,7 @@ vi.mock("motion/react", async () => {
         },
       },
     ),
-    AnimatePresence: ({ children }: any) => createElement("div", null, children),
+    AnimatePresence: ({ children }: MotionStubProps) => createElement("div", null, children),
     useReducedMotion: () => (motionState.reduced ? true : false),
   };
 });

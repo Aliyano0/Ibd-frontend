@@ -21,8 +21,8 @@ const mockUploadVariantImages = vi.fn();
 const mockDeleteVariantImage = vi.fn();
 
 vi.mock("@/app/actions/variant-images", () => ({
-  uploadVariantImages: (...args: any[]) => mockUploadVariantImages(...args),
-  deleteVariantImage: (...args: any[]) => mockDeleteVariantImage(...args),
+  uploadVariantImages: (...args: unknown[]) => mockUploadVariantImages(...args),
+  deleteVariantImage: (...args: unknown[]) => mockDeleteVariantImage(...args),
 }));
 
 describe("VariantImageUpload", () => {
@@ -226,7 +226,7 @@ describe("VariantImageUpload", () => {
     });
 
     it("should show uploading state during upload", async () => {
-      let resolveUpload!: (value: any) => void;
+      let resolveUpload!: (value: unknown) => void;
       mockUploadVariantImages.mockImplementation(
         () =>
           new Promise((resolve) => {
@@ -339,7 +339,7 @@ describe("VariantImageUpload", () => {
   describe("Delete Images", () => {
     it("should show confirmation before deleting", async () => {
       const confirmSpy = vi.fn(() => false);
-      (global as any).confirm = confirmSpy;
+      vi.stubGlobal("confirm", confirmSpy);
 
       const { container } = renderWithProviders(
         <VariantImageUpload
@@ -358,7 +358,10 @@ describe("VariantImageUpload", () => {
     });
 
     it("should delete image when confirmed", async () => {
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
 
       const { container } = renderWithProviders(
         <VariantImageUpload
@@ -378,7 +381,10 @@ describe("VariantImageUpload", () => {
     });
 
     it("should notify parent via onImagesChange after successful delete", async () => {
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
 
       const { container } = renderWithProviders(
         <VariantImageUpload
@@ -398,7 +404,10 @@ describe("VariantImageUpload", () => {
     });
 
     it("should handle delete error", async () => {
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
       mockDeleteVariantImage.mockResolvedValue({
         success: false,
         message: "Cannot delete image",
