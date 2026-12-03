@@ -68,10 +68,23 @@ The new tests failed before their fixes. Afterwards all checks passed: lint (0, 
 | 36 | Product image drag shows a preview (1440px) | browser | ✅ preview shown; order does not change on drop (see progress) |
 | 37 | Deleting a Google account (no body) through the local API | `DELETE /api/v1/auth/account` with a throwaway user | ✅ 200, account inactive |
 
-## 5. Not covered
+## 5. Unused files and image order (2026-12-03)
+All checks passed afterwards: lint (0), format, typecheck, 73 files / 824 tests, build. The 24 tests of the deleted
+selector went with it.
+
+| # | Case | How | Result |
+|---|---|---|---|
+| 38 | Swatches and tiles: chosen one marked, new choice reported, unavailable and disabled values blocked | `tests/components/product/LivePickers.test.tsx` | ✅ |
+| 39 | Product page and Quick View: default option, blocked combinations, price and stock follow, chosen option reaches the cart; server-sent options not refetched; retry on failure | same file | ✅ |
+| 40 | Image grid: handles, empty text, upload limit, delete after confirming; bulk wizard: combinations, failure kept open | `tests/components/admin/VisualImageGrid.test.tsx`, `BulkVariantWizard.test.tsx` | ✅ |
+| 41 | Order changes, saving, stopping on refusal, invalid places; edit screen shows, saves and restores; cache cleared | `tests/unit/product-image-order.test.tsx`, `cache-invalidation.test.ts` | ✅ |
+| 42 | Drag with a mouse (1440px) and by touch (375px): saved, kept after reload, shop's main picture changes; original order restored | browser | ✅ |
+| 43 | Choosing a colour and adding to the cart on the product page and Quick View, 375px and 1440px | browser | ✅ |
+| 44 | The 40-screen journey after the deletion | browser | ✅ only local data and relative times differ |
+
+## 6. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
   Phase 4 changed only comments there; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
-- The variant wizard, `ProductImageUpload` and both `VariantSelector` components are not used by any screen, so they
-  have no browser check.
+- A real upload after reordering was not run (Cloudinary off); the upload order has a backend unit test.
 - Nothing was tested against production or a deployed preview.

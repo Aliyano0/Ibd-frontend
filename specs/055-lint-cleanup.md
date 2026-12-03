@@ -1,7 +1,7 @@
 # 055 — Storefront lint warnings cleanup
 
 Backend side: `ibd-backend/specs/058-lint-cleanup.md` · Progress: [055-Progress.md](./055-Progress.md)
-Status: **built 2026-12-03** (written 2026-11-28), not pushed. Rules are errors and the findings are fixed (owner, 2026-12-03). Open: deleting the unused files
+Status: **built 2026-12-03** (written 2026-11-28), not pushed. Rules are errors and the findings are fixed (owner, 2026-12-03). The unused files are deleted and product image order is saved (owner, 2026-12-03)
 
 ## 0. Start here (new session)
 **Build order:** security (053/050) → manual orders (054/051) → courier (055/052) → review links (056/053) → timed discounts (057/054) → lint cleanup (058/055). This is **step 6 of 6**. Run one spec at a time: several touch the same order code.

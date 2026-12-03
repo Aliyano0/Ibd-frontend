@@ -11,7 +11,8 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 4. React Hooks rules | Screen by screen | ✅ done | 2026-12-03 | 73 → 0, limit 0 |
 | 5. Rules as errors | Owner approved | ✅ done | 2026-12-03 | `LEGACY_WARN` removed |
 | 6. Follow-up fixes | Findings | ✅ done | 2026-12-03 | Search, variant pictures |
-| 7. Unused files | Delete? | ⏸ owner decision | | Under discussion |
+| 7. Unused files | Owner approved | ✅ done | 2026-12-03 | Five files deleted; live parts tested |
+| 8. Product image order | Owner approved | ✅ done | 2026-12-03 | Dragging saves the order |
 
 2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
 
@@ -72,3 +73,19 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
   `displayOrder` (`PUT /api/v1/images/:id`), so saving it is possible; alternatively remove the drag handle and tip.
 - XPay is disabled; the owner will review it when live credentials arrive. The XPay note above
   (`resumeFromOrder` dependencies) belongs to that review, with the browser checks of card and wallet payment.
+
+### Unused files and image order (2026-12-03, owner approved)
+- Tests first for what is live: colour swatches, size tiles, choosing options on the product page and Quick View,
+  `VisualImageGrid` and `BulkVariantWizard`.
+- Deleted `components/VariantSelector.tsx`, `components/product/VariantSelector.tsx`,
+  `components/admin/ProductImageUpload.tsx`, `components/admin/VariantWizardModal.tsx` and `lib/performance.ts`, the
+  old selector's tests, the wizard test and the two quarantined `user-flows` cases that imported the old selector.
+  Older notes (specs 023 and 025, `audits/`, root `*.md` guides) still name them.
+- Now unused, not deleted: `createProductVariant` and `setDefaultVariant` in `app/actions/admin.ts`.
+- Dragging a product picture now saves the order (`saveProductImageOrder`, `lib/imageOrder.ts`, existing
+  `PUT /images/:id`): shown at once, dragging held while saving, the stored order restored with a message on failure.
+  `/images/…` writes clear the catalogue cache. On touch screens the drag and delete buttons are now visible.
+- Backend partner (058): new uploads go after the existing pictures, so they do not collide with a saved order. Until
+  that is released, an upload can still tie with the first picture.
+- Not changed: variant pictures cannot be reordered, and their uploads still number from 0.
+
