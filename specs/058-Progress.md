@@ -1,0 +1,15 @@
+# 058 — Progress: shared code instead of repeated code (storefront)
+
+Spec: [058-shared-code-refactor.md](./058-shared-code-refactor.md) · Backend: `ibd-backend/specs/061-Progress.md`
+
+| Phase | Scope | Status | Date | Notes |
+|---|---|---|---|---|
+| 0. Plan | Audit, steps F1–F8, checks | ✅ done | 2026-12-03 | For discussion; nothing built |
+| 1. F4 Legal pages | `LegalPage` | ⬜ | | |
+| 2. F7 Category trees | `useCategoryTree`, `CategoryRow` | ⬜ | | |
+| 3. F8 Deal forms | Shared deal fields and preview frame | ⬜ | | |
+| 4. F6 Admin product form | Shared form sections | ⬜ | | |
+| 5. F1 Product cards | `useProductCard` + parts | ⬜ | | Owner approval first |
+| 6. F2 Auth pages | `PasswordField`, `AuthCard`, `FormError` | ⬜ | | Owner approval first |
+| 7. F5 Order details | Shared order display parts | ⬜ | | Owner approval first |
+| 8. F3 Product page and quick view | Variant picker, quantity, add to cart | ⬜ | | Owner approval first; highest risk |
