@@ -10,32 +10,19 @@ import prettier from "eslint-config-prettier/flat";
  * `context.getFilename()` API that ESLint 10 removed, so ESLint 10 crashes on the first React file.
  * Revisit when eslint-plugin-react ships ESLint 10 support (the Dependabot config ignores ESLint 10 until then).
  *
- * The first lint run on this codebase found ~400 errors, almost all in legacy code. The rules below are held at
- * "warn" so CI can gate on them without a flag-day rewrite: CI runs `eslint . --max-warnings <baseline>` (see
- * package.json `lint:ci`), so the warning count can only go down. Lower the baseline whenever a cleanup lands.
- * Everything not listed here stays an error.
+ * The legacy warnings were cleared in spec 055, so the rules are errors. CI runs `eslint . --max-warnings 0`
+ * (package.json `lint:ci`), so the remaining warning-level rules fail it too.
  */
-const LEGACY_WARN = {
-  // ~300 untyped API payloads, mostly in server actions and admin screens.
-  "@typescript-eslint/no-explicit-any": "warn",
-  // React Compiler-era rules (react-hooks v7). They flag patterns that work today but block the compiler.
-  "react-hooks/set-state-in-effect": "warn",
-  "react-hooks/immutability": "warn",
-  "react-hooks/refs": "warn",
-  "react-hooks/static-components": "warn",
-};
-
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
   {
     rules: {
-      ...LEGACY_WARN,
       // Apostrophes and quotes in JSX text render identically; only `>` and `}` are real hazards.
       "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
       "@typescript-eslint/no-unused-vars": [
-        "warn",
+        "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
     },
