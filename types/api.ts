@@ -541,6 +541,20 @@ export interface XpayStatusResponse {
   attemptsRemaining: number;
 }
 
+/** Spec 055 §5 — the only shipment fields an order answer may expose. */
+export interface Shipment {
+  courierName: string;
+  trackingNumber: string;
+  trackingUrl: string | null;
+}
+
+/** Spec 055 §5 — fields the staff form sends to PUT .../shipment and the SHIPPED status step. */
+export interface ShipmentInput {
+  courierName: string;
+  trackingNumber: string;
+  trackingUrl?: string;
+}
+
 export interface Order {
   id: string;
   /** Long unguessable reference — links and payment proof only */
@@ -569,6 +583,8 @@ export interface Order {
   notes?: string;
   adminNotes?: string | null;
   trackingNumber?: string;
+  /** Spec 055 §5 — current (newest) shipment; null when none was recorded. */
+  shipment?: Shipment | null;
   estimatedDelivery?: string;
   deliveredAt?: string;
   cancelledAt?: string;

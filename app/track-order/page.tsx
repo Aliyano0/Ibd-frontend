@@ -12,6 +12,7 @@ import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
 import { ReceiptReUploadModal } from "@/app/(protected)/user/ReceiptReUploadModal";
 import type { Order } from "@/types/api";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
+import ShipmentDetails from "@/components/order/ShipmentDetails";
 
 export default function TrackOrderPage() {
   const [email, setEmail] = useState("");
@@ -287,12 +288,8 @@ export default function TrackOrderPage() {
                 </div>
               )}
 
-              {order.trackingNumber && (
-                <p className="font-body text-sm text-gray-600 mb-2">
-                  Tracking Number:{" "}
-                  <span className="font-bold text-ibd-dark">{order.trackingNumber}</span>
-                </p>
-              )}
+              {/* Spec 052 §2 — nothing is shown without a recorded shipment */}
+              <ShipmentDetails shipment={order.shipment} className="mb-2" />
               {order.estimatedDelivery && (
                 <p className="font-body text-sm text-gray-600">
                   Estimated Delivery:{" "}
