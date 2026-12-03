@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/hooks/useIsClient";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import HeroBrandSlide from "./hero/HeroBrandSlide";
@@ -37,8 +38,7 @@ export default function HeroSection() {
   // from the first client render for anyone who prefers reduced motion — a hydration mismatch.
   // Ignore it until after hydration; the setting then applies on the next render.
   const prefersReducedMotion = useReducedMotion();
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  const hydrated = useIsClient();
   const reduceMotion = hydrated ? prefersReducedMotion : null;
   const sectionRef = useRef<HTMLElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -49,6 +49,7 @@ export default function HeroSection() {
   const goTo = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adds slides after mount, so the server HTML loads only the first image
     setMounted((prev) => {
       const next = new Set(prev);
       next.add(index);
