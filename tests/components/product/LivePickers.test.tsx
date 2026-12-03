@@ -73,21 +73,35 @@ const colour = (name: string) => screen.getByRole("button", { name: `Select ${na
 const size = (name: string) => screen.getByRole("button", { name: `Select ${name} size` });
 const shows = (text: string | RegExp) => screen.queryAllByText(text).length > 0;
 
+interface DrawOptions {
+  disabled?: boolean;
+  disabledValues?: string[];
+}
+
 describe.each([
-  ["colour swatches", ColorSwatchSelector, "color"],
-  ["size tiles", SizeTileSelector, "size"],
-] as const)("%s", (_title, Picker, kind) => {
-  const draw = (extra: { disabled?: boolean; disabledValues?: string[] } = {}) => {
+  [
+    "colour swatches",
+    "color",
+    (pick: (value: string) => void, extra: DrawOptions) => (
+      <ColorSwatchSelector
+        colors={["Red", "Blue"]}
+        selectedColor="Red"
+        onColorSelect={pick}
+        {...extra}
+      />
+    ),
+  ],
+  [
+    "size tiles",
+    "size",
+    (pick: (value: string) => void, extra: DrawOptions) => (
+      <SizeTileSelector sizes={["Red", "Blue"]} selectedSize="Red" onSizeSelect={pick} {...extra} />
+    ),
+  ],
+] as const)("%s", (_title, kind, picker) => {
+  const draw = (extra: DrawOptions = {}) => {
     const pick = vi.fn();
-    const props = { selectedColor: "Red", selectedSize: "Red", ...extra };
-    renderWithProviders(
-      <Picker
-        {...(props as never)}
-        {...((kind === "color"
-          ? { colors: ["Red", "Blue"], onColorSelect: pick }
-          : { sizes: ["Red", "Blue"], onSizeSelect: pick }) as never)}
-      />,
-    );
+    renderWithProviders(picker(pick, extra));
     return {
       pick,
       option: (value: string) => screen.getByRole("button", { name: `Select ${value} ${kind}` }),

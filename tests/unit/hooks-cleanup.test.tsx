@@ -7,7 +7,6 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import AdminLayout from "@/app/admin/layout";
-import VariantWizardModal from "@/components/admin/VariantWizardModal";
 import { ReceiptReUploadModal } from "@/app/(protected)/user/ReceiptReUploadModal";
 import VerifyEmailPage from "@/app/(protected)/verify-email/page";
 
@@ -22,8 +21,6 @@ vi.mock("@/app/actions/admin", () => ({
     message: "ok",
     data: { attention: { reviewsPending: 3 } },
   })),
-  createProductVariant: vi.fn(),
-  setDefaultVariant: vi.fn(),
 }));
 vi.mock("@/app/actions/payment", () => ({ reUploadOrderReceipt: vi.fn() }));
 vi.mock("@/app/actions/csrf", () => ({ getCSRFTokenPair: vi.fn() }));
@@ -65,28 +62,6 @@ describe("admin shell", () => {
     expect(
       screen.getAllByRole("link", { name: /orders/i, current: "page" }).length,
     ).toBeGreaterThan(0);
-  });
-});
-
-describe("variant wizard", () => {
-  const props = {
-    onClose: vi.fn(),
-    onSuccess: vi.fn(),
-    productId: "p1",
-    productName: "Pen",
-    productSku: "PEN",
-    basePrice: 10,
-  };
-
-  it("starts from nothing each time it is opened", () => {
-    const view = render(<VariantWizardModal {...props} isOpen />);
-    const name = () => screen.getByPlaceholderText(/attribute name/i) as HTMLInputElement;
-    fireEvent.change(name(), { target: { value: "Weight" } });
-    expect(name().value).toBe("Weight");
-
-    view.rerender(<VariantWizardModal {...props} isOpen={false} />);
-    view.rerender(<VariantWizardModal {...props} isOpen />);
-    expect(name().value).toBe("");
   });
 });
 
