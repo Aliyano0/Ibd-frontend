@@ -693,7 +693,7 @@ export default function ProductDetailClient({
                 onClick={() => setTab("reviews")}
                 className="tap-link font-body text-sm text-ibd-navy hover:underline"
               >
-                {product.totalReviews} reviews
+                {product.totalReviews} {product.totalReviews === 1 ? "review" : "reviews"}
               </button>
               <span className="w-px h-4 bg-gray-200" />
               <span

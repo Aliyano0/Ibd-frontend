@@ -1,5 +1,6 @@
 "use client";
 
+import { safeCallbackPath } from "@/lib/safeRedirect";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -19,7 +20,8 @@ const inputCls = (err?: string) =>
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  // Spec 059: only a path on this site (an address-bar value went straight to router.push).
+  const callbackUrl = safeCallbackPath(searchParams.get("callbackUrl"));
   const errorParam = searchParams.get("error");
   const { update } = useSession();
 

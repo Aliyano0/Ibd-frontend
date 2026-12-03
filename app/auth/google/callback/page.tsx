@@ -1,5 +1,6 @@
 "use client";
 
+import { safeCallbackPath } from "@/lib/safeRedirect";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -44,7 +45,7 @@ function GoogleCallbackContent() {
         await clearOAuthCookies();
 
         // Redirect to the intended destination
-        const returnTo = searchParams.get("returnTo") || "/";
+        const returnTo = safeCallbackPath(searchParams.get("returnTo"));
         router.push(returnTo);
         router.refresh();
       } catch (err) {

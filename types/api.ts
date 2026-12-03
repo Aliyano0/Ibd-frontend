@@ -215,7 +215,8 @@ export interface Product {
   lowStockThreshold: number;
   isFeatured: boolean;
   isNewArrival: boolean;
-  isLocallyManufactured: boolean;
+  /** The API field name (spec 059: the old `isLocallyManufactured` was never sent). */
+  locallyManufactured: boolean;
   isActive: boolean;
   /** `null` when there is nothing to choose (backend spec 051 §7.6); absent from older answers */
   variantOptions?: VariantOptions | null;
