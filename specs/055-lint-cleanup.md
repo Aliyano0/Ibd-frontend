@@ -55,3 +55,11 @@ payment screens last, with the most care.
 
 ## Finish
 Count 0, limit 0, then propose making the rules errors.
+
+## Decisions (2026-12-03, owner)
+- Branch `chore/lint-cleanup` cut from `main` (all earlier specs merged locally). Recount: **436 warnings, 0 errors**.
+- React Hooks rules: rewrite where behaviour clearly stays the same (test and browser check). For intentional patterns
+  and risky payment code (checkout, XPay, draft order), keep the code with a one-line disable that gives the reason.
+- About page: delete the commented-out "Meet the Team" section and the unused `TEAM` data.
+- Commit each verified batch locally; no co-author lines; no push or merge.
+- Noted: the honeypot input in `PaymentStep.tsx` sets state nothing reads (`ReceiptUpload` has its own working one).

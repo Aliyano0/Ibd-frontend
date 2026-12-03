@@ -9,3 +9,5 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 2. Types in actions and lib | `any` | ⬜ not started | | |
 | 3. Types in screens and tests | `any` | ⬜ not started | | |
 | 4. React Hooks rules | Screen by screen | ⬜ not started | | |
+
+2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
