@@ -81,7 +81,10 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
   `components/admin/ProductImageUpload.tsx`, `components/admin/VariantWizardModal.tsx` and `lib/performance.ts`, the
   old selector's tests, the wizard test and the two quarantined `user-flows` cases that imported the old selector.
   Older notes (specs 023 and 025, `audits/`, root `*.md` guides) still name them.
-- Now unused, not deleted: `createProductVariant` and `setDefaultVariant` in `app/actions/admin.ts`.
+- `createProductVariant` and `setDefaultVariant` in `app/actions/admin.ts` lost their only user with the wizard and
+  were removed (owner, 2026-12-04). `app/actions/variants.ts` makes the same backend calls and is what the screens use.
+- Also without a user, not removed: `bulkUpdateVariants` and `bulkDeleteVariants` in `app/actions/variants.ts`,
+  `addVariantImage` and `updateVariantImage` in `app/actions/variant-images.ts`.
 - Dragging a product picture now saves the order (`saveProductImageOrder`, `lib/imageOrder.ts`, existing
   `PUT /images/:id`): shown at once, dragging held while saving, the stored order restored with a message on failure.
   `/images/…` writes clear the catalogue cache. On touch screens the drag and delete buttons are now visible.
