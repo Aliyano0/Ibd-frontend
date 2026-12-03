@@ -9,7 +9,7 @@ import { useUserStore } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { addKitToCart, getCart, updateCartKit } from "@/app/actions/cart";
 import { getUserProfile, getWishlist, mergeWishlist } from "@/app/actions/user";
-import type { Product, User } from "@/types/api";
+import type { User } from "@/types/api";
 
 /**
  * AuthSync - High-performance authentication state synchronization

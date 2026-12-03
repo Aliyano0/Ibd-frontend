@@ -24,30 +24,6 @@ export const metadata: Metadata = {
   },
 };
 
-const TEAM = [
-  {
-    name: "Iqbal",
-    role: "Founder & Owner",
-    bio: "Founded Iqbal Book Depot in 1975, Iqbal has dedicated over five decades to serving the Landhi community with quality stationery and office supplies.",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
-  },
-  {
-    name: "Muhammad Ali",
-    role: "Store Manager",
-    bio: "With 15 years at IBD, Ali ensures every customer receives personalized service and expert product recommendations.",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
-  },
-  {
-    name: "Fatima Khan",
-    role: "Customer Service Lead",
-    bio: "Fatima handles all customer inquiries and orders, ensuring a smooth shopping experience both in-store and online.",
-    avatar:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face",
-  },
-];
-
 const VALUES = [
   {
     icon: (
@@ -418,36 +394,6 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
-
-        {/* ── Team ── */}
-        {/* <section className="max-w-300 mx-auto px-6 py-16">
-        <div className="text-center mb-10">
-          <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">The People Behind IBD</p>
-          <h2 className="font-heading text-ibd-dark text-2xl md:text-3xl">
-            Meet the Team
-          </h2>
-          <div className="w-14 h-0.5 bg-ibd-navy mx-auto mt-3 rounded-full" />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
-          {TEAM.map((member) => (
-            <div key={member.name} className="text-center">
-              <div className="relative w-24 h-24 rounded-full overflow-hidden mx-auto mb-4 ring-4 ring-ibd-navy/10">
-                <Image
-                  src={member.avatar}
-                  alt={member.name}
-                  fill
-                  className="object-cover"
-                  sizes="96px"
-                />
-              </div>
-              <h3 className="font-body font-bold text-ibd-dark text-base">{member.name}</h3>
-              <p className="font-body text-ibd-navy text-xs uppercase tracking-widest mb-2">{member.role}</p>
-              <p className="font-body text-gray-500 text-sm leading-relaxed">{member.bio}</p>
-            </div>
-          ))}
-        </div>
-      </section> */}
 
         {/* ── Contact ── */}
         <section className="bg-ibd-cream py-16">

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { Product, Review } from "@/types";
+import type { Product } from "@/types";
 import type { User } from "@/types/api";
 import { getCurrentUser } from "@/app/actions/auth";
 

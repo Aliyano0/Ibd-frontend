@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "motion/react";
 import {
   DndContext,
   DragOverlay,
@@ -14,7 +13,7 @@ import {
   DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { Upload, X, AlertCircle, ImageIcon } from "lucide-react";
+import { Upload, AlertCircle, ImageIcon } from "lucide-react";
 import { SortableImageItem } from "./SortableImageItem";
 
 interface ImageItem {
@@ -47,7 +46,6 @@ export default function VisualImageGrid({
   emptyMessage = "No images yet. Upload your first image to get started.",
   uploading = false,
 }: VisualImageGridProps) {
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedImage, setDraggedImage] = useState<ImageItem | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -62,7 +60,6 @@ export default function VisualImageGrid({
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
-    setActiveId(active.id as string);
     const image = images.find((img) => img.id === active.id);
     setDraggedImage(image || null);
   };
@@ -78,12 +75,10 @@ export default function VisualImageGrid({
       onImagesChange(reorderedImages);
     }
 
-    setActiveId(null);
     setDraggedImage(null);
   };
 
   const handleDragCancel = () => {
-    setActiveId(null);
     setDraggedImage(null);
   };
 

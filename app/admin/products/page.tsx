@@ -8,12 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { getProducts } from "@/app/actions/products";
-import {
-  getLowStockProducts,
-  createProduct,
-  updateProduct,
-  deleteProduct,
-} from "@/app/actions/admin";
+import { getLowStockProducts, deleteProduct } from "@/app/actions/admin";
 import type { Product } from "@/types/api";
 
 export const dynamic = "force-dynamic";

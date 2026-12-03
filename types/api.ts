@@ -1,6 +1,5 @@
 // API Response Types for Iqbal Book Depot Backend
 
-import { StaticImageData } from "next/image";
 import type { KitRequest, QuoteKit, ServerCartKit } from "@/types/kits";
 
 // ─── Base API Response Types ───────────────────────────────────────────

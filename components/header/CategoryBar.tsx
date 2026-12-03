@@ -238,7 +238,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                   <div className="overflow-y-auto max-h-[calc(70vh-120px)]">
                     {selectedMobileCategory.children
                       ?.filter((c) => c.isActive)
-                      .map((subcat, index) => (
+                      .map((subcat) => (
                         <Link
                           key={subcat.id}
                           href={categoryPath(subcat.name)}

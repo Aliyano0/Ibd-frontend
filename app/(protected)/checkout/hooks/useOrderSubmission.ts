@@ -4,7 +4,6 @@
  */
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { placeOrder } from "@/app/actions/orders";
 import { useCartStore } from "@/store/useCartStore";
@@ -45,7 +44,6 @@ const API_PAYMENT_METHOD: Record<
 };
 
 export function useOrderSubmission(csrfToken: string | null, csrfSignature: string | null) {
-  const router = useRouter();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, kits, clearCart } = useCartStore();

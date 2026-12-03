@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders, userEvent, createMockProduct } from "@/tests/utils";
-import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Buttons";
+import { AddToCartButton, QuickAddButton } from "@/components/Buttons";
 import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/useCartStore";
 

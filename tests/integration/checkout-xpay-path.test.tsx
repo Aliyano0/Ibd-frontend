@@ -28,7 +28,6 @@ const mockClearCart = vi.fn();
 const mockQuoteBasket = vi.fn();
 const mockToastError = vi.fn();
 
-let paymentStepProps: any = null;
 let panelProps: any = null;
 
 const XPAY_ORDER = { id: "order-1", orderNumber: "IBD-1001" };
@@ -169,7 +168,6 @@ vi.mock("@/app/(protected)/checkout/components/ShippingStep", () => ({
 
 vi.mock("@/app/(protected)/checkout/components/PaymentStep", () => ({
   PaymentStep: (props: any) => {
-    paymentStepProps = props;
     return (
       <>
         <div data-testid="payment-method">{props.data.method}</div>
@@ -296,7 +294,6 @@ const quoteOf = (over: Record<string, unknown> = {}, totals: Record<string, unkn
 
 beforeEach(() => {
   vi.clearAllMocks();
-  paymentStepProps = null;
   panelProps = null;
 
   resetRecentQuote();

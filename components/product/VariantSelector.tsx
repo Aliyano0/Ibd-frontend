@@ -57,23 +57,6 @@ export function VariantSelector({
     return typeof attrs === "string" ? JSON.parse(attrs) : attrs || {};
   };
 
-  // Group variants by primary attribute (size, color, etc.)
-  const groupedVariants = variants.reduce(
-    (acc, variant) => {
-      const attrs = parseAttributes(variant.attributes);
-
-      // Determine primary grouping attribute
-      const primaryAttr = attrs.size || attrs.color || attrs.bindingType || "default";
-
-      if (!acc[primaryAttr]) {
-        acc[primaryAttr] = [];
-      }
-      acc[primaryAttr].push(variant);
-      return acc;
-    },
-    {} as Record<string, ProductVariant[]>,
-  );
-
   if (loading) {
     return (
       <SkeletonRegion label="Loading options" className={`space-y-3 ${className}`}>

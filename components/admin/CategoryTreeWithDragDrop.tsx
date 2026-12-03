@@ -19,7 +19,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ChevronDown, Edit2, Trash2, Check, X, GripVertical } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import type { Category } from "@/types/api";
 import { SortableCategory } from "./SortableCategory";
 

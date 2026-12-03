@@ -60,7 +60,7 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to load promo codes");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load promo codes");
     } finally {
       setLoading(false);
@@ -161,7 +161,7 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to delete promo code");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to delete promo code");
     }
   };
@@ -178,7 +178,7 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to load stats");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load stats");
     } finally {
       setStatsLoading(false);

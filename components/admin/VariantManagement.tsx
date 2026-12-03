@@ -64,7 +64,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
 
   // Image state
   const [variantImages, setVariantImages] = useState<VariantImage[]>([]);
-  const [imagesLoading, setImagesLoading] = useState(false);
 
   // Per-variant image map for the list previews
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
@@ -98,7 +97,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         setError(response.message || "Failed to load variants");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load variants");
     } finally {
       setLoading(false);
@@ -137,7 +136,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   };
 
   const loadVariantImages = async (variantId: string) => {
-    setImagesLoading(true);
     try {
       const response = await getVariantImages(variantId, { admin: true });
       if (response.success && response.data) {
@@ -147,8 +145,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       }
     } catch (err) {
       console.error("Failed to load variant images", err);
-    } finally {
-      setImagesLoading(false);
     }
   };
 

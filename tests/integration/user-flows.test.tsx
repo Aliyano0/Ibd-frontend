@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import {
   renderWithProviders,
   userEvent,
@@ -232,7 +232,7 @@ describe("Frontend Integration Tests - User Flows", () => {
       const { unmount: unmountProductDetail } = renderWithProviders(
         <div>
           <h1>{productWithVariants.name}</h1>
-          <VariantSelector productId={productWithVariants.id} onVariantChange={(variant) => {}} />
+          <VariantSelector productId={productWithVariants.id} onVariantChange={() => {}} />
           <AddToCartButton
             variantId={mockVariants[0].id}
             stockQuantity={mockVariants[0].stockQuantity}
@@ -271,8 +271,6 @@ describe("Frontend Integration Tests - User Flows", () => {
 
   describe("Category Filtering with Variant Attributes", () => {
     it("should filter products by category and variant attributes", async () => {
-      const user = userEvent.setup();
-
       // Mock products endpoint with variant filtering
       const filteredByAttributes = [mockProducts[0]]; // Only notebook with A4 size
 
@@ -316,8 +314,6 @@ describe("Frontend Integration Tests - User Flows", () => {
     });
 
     it("should update product list when filters change", async () => {
-      const user = userEvent.setup();
-
       let currentSearchParams = new URLSearchParams("category=notebooks");
       vi.mocked(useSearchParams).mockImplementation(() => currentSearchParams);
 
@@ -427,8 +423,6 @@ describe("Frontend Integration Tests - User Flows", () => {
     });
 
     it("should handle adding multiple items to cart", async () => {
-      const user = userEvent.setup();
-
       // Add first item
       await mockAddToCart({ variantId: "var-1", quantity: 2 });
       expect(mockAddToCart).toHaveBeenCalledWith({
@@ -531,8 +525,6 @@ describe("Frontend Integration Tests - User Flows", () => {
     });
 
     it("should disable add to cart when variant is out of stock", async () => {
-      const user = userEvent.setup();
-
       const outOfStockVariant = createMockVariant({
         id: "var-4",
         stockQuantity: 0,

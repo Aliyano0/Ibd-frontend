@@ -8,7 +8,7 @@ import ProductListCard from "@/components/ProductListCard";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
-import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
+import type { SortOption, FilterSidebarProps } from "@/types";
 import {
   StarRow,
   SearchIcon,

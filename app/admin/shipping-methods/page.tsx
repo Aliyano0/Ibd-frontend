@@ -59,7 +59,7 @@ export default function AdminShippingMethodsPage() {
       } else {
         setError(response.message || "Failed to load shipping methods");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load shipping methods");
     } finally {
       setLoading(false);

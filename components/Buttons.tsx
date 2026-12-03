@@ -9,7 +9,6 @@ import { addToCart } from "@/app/actions/cart";
 import { addWishlistItem, removeWishlistItem } from "@/app/actions/user";
 import { checkStock } from "@/app/actions/products";
 import { withCartRetry } from "@/lib/retry";
-import { HeartIcon } from "./SVGs";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import QuickViewModal from "./product/QuickViewModal";

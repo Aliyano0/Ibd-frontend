@@ -3,11 +3,6 @@ import type { KitChoices } from "@/types/kits";
 import { MAX_KITS_PER_LINE, cartKitKey } from "@/lib/cartKits";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import {
-  removeFromCart as removeFromCartAPI,
-  updateCartItem,
-  clearCart as clearCartAPI,
-} from "@/app/actions/cart";
 
 export interface CartItem {
   id: string;

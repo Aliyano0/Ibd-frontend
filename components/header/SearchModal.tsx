@@ -18,7 +18,6 @@ interface SearchModalProps {
 export default function SearchModal({ onClose, categories }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
-  const [searching, setSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -44,7 +43,6 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
       return;
     }
 
-    setSearching(true);
     const timeoutId = setTimeout(async () => {
       try {
         const response = await getProducts({ search: query.trim(), limit: 6 });
@@ -54,8 +52,6 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
       } catch (error) {
         console.error("Search failed:", error);
         setResults([]);
-      } finally {
-        setSearching(false);
       }
     }, 300); // 300ms debounce
 

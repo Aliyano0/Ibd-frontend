@@ -1,6 +1,5 @@
 "use server";
 
-import { signIn } from "@/auth";
 import { cookies } from "next/headers";
 
 /**
@@ -32,7 +31,7 @@ export async function completeGoogleOAuth(): Promise<{
     let user;
     try {
       user = JSON.parse(userJson);
-    } catch (e) {
+    } catch {
       return {
         success: false,
         error: "Invalid user data received from OAuth provider.",

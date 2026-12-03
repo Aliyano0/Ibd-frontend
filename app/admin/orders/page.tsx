@@ -1198,7 +1198,6 @@ function AdminOrderDetailsTab({
     }
   };
 
-  const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
   const summaryRows = orderSummaryRows(order, order.items);
 
   return (

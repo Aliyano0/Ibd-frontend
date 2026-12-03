@@ -63,7 +63,6 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
   );
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  const cartItems = useCartStore((state) => state.items);
   const totalCartItems = useCartStore((state) => state.totalItems());
   // The server's price for the goods (spec 054 FE 4b), the same figure the cart page shows. The total is only
   // visible from the `lg` width up (see the cart link below), so a phone does not ask the server for it.

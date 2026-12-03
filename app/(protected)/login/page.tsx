@@ -119,7 +119,7 @@ function LoginForm() {
       } else {
         setResendMessage({ type: "error", text: result.message || "Failed to send email" });
       }
-    } catch (error) {
+    } catch {
       setResendMessage({ type: "error", text: "An error occurred. Please try again." });
     } finally {
       setResendLoading(false);

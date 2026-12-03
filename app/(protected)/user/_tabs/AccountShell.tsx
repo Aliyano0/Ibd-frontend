@@ -19,7 +19,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession, signOut } from "next-auth/react";
-import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
+import { useUserStore, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import { useLogout } from "@/hooks/useLogout";
@@ -27,9 +27,6 @@ import { getOrders } from "@/app/actions/orders";
 import { getReceiptThumbnail } from "@/app/actions/payment";
 import {
   getUserAddresses,
-  addAddress,
-  updateAddress,
-  deleteAddress,
   updateUserProfile,
   getMyDraft,
   resumeMyDraft,
@@ -177,7 +174,7 @@ export default function ProfileClient() {
   const [ordersLoading, setOrdersLoading] = useState(true);
   // Bumped by the Orders tab after a receipt re-upload to refetch statuses
   const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
-  const { profile, inventory } = useUserStore();
+  const { profile } = useUserStore();
   const { wishlist, items: cartItems } = useCartStore();
   const router = useRouter();
 
@@ -1010,7 +1007,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
       // TODO: Call cancel order API
       await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API call
       alert("Order cancelled successfully");
-    } catch (error) {
+    } catch {
       alert("Failed to cancel order");
     } finally {
       setCancelling(false);
@@ -1735,7 +1732,7 @@ function OrderTracking({ order }: { order: Order }) {
 
 // ─── Wishlist Tab ─────────────────────────────────────────────
 function WishlistTab() {
-  const { wishlist, addItem } = useCartStore();
+  const { wishlist } = useCartStore();
   const { data: session } = useSession();
   const isGuest = !session?.user;
 
@@ -1955,7 +1952,7 @@ function SettingsTab({
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast.success("Password changed. Please sign in again.");
       await signOut({ callbackUrl: "/login?error=PasswordChanged" });
-    } catch (error) {
+    } catch {
       setPasswordError("An error occurred. Please try again.");
     } finally {
       setPasswordChanging(false);
@@ -1986,7 +1983,7 @@ function SettingsTab({
 
       // Success - logout and redirect
       await logout();
-    } catch (error) {
+    } catch {
       setDeleteError("An error occurred. Please try again.");
     } finally {
       setDeleting(false);

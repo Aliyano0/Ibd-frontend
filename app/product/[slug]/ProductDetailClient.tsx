@@ -18,7 +18,6 @@ import { getProductVariants } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
 import SizeTileSelector from "@/components/product/SizeTileSelector";
-import StockIndicator from "@/components/product/StockIndicator";
 import GiftWrapOption from "@/components/product/GiftWrapOption";
 import { QuantityDealTable } from "@/components/product/QuantityDealTable";
 import { needsOption } from "@/lib/variantOptions";

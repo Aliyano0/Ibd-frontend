@@ -48,7 +48,7 @@ export default function TrackOrderPage() {
       } else {
         setError(response.message || "Order not found");
       }
-    } catch (err: any) {
+    } catch {
       setError("Failed to track order. Please try again.");
     } finally {
       setLoading(false);

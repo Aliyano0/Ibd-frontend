@@ -30,12 +30,7 @@ const AVAILABLE_ATTRIBUTES = [
   { name: "material", label: "Material", common: true },
 ];
 
-export default function BulkVariantWizard({
-  isOpen,
-  onClose,
-  productId,
-  onGenerate,
-}: BulkVariantWizardProps) {
+export default function BulkVariantWizard({ isOpen, onClose, onGenerate }: BulkVariantWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [attributes, setAttributes] = useState<Record<string, AttributeDefinition>>(
     Object.fromEntries(
@@ -103,13 +98,11 @@ export default function BulkVariantWizard({
       });
 
       // Generate variant name
-      const name = Object.entries(allAttrs)
-        .map(([key, value]) => value)
-        .join(" ");
+      const name = Object.values(allAttrs).join(" ");
 
       // Generate SKU (simplified)
-      const sku = Object.entries(allAttrs)
-        .map(([key, value]) => value.substring(0, 3).toUpperCase())
+      const sku = Object.values(allAttrs)
+        .map((value) => value.substring(0, 3).toUpperCase())
         .join("-");
 
       return {

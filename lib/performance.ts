@@ -203,15 +203,6 @@ export function calculateVisibleRange(
 }
 
 /**
- * Image optimization helper
- */
-export function getOptimizedImageUrl(url: string, width: number, quality: number = 75): string {
-  // For Next.js Image component - let it handle optimization
-  // This is a placeholder for custom CDN optimization if needed
-  return url;
-}
-
-/**
  * Bundle size analyzer (development only)
  */
 export function logBundleSize(componentName: string, size: number) {
