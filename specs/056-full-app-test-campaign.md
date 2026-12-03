@@ -65,7 +65,7 @@ Findings (backend D-06, no change made):
 
 ## 4.1 Owner decisions applied (2026-12-03)
 
-The owner asked for D-01, D-02, D-04 and D-05 to D-08 to be fixed and D-03 held (backend spec 059 §5.1). Storefront part:
+The owner asked for D-01, D-02, D-04 and D-05 to D-08 to be fixed; D-03 (account discovery) stays open because almost all customers use guest checkout (policy recommended in backend spec 059 §5.2, including one wording change on the resend-verification screen). Storefront part:
 
 | ID | Change | Proof |
 |---|---|---|
