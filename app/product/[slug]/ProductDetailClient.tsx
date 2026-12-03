@@ -1,14 +1,15 @@
 "use client";
 
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
 import { categoryPath } from "@/lib/collections";
 import { BRAND_TYPE_LABELS } from "@/lib/brands";
 import { motion, AnimatePresence } from "motion/react";
-import type { Product, Review, ProductVariant } from "@/types/api";
+import type { Product, Review, ProductVariant, ProductReviewsResponse } from "@/types/api";
+import { getProductReviews } from "@/app/actions/reviews";
 import ProductGridCard from "@/components/ProductGridCard";
 import { StarRow as Stars } from "@/components/SVGs";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
@@ -101,18 +102,19 @@ function QuantityStepper({
 
 // ── Review card ────────────────────────────────────────────────
 function ReviewCard({ review }: { review: Review }) {
-  // Generate avatar placeholder from user initials
-  const initials = review.user.fullName
-    .split(" ")
+  // Spec 053 §2 — display name only; public answers never carry a user id or full name object.
+  const initials = review.displayName
+    .split(/\s+/)
     .map((n) => n[0])
     .join("")
     .toUpperCase()
     .slice(0, 2);
 
-  const formattedDate = new Date(review.createdAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
+  const formattedDate = new Date(review.createdAt).toLocaleDateString("en-GB", {
+    timeZone: "Asia/Karachi",
     day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 
   return (
@@ -123,9 +125,7 @@ function ReviewCard({ review }: { review: Review }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-body font-bold text-sm text-ibd-dark">
-              {review.user.fullName}
-            </span>
+            <span className="font-body font-bold text-sm text-ibd-dark">{review.displayName}</span>
             {review.isVerifiedPurchase && (
               <span className="inline-flex items-center gap-1 font-body text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -188,12 +188,49 @@ export default function ProductDetailClient({
   const storeSettings = useStoreSettings();
   const giftWrapOffered = storeSettings.features.giftWrap && product.giftWrapAvailable !== false;
   const [tab, setTab] = useState<Tab>("description");
+  // Spec 053 §2 — approved reviews load when the tab is first opened, through a cached Server Action.
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [ratings, setRatings] = useState<ProductReviewsResponse["ratings"]>([]);
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewPages, setReviewPages] = useState(1);
+  const reviewsLoaded = useRef(false);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsError, setReviewsError] = useState("");
   const [imageZoomed, setImageZoomed] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>(initialVariants ?? []);
   const [loading, setLoading] = useState(initialVariants === undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
+
+  const loadReviews = useCallback(
+    async (page: number) => {
+      setReviewsLoading(true);
+      setReviewsError("");
+      try {
+        const response = await getProductReviews(product.id, { page, limit: 5 });
+        if (response.success && response.data) {
+          setReviews(response.data.reviews);
+          setRatings(response.data.ratings);
+          setReviewPage(response.data.pagination.page);
+          setReviewPages(response.data.pagination.totalPages);
+        } else {
+          setReviewsError(response.message || "Could not load reviews");
+        }
+      } catch {
+        setReviewsError("Could not load reviews");
+      } finally {
+        setReviewsLoading(false);
+      }
+    },
+    [product.id],
+  );
+
+  useEffect(() => {
+    if (tab !== "reviews" || reviewsLoaded.current) return;
+    reviewsLoaded.current = true;
+    void loadReviews(1);
+  }, [tab, loadReviews]);
 
   // Use variant price/stock if a variant is selected, otherwise use product defaults
   const displayPrice = selectedVariant?.price ?? product.price;
@@ -436,12 +473,12 @@ export default function ProductDetailClient({
     return () => document.body.removeAttribute("data-sticky-cta");
   }, [showStickyBar]);
 
-  // Mock rating breakdown (reviews would come from separate API call)
-  const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
-    star,
-    count: 0,
-    pct: 0,
-  }));
+  // Spec 053 §2 — real star breakdown from the approved reviews returned by the API.
+  const totalRated = ratings.reduce((sum, row) => sum + row.count, 0);
+  const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => {
+    const count = ratings.find((row) => row.rating === star)?.count ?? 0;
+    return { star, count, pct: totalRated ? Math.round((count / totalRated) * 100) : 0 };
+  });
 
   return (
     <div className="min-h-screen bg-white">
@@ -850,7 +887,7 @@ export default function ProductDetailClient({
                   tab === t ? "text-ibd-navy" : "text-gray-400 hover:text-gray-600"
                 }`}
               >
-                {t === "reviews" ? `Reviews (0)` : t}
+                {t === "reviews" ? `Reviews (${product.totalReviews})` : t}
                 {tab === t && (
                   <motion.div
                     layoutId="tab-indicator"
@@ -951,10 +988,42 @@ export default function ProductDetailClient({
                   </div>
 
                   {/* Review list */}
-                  <div className="space-y-6">
-                    <p className="font-body text-gray-500 text-sm">
-                      No reviews yet. Be the first to review this product.
-                    </p>
+                  <div className="min-w-0 space-y-6">
+                    {reviewsLoading && (
+                      <SkeletonRegion label="Loading reviews">
+                        <Skeleton className="mb-4 h-20 w-full rounded-xl" />
+                        <Skeleton className="h-20 w-full rounded-xl" />
+                      </SkeletonRegion>
+                    )}
+                    {!reviewsLoading && reviewsError && (
+                      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4">
+                        <p className="font-body text-sm text-red-700">{reviewsError}</p>
+                        <button
+                          type="button"
+                          onClick={() => void loadReviews(reviewPage)}
+                          className="mt-2 font-body text-sm font-bold text-red-700 underline"
+                        >
+                          Try again
+                        </button>
+                      </div>
+                    )}
+                    {!reviewsLoading && !reviewsError && reviews.length === 0 && (
+                      <p className="font-body text-gray-500 text-sm">
+                        No reviews yet. Be the first to review this product.
+                      </p>
+                    )}
+                    {!reviewsLoading &&
+                      reviews.map((review) => <ReviewCard key={review.id} review={review} />)}
+                    {reviewPages > 1 && !reviewsLoading && (
+                      <button
+                        type="button"
+                        disabled={reviewPage >= reviewPages}
+                        onClick={() => void loadReviews(reviewPage + 1)}
+                        className="min-h-11 rounded-xl border border-gray-200 px-5 py-2 font-body text-sm font-bold text-ibd-navy hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        Load more
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { logoutUser } from "@/app/actions/auth";
+import { getDashboardOverview } from "@/app/actions/admin";
 import { canOpenAdminPath } from "@/lib/adminAccess";
 
 /**
@@ -29,6 +29,11 @@ const NAV_ITEMS = [
     href: "/admin/payment-verification",
     label: "Payment verification",
     icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z",
+  },
+  {
+    href: "/admin/reviews",
+    label: "Reviews",
+    icon: "M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z",
   },
   {
     href: "/admin/products",
@@ -69,6 +74,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { data: session } = useSession();
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [reviewsPending, setReviewsPending] = useState(0);
+
+  // Spec 053 §4 — the menu shows how many reviews are waiting (admins only, like the nav entry).
+  useEffect(() => {
+    let active = true;
+    getDashboardOverview()
+      .then((response) => {
+        if (active && response.success && response.data) {
+          setReviewsPending(response.data.attention.reviewsPending ?? 0);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const role = session?.user?.role;
   const roleLabel = role === "MODERATOR" ? "Moderator" : "Admin";
@@ -124,7 +145,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
               </svg>
-              {item.label}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.href === "/admin/reviews" && reviewsPending > 0 && (
+                <span
+                  aria-label={`${reviewsPending} reviews waiting`}
+                  className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 font-body text-xs font-bold text-white"
+                >
+                  {reviewsPending}
+                </span>
+              )}
             </Link>
           </li>
         );

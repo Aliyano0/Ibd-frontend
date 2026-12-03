@@ -61,6 +61,19 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: ["192.168.0.106"],
 
+  async headers() {
+    return [
+      {
+        // Spec 053 §3 — private review links: no referrer, no caching.
+        source: "/review/:token",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // Old HTML files from legacy site - redirect to homepage

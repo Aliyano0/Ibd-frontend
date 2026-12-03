@@ -18,6 +18,8 @@ import type {
   Order,
   OrderFilters,
   ShipmentInput,
+  Review,
+  ReviewStatus,
   LowStockProduct,
 } from "@/types/api";
 import { backendFetch } from "@/lib/backend-fetch";
@@ -676,6 +678,60 @@ export async function updateReviewApproval(
 
     return response;
   } catch (error: any) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Spec 056 §7 / frontend 053 §4 — admin moderation queue.
+ */
+export async function getAdminReviews(
+  filters: {
+    status?: ReviewStatus;
+    productId?: string;
+    page?: number;
+    limit?: number;
+  } = {},
+): Promise<ApiResponse<{ reviews: Review[]; pagination: PaginationMeta }>> {
+  try {
+    const query = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) query.append(key, String(value));
+    });
+    const endpoint = `/admin/reviews${query.toString() ? `?${query.toString()}` : ""}`;
+    return await apiClient<{ reviews: Review[]; pagination: PaginationMeta }>(endpoint, {
+      requireAuth: true,
+      cache: "no-store",
+    });
+  } catch (error) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/** Spec 056 §7 — approve or reject; the legacy `updateReviewApproval` stays available. */
+export async function setReviewStatus(
+  reviewId: string,
+  status: "APPROVED" | "REJECTED",
+): Promise<ApiResponse<Review>> {
+  try {
+    return await apiClient<Review>(`/admin/reviews/${reviewId}/status`, {
+      method: "PUT",
+      requireAuth: true,
+      body: JSON.stringify({ status }),
+    });
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

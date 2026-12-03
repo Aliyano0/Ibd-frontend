@@ -86,7 +86,11 @@ async function proxy(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-XSS-Protection", "1; mode=block");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  // Spec 053 §3 — a review link is private; never leak its token as a Referer.
+  response.headers.set(
+    "Referrer-Policy",
+    nextUrl.pathname.startsWith("/review/") ? "no-referrer" : "strict-origin-when-cross-origin",
+  );
 
   // Content-Security-Policy (spec 041 §7.4 / §7.8) — the last item of the XPay hardening.
   // Report-only by default: the policy cannot block the payment element until a full staging run
