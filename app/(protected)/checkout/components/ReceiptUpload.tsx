@@ -80,6 +80,7 @@ export function ReceiptUpload({
   // Clear local preview when the parent clears the token (re-upload/reset)
   useEffect(() => {
     if (receiptToken === null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the parent cleared the token; the preview URL is released at the same time
       setFileMeta((prev) => {
         if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
         return null;

@@ -177,6 +177,7 @@ export function CheckoutHeader({ step, pricing }: CheckoutHeaderProps) {
                       key={cartLineKey(item)}
                       className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- 48px cart thumbnail, shown as stored; payment screen left unchanged */}
                       <img
                         src={item.image}
                         alt={item.name}
@@ -201,6 +202,7 @@ export function CheckoutHeader({ step, pricing }: CheckoutHeaderProps) {
                       key={`kit:${cartKitKey(kit)}`}
                       className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- 48px cart thumbnail, shown as stored; payment screen left unchanged */}
                       <img
                         src={kit.image}
                         alt={kit.name}

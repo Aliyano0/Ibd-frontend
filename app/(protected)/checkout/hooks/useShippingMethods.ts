@@ -16,10 +16,6 @@ export function useShippingMethods() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadShippingMethods();
-  }, []);
-
   const loadShippingMethods = async () => {
     setLoading(true);
     setError(null);
@@ -58,6 +54,12 @@ export function useShippingMethods() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    loadShippingMethods();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount; the loader reads the selection only to keep an earlier choice
+  }, []);
 
   // Memoized selected method
   const selectedMethod = useMemo(

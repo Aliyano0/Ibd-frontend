@@ -245,6 +245,7 @@ export function useXPayPayment({
   // `confirming` payment back to `ready` — which is also §4.3's rule that a readiness
   // change must not disturb a payment already in progress.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- derives only the pre-payment states; later states belong to the running attempt
     setState((current) => {
       if (
         current.kind !== "initializing" &&
@@ -276,6 +277,7 @@ export function useXPayPayment({
   // default of 'card' must not survive a config that only enables JazzCash.
   useEffect(() => {
     if (methods.length === 0) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- moves a choice the config no longer offers to one it does
     if (!methods.includes(method)) setMethodState(methods[0]);
   }, [methods, method]);
 
@@ -762,6 +764,7 @@ export function useXPayPayment({
       // unknown is never a failure. Keep watching, resolved by order.
       beginConfirming(null);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- orderNumber is only ever set together with orderId, which is listed
     [orderId, guestEmail, applyStatusView, beginConfirming, showPaymentForm],
   );
 

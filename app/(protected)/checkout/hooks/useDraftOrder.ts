@@ -108,7 +108,9 @@ export function useDraftOrder({
   // limit for nothing (spec 039 · TC-044/TC-045).
   const flushedSignatureRef = useRef<string | null>(null);
 
+  // eslint-disable-next-line react-hooks/refs -- latest value for the delayed and page-hide saves, which read it later
   enabledRef.current = enabled;
+  // eslint-disable-next-line react-hooks/refs -- latest value for the page-hide save, which reads it later
   csrfRef.current = { token: csrfToken, signature: csrfSignature };
 
   // --- Payload ----------------------------------------------------------
@@ -123,6 +125,7 @@ export function useDraftOrder({
         appliedPromoCode,
       )
     : null;
+  // eslint-disable-next-line react-hooks/refs -- latest value for the page-hide save, which reads it later
   payloadRef.current = payload;
 
   // --- Resume -----------------------------------------------------------
@@ -181,6 +184,7 @@ export function useDraftOrder({
 
   useEffect(() => {
     if (resumeToken) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resumes the draft named in the address
       void resume(resumeToken);
     }
   }, [resumeToken, resume]);

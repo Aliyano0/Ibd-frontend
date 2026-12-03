@@ -211,6 +211,7 @@ export function PaymentStep({
     if (accounts || fetchRequestedRef.current) return;
 
     if (bankDetailsCache && Date.now() - bankDetailsCache.fetchedAt < BANK_DETAILS_TTL_MS) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reuses the cached bank accounts instead of fetching them again
       setAccounts(bankDetailsCache.data);
       return;
     }

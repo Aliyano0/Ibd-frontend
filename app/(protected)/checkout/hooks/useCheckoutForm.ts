@@ -90,6 +90,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   // Load from localStorage on mount (guest only, one-time)
   useEffect(() => {
     if (!isAuthenticated && savedData && !hasRestoredData) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the guest form from localStorage, which only the browser has
       setFormData((prev) => ({
         ...prev,
         ...savedData,
@@ -119,6 +120,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   // Initialize billing data when separate billing is enabled
   useEffect(() => {
     if (formData.useSeparateBilling && !formData.billing) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- gives the billing form its empty fields when it is switched on
       setFormData((prev) => ({
         ...prev,
         billing: {

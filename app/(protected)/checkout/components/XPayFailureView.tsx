@@ -42,6 +42,7 @@ function useRetryCountdown(seconds?: number): number {
   const [remaining, setRemaining] = useState(seconds ?? 0);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restarts the countdown for a new wait time, together with its interval
     setRemaining(seconds ?? 0);
     if (!seconds || seconds <= 0) return;
 

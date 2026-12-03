@@ -184,6 +184,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     if (resumeStatus !== "ready" || !resumePatch) return;
     applyDraftResume(resumePatch);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- applies a resumed draft once the server has returned it
     setStep("payment");
     if (resumePatch.shippingMethodId) {
       setShippingId(resumePatch.shippingMethodId);
@@ -258,6 +259,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     if (!isAuthenticated && isHydrated) {
       // Initial fetch
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the guest token request; the flag belongs to it
       setCsrfLoading(true);
       getCSRFTokenPair().then((result) => {
         if (result) {
