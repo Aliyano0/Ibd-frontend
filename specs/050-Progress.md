@@ -11,7 +11,7 @@ Test cases: [050-security-hardening-TEST-CASES.md](./050-security-hardening-TEST
 | 3. One order per checkout | §3 | ✅ done | 2026-11-30 | One UUID per attempt in session storage, forwarded by `placeOrder`, retried on `ORDER_IN_PROGRESS` |
 | 4. Bot check | §4 | ⏸ deferred | | Owner decision 6: no Turnstile site/secret keys yet; implement when the owner creates them |
 | 5. Refresh proof | §5 | ⏸ deferred | | Owner decision 6: backend refresh rotation deferred until every refresh path is proven to save the cookie |
-| 6. Rollout | Owner, after the backend | ⬜ not started | | Owner will set `INTERNAL_API_SIGNATURE_MODE=enforce` before pushing |
+| 6. Rollout | Owner, after the backend | ⬜ not started | | Signature mode already `enforce` (owner, 2026-12-04) |
 
 ## 2026-11-30
 - Session started on `main` (clean). Frontend spec 050, backend spec 053 and both progress files read, along with
