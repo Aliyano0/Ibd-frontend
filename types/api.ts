@@ -57,7 +57,8 @@ export interface User {
   fullName: string;
   phoneNumber: string | null;
   role: UserRole;
-  isEmailVerified: boolean;
+  /** Spec 059: the API field name (the type used to say `isEmailVerified`, which is never sent). */
+  emailVerified: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -125,10 +126,12 @@ export interface CreateAddressData {
 
 export interface ProductCategory {
   id: string;
-  productId: string;
+  /** Spec 059: product answers leave these out of each category link. */
+  productId?: string;
   categoryId: string;
-  createdAt: string;
-  category: Category;
+  createdAt?: string;
+  /** Spec 059: product answers embed only id, name and slug. */
+  category: CategoryRef;
 }
 
 // ─── Brand Types (spec 049) ────────────────────────────────────────────
@@ -223,8 +226,9 @@ export interface Product {
   hasVariants?: boolean;
   categories: ProductCategory[];
   images: ProductImage[];
-  variants: ProductVariant[];
-  specifications: ProductSpecification[];
+  /** Spec 059: only on single-product answers; product lists do not carry them. */
+  variants?: ProductVariant[];
+  specifications?: ProductSpecification[];
   averageRating: string | number | null;
   totalReviews: number;
   createdAt: string;
@@ -233,7 +237,8 @@ export interface Product {
 
 export interface ProductImage {
   id: string;
-  productId: string;
+  /** Spec 059: absent from product-list answers. */
+  productId?: string;
   url: string;
   altText?: string;
   order?: number;
@@ -291,18 +296,22 @@ export interface ProductSpecification {
   createdAt?: string;
 }
 
+/** Spec 059: a category as embedded in other answers (product links, a parent). */
+export type CategoryRef = Pick<Category, "id" | "name" | "slug"> & Partial<Category>;
+
 export interface Category {
   id: string;
   name: string;
   slug: string;
-  description?: string;
-  parentId?: string;
+  description?: string | null;
+  parentId?: string | null;
   order?: number;
   displayOrder?: number;
   /** Optional photo for the homepage quick-category tiles (backend spec 045 Part B). */
   imageUrl?: string | null;
   isActive: boolean;
-  parent?: Category | null;
+  /** Spec 059: the list answers embed only the parent's id, name and slug. */
+  parent?: CategoryRef | null;
   children?: Category[];
   _count?: {
     children?: number;
@@ -643,7 +652,8 @@ export interface Order {
   orderNumber: string;
   /** Short customer-facing number "IBD-QK418" (spec 046) — show this one */
   displayNumber?: string;
-  userId: string;
+  /** `null` for a guest order. */
+  userId: string | null;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
@@ -662,15 +672,15 @@ export interface Order {
   tax?: string | number;
   shippingCost?: string | number;
   total: string | number;
-  notes?: string;
+  notes?: string | null;
   adminNotes?: string | null;
-  trackingNumber?: string;
+  trackingNumber?: string | null;
   /** Spec 055 §5 — current (newest) shipment; null when none was recorded. */
   shipment?: Shipment | null;
-  estimatedDelivery?: string;
-  deliveredAt?: string;
-  cancelledAt?: string;
-  cancelReason?: string;
+  estimatedDelivery?: string | null;
+  deliveredAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
   createdAt: string;
   updatedAt: string;
   // Guest checkout fields (null for registered-user orders)
@@ -681,7 +691,7 @@ export interface Order {
     email: string;
     fullName: string;
     phoneNumber: string | null;
-  };
+  } | null; // Spec 059: null for COD (payment) and guest (user) orders
   // Bank transfer payment details (spec 023/039)
   payment?: {
     id: string;
@@ -692,7 +702,7 @@ export interface Order {
     rejectedReason?: string | null;
     paidAt?: string | null;
     createdAt: string;
-  };
+  } | null; // Spec 059: null for COD (payment) and guest (user) orders
   // Manual orders (spec 054) — staff answers only; customers never receive these.
   source?: OrderSource;
   channel?: ManualOrderChannel | null;
@@ -711,6 +721,12 @@ export interface Order {
   spendDealName?: string | null;
 }
 
+/** Spec 059: what an order line carries about its product (not a full `Product`). */
+export type OrderItemProduct = Pick<Product, "id" | "name" | "slug"> & {
+  sku?: string;
+  images?: ProductImage[];
+};
+
 export interface OrderItem {
   id: string;
   orderId: string;
@@ -723,7 +739,8 @@ export interface OrderItem {
   quantity: number;
   unitPrice: string | number;
   totalPrice: string | number;
-  price: number;
+  /** Spec 059: never sent by the API; kept optional for older callers. Read `unitPrice`. */
+  price?: number;
   /** Spec 054: catalogue price snapshot when an admin overrode this line's price. */
   listUnitPrice?: string | number | null;
   /**
@@ -746,7 +763,7 @@ export interface OrderItem {
   giftWrapFee?: string | number;
   giftMessage?: string | null;
   wrappedAt?: string | null;
-  product?: Product;
+  product?: OrderItemProduct;
   variant?: ProductVariant | null;
   createdAt?: string;
 }
@@ -755,10 +772,11 @@ export interface OrderAddress {
   fullName: string;
   phoneNumber: string;
   addressLine1: string;
-  addressLine2?: string;
+  addressLine2?: string | null;
   city: string;
   state: string;
-  postalCode: string;
+  /** Spec 059: stored orders can carry `null` (manual orders without one). */
+  postalCode: string | null;
   country: string;
 }
 

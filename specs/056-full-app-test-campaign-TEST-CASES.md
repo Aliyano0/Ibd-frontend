@@ -15,7 +15,7 @@ Run 2026-12-03, production build, signing enforced. ✅ pass · 🔧 failed, fix
 | E2E-9 | Review page has a single `<main>` | 375 | 🔧 F-06 |
 | E2E-10 | 15 admin and 8 account pages: on page, no sideways scroll, named buttons, no console errors | 375, 768, 1440 | ✅ |
 | E2E-11 | Customer cannot open `/admin/*` | 375, 768, 1440 | ✅ |
-| E2E-12 | Register: weak password refused; success → unverified + "Check your email"; duplicate makes no second account | 375 | ✅ · ⚠ D-01 name filter |
+| E2E-12 | Register: weak password refused; success → unverified + "Check your email"; duplicate makes no second account | 375 | ✅ |
 | E2E-13 | Wrong password → "Invalid email or password"; forgot password identical for known/unknown email | 375 | ✅ |
 | E2E-14 | Product edit opens with the saved "locally manufactured" flag and keeps it after Save | 1440 | 🔧 F-01 |
 | SEC-1 | Sign-in with `callbackUrl` = `https://evil…` or `//evil…` stays on our site; `/user/orders` still works | 375 | 🔧 F-03 |
@@ -25,4 +25,6 @@ Run 2026-12-03, production build, signing enforced. ✅ pass · 🔧 failed, fix
 | SEC-5 | Session cookie HttpOnly + SameSite=Lax; no token in page-readable storage | 1440 | ✅ |
 | SEC-6 | Searches with `'`, `"`, `&`, `( )`, Urdu pass the signature check | 1440 | ✅ |
 | CH-1 | API down: `/products` lists cached items, add to cart says "Unable to verify stock. Please try again.", track order says "Network error occurred" | 375 | ✅ |
-| PERF-1 | Phone CLS ≤ 0.1 on every page | 375 | ⚠ `/cart` 0.168 (D-06) |
+| PERF-1 | Phone CLS ≤ 0.1 on every page | 375 | 🔧 D-06 (`/cart` 0.168 → no shift ≥ 0.01) |
+| E2E-15 | Register with "عائشہ خان" and "Fatima-Tuz-Zahra" succeeds; `mKyQccotXbofaweNh` gets "Please provide a valid name" | 375 | 🔧 D-01 |
+| E2E-16 | `/login?error=oauth_state` explains the refused Google sign-in | 375 | 🔧 D-04 |

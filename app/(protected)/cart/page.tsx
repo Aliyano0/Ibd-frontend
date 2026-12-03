@@ -946,7 +946,9 @@ function EmptyCart() {
       variants={fadeIn}
       initial="hidden"
       animate="visible"
-      className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6 py-20"
+      // Spec 059: as tall as the loading skeleton (min-h-screen), so the footer does not jump up into view
+      // when an empty cart replaces it (phone CLS was 0.168).
+      className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-20"
     >
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}

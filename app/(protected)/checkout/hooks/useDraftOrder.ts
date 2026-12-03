@@ -369,7 +369,7 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
     }
 
     const variant = item.variantId
-      ? product.variants.find((v) => v.id === item.variantId)
+      ? product.variants?.find((v) => v.id === item.variantId)
       : undefined;
 
     // Price change detection against the customer's last seen price
@@ -535,7 +535,7 @@ function addressToShippingForm(address: OrderAddress): Partial<ShippingFormData>
     address: address.addressLine1,
     city: address.city,
     province: address.state,
-    postalCode: address.postalCode,
+    postalCode: address.postalCode ?? undefined,
   };
 }
 
@@ -547,7 +547,7 @@ function addressToBillingForm(address: OrderAddress): BillingFormData {
     address: address.addressLine1,
     city: address.city,
     province: address.state,
-    postalCode: address.postalCode,
+    postalCode: address.postalCode ?? "",
   };
 }
 

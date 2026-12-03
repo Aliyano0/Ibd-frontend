@@ -63,6 +63,20 @@ Findings (backend D-06, no change made):
 - About 320 KB of JavaScript on every page, `/login` included; ~0.8–1.2 s main-thread blocking on a slow phone.
 - `/products` is rendered per request: 26 req/s at 50 users on one local process (home and product pages are cached: 120–140 req/s).
 
+## 4.1 Owner decisions applied (2026-12-03)
+
+The owner asked for D-01, D-02, D-04 and D-05 to D-08 to be fixed and D-03 held (backend spec 059 §5.1). Storefront part:
+
+| ID | Change | Proof |
+|---|---|---|
+| D-04 | Login page shows "We couldn't confirm your Google sign-in. Please try again." for `?error=oauth_state` (the backend's refused callback) and "Google sign-in was cancelled." for the existing `?error=oauth_denied`, which never had a message | Browser at 375 |
+| D-05 | `cross-spawn` 7.0.6 → 7.1.2 in `package-lock.json` | `npm audit`: 0 vulnerabilities |
+| D-06 | Empty cart is `min-h-screen` like its loading skeleton | Phone CLS 0.168 → no shift ≥ 0.01 |
+| D-07 | `types/api.ts` matches the API (see backend §5.1); `useDraftOrder.ts`, `app/actions/auth.ts`, `components/AuthSync.tsx` adjusted | Contract check 0 mismatches over 39 real answers; typecheck clean; 796 tests |
+| D-01 | Backend only; verified through `/register` here ("عائشہ خان", "Fatima-Tuz-Zahra" accepted, `mKyQccotXbofaweNh` refused) | Browser at 375 |
+
+Regression after these changes: guest journey at 375 (15/15), lint 436/440, Prettier clean, production build passes.
+
 ## 5. Pending browser checks closed
 
 - **FE 052** (courier tracking) "browser check at 375 px pending": done, §1.

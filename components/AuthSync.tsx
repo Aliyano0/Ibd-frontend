@@ -55,7 +55,7 @@ export function AuthSync() {
         fullName: session.user.name || session.user.email!,
         phoneNumber: null, // Not in NextAuth session
         role: session.user.role as "USER" | "ADMIN" | "MODERATOR",
-        isEmailVerified: true,
+        emailVerified: true,
         isActive: true, // Assume active if logged in
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

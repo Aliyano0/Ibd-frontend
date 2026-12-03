@@ -9,4 +9,4 @@ Spec: [056-full-app-test-campaign.md](./056-full-app-test-campaign.md) · Combin
 | 3. Performance | Core Web Vitals phone + desktop, attribution | ✅ done | 2026-12-03 | `/cart` CLS 0.168 (owner decision) |
 | 4. Security (browser) | Headers, XSS, cookie, open redirect | ✅ done | 2026-12-03 | F-03 found |
 | 5. Fixes | F-01, F-03, F-05, F-06, F-07 | ✅ done | 2026-12-03 | 66 files / 796 tests, gates green, each fix re-verified in the browser |
-| 6. Owner decisions | See backend 059 §5 | ⬜ open | | |
+| 6. Owner decisions | D-04, D-05, D-06, D-07 (storefront parts) | ✅ done | 2026-12-03 | Spec §4.1; D-03 on hold (owner) |
