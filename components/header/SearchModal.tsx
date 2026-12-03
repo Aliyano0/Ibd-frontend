@@ -36,12 +36,15 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
 
+  // Too short to search: the earlier results go with the text that found them
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    if (value.trim().length <= 1) setResults([]);
+  };
+
   // Debounced search
   useEffect(() => {
-    if (query.trim().length <= 1) {
-      setResults([]);
-      return;
-    }
+    if (query.trim().length <= 1) return;
 
     const timeoutId = setTimeout(async () => {
       try {
@@ -99,7 +102,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => changeQuery(e.target.value)}
             placeholder="Search products, categories, tags…"
             aria-label="Search products"
             className="flex-1 font-body text-base text-ibd-dark placeholder:text-gray-400 bg-transparent border-none outline-none"
@@ -107,7 +110,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
           {query && (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => changeQuery("")}
               aria-label="Clear search"
               className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
             >
