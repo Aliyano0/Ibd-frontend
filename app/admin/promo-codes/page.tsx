@@ -3,7 +3,7 @@
 import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   getAllPromoCodes,
@@ -48,11 +48,7 @@ export default function AdminPromoCodesPage() {
     isActive: true,
   });
 
-  useEffect(() => {
-    fetchPromoCodes();
-  }, []);
-
-  const fetchPromoCodes = async () => {
+  const fetchPromoCodes = useCallback(async () => {
     setLoading(true);
     try {
       const response = await getAllPromoCodes();
@@ -66,7 +62,12 @@ export default function AdminPromoCodesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchPromoCodes();
+  }, [fetchPromoCodes]);
 
   const handleOpenModal = (promo?: PromoCode) => {
     if (promo) {
