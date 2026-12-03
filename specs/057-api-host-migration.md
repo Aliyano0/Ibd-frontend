@@ -41,5 +41,6 @@ its own small spec, with the existing tests and a browser check at 375, 768 and 
 | 7 | `components/admin/deals/*` (quantity, spend, kit forms and previews) | about 50 blocks | Shared date-range, status and preview pieces |
 | 8 | `app/(protected)/user/_tabs/AccountShell.tsx` and `app/admin/orders/page.tsx` | about 40 blocks | Shared order-status display |
 
-Suggested order: 1, 3, 2, then the admin items. Changing shared customer-facing components counts as a breaking change
+Planned in [058-shared-code-refactor.md](./058-shared-code-refactor.md) (2026-12-03), which supersedes this list.
+Suggested order here: 1, 3, 2, then the admin items. Changing shared customer-facing components counts as a breaking change
 for the owner to approve first (storefront `CLAUDE.md`).

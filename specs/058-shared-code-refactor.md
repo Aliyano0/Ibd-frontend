@@ -1,0 +1,55 @@
+# 058 — Shared code instead of repeated code (storefront)
+
+**Status:** plan for discussion (2026-12-03). Nothing built. Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
+
+## 1. Why
+
+The audit in storefront spec 057 §3 found **9,826 of 47,426 meaningful lines (20.7 %) in repeated blocks** of 8 or more
+lines. A price, badge or form fix today has to be made in two to four places, and one is usually forgotten. The shared
+price logic already exists (`lib/saleDisplay.ts` `cardPriceView`, `lib/badges.ts`); what is repeated is the markup and
+the small state around it.
+
+## 2. Rules for every step
+
+- **Looks and behaves exactly the same.** Before each step, screenshots of every affected page at 375, 768 and 1440 px;
+  after it, the same screenshots must match pixel for pixel (Playwright image comparison), plus the existing browser
+  journeys (guest checkout, sign-in, admin).
+- One step = one commit; `npm run build`, typecheck, lint and all unit tests green before the next.
+- Server and client boundaries stay where they are: shared pieces used by server components stay server components;
+  nothing new is sent to the browser.
+- **Owner approval before each customer-facing step** (storefront `CLAUDE.md`: ask before breaking changes). Admin-only
+  steps can follow the plan once it is approved.
+
+## 3. Steps
+
+Line numbers are where the repeated blocks start in each file (2026-12-03).
+
+| # | Repeated code | Shared piece | Size | Risk |
+|---|---|---|---|---|
+| F1 | Three product cards: `components/ProductCarouselCard.tsx` (234 lines), `ProductGridCard.tsx` (225), `ProductListCard.tsx` (200). Same imports, same image fallback state, price view, badges, rating row, wishlist and add-to-cart buttons; only the layout differs | `components/product-card/`: `useProductCard(product)` (price view, badges, rating, image fallback, `useNow`) and small parts (`CardImage`, `CardPrice`, `CardBadges`, `CardActions`). Each card becomes a layout of those parts | about 350 lines | Medium: on the home page, listings and campaign pages. Image comparison at 3 widths, including sale and out-of-stock products |
+| F2 | Auth pages: password field with show/hide (`register` 276–343 ↔ `reset-password` 182–248, and in `login`), the error box and the card frame (`login` 404–516 ↔ `register` 402–534; `forgot-password` shares the frame) | `components/auth/`: `PasswordField` (show/hide, `aria-label`, autocomplete), `AuthCard`, `FormError` | about 300 lines | Medium: sign-in and sign-up. Browser journeys for all four pages, keyboard only and with a screen-reader name check |
+| F3 | Product page and quick view: `app/product/[slug]/ProductDetailClient.tsx` (1,185 lines) and `components/product/QuickViewModal.tsx` (611). Variant picking (PDP 279–379 ↔ quick view 75–198), gallery and quantity (418–449 ↔ 255–286), add to cart (812–834 ↔ 493–515) | `hooks/useVariantSelection.ts`, `components/product/VariantPicker.tsx`, `QuantityStepper.tsx`, shared add-to-cart handler | about 250 lines | **High**: variant choice drives the price and the cart line. Done last among customer steps, with the variant cart tests (spec 053) and a browser order of a product with options |
+| F4 | Legal pages: `app/privacy-policy/page.tsx` and `app/terms-and-conditions/page.tsx`, same page frame and table of contents (privacy 590–644 ↔ terms 710–764, both headers) | `components/legal/LegalPage.tsx` (title, updated date, contents list, sections) | about 120 lines | Low (static) |
+| F5 | Order details for customers and admin: `app/(protected)/user/_tabs/AccountShell.tsx` (2,397 lines) and `app/admin/orders/page.tsx` (1,870). Order number with copy button (AccountShell 1038–1116 ↔ admin 1213–1358), status badges and timeline, item rows, totals | `components/orders/`: `OrderNumberCopy`, `OrderStatusBadge`, `OrderItems`, `OrderTotals`, used by both | about 250 lines | Medium: the customer and admin views must keep their different actions; only display parts are shared |
+| F6 | Admin product create and edit: `app/admin/products/new/page.tsx` and `[id]/page.tsx` (form sections 288–340 ↔ 407–455 and others) | `components/admin/product-form/` sections used by both pages (the save logic stays per page; `lib/adminProductForm.ts` already holds the shared rules) | about 120 lines | Medium: the spec 059 F-01 bug (`locallyManufactured` cleared on save) came from these two forms drifting apart |
+| F7 | Admin category trees: `CategoryTreeWithDragDrop.tsx` and `CategoryTreeWithInlineEdit.tsx` (expand, focus and rename state: 64–111 ↔ 36–83; rows 196–279 ↔ 223–269) | `hooks/useCategoryTree.ts` and a shared `CategoryRow` | about 100 lines | Low (admin) |
+| F8 | Admin deal forms and previews: `components/admin/deals/` (quantity, spend and kit forms; sale and quantity previews) | Shared `DealDateRange`, `DealStatusField`, `PreviewPanel` frame | about 100 lines | Low (admin); spec 057/054 deal tests |
+
+## 4. Order and effort
+
+F4 → F7 → F8 → F6 → F1 → F2 → F5 → F3. Low-risk steps first to settle the method (screenshot comparison, commit size);
+customer-facing ones after, the variant picker last. About 4 to 5 days in total.
+
+## 5. Planned checks (test-case file written when each step is built)
+
+- Unit tests for every new hook (`useProductCard`, `useVariantSelection`, `useCategoryTree`) written against today's
+  behaviour first.
+- Screenshot comparison of each affected page at 375, 768 and 1440 px: no pixel difference.
+- Browser journeys from spec 056: guest checkout, customer sign-in, admin orders and products, review link.
+- Build, typecheck, lint (no new warnings), all unit tests.
+- First-load JavaScript per route from `next build`: not larger after any step.
+
+## 6. Questions for the owner
+
+1. Start after the droplet move and the email rework (recommended), so only one kind of change is live at a time?
+2. Approve the customer-facing steps (F1, F2, F3, F5) one at a time, or all at once after the admin steps go well?
