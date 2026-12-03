@@ -167,6 +167,19 @@ describe("BulkVariantWizard", () => {
     expect((await generate(1))[0].attributes).toEqual({ pageCount: 100 });
   });
 
+  // The server never stores a variant's original price, so the wizard does not offer one
+  it("does not ask for or send an original price", async () => {
+    open();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Color" }));
+    await next();
+    await add("Add color value", "Red");
+    await next();
+    expect(screen.queryByText(/original price/i)).toBeNull();
+    await setPrice("250");
+    await next();
+    expect((await generate(1))[0]).not.toHaveProperty("originalPrice");
+  });
+
   it("needs a price above zero", async () => {
     open();
     await userEvent.click(screen.getByRole("checkbox", { name: "Color" }));

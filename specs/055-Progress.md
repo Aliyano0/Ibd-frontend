@@ -109,7 +109,8 @@ Also: the wizard reads the product's variants and leaves out combinations it alr
 short-SKU variants are not created twice; if they cannot be read, nothing is generated. A value can be added once, and
 a run over the server's 50 is held with a message. Existing SKUs are not renamed.
 
-- **Open (owner decision):** a variant's *Original Price* is never saved. The backend drops it in bulk create, single
-  create and update, and no shop screen reads it. Remove the field from both admin forms, or save and show it.
+- A variant's *Original Price* was never saved (the backend drops it on every create and update) and no shop screen
+  read it. The field was removed from the bulk wizard and the add/edit variant form (owner, 2026-12-04). The product's
+  own original price is unchanged; the database column and the backend validators were left as they are.
 - Checks: lint (0), format, typecheck, 74 files / 835 tests, build.
-
+- Checks after removing the field: lint (0), format, typecheck, 75 files / 837 tests, build.

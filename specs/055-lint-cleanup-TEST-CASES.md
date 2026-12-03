@@ -93,6 +93,8 @@ All checks passed afterwards: lint (0), format, typecheck, 74 files / 835 tests,
 | 48 | Variant list reads again after creating | `tests/unit/bulk-variants-screen.test.tsx` | ✅ |
 | 49 | Before the fix: the four errors and the stale list reproduced | browser, 1440px | ✅ reproduced |
 | 50 | After: same colours on two products, Green/Grey, light colours, page count, price 0, adding one colour, nothing new, product with old short SKUs | browser, 375px and 1440px; stored SKUs and attributes read from the local database | ✅ |
+| 51 | Neither variant form asks for or sends an original price, also for a variant that has one stored | `tests/components/admin/VariantForm.test.tsx`, `BulkVariantWizard.test.tsx` | ✅ |
+| 52 | Both forms without the field | browser, 375px and 1440px | ✅ |
 
 ## 7. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.

@@ -335,7 +335,6 @@ export interface BulkVariantInput {
   name: string;
   sku: string;
   price: number;
-  originalPrice?: number;
   stockQuantity: number;
   attributes?: Record<string, string | number>;
   isActive?: boolean;

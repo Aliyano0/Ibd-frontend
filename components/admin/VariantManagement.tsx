@@ -25,7 +25,6 @@ interface VariantFormData {
   name: string;
   sku: string;
   price: string;
-  originalPrice: string;
   stockQuantity: string;
   attributes: {
     size?: string;
@@ -44,7 +43,6 @@ const emptyFormData: VariantFormData = {
   name: "",
   sku: "",
   price: "",
-  originalPrice: "",
   stockQuantity: "",
   attributes: {},
   isActive: true,
@@ -121,7 +119,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         name: variant.name,
         sku: variant.sku,
         price: String(variant.price),
-        originalPrice: variant.originalPrice ? String(variant.originalPrice) : "",
         stockQuantity: String(variant.stockQuantity),
         attributes: attrs || {},
         isActive: variant.isActive ?? true,
@@ -177,7 +174,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         name: formData.name.trim(),
         sku: formData.sku.trim(),
         price: parseFloat(formData.price),
-        originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity),
         attributes: formData.attributes,
         isActive: formData.isActive,
@@ -471,27 +467,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     required
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="variantmanagement-original-price"
-                    className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
-                  >
-                    Original Price{" "}
-                    <span className="text-gray-400 normal-case text-xs">
-                      (optional, for discount)
-                    </span>
-                  </label>
-                  <input
-                    id="variantmanagement-original-price"
-                    type="number"
-                    step="0.01"
-                    value={formData.originalPrice}
-                    onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
                     placeholder="0.00"
                   />

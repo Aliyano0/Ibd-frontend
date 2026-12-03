@@ -61,7 +61,6 @@ export default function BulkVariantWizard({
   const [currentStep, setCurrentStep] = useState(1);
   const [attributes, setAttributes] = useState(emptyAttributes);
   const [basePrice, setBasePrice] = useState<number>(0);
-  const [baseOriginalPrice, setBaseOriginalPrice] = useState<number>(0);
   const [stockPerVariant, setStockPerVariant] = useState<number>(50);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,7 +134,6 @@ export default function BulkVariantWizard({
         name: Object.values(options).join(" "),
         sku: skus[index],
         price: basePrice,
-        originalPrice: baseOriginalPrice > 0 ? baseOriginalPrice : undefined,
         stockQuantity: stockPerVariant,
         // The server wants the page count as a number
         attributes: Object.fromEntries(
@@ -149,7 +147,7 @@ export default function BulkVariantWizard({
         .filter((options) => hasOptions(existing ?? [], options))
         .map((options) => Object.values(options).join(" ")),
     };
-  }, [attributes, basePrice, baseOriginalPrice, stockPerVariant, productSku, existing]);
+  }, [attributes, basePrice, stockPerVariant, productSku, existing]);
 
   const variantCount = variantPreviews.length;
   const variantWord = variantCount === 1 ? "variant" : "variants";
@@ -210,7 +208,6 @@ export default function BulkVariantWizard({
     setCurrentStep(1);
     setAttributes(emptyAttributes());
     setBasePrice(0);
-    setBaseOriginalPrice(0);
     setStockPerVariant(50);
     setError(null);
   };
@@ -398,28 +395,6 @@ export default function BulkVariantWizard({
                         {priceProblem}
                       </p>
                     )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bulkvariantwizard-original-price-rs"
-                      className="block text-sm font-medium text-gray-700 mb-1"
-                    >
-                      Original Price (Rs.){" "}
-                      <span className="text-gray-500 text-xs">
-                        (optional, for discount display)
-                      </span>
-                    </label>
-                    <input
-                      id="bulkvariantwizard-original-price-rs"
-                      type="number"
-                      value={baseOriginalPrice}
-                      onChange={(e) => setBaseOriginalPrice(Number(e.target.value))}
-                      min="0"
-                      step="0.01"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
-                      placeholder="300.00"
-                    />
                   </div>
 
                   <div>
