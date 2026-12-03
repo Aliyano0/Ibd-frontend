@@ -1,5 +1,6 @@
 "use client";
 
+import { safeCallbackPath } from "@/lib/safeRedirect";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -16,16 +17,25 @@ const inputCls = (err?: string) =>
       : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
+/**
+ * Messages for the backend's Google sign-in redirects (`/login?error=…`). `oauth_state` (spec 059): the answer did
+ * not belong to a sign-in started in this browser, so it was refused.
+ */
+const GOOGLE_SIGN_IN_ERRORS: Record<string, string> = {
+  oauth_state: "We couldn't confirm your Google sign-in. Please try again.",
+  oauth_denied: "Google sign-in was cancelled.",
+};
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  // Spec 059: only a path on this site (an address-bar value went straight to router.push).
+  const callbackUrl = safeCallbackPath(searchParams.get("callbackUrl"));
   const errorParam = searchParams.get("error");
   const { update } = useSession();
 
   const [form, setForm] = useState({ email: "", password: "", rememberMe: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [apiError, setApiError] = useState("");
+  const [apiError, setApiError] = useState(GOOGLE_SIGN_IN_ERRORS[errorParam ?? ""] ?? "");
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);

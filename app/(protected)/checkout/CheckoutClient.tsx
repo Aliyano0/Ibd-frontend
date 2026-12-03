@@ -6,7 +6,7 @@
 "use client";
 
 import { useLinesNeedingOption } from "@/hooks/useLinesNeedingOption";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AnimatePresence } from "motion/react";
@@ -36,7 +36,9 @@ import { GuestAccountCreation } from "./components/GuestAccountCreation";
 import { ResumeExpiredBanner, ResumeChangesBanner } from "./components/ResumeBanners";
 import { toast } from "sonner";
 import type { CheckoutStep } from "./types";
-import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
+import { useCartPricing } from "@/hooks/useCartPricing";
+import { PricingFailedBanner } from "@/components/cart/PricingNotices";
+import { formatRs, freeShippingProgressFor } from "@/lib/shipping";
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -44,7 +46,7 @@ export default function CheckoutClient() {
   const resumeToken = searchParams.get("resume");
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
-  const { items, subtotal, isHydrated, promoValidation, clearCart } = useCartStore();
+  const { items, kits, isHydrated, clearCart } = useCartStore();
 
   const [step, setStep] = useState<CheckoutStep>("shipping");
   const [csrfToken, setCSRFToken] = useState<string | null>(null);
@@ -116,11 +118,23 @@ export default function CheckoutClient() {
     selectedMethod,
     selectedId: shippingId,
     setSelectedId: setShippingId,
-    shippingCost,
-    freeShippingProgress,
     loading: shippingMethodsLoading,
     error: shippingMethodsError,
-  } = useShippingMethods(subtotal());
+  } = useShippingMethods();
+
+  // Every price on this page is the server's quote (spec 054 FE 4b). If the quote fails the page shows regular
+  // prices and the order cannot be placed until one succeeds.
+  // (Wait for the delivery methods first, so the first quote already carries the chosen one.)
+  const pricing = useCartPricing({
+    shippingMethod: selectedMethod,
+    enabled: isHydrated && !shippingMethodsLoading,
+  });
+  const { view } = pricing;
+  const shippingCost = view.shippingCost;
+  const freeShippingProgress = useMemo(
+    () => freeShippingProgressFor(selectedMethod, view.subtotal),
+    [selectedMethod, view.subtotal],
+  );
 
   const {
     submitOrder,
@@ -131,10 +145,18 @@ export default function CheckoutClient() {
     markOrderComplete,
   } = useOrderSubmission(csrfToken, csrfSignature);
 
-  // Derived values - get discount from cart store's promo validation
-  const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
-  const { giftWrapTotal } = useGiftWrapTotals();
-  const total = subtotal() + shippingCost - discount + giftWrapTotal;
+  const discount = view.discount;
+  const total = view.total;
+
+  // Why "Place order" is off right now (null when it is on)
+  const submitBlockedReason =
+    pricing.status === "error"
+      ? "Prices could not be refreshed. Use Retry above, then place your order."
+      : pricing.status !== "ready"
+        ? "Updating prices…"
+        : pricing.hasUnavailable
+          ? "An item or kit in your cart is no longer available. Fix it in your cart first."
+          : null;
 
   // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
   // payment step onward and restores a saved checkout from ?resume={token}
@@ -144,11 +166,12 @@ export default function CheckoutClient() {
       step,
       formData,
       totals: {
-        subtotal: subtotal(),
+        subtotal: view.subtotal,
         shippingCost,
         discount,
         total,
       },
+      appliedPromoCode: pricing.appliedCode,
       isAuthenticated,
       csrfToken,
       csrfSignature,
@@ -191,10 +214,10 @@ export default function CheckoutClient() {
     if (resumeToken && resumeStatus !== "idle") {
       return;
     }
-    if (isHydrated && items.length === 0 && !orderNumber) {
+    if (isHydrated && items.length === 0 && kits.length === 0 && !orderNumber) {
       router.push("/cart");
     }
-  }, [isHydrated, items, orderNumber, router, resumeToken, resumeStatus]);
+  }, [isHydrated, items, kits, orderNumber, router, resumeToken, resumeStatus]);
 
   /**
    * Resolve XPay availability once per checkout render (spec 041 §5.3, §8.2).
@@ -320,22 +343,45 @@ export default function CheckoutClient() {
       return;
     }
 
+    if (submitBlockedReason) {
+      toast.error(submitBlockedReason);
+      return;
+    }
+
+    // Price the basket once more, right now (spec 054 FE 4b). A sale or deal may have ended, or a code run out,
+    // since the shopper last looked. If the total is not the one on screen, show the new one and stop: the
+    // shopper must see what they are paying before they pay it.
+    const shownTotal = total;
+    const fresh = await pricing.refreshNow();
+    if (!fresh) {
+      toast.error("Could not confirm your prices. Please try again.");
+      return;
+    }
+    if (fresh.unavailable.some((u) => u.reason !== "OPTION_REQUIRED")) {
+      toast.error("An item or kit in your cart is no longer available. Fix it in your cart first.");
+      return;
+    }
+    if (fresh.totals.total !== shownTotal) {
+      toast.error(
+        `Prices changed: your total is now ${formatRs(fresh.totals.total)}. Please check your order and place it again.`,
+      );
+      return;
+    }
+
     // Snapshot the order details BEFORE submitting — after a successful submit
-    // the cart is cleared (subtotal()/total become 0) and the form is reset,
-    // so the success screen needs this snapshot for delivery/total info
+    // the cart is cleared and the form is reset, so the success screen needs
+    // this snapshot for delivery/total info
     const orderSnapshot = {
       shippingName: selectedMethod?.name ?? null,
       deliveryEstimate: selectedMethod?.duration ?? null,
-      orderTotal: total,
+      orderTotal: fresh.totals.total,
     };
 
-    // Pass promo code from cart store, not from formData
-    const result = await submitOrder(
-      formData,
-      shippingCost,
-      discount,
-      promoValidation?.valid ? promoValidation.code : null,
-    );
+    // The code is sent only if the server applied it (a code beaten by spend and save is not used)
+    const result = await submitOrder(formData, {
+      total: fresh.totals.total,
+      promoCode: fresh.promo.status === "applied" ? fresh.promo.code : null,
+    });
 
     if (result.success) {
       // Bank transfer → pending-verification page (auth) or /track-order (guest)
@@ -345,7 +391,7 @@ export default function CheckoutClient() {
           orderNumber: result.orderNumber ?? "",
           displayNumber: result.displayNumber ?? "",
           account: formData.payment.account,
-          total,
+          total: orderSnapshot.orderTotal,
         };
         clearForm();
         setBankTransferPlaced(snapshot);
@@ -507,7 +553,7 @@ export default function CheckoutClient() {
   if (xpayOrder) {
     return (
       <div className="min-h-screen bg-ibd-cream">
-        <CheckoutHeader step="payment" />
+        <CheckoutHeader step="payment" pricing={pricing} />
 
         <div className="max-w-300 mx-auto px-6 py-10">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
@@ -525,12 +571,7 @@ export default function CheckoutClient() {
               onSwitchMethod={handleSwitchFromXPay}
             />
 
-            <OrderSummary
-              shippingCost={shippingCost}
-              discount={discount}
-              total={total}
-              onPromoApplied={() => toast.success("Promo code applied")}
-            />
+            <OrderSummary pricing={pricing} />
           </div>
         </div>
       </div>
@@ -539,9 +580,18 @@ export default function CheckoutClient() {
 
   return (
     <div className="min-h-screen bg-ibd-cream">
-      <CheckoutHeader step={step} />
+      <CheckoutHeader step={step} pricing={pricing} />
 
       <div className="max-w-300 mx-auto px-6 py-10">
+        <div className="mb-6">
+          <PricingFailedBanner
+            status={pricing.status}
+            error={pricing.error}
+            onRetry={pricing.retry}
+            blocksOrder
+          />
+        </div>
+
         {/* Abandoned-checkout recovery banners (Spec 039 — Feature 8) */}
         {resumeStatus === "expired" && (
           <ResumeExpiredBanner
@@ -614,7 +664,7 @@ export default function CheckoutClient() {
                       loading={shippingMethodsLoading}
                       error={shippingMethodsError}
                       onSelect={setShippingId}
-                      subtotal={subtotal()}
+                      subtotal={view.subtotal}
                       currentShippingCost={shippingCost}
                     />
                   </div>
@@ -667,18 +717,14 @@ export default function CheckoutClient() {
                   onEditShipping={() => setStep("shipping")}
                   onEditPayment={() => setStep("payment")}
                   onSubmit={handleSubmitOrder}
+                  submitBlockedReason={submitBlockedReason}
                 />
               )}
             </AnimatePresence>
           </div>
 
           {/* Right: Order Summary */}
-          <OrderSummary
-            shippingCost={shippingCost}
-            discount={discount}
-            total={total}
-            onPromoApplied={() => toast.success("Promo code applied")}
-          />
+          <OrderSummary pricing={pricing} />
         </div>
       </div>
 

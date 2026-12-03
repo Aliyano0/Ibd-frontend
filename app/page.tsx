@@ -16,6 +16,9 @@ import {
   getLocallyManufactured,
   getNewArrivals,
 } from "@/app/actions/products";
+import CampaignBanner from "@/components/home/CampaignBanner";
+import { getLiveCampaigns } from "@/app/actions/campaigns";
+import { pickHomepageCampaign } from "@/lib/campaigns";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { getXpayAvailability } from "@/app/actions/payment";
 import { onlineMethodsToShow } from "@/lib/securePayments";
@@ -61,22 +64,30 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   // Every loader returns `{ success: false }` instead of throwing, so one failing endpoint can
   // never take the whole page down — the product tabs even retry in the browser.
-  const [categories, featured, newArrivals, locallyMade, shipping, xpay] = await Promise.all([
-    getCategoryTreeView(),
-    getFeaturedProducts(PRODUCTS_PER_TAB),
-    getNewArrivals(PRODUCTS_PER_TAB),
-    getLocallyManufactured(PRODUCTS_PER_TAB),
-    getShippingMethods(),
-    // Only asked for when the owner has the section switched on (NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS)
-    features.securePayments
-      ? getXpayAvailability(XPAY_AVAILABILITY_SECONDS)
-      : Promise.resolve(null),
-  ]);
+  const [categories, featured, newArrivals, locallyMade, shipping, xpay, liveCampaigns] =
+    await Promise.all([
+      getCategoryTreeView(),
+      getFeaturedProducts(PRODUCTS_PER_TAB),
+      getNewArrivals(PRODUCTS_PER_TAB),
+      getLocallyManufactured(PRODUCTS_PER_TAB),
+      getShippingMethods(),
+      // Only asked for when the owner has the section switched on (NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS)
+      features.securePayments
+        ? getXpayAvailability(XPAY_AVAILABILITY_SECONDS)
+        : Promise.resolve(null),
+      // Spec 054 FE 3: empty while no campaign is live; a failure shows no banner, never an error
+      getLiveCampaigns(),
+    ]);
 
   const toList = (res: typeof featured) => ({
     items: res.success && res.data ? res.data : [],
     ok: res.success,
   });
+
+  const campaign =
+    liveCampaigns.success && liveCampaigns.data
+      ? pickHomepageCampaign(liveCampaigns.data.campaigns)
+      : null;
 
   return (
     <>
@@ -84,6 +95,7 @@ export default async function HomePage() {
         <AuthErrorHandler />
       </Suspense>
       <div>
+        {campaign && <CampaignBanner campaign={campaign} />}
         <HeroSection />
         <QuickCategoryRow
           categories={categories.success && categories.data ? categories.data.categories : []}

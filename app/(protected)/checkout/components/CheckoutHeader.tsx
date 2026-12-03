@@ -10,10 +10,14 @@ import { formatRs } from "@/lib/shipping";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
+import { cartKitKey } from "@/lib/cartKits";
+import type { CartPricing } from "@/hooks/useCartPricing";
 import type { CheckoutStep } from "../types";
 
 interface CheckoutHeaderProps {
   step: CheckoutStep;
+  /** The basket quote (spec 054 FE 4b): the cart preview shows the server's prices, not the stored ones */
+  pricing: CartPricing;
 }
 
 const STEPS = [
@@ -22,9 +26,11 @@ const STEPS = [
   { id: "review" as CheckoutStep, label: "Review", num: 3 },
 ];
 
-export function CheckoutHeader({ step }: CheckoutHeaderProps) {
+export function CheckoutHeader({ step, pricing }: CheckoutHeaderProps) {
   const currentStepIndex = STEPS.findIndex((s) => s.id === step);
-  const { items, subtotal } = useCartStore();
+  const { items, kits } = useCartStore();
+  const lineCount = items.length + kits.length;
+  const goodsSubtotal = pricing.view.subtotal;
   const [showCartPreview, setShowCartPreview] = useState(false);
 
   return (
@@ -69,9 +75,9 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
               </svg>
               <div className="text-left">
                 <p className="font-body text-xs font-bold text-white">
-                  {items.length} {items.length === 1 ? "item" : "items"}
+                  {lineCount} {lineCount === 1 ? "item" : "items"}
                 </p>
-                <p className="font-body text-xs text-white/70">{formatRs(subtotal())}</p>
+                <p className="font-body text-xs text-white/70">{formatRs(goodsSubtotal)}</p>
               </div>
               <svg
                 className={`w-3 h-3 text-white transition-transform ${showCartPreview ? "rotate-180" : ""}`}
@@ -163,32 +169,60 @@ export function CheckoutHeader({ step }: CheckoutHeaderProps) {
           >
             <div className="max-w-300 mx-auto px-6 py-4">
               <div className="grid gap-3 max-h-64 overflow-y-auto">
-                {items.map((item) => (
-                  <div
-                    key={cartLineKey(item)}
-                    className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-12 h-12 object-cover rounded"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-body text-sm text-white truncate">{item.name}</p>
-                      <p className="font-body text-xs text-white/60">
-                        Qty: {item.quantity} × {formatRs(item.priceValue)}
+                {items.map((item) => {
+                  const priced = pricing.lineFor(item);
+                  const unit = priced?.unitPrice ?? item.priceValue;
+                  return (
+                    <div
+                      key={cartLineKey(item)}
+                      className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-12 h-12 object-cover rounded"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-body text-sm text-white truncate">{item.name}</p>
+                        <p className="font-body text-xs text-white/60">
+                          Qty: {item.quantity} × {formatRs(unit)}
+                        </p>
+                      </div>
+                      <p className="font-body text-sm font-bold text-white">
+                        {formatRs(priced?.lineTotal ?? item.priceValue * item.quantity)}
                       </p>
                     </div>
-                    <p className="font-body text-sm font-bold text-white">
-                      {formatRs(item.priceValue * item.quantity)}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
+                {kits.map((kit) => {
+                  const priced = pricing.kitFor(kit);
+                  return (
+                    <div
+                      key={`kit:${cartKitKey(kit)}`}
+                      className="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-lg transition-colors"
+                    >
+                      <img
+                        src={kit.image}
+                        alt={kit.name}
+                        className="w-12 h-12 object-cover rounded"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-body text-sm text-white truncate">{kit.name} (kit)</p>
+                        <p className="font-body text-xs text-white/60">
+                          Qty: {kit.quantity} × {formatRs(priced?.kitPrice || kit.price)}
+                        </p>
+                      </div>
+                      <p className="font-body text-sm font-bold text-white">
+                        {formatRs(priced?.lineTotal || kit.price * kit.quantity)}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
               <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
                 <span className="font-body text-sm font-bold text-white">Subtotal</span>
                 <span className="font-body text-lg font-bold text-white">
-                  {formatRs(subtotal())}
+                  {formatRs(goodsSubtotal)}
                 </span>
               </div>
             </div>

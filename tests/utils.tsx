@@ -73,7 +73,7 @@ export function createMockProduct(overrides: Record<string, any> = {}) {
     lowStockThreshold: 10,
     isFeatured: false,
     isNewArrival: false,
-    isLocallyManufactured: false,
+    locallyManufactured: false,
     isActive: true,
     categories: [],
     images: [],

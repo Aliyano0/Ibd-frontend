@@ -139,15 +139,15 @@ export default function ReviewPageClient({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10" aria-busy="true" aria-live="polite">
+      <div className="mx-auto max-w-2xl px-4 py-10" aria-busy="true" aria-live="polite">
         <p className="font-body text-sm text-gray-500">Loading…</p>
-      </main>
+      </div>
     );
   }
 
   if (invalid) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-10">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-10">
         <h1 className="font-heading text-2xl font-bold text-ibd-dark">
           This review link is no longer valid
         </h1>
@@ -160,14 +160,14 @@ export default function ReviewPageClient({ token }: { token: string }) {
         >
           Back to the shop
         </Link>
-      </main>
+      </div>
     );
   }
 
   const pending = products.filter((p) => !submitted[p.id]);
 
   return (
-    <main className="mx-auto max-w-2xl space-y-8 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-2xl space-y-8 px-4 py-8 sm:px-6">
       <header className="space-y-2">
         <h1 className="font-heading text-2xl font-bold text-ibd-dark sm:text-3xl">
           How was your order{firstName ? `, ${firstName}` : ""}?
@@ -293,6 +293,6 @@ export default function ReviewPageClient({ token }: { token: string }) {
           You have covered every item in this order. Thank you!
         </p>
       )}
-    </main>
+    </div>
   );
 }

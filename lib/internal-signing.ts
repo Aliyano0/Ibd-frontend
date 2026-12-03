@@ -34,6 +34,8 @@ export const SERVICE_GET_PREFIXES = [
   "/store-settings",
   "/variants",
   "/payments/xpay/config",
+  "/campaigns",
+  "/kits",
 ] as const;
 
 const SERVICE_DENIED_PREFIXES = ["/shipping-methods/admin"] as const;

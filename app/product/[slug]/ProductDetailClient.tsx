@@ -20,7 +20,11 @@ import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
 import SizeTileSelector from "@/components/product/SizeTileSelector";
 import StockIndicator from "@/components/product/StockIndicator";
 import GiftWrapOption from "@/components/product/GiftWrapOption";
+import { QuantityDealTable } from "@/components/product/QuantityDealTable";
+import { needsOption } from "@/lib/variantOptions";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { useNow } from "@/hooks/useNow";
+import { detailPriceView, quantityDealViews } from "@/lib/saleDisplay";
 
 import { badgeColorClass } from "@/lib/badges";
 interface Props {
@@ -233,7 +237,17 @@ export default function ProductDetailClient({
   }, [tab, loadReviews]);
 
   // Use variant price/stock if a variant is selected, otherwise use product defaults
-  const displayPrice = selectedVariant?.price ?? product.price;
+  const now = useNow();
+  // Spec 054 FE 2: a live sale wins over an old markdown; an ended one is hidden even from a cached page
+  const priceView = detailPriceView(product, selectedVariant, now);
+  const optionsToChoose = needsOption(product);
+  const quantityViews = quantityDealViews(
+    product.quantityDeals,
+    { hasOptions: optionsToChoose, variantId: selectedVariant?.id },
+    now,
+    formatRs,
+  );
+  const displayPrice = priceView.amount;
   const displayStock = selectedVariant?.stockQuantity ?? product.stockQuantity;
   const displaySKU = selectedVariant?.sku ?? product.sku;
 
@@ -679,7 +693,7 @@ export default function ProductDetailClient({
                 onClick={() => setTab("reviews")}
                 className="tap-link font-body text-sm text-ibd-navy hover:underline"
               >
-                {product.totalReviews} reviews
+                {product.totalReviews} {product.totalReviews === 1 ? "review" : "reviews"}
               </button>
               <span className="w-px h-4 bg-gray-200" />
               <span
@@ -694,26 +708,33 @@ export default function ProductDetailClient({
             </div>
 
             {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <span className="font-heading text-ibd-navy text-3xl">{formatRs(displayPrice)}</span>
-              {product.originalPrice &&
-                parseFloat(String(product.originalPrice)) > parseFloat(String(displayPrice)) && (
+            <div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-heading text-ibd-navy text-3xl">
+                  {formatRs(priceView.amount)}
+                </span>
+                {priceView.was !== null && (
                   <>
                     <span className="font-body text-gray-400 text-lg line-through">
-                      {formatRs(product.originalPrice)}
+                      {formatRs(priceView.was)}
                     </span>
                     <span className="font-body font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
-                      {Math.round(
-                        ((parseFloat(String(product.originalPrice)) -
-                          parseFloat(String(displayPrice))) /
-                          parseFloat(String(product.originalPrice))) *
-                          100,
-                      )}
-                      % OFF
+                      {priceView.percentOff}% OFF
                     </span>
                   </>
                 )}
+              </div>
+              {priceView.endsLabel && (
+                <p className="mt-1 font-body text-sm font-bold text-ibd-clay-dark">
+                  {priceView.endsLabel}
+                </p>
+              )}
             </div>
+
+            <QuantityDealTable
+              views={quantityViews}
+              needsOption={optionsToChoose && !selectedVariant}
+            />
 
             {/* Short description */}
             <p className="font-body text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-4">

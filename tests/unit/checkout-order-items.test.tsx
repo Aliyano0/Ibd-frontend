@@ -14,7 +14,6 @@ const mockPlaceOrder = vi.fn();
 vi.mock("@/app/actions/orders", () => ({
   placeOrder: (...args: unknown[]) => mockPlaceOrder(...args),
 }));
-vi.mock("@/app/actions/promoCode", () => ({ validatePromoCode: vi.fn() }));
 
 const line = (extra: Record<string, unknown>) => ({
   slug: "x",
@@ -32,7 +31,7 @@ const cartLines = [
   line({ id: "pen" }),
 ];
 vi.mock("@/store/useCartStore", () => ({
-  useCartStore: () => ({ items: cartLines, subtotal: () => 400, clearCart: vi.fn() }),
+  useCartStore: () => ({ items: cartLines, kits: [], subtotal: () => 400, clearCart: vi.fn() }),
 }));
 
 const formData: CheckoutFormData = {
@@ -58,7 +57,7 @@ const formData: CheckoutFormData = {
 const submit = async (): Promise<CreateOrderData> => {
   const { result } = renderHook(() => useOrderSubmission("csrf-token", "csrf-signature"));
   await act(async () => {
-    await result.current.submitOrder(formData, 250, 0, null);
+    await result.current.submitOrder(formData, { total: 650, promoCode: null });
   });
   expect(mockPlaceOrder).toHaveBeenCalledTimes(1);
   return mockPlaceOrder.mock.calls[0]![0] as CreateOrderData;

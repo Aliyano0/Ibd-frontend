@@ -17,6 +17,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders, userEvent } from "@/tests/utils";
 import CheckoutClient from "@/app/(protected)/checkout/CheckoutClient";
 import type { CheckoutFormData } from "@/app/(protected)/checkout/types";
+import { resetRecentQuote } from "@/hooks/useCartPricing";
 
 // ── Spies referenced only from inside factories/closures (TDZ-safe) ──────────────
 const mockPlaceOrder = vi.fn();
@@ -24,6 +25,8 @@ const mockGetXpayConfig = vi.fn();
 const mockGetCSRFTokenPair = vi.fn();
 const mockPurgeLegacyCsrfSignature = vi.fn();
 const mockClearCart = vi.fn();
+const mockQuoteBasket = vi.fn();
+const mockToastError = vi.fn();
 
 let paymentStepProps: any = null;
 let panelProps: any = null;
@@ -49,11 +52,16 @@ vi.mock("@/lib/csrf", () => ({
 }));
 
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: (...args: unknown[]) => mockToastError(...args) },
 }));
 
 // `lib/api-client` imports the NextAuth server config at module scope, which pulls
 // `next/server` into a jsdom test. Every action this flow uses is mocked anyway.
+// The basket quote (spec 054 FE 4b): every price on the page comes from this answer.
+vi.mock("@/app/actions/quote", () => ({
+  quoteBasket: (...args: unknown[]) => mockQuoteBasket(...args),
+}));
+
 vi.mock("@/lib/api-client", () => ({
   apiClient: vi.fn(),
   ApiClientError: class ApiClientError extends Error {},
@@ -63,6 +71,7 @@ vi.mock("@/lib/api-client", () => ({
 vi.mock("@/store/useCartStore", () => ({
   useCartStore: () => ({
     items: [{ id: "prod-1", quantity: 1, price: 1649, name: "Book" }],
+    kits: [],
     subtotal: () => 1649,
     isHydrated: true,
     promoValidation: null,
@@ -175,10 +184,23 @@ vi.mock("@/app/(protected)/checkout/components/PaymentStep", () => ({
 }));
 
 vi.mock("@/app/(protected)/checkout/components/ReviewStep", () => ({
-  ReviewStep: ({ onSubmit }: { onSubmit: () => void }) => (
-    <button data-testid="place-order" onClick={() => void onSubmit()}>
-      place-order
-    </button>
+  ReviewStep: ({
+    onSubmit,
+    submitBlockedReason,
+  }: {
+    onSubmit: () => void;
+    submitBlockedReason?: string | null;
+  }) => (
+    <>
+      {submitBlockedReason && <p data-testid="blocked-reason">{submitBlockedReason}</p>}
+      <button
+        data-testid="place-order"
+        disabled={!!submitBlockedReason}
+        onClick={() => void onSubmit()}
+      >
+        place-order
+      </button>
+    </>
   ),
 }));
 
@@ -242,14 +264,43 @@ const ENABLED_CONFIG = {
 const placeOrderThroughFlow = async () => {
   await userEvent.click(await screen.findByTestId("shipping-next"));
   await userEvent.click(await screen.findByTestId("payment-next"));
-  await userEvent.click(await screen.findByTestId("place-order"));
+  // Place order stays off until the server has priced the basket
+  await waitFor(() => expect(screen.getByTestId("place-order")).toBeEnabled());
+  await userEvent.click(screen.getByTestId("place-order"));
 };
+
+const quoteOf = (over: Record<string, unknown> = {}, totals: Record<string, unknown> = {}) => ({
+  success: true,
+  data: {
+    quote: {
+      lines: [],
+      unavailable: [],
+      kits: [],
+      totals: {
+        subtotal: 1649,
+        discountAmount: 0,
+        discountSource: null,
+        shippingCost: 250,
+        giftWrapTotal: 0,
+        total: 1899,
+        ...totals,
+      },
+      itemSavings: { amount: 0, name: null },
+      spend: { applied: null, hint: null },
+      promo: { status: "none" },
+      shipping: { methodId: "std", cost: 250 },
+      ...over,
+    },
+  },
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
   paymentStepProps = null;
   panelProps = null;
 
+  resetRecentQuote();
+  mockQuoteBasket.mockResolvedValue(quoteOf());
   mockGetCSRFTokenPair.mockResolvedValue({ token: "csrf-token", signature: "csrf-signature" });
   mockGetXpayConfig.mockResolvedValue({ success: true, data: ENABLED_CONFIG });
   mockPlaceOrder.mockResolvedValue({
@@ -332,5 +383,116 @@ describe("CheckoutClient — XPay path", () => {
     expect(screen.queryByText("Order Placed Successfully!")).not.toBeInTheDocument();
     // The unpaid order is left to the backend's sweeps; nothing local is thrown away
     expect(mockClearCart).not.toHaveBeenCalled();
+  });
+});
+
+describe("CheckoutClient — prices come from the basket quote (spec 054 FE 4b)", () => {
+  it("sends the quote's total as expectedTotal and the order carries no code when none applied", async () => {
+    mockQuoteBasket.mockResolvedValue(quoteOf({}, { subtotal: 1500, total: 1750 }));
+    renderWithProviders(<CheckoutClient />);
+    await placeOrderThroughFlow();
+    await screen.findByTestId("xpay-panel");
+
+    const body = mockPlaceOrder.mock.calls[0]![0];
+    expect(body.expectedTotal).toBe(1750);
+    expect(body.promoCode).toBeUndefined();
+    // The request the server priced: the cart lines and the chosen delivery method
+    expect(mockQuoteBasket.mock.calls[0]![0]).toMatchObject({
+      items: [{ productId: "prod-1", quantity: 1 }],
+      shippingMethodId: "std",
+    });
+  });
+
+  it("asks again right before placing the order, and stops when the total changed", async () => {
+    renderWithProviders(<CheckoutClient />);
+    await userEvent.click(await screen.findByTestId("shipping-next"));
+    await userEvent.click(await screen.findByTestId("payment-next"));
+    await waitFor(() => expect(screen.getByTestId("place-order")).toBeEnabled());
+
+    // A deal ended since the shopper looked: the fresh answer is dearer
+    mockQuoteBasket.mockResolvedValue(quoteOf({}, { subtotal: 1800, total: 2050 }));
+    await userEvent.click(screen.getByTestId("place-order"));
+
+    await waitFor(() =>
+      expect(mockToastError).toHaveBeenCalledWith(expect.stringMatching(/Prices changed.*2,050/)),
+    );
+    expect(mockPlaceOrder).not.toHaveBeenCalled();
+  });
+
+  it("sends a code only when the server applied it", async () => {
+    mockQuoteBasket.mockResolvedValue(
+      quoteOf(
+        {
+          promo: {
+            status: "applied",
+            code: "EID10",
+            discountType: "PERCENTAGE",
+            discountValue: 10,
+            discountAmount: 165,
+          },
+        },
+        { discountAmount: 165, discountSource: "PROMO", total: 1734 },
+      ),
+    );
+    renderWithProviders(<CheckoutClient />);
+    await placeOrderThroughFlow();
+    await screen.findByTestId("xpay-panel");
+
+    const body = mockPlaceOrder.mock.calls[0]![0];
+    expect(body.promoCode).toBe("EID10");
+    expect(body.expectedTotal).toBe(1734);
+  });
+
+  it("does not send a code that spend and save beat", async () => {
+    mockQuoteBasket.mockResolvedValue(
+      quoteOf(
+        {
+          promo: {
+            status: "beaten",
+            code: "EID10",
+            wouldSave: 100,
+            message: "Spend and save saves more.",
+          },
+          spend: {
+            applied: {
+              dealId: "sd",
+              dealName: "Rs. 200 off",
+              minimum: 1000,
+              saving: 200,
+              dealEndsAt: null,
+            },
+            hint: null,
+          },
+        },
+        { discountAmount: 200, discountSource: "SPEND_AND_SAVE", total: 1699 },
+      ),
+    );
+    renderWithProviders(<CheckoutClient />);
+    await placeOrderThroughFlow();
+    await screen.findByTestId("xpay-panel");
+
+    const body = mockPlaceOrder.mock.calls[0]![0];
+    expect(body.promoCode).toBeUndefined();
+    expect(body.expectedTotal).toBe(1699);
+  });
+
+  it("cannot place the order while the quote has failed", async () => {
+    mockQuoteBasket.mockResolvedValue({ success: false, message: "boom", data: undefined });
+    renderWithProviders(<CheckoutClient />);
+    await userEvent.click(await screen.findByTestId("shipping-next"));
+    await userEvent.click(await screen.findByTestId("payment-next"));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("blocked-reason")).toHaveTextContent(/could not be refreshed/i),
+    );
+    expect(screen.getByTestId("place-order")).toBeDisabled();
+    // The page says so, with a retry
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(mockPlaceOrder).not.toHaveBeenCalled();
+
+    // Retry succeeds: the order can be placed
+    mockQuoteBasket.mockResolvedValue(quoteOf());
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.getByTestId("place-order")).toBeEnabled());
   });
 });

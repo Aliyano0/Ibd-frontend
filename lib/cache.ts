@@ -71,6 +71,19 @@ const RULES: Rule[] = [
     immediate: true,
   },
   { test: /^\/admin\/reviews(\/|$)/, tags: [CACHE_TAGS.catalog], immediate: true },
+  // Sales, campaigns and deals change the price shoppers see on cards and product pages; a kit changes the
+  // cached kit list and kit pages (spec 054).
+  {
+    test: /^\/admin\/(sales|campaigns|quantity-deals|spend-deals|kits)(\/|$)/,
+    tags: [CACHE_TAGS.catalog],
+    immediate: true,
+  },
+  // Switching a deal type on or off changes the prices on cached pages too, not just the settings read.
+  {
+    test: /^\/admin\/features\/(timedSales|kits|quantityDeals|spendAndSave)(\/|$)/,
+    tags: [CACHE_TAGS.catalog],
+    immediate: true,
+  },
   // Orders move stock: placing one takes it, cancelling one (customer or admin) puts it back.
   { test: /^\/orders$/, tags: [CACHE_TAGS.catalog], immediate: false },
   { test: /^\/orders\/[^/]+\/cancel$/, tags: [CACHE_TAGS.catalog], immediate: false },

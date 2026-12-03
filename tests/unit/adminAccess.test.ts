@@ -17,6 +17,7 @@ describe("canOpenAdminPath", () => {
     "/admin/features",
     "/admin/shipping-methods",
     "/admin/promo-codes",
+    "/admin/deals", // spec 054: prices are the owner's call
     "/admin/categories",
     "/admin/products/new",
     "/admin/products/abc123",

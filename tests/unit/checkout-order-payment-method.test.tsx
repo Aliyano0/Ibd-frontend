@@ -34,13 +34,10 @@ vi.mock("@/app/actions/orders", () => ({
   placeOrder: (...args: unknown[]) => mockPlaceOrder(...args),
 }));
 
-vi.mock("@/app/actions/promoCode", () => ({
-  validatePromoCode: vi.fn(),
-}));
-
 vi.mock("@/store/useCartStore", () => ({
   useCartStore: () => ({
     items: [{ id: "prod-1", quantity: 1, price: 1150, name: "Book" }],
+    kits: [],
     subtotal: () => 1150,
     clearCart: vi.fn(),
   }),
@@ -85,7 +82,7 @@ const submitFor = async (method: UiPaymentMethod): Promise<CreateOrderData> => {
   const { result } = renderHook(() => useOrderSubmission("csrf-token", "csrf-signature"));
 
   await act(async () => {
-    await result.current.submitOrder(formDataFor(method), 250, 0, null);
+    await result.current.submitOrder(formDataFor(method), { total: 1400, promoCode: null });
   });
 
   expect(mockPlaceOrder).toHaveBeenCalledTimes(1);

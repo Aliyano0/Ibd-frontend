@@ -15,6 +15,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
 import { getCategoryTreeView } from "@/app/actions/products";
 import { getStoreSettings } from "@/app/actions/storeSettings";
+import { getKits } from "@/app/actions/kits";
 import { StoreSettingsProvider } from "@/hooks/useStoreSettings";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
@@ -159,7 +160,13 @@ export default async function RootLayout({
   // Spec 047: loaded once on the server from Vercel's cache (cleared by admin edits) and handed down.
   // The header and the gift-wrap option used to ask for these from the browser on every page load,
   // and each of those calls was a separate function invocation.
-  const [categories, settings] = await Promise.all([getCategoryTreeView(), getStoreSettings()]);
+  const [categories, settings, kits] = await Promise.all([
+    getCategoryTreeView(),
+    getStoreSettings(),
+    // Cached with the catalogue; empty while the Kits switch is off. A failed read just hides the link.
+    getKits(),
+  ]);
+  const hasKits = kits.success && (kits.data?.kits.length ?? 0) > 0;
 
   return (
     <html lang="en">
@@ -190,6 +197,7 @@ export default async function RootLayout({
                 <AnnouncementBanner />
               </HideOnFocusPages>
               <Header
+                hasKits={hasKits}
                 initialCategories={
                   categories.success && categories.data ? categories.data.categories : undefined
                 }

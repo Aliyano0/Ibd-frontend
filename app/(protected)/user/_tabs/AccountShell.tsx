@@ -8,6 +8,12 @@ import { humanOrderNumber } from "@/lib/orderNumber";
 import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
 import { STANDARD_DELIVERY_DAYS } from "@/lib/business";
 import { formatRs } from "@/lib/shipping";
+import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
+import {
+  OrderKitBlock,
+  OrderLineDealNote,
+  OrderSummaryRowsView,
+} from "@/components/order/OrderPricingParts";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -768,21 +774,37 @@ function OrdersTab({
             </div>
 
             <div className="space-y-2 border-t border-gray-50 pt-3">
-              {order.items.slice(0, 2).map((item, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <span className="font-body text-sm text-gray-600">
-                    {item.productName}
-                    {orderItemVariantLabel(item) ? ` · ${orderItemVariantLabel(item)}` : ""} ×{" "}
-                    {item.quantity}
-                  </span>
-                  <span className="font-body text-sm font-bold text-ibd-dark">
-                    {formatRs(item.totalPrice)}
-                  </span>
-                </div>
-              ))}
-              {order.items.length > 2 && (
+              {groupOrderLines(order.items)
+                .slice(0, 2)
+                .map((entry, i) =>
+                  entry.kind === "kit" ? (
+                    <div key={entry.groupId} className="flex items-center justify-between gap-3">
+                      <span className="font-body text-sm text-gray-600">
+                        {entry.name} (kit) × {entry.quantity}
+                      </span>
+                      <span className="font-body text-sm font-bold text-ibd-dark">
+                        {formatRs(entry.total)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div key={i} className="flex items-center justify-between gap-3">
+                      <span className="font-body text-sm text-gray-600">
+                        {entry.item.productName}
+                        {orderItemVariantLabel(entry.item)
+                          ? ` · ${orderItemVariantLabel(entry.item)}`
+                          : ""}{" "}
+                        × {entry.item.quantity}
+                      </span>
+                      <span className="font-body text-sm font-bold text-ibd-dark">
+                        {formatRs(entry.item.totalPrice)}
+                      </span>
+                    </div>
+                  ),
+                )}
+              {groupOrderLines(order.items).length > 2 && (
                 <p className="font-body text-xs text-gray-400 italic">
-                  +{order.items.length - 2} more item{order.items.length - 2 !== 1 ? "s" : ""}
+                  +{groupOrderLines(order.items).length - 2} more item
+                  {groupOrderLines(order.items).length - 2 !== 1 ? "s" : ""}
                 </p>
               )}
             </div>
@@ -1000,10 +1022,8 @@ function OrderDetailsTab({ order }: { order: Order }) {
     alert("Invoice download will be implemented soon");
   };
 
-  // Calculate price breakdown
-  const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
-  const shippingFee = 0; // Free shipping for now
-  const discount = 0; // No discount field in Order type
+  // The server stored every amount when the order was placed (spec 057 FE 4c): show them as they are.
+  const summaryRows = orderSummaryRows(order, order.items);
 
   return (
     <motion.div
@@ -1087,60 +1107,67 @@ function OrderDetailsTab({ order }: { order: Order }) {
           Order Items
         </h4>
         <div className="space-y-3">
-          {order.items.map((item, idx) => (
-            <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
-              {/* Product Image */}
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-gray-200 shrink-0">
-                <Image
-                  src={item.product?.images?.[0]?.url || "/placeholder-product.svg"}
-                  alt={item.productName}
-                  fill
-                  className="object-cover"
-                  sizes="48px"
-                />
-              </div>
+          {groupOrderLines(order.items).map((entry, idx) => {
+            if (entry.kind === "kit") {
+              return <OrderKitBlock key={entry.groupId} group={entry} audience="customer" />;
+            }
+            const item = entry.item;
+            return (
+              <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-xl">
+                {/* Product Image */}
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-gray-200 shrink-0">
+                  <Image
+                    src={item.product?.images?.[0]?.url || "/placeholder-product.svg"}
+                    alt={item.productName}
+                    fill
+                    className="object-cover"
+                    sizes="48px"
+                  />
+                </div>
 
-              {/* Product Info */}
-              <div className="flex-1 min-w-0">
-                {orderItemProductHref(item) ? (
-                  <Link
-                    href={orderItemProductHref(item)!}
-                    className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
-                  >
-                    {item.productName}
-                  </Link>
-                ) : (
-                  <span className="font-body font-bold text-sm text-ibd-dark line-clamp-1">
-                    {item.productName}
-                  </span>
-                )}
-                {orderItemVariantLabel(item) && (
-                  <p className="font-body text-xs text-ibd-navy mt-0.5">
-                    {orderItemVariantLabel(item)}
+                {/* Product Info */}
+                <div className="flex-1 min-w-0">
+                  {orderItemProductHref(item) ? (
+                    <Link
+                      href={orderItemProductHref(item)!}
+                      className="font-body font-bold text-sm text-ibd-dark hover:text-ibd-navy transition-colors line-clamp-1"
+                    >
+                      {item.productName}
+                    </Link>
+                  ) : (
+                    <span className="font-body font-bold text-sm text-ibd-dark line-clamp-1">
+                      {item.productName}
+                    </span>
+                  )}
+                  {orderItemVariantLabel(item) && (
+                    <p className="font-body text-xs text-ibd-navy mt-0.5">
+                      {orderItemVariantLabel(item)}
+                    </p>
+                  )}
+                  <p className="font-body text-xs text-gray-500 mt-0.5">
+                    {formatRs(item.unitPrice ?? item.price)} × {item.quantity}
                   </p>
-                )}
-                <p className="font-body text-xs text-gray-500 mt-0.5">
-                  {formatRs(item.price)} × {item.quantity}
-                </p>
-                <GiftWrapLine item={item} audience="customer" />
-                {orderItemProductHref(item) && (
-                  <Link
-                    href={orderItemProductHref(item)!}
-                    className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
-                  >
-                    View Product →
-                  </Link>
-                )}
-              </div>
+                  <OrderLineDealNote item={item} />
+                  <GiftWrapLine item={item} audience="customer" />
+                  {orderItemProductHref(item) && (
+                    <Link
+                      href={orderItemProductHref(item)!}
+                      className="font-body text-xs text-ibd-navy hover:underline mt-1 inline-block"
+                    >
+                      View Product →
+                    </Link>
+                  )}
+                </div>
 
-              {/* Price */}
-              <div className="text-right shrink-0">
-                <p className="font-body font-bold text-sm text-ibd-dark">
-                  {formatRs(item.totalPrice)}
-                </p>
+                {/* Price */}
+                <div className="text-right shrink-0">
+                  <p className="font-body font-bold text-sm text-ibd-dark">
+                    {formatRs(item.totalPrice)}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -1149,38 +1176,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
         <h4 className="font-body font-bold text-sm uppercase tracking-widest text-gray-500 mb-3">
           Price Summary
         </h4>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-body text-sm text-gray-600">Subtotal</span>
-            <span className="font-body text-sm text-ibd-dark">{formatRs(subtotal)}</span>
-          </div>
-          {Number(order.giftWrapTotal) > 0 && (
-            <div className="flex items-center justify-between">
-              <span className="font-body text-sm text-gray-600">Gift wrap</span>
-              <span className="font-body text-sm text-ibd-dark">
-                {formatRs(Number(order.giftWrapTotal))}
-              </span>
-            </div>
-          )}
-          <div className="flex items-center justify-between">
-            <span className="font-body text-sm text-gray-600">Shipping Fee</span>
-            <span className="font-body text-sm text-green-600 font-bold">
-              {shippingFee === 0 ? "FREE" : formatRs(shippingFee)}
-            </span>
-          </div>
-          {discount > 0 && (
-            <div className="flex items-center justify-between">
-              <span className="font-body text-sm text-gray-600">Discount</span>
-              <span className="font-body text-sm text-green-600">- {formatRs(discount)}</span>
-            </div>
-          )}
-          <div className="flex items-center justify-between pt-2 border-t border-gray-200">
-            <span className="font-body font-bold text-base text-ibd-dark">Total</span>
-            <span className="font-body font-bold text-lg text-ibd-navy">
-              {formatRs(order.total)}
-            </span>
-          </div>
-        </div>
+        <OrderSummaryRowsView rows={summaryRows} skin="account" />
       </div>
 
       {/* Shipping Address */}

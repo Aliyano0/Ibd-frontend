@@ -60,6 +60,55 @@ describe("tagsForWrite", () => {
     ]);
   });
 
+  it("a sale or campaign write clears the catalog at once (the price on pages changed)", () => {
+    for (const [endpoint, method] of [
+      ["/admin/sales", "POST"],
+      ["/admin/sales/preview", "POST"],
+      ["/admin/sales/s1", "PUT"],
+      ["/admin/sales/s1/switch", "PATCH"],
+      ["/admin/sales/s1", "DELETE"],
+      ["/admin/sales/s1/copy", "POST"],
+      ["/admin/campaigns", "POST"],
+      ["/admin/campaigns/c1", "PUT"],
+      ["/admin/campaigns/c1/switch", "PATCH"],
+      ["/admin/campaigns/c1/copy", "POST"],
+      ["/admin/quantity-deals", "POST"],
+      ["/admin/quantity-deals/preview", "POST"],
+      ["/admin/quantity-deals/q1", "PUT"],
+      ["/admin/quantity-deals/q1/switch", "PATCH"],
+      ["/admin/quantity-deals/q1", "DELETE"],
+      ["/admin/quantity-deals/q1/copy", "POST"],
+      ["/admin/spend-deals", "POST"],
+      ["/admin/spend-deals/s1", "PUT"],
+      ["/admin/spend-deals/s1/switch", "PATCH"],
+      ["/admin/spend-deals/s1", "DELETE"],
+      ["/admin/spend-deals/s1/copy", "POST"],
+      ["/admin/kits", "POST"],
+      ["/admin/kits/preview", "POST"],
+      ["/admin/kits/k1", "PUT"],
+      ["/admin/kits/k1/switch", "PATCH"],
+      ["/admin/kits/k1", "DELETE"],
+      ["/admin/kits/k1/copy", "POST"],
+    ]) {
+      expect(tagsForWrite(endpoint, method)).toEqual({
+        immediate: [CACHE_TAGS.catalog],
+        background: [],
+      });
+    }
+  });
+
+  it("switching a deal type clears settings and the catalog; other switches only settings", () => {
+    for (const feature of ["timedSales", "kits", "quantityDeals", "spendAndSave"]) {
+      expect(tagsForWrite(`/admin/features/${feature}`, "PATCH").immediate).toEqual([
+        CACHE_TAGS.storeSettings,
+        CACHE_TAGS.catalog,
+      ]);
+    }
+    expect(tagsForWrite("/admin/features/giftWrap", "PATCH").immediate).toEqual([
+      CACHE_TAGS.storeSettings,
+    ]);
+  });
+
   it("orders refresh the catalog in the background (stock moved)", () => {
     for (const [endpoint, method] of [
       ["/orders", "POST"],

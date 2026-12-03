@@ -10,19 +10,24 @@ import { createManualOrder } from "@/app/actions/manualOrders";
 import { getProductById } from "@/app/actions/products";
 import { getProductVariants } from "@/app/actions/variants";
 import { formatRs, deliveryCostFor } from "@/lib/shipping";
+import { useManualQuote } from "@/hooks/useManualQuote";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { normalizePhone } from "@/lib/validators/checkout";
 import {
   MANUAL_CHANNELS,
   manualChannelLabel,
-  manualOrderTotals,
+  manualDiscountToSend,
+  manualPricing,
+  manualQuotePlan,
   roundMoney,
   toAmount,
   validateManualOrderForm,
   type ManualDraftItem,
+  type ManualDraftKit,
   type ManualOrderFormValues,
-  type ManualTotals,
 } from "@/lib/manualOrder";
+import type { QuoteLine } from "@/types/quote";
+import type { QuoteKit } from "@/types/kits";
 import type {
   CreateManualOrderData,
   ManualOrderChannel,
@@ -31,6 +36,7 @@ import type {
   ShippingMethod,
 } from "@/types/api";
 import ItemPicker from "./ItemPicker";
+import KitPicker from "./KitPicker";
 import ManualOrderSummary from "./ManualOrderSummary";
 
 const ACCOUNT_OPTIONS = [
@@ -96,6 +102,7 @@ export default function ManualOrderForm({
 
   const [values, setValues] = useState<ManualOrderFormValues>(EMPTY_VALUES);
   const [items, setItems] = useState<ManualDraftItem[]>([]);
+  const [kits, setKits] = useState<ManualDraftKit[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -120,29 +127,84 @@ export default function ManualOrderForm({
     [shippingMethods, values.shippingMethodId],
   );
 
-  // Goods subtotal first; the method's own threshold decides the delivery cost.
-  const goodsSubtotal = useMemo(
-    () => roundMoney(items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)),
-    [items],
+  // The server prices what staff did not price by hand, plus kits (spec 054 FE 5c); the form adds hand-priced lines,
+  // works out delivery on every line and compares spend and save with the staff discount.
+  const plan = useMemo(
+    () => manualQuotePlan(items, kits, { isAdmin, giftWrapEnabled: giftWrap.enabled }),
+    [items, kits, isAdmin, giftWrap.enabled],
   );
-  const pricedDelivery = deliveryCostFor(selectedMethod, goodsSubtotal);
-  const delivery = isAdmin && values.feeOverride ? toAmount(values.shippingFee) : pricedDelivery;
+  const manualQuote = useManualQuote(plan.request);
+  const quoteNeeded = plan.request !== null;
+  const typedDiscount = isAdmin ? toAmount(values.discountAmount) : 0;
 
-  const totals: ManualTotals = useMemo(
+  const pricing = useMemo(
     () =>
-      manualOrderTotals({
+      manualPricing({
+        quote: manualQuote.quote,
         items,
+        kits,
+        isAdmin,
         giftWrapFee: giftWrap.fee,
         giftWrapEnabled: giftWrap.enabled,
-        shippingCost: delivery,
-        discountAmount: isAdmin ? toAmount(values.discountAmount) : 0,
+        shippingMethod: selectedMethod,
+        shippingOverride: isAdmin && values.feeOverride ? toAmount(values.shippingFee) : null,
+        manualDiscount: typedDiscount,
+        quoteNeeded,
       }),
-    [items, giftWrap.fee, giftWrap.enabled, delivery, isAdmin, values.discountAmount],
+    [
+      manualQuote.quote,
+      items,
+      kits,
+      isAdmin,
+      giftWrap.fee,
+      giftWrap.enabled,
+      selectedMethod,
+      values.feeOverride,
+      values.shippingFee,
+      typedDiscount,
+      quoteNeeded,
+    ],
   );
+  const totals = pricing;
+  const goodsSubtotal = pricing.goods;
+  const pricedDelivery = deliveryCostFor(selectedMethod, goodsSubtotal);
+  const delivery = pricing.delivery;
+
+  // The server's price for each line it priced, by the form's own keys (a quote line's index is its place in the request).
+  const quoteLines = useMemo(() => {
+    const byKey: Record<string, QuoteLine> = {};
+    for (const line of manualQuote.quote?.lines ?? []) {
+      const key = plan.itemKeys[line.index];
+      if (key) byKey[key] = line;
+    }
+    return byKey;
+  }, [manualQuote.quote, plan.itemKeys]);
+  const quoteKits = useMemo(() => {
+    const byKey: Record<string, QuoteKit> = {};
+    for (const kit of manualQuote.quote?.kits ?? []) {
+      const key = plan.kitKeys[kit.index];
+      if (key) byKey[key] = kit;
+    }
+    return byKey;
+  }, [manualQuote.quote, plan.kitKeys]);
+
+  // Saving waits for a price the server gave for exactly these lines, and stops for a line it could not price.
+  const quoteProblem = useMemo(() => {
+    if (!quoteNeeded) return null;
+    const answer = manualQuote.quote;
+    if (!answer) return null;
+    const gone = answer.unavailable.find((entry) => entry.reason !== "OPTION_REQUIRED");
+    if (gone) return gone.message;
+    const kitIssue = answer.kits.find((kit) => kit.issues.length > 0)?.issues[0];
+    return kitIssue ? kitIssue.message : null;
+  }, [quoteNeeded, manualQuote.quote]);
+  const pricingBlocked = quoteNeeded && manualQuote.status !== "ready";
+  const cannotSave = pricingBlocked || quoteProblem !== null;
 
   const dirty =
     !saved &&
     (items.length > 0 ||
+      kits.length > 0 ||
       values.fullName.trim() !== "" ||
       values.phoneNumber.trim() !== "" ||
       values.email.trim() !== "" ||
@@ -201,6 +263,7 @@ export default function ManualOrderForm({
         }),
       );
       setItems(refreshed);
+      await manualQuote.refreshNow();
       toast.info("Prices reloaded — review the new total before saving.");
     } finally {
       setRefreshingPrices(false);
@@ -210,6 +273,7 @@ export default function ManualOrderForm({
   const resetForm = () => {
     setValues(EMPTY_VALUES);
     setItems([]);
+    setKits([]);
     setErrors({});
     setSaveError("");
     setSaved(null);
@@ -220,12 +284,14 @@ export default function ManualOrderForm({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || cannotSave) return;
 
-    const nextErrors = validateManualOrderForm(values, items, {
-      isAdmin,
-      goodsSubtotal: totals.goods,
-    });
+    const nextErrors = validateManualOrderForm(
+      values,
+      items,
+      { isAdmin, goodsSubtotal: totals.goods },
+      kits,
+    );
     setErrors(nextErrors);
     setSaveError("");
     if (Object.keys(nextErrors).length > 0) {
@@ -253,6 +319,15 @@ export default function ManualOrderForm({
             }
           : {}),
       })),
+      ...(kits.length > 0
+        ? {
+            kits: kits.map((line) => ({
+              kitId: line.kit.id,
+              quantity: line.quantity,
+              ...(Object.keys(line.choices).length > 0 ? { choices: line.choices } : {}),
+            })),
+          }
+        : {}),
       shippingMethodId: values.shippingMethodId,
       paymentMethod: values.paymentMethod,
       paymentReceived: values.paymentMethod === "BANK_TRANSFER" && values.paymentReceived,
@@ -261,9 +336,10 @@ export default function ManualOrderForm({
       ...(values.addressLine2.trim() ? { addressLine2: values.addressLine2.trim() } : {}),
       ...(values.postalCode.trim() ? { postalCode: values.postalCode.trim() } : {}),
       ...(isAdmin && values.feeOverride ? { shippingCost: roundMoney(delivery) } : {}),
-      ...(isAdmin && totals.discount > 0
+      // The staff discount only: when spend and save is bigger the server uses its own saving and says so.
+      ...(isAdmin && manualDiscountToSend(typedDiscount, totals.goods) > 0
         ? {
-            discountAmount: roundMoney(totals.discount),
+            discountAmount: manualDiscountToSend(typedDiscount, totals.goods),
             discountReason: values.discountReason.trim(),
           }
         : {}),
@@ -613,7 +689,12 @@ export default function ManualOrderForm({
               giftWrapEnabled={giftWrap.enabled}
               giftWrapFee={giftWrap.fee}
               errors={errors}
+              quoteLines={quoteLines}
+              hasKits={kits.length > 0}
             />
+            <div className="mt-6 empty:hidden">
+              <KitPicker kits={kits} onChange={setKits} errors={errors} quoteKits={quoteKits} />
+            </div>
           </section>
 
           {/* Delivery */}
@@ -730,6 +811,18 @@ export default function ManualOrderForm({
                     Up to the goods total ({formatRs(goodsSubtotal)}). A zero total is allowed.
                   </p>
                   <FieldError message={errors.discountAmount} />
+                  {typedDiscount > 0 && pricing.spendDealName && (
+                    <p className="mt-1 font-body text-[11px] font-semibold text-amber-800">
+                      Spend and save ({pricing.spendDealName}) saves {formatRs(pricing.discount)},
+                      which is at least as much, so it is used instead of this discount.
+                    </p>
+                  )}
+                  {typedDiscount > 0 && pricing.spendLost && (
+                    <p className="mt-1 font-body text-[11px] text-gray-500">
+                      This discount saves more than spend and save ({pricing.spendLost.dealName},{" "}
+                      {formatRs(pricing.spendLost.saving)}), so it is used.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label
@@ -861,7 +954,17 @@ export default function ManualOrderForm({
 
         {/* Summary + submit */}
         <aside className="space-y-3 lg:sticky lg:top-20">
-          <ManualOrderSummary totals={totals} giftWrapEnabled={giftWrap.enabled} />
+          <ManualOrderSummary
+            pricing={pricing}
+            giftWrapEnabled={giftWrap.enabled}
+            quote={{
+              needed: quoteNeeded,
+              status: manualQuote.status,
+              error: manualQuote.error,
+              problem: quoteProblem,
+              retry: manualQuote.retry,
+            }}
+          />
 
           {saveError && (
             <div
@@ -874,7 +977,7 @@ export default function ManualOrderForm({
 
           <button
             type="submit"
-            disabled={saving || refreshingPrices}
+            disabled={saving || refreshingPrices || cannotSave}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ibd-navy px-4 font-body text-sm font-bold text-white transition-colors hover:bg-ibd-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
             {(saving || refreshingPrices) && (

@@ -9,16 +9,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
-import { useCartStore, type CartItem } from "@/store/useCartStore";
+import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore";
 import { useLinesNeedingOption } from "@/hooks/useLinesNeedingOption";
 import { cartLineKey } from "@/lib/cartLines";
-import { validatePromoCode } from "@/app/actions/promoCode";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
-import { removeFromCart as removeFromCartAPI, updateCartItem } from "@/app/actions/cart";
+import {
+  removeFromCart as removeFromCartAPI,
+  removeCartKit,
+  updateCartItem,
+  updateCartKit,
+} from "@/app/actions/cart";
+import { cartKitKey, kitProblem } from "@/lib/cartKits";
+import { kitPath } from "@/lib/kitDisplay";
 import { FreeShippingProgress } from "@/app/(protected)/checkout/components/FreeShippingProgress";
-import type { PromoCodeValidationResult, ShippingMethod } from "@/types/api";
+import type { ShippingMethod } from "@/types/api";
+import type { QuoteLine, QuoteUnavailable } from "@/types/quote";
+import type { QuoteKit } from "@/types/kits";
+import { useCartPricing } from "@/hooks/useCartPricing";
+import { promoOffText } from "@/lib/basketQuote";
+import {
+  LineDealNote,
+  LineUnavailableNote,
+  PricingFailedBanner,
+  PromoBeatenNote,
+  SpendHintNote,
+} from "@/components/cart/PricingNotices";
 import { toast } from "sonner";
-import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import GiftWrapOption from "@/components/product/GiftWrapOption";
 import { cleanGiftMessage } from "@/lib/giftWrap";
@@ -40,25 +56,23 @@ const fadeIn = {
 };
 
 export default function CartPage() {
-  const { items, isHydrated } = useCartStore();
+  const { items, kits, isHydrated } = useCartStore();
 
   if (!isHydrated) return <CartSkeleton />;
-  if (items.length === 0) return <EmptyCart />;
+  if (items.length === 0 && kits.length === 0) return <EmptyCart />;
   return <CartContent />;
 }
 
 // ─── Main cart content ────────────────────────────────────────
 function CartContent() {
-  const { items, subtotal, promoValidation, setPromoValidation, clearPromoValidation } =
-    useCartStore();
+  const { items, kits } = useCartStore();
+  const totalUnits = useCartStore((state) => state.totalItems());
   const needsOptionFor = useLinesNeedingOption(items);
   const choiceMissing = items.some(needsOptionFor);
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [shippingMethodsLoading, setShippingMethodsLoading] = useState(true);
   const [shippingId, setShippingId] = useState<string>("");
   const [promoInput, setPromoInput] = useState("");
-  const [promoError, setPromoError] = useState("");
-  const [promoLoading, setPromoLoading] = useState(false);
 
   // Fetch shipping methods on mount
   useEffect(() => {
@@ -87,28 +101,17 @@ function CartContent() {
 
   const selectedShippingMethod = shippingMethods.find((m) => m.id === shippingId);
 
-  // Compute subtotal once - recalculates when items change
-  const currentSubtotal = subtotal();
+  // Prices come from the server's quote (spec 054 FE 4b). If it fails these are the regular prices, with a retry.
+  // (Wait for the delivery methods first, so the first quote already carries the chosen one.)
+  const pricing = useCartPricing({
+    shippingMethod: selectedShippingMethod,
+    enabled: !shippingMethodsLoading,
+  });
+  const { view, quote } = pricing;
 
-  // Calculate dynamic shipping cost based on subtotal and threshold
-  const shippingCost = useMemo(() => {
-    if (!selectedShippingMethod) return 0;
-
-    const { baseCost, freeShippingThreshold, conditionalCost } = selectedShippingMethod;
-
-    // Free shipping if threshold met
-    if (freeShippingThreshold && currentSubtotal >= freeShippingThreshold) {
-      return 0;
-    }
-
-    // Conditional cost if below threshold
-    if (freeShippingThreshold && currentSubtotal < freeShippingThreshold) {
-      return conditionalCost ?? baseCost;
-    }
-
-    // Default to base cost
-    return baseCost;
-  }, [selectedShippingMethod, currentSubtotal]);
+  // Delivery follows the goods after item prices (sales, quantity deals): the same figure the order uses
+  const currentSubtotal = view.subtotal;
+  const shippingCost = view.shippingCost;
 
   // Calculate free shipping progress
   const freeShippingProgress = useMemo(() => {
@@ -122,40 +125,20 @@ function CartContent() {
     return { threshold, remaining: Math.max(remaining, 0), isEligible, percentage };
   }, [selectedShippingMethod, currentSubtotal]);
 
-  const discount = promoValidation?.valid ? (promoValidation.discountAmount ?? 0) : 0;
-  const { giftWrapTotal } = useGiftWrapTotals();
-  const total = currentSubtotal + shippingCost - discount + giftWrapTotal;
+  const total = view.total;
+  const { giftWrapTotal } = view;
+  const promo = quote?.promo;
+  // What the kits save against their parts bought one by one (the server's figure per kit line)
+  const kitSaving = quote?.kits.reduce((sum, k) => sum + (k.saving ?? 0), 0) ?? 0;
 
-  const applyPromo = async () => {
-    const code = promoInput.trim().toUpperCase();
-    if (!code) return;
-
-    setPromoLoading(true);
-    setPromoError("");
-
-    try {
-      const response = await validatePromoCode({
-        code,
-        subtotal: subtotal(),
-      });
-
-      if (response.success && response.data?.valid) {
-        setPromoValidation(response.data);
-        setPromoInput("");
-      } else {
-        setPromoError(response.data?.message || response.message || "Invalid promo code");
-      }
-    } catch (error: any) {
-      console.error("[Cart] Promo validation error:", error);
-      setPromoError("Failed to validate promo code. Please try again.");
-    } finally {
-      setPromoLoading(false);
-    }
+  const applyPromo = () => {
+    if (!promoInput.trim()) return;
+    pricing.applyPromo(promoInput);
   };
 
   const removePromo = () => {
-    clearPromoValidation();
-    setPromoError("");
+    pricing.removePromo();
+    setPromoInput("");
   };
 
   return (
@@ -180,14 +163,23 @@ function CartContent() {
           </nav>
           <h1 className="font-heading text-white text-3xl md:text-4xl">Your Cart</h1>
           <p className="font-body text-white/70 mt-1 text-sm">
-            {items.reduce((s, i) => s + i.quantity, 0)} item
-            {items.reduce((s, i) => s + i.quantity, 0) !== 1 ? "s" : ""}
+            {totalUnits} item
+            {totalUnits !== 1 ? "s" : ""}
           </p>
         </div>
       </div>
 
       {/* ── Body ── */}
       <div className="max-w-300 mx-auto px-6 py-10">
+        {pricing.status === "error" && (
+          <div className="mb-6">
+            <PricingFailedBanner
+              status={pricing.status}
+              error={pricing.error}
+              onRetry={pricing.retry}
+            />
+          </div>
+        )}
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* ── Left: Cart items ── */}
           <div className="flex-1 min-w-0 space-y-4">
@@ -211,6 +203,16 @@ function CartContent() {
                   item={item}
                   index={i}
                   needsOption={needsOptionFor(item)}
+                  priced={pricing.lineFor(item)}
+                  unavailable={pricing.unavailableFor(item)}
+                />
+              ))}
+              {kits.map((kit, i) => (
+                <CartKitRow
+                  key={`kit:${cartKitKey(kit)}`}
+                  kit={kit}
+                  index={items.length + i}
+                  priced={pricing.kitFor(kit)}
                 />
               ))}
             </AnimatePresence>
@@ -234,7 +236,7 @@ function CartContent() {
               <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-3">
                 Promo Code
               </h3>
-              {promoValidation?.valid ? (
+              {promo?.status === "applied" ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -243,15 +245,13 @@ function CartContent() {
                   <div className="flex items-center gap-2">
                     <CheckCircleIcon className="w-4 h-4 text-green-500 shrink-0" />
                     <span className="font-body font-bold text-sm text-green-700">
-                      {promoValidation.code} —{" "}
-                      {promoValidation.discountType === "PERCENTAGE"
-                        ? `${promoValidation.discountValue}% off`
-                        : `${formatRs(promoValidation.discountAmount)} off`}
+                      {promo.code} — {promoOffText(promo)}
                     </span>
                   </div>
                   <button
                     onClick={removePromo}
                     className="text-green-600 hover:text-green-800 transition-colors"
+                    aria-label="Remove promo code"
                   >
                     <XIcon className="w-4 h-4" />
                   </button>
@@ -261,32 +261,31 @@ function CartContent() {
                   <input
                     type="text"
                     value={promoInput}
-                    onChange={(e) => {
-                      setPromoInput(e.target.value);
-                      setPromoError("");
-                    }}
+                    onChange={(e) => setPromoInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && applyPromo()}
                     placeholder="Enter code"
                     className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-ibd-navy/30 focus:border-ibd-navy transition-all"
                   />
                   <button
                     onClick={applyPromo}
-                    disabled={promoLoading || !promoInput.trim()}
+                    disabled={pricing.applying || !promoInput.trim()}
                     className="px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-sm rounded-xl hover:bg-ibd-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {promoLoading ? <SpinnerIcon className="w-4 h-4 animate-spin" /> : "Apply"}
+                    {pricing.applying ? <SpinnerIcon className="w-4 h-4 animate-spin" /> : "Apply"}
                   </button>
                 </div>
               )}
-              {promoError && (
+              {pricing.promoMessage && promo?.status !== "applied" && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="font-body text-xs text-red-500 mt-2"
                 >
-                  {promoError}
+                  {pricing.promoMessage}
                 </motion.p>
               )}
+              <PromoBeatenNote promo={promo} onRemove={removePromo} />
             </div>
 
             {/* Free Shipping Progress */}
@@ -400,8 +399,20 @@ function CartContent() {
               <h3 className="font-body font-bold text-sm uppercase tracking-widest text-ibd-dark mb-4">
                 Order Summary
               </h3>
-              <div className="space-y-3">
-                <SummaryRow label="Subtotal" value={formatRs(subtotal())} />
+              <div
+                className={`space-y-3 transition-opacity ${pricing.updating ? "opacity-60" : ""}`}
+              >
+                <SummaryRow label="Subtotal" value={formatRs(view.subtotal)} />
+                {kitSaving > 0 && (
+                  <p className="font-body text-xs text-green-700 -mt-1.5">
+                    Kits save you {formatRs(kitSaving)} against buying the products one by one
+                  </p>
+                )}
+                {view.itemSavings > 0 && (
+                  <p className="font-body text-xs text-green-700 -mt-1.5">
+                    Includes {formatRs(view.itemSavings)} off with sale and quantity prices
+                  </p>
+                )}
                 {giftWrapTotal > 0 && (
                   <SummaryRow label="Gift wrap" value={formatRs(giftWrapTotal)} />
                 )}
@@ -409,11 +420,11 @@ function CartContent() {
                   label={`Shipping (${selectedShippingMethod?.name ?? "Standard"})`}
                   value={shippingCost === 0 ? "Free" : formatRs(shippingCost)}
                 />
-                {discount > 0 && promoValidation?.code && (
+                {view.discount > 0 && view.discountLabel && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <SummaryRow
-                      label={`Discount (${promoValidation.code})`}
-                      value={"−" + formatRs(discount)}
+                      label={view.discountLabel}
+                      value={"−" + formatRs(view.discount)}
                       highlight
                     />
                   </motion.div>
@@ -422,7 +433,12 @@ function CartContent() {
                   <SummaryRow label="Total" value={formatRs(total)} bold />
                 </div>
               </div>
-              {choiceMissing ? (
+              {quote?.spend.hint && (
+                <div className="mt-4">
+                  <SpendHintNote hint={quote.spend.hint} />
+                </div>
+              )}
+              {choiceMissing || pricing.hasUnavailable ? (
                 <div className="mt-6">
                   <button
                     type="button"
@@ -432,7 +448,9 @@ function CartContent() {
                     Proceed to Checkout
                   </button>
                   <p className="text-center text-xs text-amber-900 mt-2 font-body">
-                    Choose the missing size or colour first.
+                    {pricing.hasUnavailable
+                      ? "Remove the unavailable items first."
+                      : "Choose the missing size or colour first."}
                   </p>
                 </div>
               ) : (
@@ -485,11 +503,20 @@ function CartItemRow({
   item,
   index,
   needsOption,
+  priced,
+  unavailable,
 }: {
   item: CartItem;
   index: number;
   needsOption: boolean;
+  /** The server's price for this line; absent while it loads or when the quote failed (stored price shows) */
+  priced: QuoteLine | undefined;
+  unavailable: QuoteUnavailable | undefined;
 }) {
+  const unitPrice = priced?.unitPrice ?? item.priceValue;
+  const regularPrice =
+    priced && priced.regularUnitPrice > priced.unitPrice ? priced.regularUnitPrice : null;
+  const lineTotal = priced?.lineTotal ?? item.priceValue * item.quantity;
   const { removeItem, updateQuantity, setGiftWrap } = useCartStore();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
@@ -597,7 +624,15 @@ function CartItemRow({
             <p className="font-body text-xs text-gray-500 mt-0.5">{item.variantLabel}</p>
           )}
           <p className="font-body font-bold text-ibd-navy text-sm mt-1">
-            {formatRs(item.priceValue)}
+            {regularPrice !== null && (
+              <span className="mr-1.5 font-normal text-gray-400 line-through">
+                {formatRs(regularPrice)}
+              </span>
+            )}
+            {formatRs(unitPrice)}
+            {item.quantity > 1 && (
+              <span className="ml-2 font-normal text-gray-500">· {formatRs(lineTotal)} total</span>
+            )}
           </p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
@@ -641,7 +676,14 @@ function CartItemRow({
         </div>
 
         {/* Price */}
-        <span className="font-body text-sm text-gray-600">{formatRs(item.priceValue)}</span>
+        <span className="font-body text-sm text-gray-600">
+          {regularPrice !== null && (
+            <span className="block text-xs text-gray-400 line-through">
+              {formatRs(regularPrice)}
+            </span>
+          )}
+          {formatRs(unitPrice)}
+        </span>
 
         {/* Quantity */}
         <div>
@@ -653,9 +695,7 @@ function CartItemRow({
         </div>
 
         {/* Total */}
-        <span className="font-body font-bold text-sm text-ibd-navy">
-          {formatRs(item.priceValue * item.quantity)}
-        </span>
+        <span className="font-body font-bold text-sm text-ibd-navy">{formatRs(lineTotal)}</span>
 
         {/* Remove */}
         <button
@@ -666,6 +706,10 @@ function CartItemRow({
           <TrashIcon className="w-4 h-4" />
         </button>
       </div>
+      <div className="md:pl-[5.5rem]">
+        <LineDealNote line={priced} />
+      </div>
+      <LineUnavailableNote unavailable={needsOption ? undefined : unavailable} />
       {needsOption && (
         <p
           role="alert"
@@ -689,6 +733,140 @@ function CartItemRow({
             onMessageChange={setWrapMessage}
           />
         </div>
+      )}
+    </motion.div>
+  );
+}
+
+// ─── Kit row ──────────────────────────────────────────────────
+function CartKitRow({
+  kit,
+  index,
+  priced,
+}: {
+  kit: CartKit;
+  index: number;
+  /** The server's price for this kit line; absent while it loads or when the quote failed (stored price shows) */
+  priced: QuoteKit | undefined;
+}) {
+  const { removeKit, updateKitQuantity } = useCartStore();
+  const { data: session } = useSession();
+  const isAuthenticated = !!session?.user;
+  const key = cartKitKey(kit);
+
+  const kitPrice = priced?.kitPrice || kit.price;
+  const lineTotal = priced?.lineTotal || kit.price * kit.quantity;
+  const problem = kitProblem(priced);
+  // What the kit holds, from the server once priced ("Notebook × 2, Bag (Red) × 1"), else what was picked
+  const contents = priced
+    ? priced.parts
+        .map((p) => `${p.name}${p.variantName ? ` (${p.variantName})` : ""} × ${p.quantity}`)
+        .join(", ")
+    : (kit.choiceLabels ?? []).join(", ");
+
+  const handleRemove = async () => {
+    if (isAuthenticated && kit.cartKitId) {
+      try {
+        const res = await removeCartKit(kit.cartKitId);
+        if (!res.success) {
+          toast.error(res.message || "Failed to remove the kit. Please try again.");
+          return;
+        }
+      } catch (error) {
+        console.error("[Cart] Failed to remove kit from backend:", error);
+        toast.error("Failed to remove the kit. Please try again.");
+        return;
+      }
+    }
+    removeKit(key);
+    toast.success("Kit removed from cart");
+  };
+
+  const handleUpdateQuantity = async (quantity: number) => {
+    if (quantity < 1) {
+      void handleRemove();
+      return;
+    }
+    if (isAuthenticated && kit.cartKitId) {
+      try {
+        const res = await updateCartKit(kit.cartKitId, quantity);
+        if (!res.success) {
+          toast.error(res.message || "Could not change the quantity. Please try again.");
+          return;
+        }
+      } catch (error) {
+        console.error("[Cart] Failed to update kit quantity in backend:", error);
+        toast.error("Failed to update quantity. Please try again.");
+        return;
+      }
+    }
+    updateKitQuantity(key, quantity);
+  };
+
+  return (
+    <motion.div
+      layout
+      variants={listItem}
+      custom={index}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      data-testid="cart-kit-row"
+      className="bg-white w-[85vw] md:w-auto rounded-2xl p-4 shadow-sm border border-gray-100"
+    >
+      <div className="flex gap-4">
+        <div className="relative w-20 h-20 md:w-18 md:h-18 rounded-xl overflow-hidden shrink-0 bg-gray-50">
+          <Link href={kitPath(kit.slug)}>
+            <Image src={kit.image} alt={kit.name} fill className="object-cover" sizes="80px" />
+          </Link>
+        </div>
+        <div className="flex-1 min-w-0">
+          <span className="font-body text-xs text-green-800 uppercase tracking-widest">Kit</span>
+          <Link href={kitPath(kit.slug)}>
+            <h3 className="font-body font-bold text-sm text-ibd-dark leading-snug mt-0.5">
+              {kit.name}
+            </h3>
+          </Link>
+          {contents && (
+            <p className="font-body text-xs text-gray-500 mt-0.5 line-clamp-3">{contents}</p>
+          )}
+          <p className="font-body font-bold text-ibd-navy text-sm mt-1">
+            {formatRs(kitPrice)}
+            {kit.quantity > 1 && (
+              <span className="ml-2 font-normal text-gray-500">· {formatRs(lineTotal)} total</span>
+            )}
+          </p>
+          {priced?.saving ? (
+            <p className="font-body text-xs text-green-700 mt-0.5">
+              You save {formatRs(priced.saving)} against the products one by one
+            </p>
+          ) : null}
+          <div className="flex items-center justify-between mt-3">
+            <QuantityStepper
+              quantity={kit.quantity}
+              onDecrement={() => handleUpdateQuantity(kit.quantity - 1)}
+              onIncrement={() => handleUpdateQuantity(kit.quantity + 1)}
+            />
+            <button
+              onClick={handleRemove}
+              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+              aria-label={`Remove ${kit.name}`}
+            >
+              <TrashIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+      {problem && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 font-body text-xs text-amber-900"
+        >
+          {problem}{" "}
+          {priced?.issues[0]?.reason === "OUT_OF_STOCK"
+            ? "Change the quantity or remove it to continue."
+            : "Remove it to continue."}
+        </p>
       )}
     </motion.div>
   );
@@ -768,7 +946,9 @@ function EmptyCart() {
       variants={fadeIn}
       initial="hidden"
       animate="visible"
-      className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6 py-20"
+      // Spec 059: as tall as the loading skeleton (min-h-screen), so the footer does not jump up into view
+      // when an empty cart replaces it (phone CLS was 0.168).
+      className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-20"
     >
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}

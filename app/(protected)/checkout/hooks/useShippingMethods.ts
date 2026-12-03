@@ -1,6 +1,7 @@
 /**
  * Shipping methods hook
- * Handles fetching, selecting, and managing shipping methods with dynamic cost calculation
+ * Loads and selects the delivery method. What delivery costs comes from the basket quote (spec 054 FE 4b; the
+ * fallback rule is `deliveryCostFor` in lib/shipping.ts), because it depends on the goods after deals.
  */
 
 import { useState, useEffect, useMemo } from "react";
@@ -8,7 +9,7 @@ import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { logger } from "../utils/logger";
 import type { ShippingMethod } from "@/types/api";
 
-export function useShippingMethods(subtotal: number = 0) {
+export function useShippingMethods() {
   const [methods, setMethods] = useState<ShippingMethod[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -63,52 +64,11 @@ export function useShippingMethods(subtotal: number = 0) {
     [methods, selectedId],
   );
 
-  // Calculate dynamic shipping cost based on subtotal and conditional pricing
-  const shippingCost = useMemo(() => {
-    if (!selectedMethod) return 0;
-
-    const { baseCost, freeShippingThreshold, conditionalCost } = selectedMethod;
-
-    // If free shipping threshold is set and order qualifies
-    if (freeShippingThreshold && subtotal >= freeShippingThreshold) {
-      return 0;
-    }
-
-    // If threshold is set but order doesn't qualify, use conditional cost (or fall back to base cost)
-    if (freeShippingThreshold && subtotal < freeShippingThreshold) {
-      return conditionalCost ?? baseCost;
-    }
-
-    // No threshold set, use base cost
-    return baseCost;
-  }, [selectedMethod, subtotal]);
-
-  // Calculate free shipping progress
-  const freeShippingProgress = useMemo(() => {
-    if (!selectedMethod?.freeShippingThreshold) {
-      return null;
-    }
-
-    const threshold = selectedMethod.freeShippingThreshold;
-    const remaining = threshold - subtotal;
-    const isEligible = subtotal >= threshold;
-    const percentage = Math.min((subtotal / threshold) * 100, 100);
-
-    return {
-      threshold,
-      remaining: Math.max(remaining, 0),
-      isEligible,
-      percentage,
-    };
-  }, [selectedMethod, subtotal]);
-
   return {
     methods,
     selectedMethod,
     selectedId,
     setSelectedId,
-    shippingCost,
-    freeShippingProgress,
     loading,
     error,
     reload: loadShippingMethods,

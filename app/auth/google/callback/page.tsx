@@ -1,5 +1,6 @@
 "use client";
 
+import { safeCallbackPath } from "@/lib/safeRedirect";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -44,7 +45,7 @@ function GoogleCallbackContent() {
         await clearOAuthCookies();
 
         // Redirect to the intended destination
-        const returnTo = searchParams.get("returnTo") || "/";
+        const returnTo = safeCallbackPath(searchParams.get("returnTo"));
         router.push(returnTo);
         router.refresh();
       } catch (err) {
@@ -77,6 +78,9 @@ function GoogleCallbackContent() {
           </div>
           <h2 className="font-body font-bold text-lg text-ibd-dark mb-2">Authentication Error</h2>
           <p className="font-body text-sm text-gray-600 mb-6">{error}</p>
+          {/* A full page load on purpose, and `/login` is a real page (route group): the lint rule only sees it as
+              matching the campaign route `/[campaignSlug]` (spec 054 FE 3). */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/login"
             className="inline-block bg-ibd-navy text-white font-body font-bold text-sm px-6 py-3 rounded-xl hover:bg-ibd-dark transition-colors"

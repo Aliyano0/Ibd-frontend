@@ -4,22 +4,30 @@
 
 "use client";
 
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "motion/react";
-import { formatRs } from "@/lib/shipping";
-import { usePromoCode } from "../hooks/usePromoCode";
+import { promoOffText } from "@/lib/basketQuote";
+import { PromoBeatenNote } from "@/components/cart/PricingNotices";
 import { useCartStore } from "@/store/useCartStore";
+import type { CartPricing } from "@/hooks/useCartPricing";
 
+/**
+ * The code goes through the basket quote (spec 054 FE 4b): the answer says applied, refused, or not used because
+ * spend and save saves more. There is no separate validation call.
+ */
 interface PromoCodeInputProps {
-  onApplied?: () => void;
+  pricing: CartPricing;
 }
 
 const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 
-export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
-  const { subtotal, isHydrated } = useCartStore();
-  const { input, setInput, appliedPromo, discount, isValidating, error, validate, remove } =
-    usePromoCode();
+export function PromoCodeInput({ pricing }: PromoCodeInputProps) {
+  const { isHydrated } = useCartStore();
+  const [input, setInput] = useState("");
+  const promo = pricing.quote?.promo;
+  const isValidating = pricing.applying;
+  const error = pricing.promoMessage;
 
   // Don't render until cart store is hydrated to prevent flash of empty state
   if (!isHydrated) {
@@ -30,12 +38,14 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
     );
   }
 
-  const handleApply = async () => {
-    const result = await validate(subtotal());
-    // Only call onApplied if validation was successful
-    if (result === true) {
-      onApplied?.();
-    }
+  const handleApply = () => {
+    if (!input.trim() || isValidating) return;
+    pricing.applyPromo(input);
+  };
+
+  const remove = () => {
+    pricing.removePromo();
+    setInput("");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -50,7 +60,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
         Promo Code
       </h3>
 
-      {appliedPromo?.valid ? (
+      {promo?.status === "applied" ? (
         // Applied promo display
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -72,12 +82,8 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               />
             </svg>
             <div>
-              <p className="font-body text-sm font-bold text-green-900">{appliedPromo.code}</p>
-              <p className="font-body text-xs text-green-700">
-                {appliedPromo.discountType === "PERCENTAGE"
-                  ? `${appliedPromo.discountValue}% off`
-                  : `${formatRs(appliedPromo.discountValue)} off`}
-              </p>
+              <p className="font-body text-sm font-bold text-green-900">{promo.code}</p>
+              <p className="font-body text-xs text-green-700">{promoOffText(promo)}</p>
             </div>
           </div>
           <button
@@ -143,6 +149,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
           <AnimatePresence>
             {error && (
               <motion.p
+                role="alert"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
@@ -159,6 +166,7 @@ export function PromoCodeInput({ onApplied }: PromoCodeInputProps) {
               </motion.p>
             )}
           </AnimatePresence>
+          <PromoBeatenNote promo={promo} onRemove={remove} />
         </div>
       )}
     </div>

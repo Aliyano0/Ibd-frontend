@@ -1,6 +1,7 @@
 // API Response Types for Iqbal Book Depot Backend
 
 import { StaticImageData } from "next/image";
+import type { KitRequest, QuoteKit, ServerCartKit } from "@/types/kits";
 
 // ─── Base API Response Types ───────────────────────────────────────────
 
@@ -56,7 +57,8 @@ export interface User {
   fullName: string;
   phoneNumber: string | null;
   role: UserRole;
-  isEmailVerified: boolean;
+  /** Spec 059: the API field name (the type used to say `isEmailVerified`, which is never sent). */
+  emailVerified: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -124,10 +126,12 @@ export interface CreateAddressData {
 
 export interface ProductCategory {
   id: string;
-  productId: string;
+  /** Spec 059: product answers leave these out of each category link. */
+  productId?: string;
   categoryId: string;
-  createdAt: string;
-  category: Category;
+  createdAt?: string;
+  /** Spec 059: product answers embed only id, name and slug. */
+  category: CategoryRef;
 }
 
 // ─── Brand Types (spec 049) ────────────────────────────────────────────
@@ -165,6 +169,24 @@ export interface BrandOption {
   count: number;
 }
 
+/** One step of a quantity deal as the product page shows it. `unitPrice` is null where the step would take the price to zero. */
+export interface ProductQuantityTier {
+  minQuantity: number;
+  type: "PERCENTAGE" | "FIXED_AMOUNT";
+  value: number;
+  unitPrice: number | null;
+  /** The same by option id, for a product with options */
+  variantUnitPrices?: Record<string, number | null>;
+}
+
+export interface ProductQuantityDeal {
+  id: string;
+  name: string;
+  scope: "SAME_PRODUCT" | "MIXED_GROUP";
+  endsAt: string | null;
+  tiers: ProductQuantityTier[];
+}
+
 export interface Product {
   id: string;
   /** `null` without a visible brand; absent from answers that do not name it */
@@ -181,19 +203,32 @@ export interface Product {
   sku: string;
   price: string | number;
   originalPrice?: string | number | null;
+  /**
+   * Timed sale (backend spec 057). `regularPrice` is the normal price, `salePrice` the price while a sale is live
+   * (`null` when none), `saleEndsAt` when it ends (ISO, the end moment is not included). Absent from older
+   * answers. While a sale is live, `originalPrice` is ignored and `regularPrice` is the struck-through price.
+   */
+  regularPrice?: number;
+  salePrice?: number | null;
+  saleEndsAt?: string | null;
+  dealName?: string | null;
+  /** Live quantity deals reaching this product (product answers only; `[]` or absent when none). Backend spec 057 BE 3b. */
+  quantityDeals?: ProductQuantityDeal[];
   stockQuantity: number;
   lowStockThreshold: number;
   isFeatured: boolean;
   isNewArrival: boolean;
-  isLocallyManufactured: boolean;
+  /** The API field name (spec 059: the old `isLocallyManufactured` was never sent). */
+  locallyManufactured: boolean;
   isActive: boolean;
   /** `null` when there is nothing to choose (backend spec 051 §7.6); absent from older answers */
   variantOptions?: VariantOptions | null;
   hasVariants?: boolean;
   categories: ProductCategory[];
   images: ProductImage[];
-  variants: ProductVariant[];
-  specifications: ProductSpecification[];
+  /** Spec 059: only on single-product answers; product lists do not carry them. */
+  variants?: ProductVariant[];
+  specifications?: ProductSpecification[];
   averageRating: string | number | null;
   totalReviews: number;
   createdAt: string;
@@ -202,7 +237,8 @@ export interface Product {
 
 export interface ProductImage {
   id: string;
-  productId: string;
+  /** Spec 059: absent from product-list answers. */
+  productId?: string;
   url: string;
   altText?: string;
   order?: number;
@@ -227,6 +263,8 @@ export interface ImageUploadResponse {
 export interface VariantOptions {
   fromPrice: number;
   priceVaries: boolean;
+  /** Lowest option price once a live sale applies; present only when a sale lowers an option (spec 057) */
+  fromSalePrice?: number | null;
 }
 
 export interface ProductVariant {
@@ -236,6 +274,9 @@ export interface ProductVariant {
   sku: string;
   price: string | number;
   originalPrice?: string | number;
+  /** Present only on an option a live sale lowers (backend spec 057): its normal price and sale price. */
+  regularPrice?: number;
+  salePrice?: number | null;
   stockQuantity: number;
   attributes: Record<string, string> | string;
   isActive?: boolean;
@@ -255,18 +296,22 @@ export interface ProductSpecification {
   createdAt?: string;
 }
 
+/** Spec 059: a category as embedded in other answers (product links, a parent). */
+export type CategoryRef = Pick<Category, "id" | "name" | "slug"> & Partial<Category>;
+
 export interface Category {
   id: string;
   name: string;
   slug: string;
-  description?: string;
-  parentId?: string;
+  description?: string | null;
+  parentId?: string | null;
   order?: number;
   displayOrder?: number;
   /** Optional photo for the homepage quick-category tiles (backend spec 045 Part B). */
   imageUrl?: string | null;
   isActive: boolean;
-  parent?: Category | null;
+  /** Spec 059: the list answers embed only the parent's id, name and slug. */
+  parent?: CategoryRef | null;
   children?: Category[];
   _count?: {
     children?: number;
@@ -436,10 +481,13 @@ export interface CartResponse {
     updatedAt: string;
   };
   items: CartItem[];
+  /** Kit lines (spec 057 BE 4b); absent from an older API */
+  kits?: ServerCartKit[];
   summary: {
     subtotal: number;
     totalItems: number;
     giftWrapTotal?: number;
+    kitsTotal?: number;
   };
 }
 
@@ -604,7 +652,8 @@ export interface Order {
   orderNumber: string;
   /** Short customer-facing number "IBD-QK418" (spec 046) — show this one */
   displayNumber?: string;
-  userId: string;
+  /** `null` for a guest order. */
+  userId: string | null;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
@@ -623,15 +672,15 @@ export interface Order {
   tax?: string | number;
   shippingCost?: string | number;
   total: string | number;
-  notes?: string;
+  notes?: string | null;
   adminNotes?: string | null;
-  trackingNumber?: string;
+  trackingNumber?: string | null;
   /** Spec 055 §5 — current (newest) shipment; null when none was recorded. */
   shipment?: Shipment | null;
-  estimatedDelivery?: string;
-  deliveredAt?: string;
-  cancelledAt?: string;
-  cancelReason?: string;
+  estimatedDelivery?: string | null;
+  deliveredAt?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
   createdAt: string;
   updatedAt: string;
   // Guest checkout fields (null for registered-user orders)
@@ -642,7 +691,7 @@ export interface Order {
     email: string;
     fullName: string;
     phoneNumber: string | null;
-  };
+  } | null; // Spec 059: null for COD (payment) and guest (user) orders
   // Bank transfer payment details (spec 023/039)
   payment?: {
     id: string;
@@ -653,7 +702,7 @@ export interface Order {
     rejectedReason?: string | null;
     paidAt?: string | null;
     createdAt: string;
-  };
+  } | null; // Spec 059: null for COD (payment) and guest (user) orders
   // Manual orders (spec 054) — staff answers only; customers never receive these.
   source?: OrderSource;
   channel?: ManualOrderChannel | null;
@@ -663,7 +712,20 @@ export interface Order {
   listShippingCost?: string | number | null;
   discountAmount?: string | number;
   discountReason?: string | null;
+  /**
+   * Spec 057 (FE 4c): what sales and quantity deals already took off. It is INSIDE `subtotal` (information only,
+   * never subtract it again). `spendDealName` is set when `discountAmount` is a spend and save deal's saving.
+   */
+  autoDiscountAmount?: string | number;
+  autoDiscountName?: string | null;
+  spendDealName?: string | null;
 }
+
+/** Spec 059: what an order line carries about its product (not a full `Product`). */
+export type OrderItemProduct = Pick<Product, "id" | "name" | "slug"> & {
+  sku?: string;
+  images?: ProductImage[];
+};
 
 export interface OrderItem {
   id: string;
@@ -677,15 +739,31 @@ export interface OrderItem {
   quantity: number;
   unitPrice: string | number;
   totalPrice: string | number;
-  price: number;
+  /** Spec 059: never sent by the API; kept optional for older callers. Read `unitPrice`. */
+  price?: number;
   /** Spec 054: catalogue price snapshot when an admin overrode this line's price. */
   listUnitPrice?: string | number | null;
+  /**
+   * Spec 057 (FE 4c): the regular unit price before any deal, and the deal that set this line's price
+   * (`SALE`, `QUANTITY`, or `KIT`). `unitPrice` already holds the deal price.
+   */
+  regularUnitPrice?: string | number | null;
+  dealType?: string | null;
+  dealName?: string | null;
+  /**
+   * Kits: a kit is one line per part, all sharing `kitGroupId`. `totalPrice` is the truth for a part (the kit price
+   * split to the paisa), not `unitPrice` × `quantity`. `kitQuantity` is how many kits were bought.
+   */
+  kitId?: string | null;
+  kitName?: string | null;
+  kitGroupId?: string | null;
+  kitQuantity?: number | null;
   /** Gift wrap (spec 047): fee charged at purchase, the printed message, and when staff wrapped it */
   giftWrap?: boolean;
   giftWrapFee?: string | number;
   giftMessage?: string | null;
   wrappedAt?: string | null;
-  product?: Product;
+  product?: OrderItemProduct;
   variant?: ProductVariant | null;
   createdAt?: string;
 }
@@ -694,10 +772,11 @@ export interface OrderAddress {
   fullName: string;
   phoneNumber: string;
   addressLine1: string;
-  addressLine2?: string;
+  addressLine2?: string | null;
   city: string;
   state: string;
-  postalCode: string;
+  /** Spec 059: stored orders can carry `null` (manual orders without one). */
+  postalCode: string | null;
   country: string;
 }
 
@@ -717,6 +796,8 @@ export interface CreateOrderData {
     variantId?: string;
     quantity: number;
   }>;
+  /** Kits for a guest order (a signed-in shopper's kits come from the account cart) — spec 054 FE 5b */
+  kits?: KitRequest[];
   createAccount?: boolean;
   password?: string;
   _honeypot?: string;
@@ -758,6 +839,8 @@ export interface CreateManualOrderData {
   state: string;
   postalCode?: string;
   items: CreateManualOrderItem[];
+  /** Kits at their set price, never hand-priced (spec 054 FE 5c). An order needs at least one item or kit. */
+  kits?: Array<{ kitId: string; quantity: number; choices?: Record<string, string> }>;
   shippingMethodId: string;
   /** Admins only — overrides the method's fee for this order. */
   shippingCost?: number;
@@ -839,6 +922,8 @@ export interface CreateDraftOrderData {
   billingAddress: OrderAddress;
   sameAsShipping?: boolean;
   items: DraftOrderItem[];
+  /** Kits in the saved checkout (spec 054 FE 5b); a checkout needs at least one item or kit */
+  kits?: KitRequest[];
   paymentMethod: "COD" | "BANK_TRANSFER";
   paymentAccountSelected?: PaymentAccount;
   subtotal: number;
@@ -870,7 +955,9 @@ export interface ResumedDraftItem {
 }
 
 export interface DraftResumeChange {
-  type: "price" | "stock" | "unavailable" | "promo" | "shipping" | "giftWrap";
+  type: "price" | "stock" | "unavailable" | "promo" | "shipping" | "giftWrap" | "kit";
+  /** For a `kit` change: which kit and why */
+  kitId?: string;
   productId?: string;
   variantId?: string;
   available?: boolean;
@@ -885,6 +972,8 @@ export interface DraftResumeResponse {
     shippingAddress: OrderAddress;
     billingAddress: OrderAddress;
     items: DraftOrderItem[];
+    /** Absent from an older API */
+    kits?: KitRequest[];
     paymentMethod: "COD" | "BANK_TRANSFER";
     paymentAccountSelected: PaymentAccount | null;
     promoCode: string | null;
@@ -894,6 +983,8 @@ export interface DraftResumeResponse {
   };
   revalidated: {
     items: ResumedDraftItem[];
+    /** Kit lines priced today, in the order of `draftOrder.kits` (absent from an older API) */
+    kits?: QuoteKit[];
     subtotal: number;
     shippingCost: number;
     discountAmount: number;

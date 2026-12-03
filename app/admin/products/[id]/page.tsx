@@ -10,6 +10,7 @@ import { VariantManagement } from "@/components/admin/VariantManagement";
 import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
 import VisualImageGrid from "@/components/admin/VisualImageGrid";
 import CategorySelector from "@/components/admin/CategorySelector";
+import { savedLocallyManufactured } from "@/lib/adminProductForm";
 import { BrandSelect } from "@/components/admin/BrandSelect";
 import { brandPatch } from "@/lib/brands";
 import type { Product, Category } from "@/types/api";
@@ -88,7 +89,7 @@ export default function AdminProductEditPage() {
             isActive: productResponse.data.isActive,
             isFeatured: productResponse.data.isFeatured,
             isNewArrival: productResponse.data.isNewArrival,
-            isLocallyManufactured: productResponse.data.isLocallyManufactured,
+            isLocallyManufactured: savedLocallyManufactured(productResponse.data),
             giftWrapAvailable: productResponse.data.giftWrapAvailable !== false,
           });
 

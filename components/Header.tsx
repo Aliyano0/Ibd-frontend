@@ -12,6 +12,8 @@ import type { NavLink } from "@/types";
 import { getCategoryTreeView } from "@/app/actions/products";
 import type { Category } from "@/types/api";
 import Image from "next/image";
+import { usePricedCartSubtotal } from "@/hooks/usePricedCartSubtotal";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useCartStore } from "@/store/useCartStore";
 import CategoryBarScroller from "./header/CategoryBarScroller";
 import WhatsAppFloat from "./WhatsAppFloat";
@@ -30,6 +32,9 @@ const NAV_LINKS: NavLink[] = [
   { label: "About us", href: "/about" },
 ];
 
+/** "Kits" sits after Products, and only while a kit is on offer (spec 054 FE 5b): a link to an empty page looks broken. */
+const KITS_LINK: NavLink = { label: "Kits", href: "/kits" };
+
 /** Top-level categories for the bar: active ones only, in the order the owner set in admin (displayOrder). */
 function parentCategories(tree: Category[]): Category[] {
   return tree
@@ -43,9 +48,14 @@ interface HeaderProps {
    * not fetch it again; `undefined` means the server could not load it, so the browser tries.
    */
   initialCategories?: Category[];
+  /** A kit is live right now (read on the server from the cached kit list); shows the Kits link */
+  hasKits?: boolean;
 }
 
-export default function Header({ initialCategories }: HeaderProps = {}) {
+export default function Header({ initialCategories, hasKits = false }: HeaderProps = {}) {
+  const navLinks = hasKits
+    ? [...NAV_LINKS.slice(0, 2), KITS_LINK, ...NAV_LINKS.slice(2)]
+    : NAV_LINKS;
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>(() =>
@@ -55,7 +65,10 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
   const { data: session, status } = useSession();
   const cartItems = useCartStore((state) => state.items);
   const totalCartItems = useCartStore((state) => state.totalItems());
-  const cartSubtotal = useCartStore((state) => state.subtotal());
+  // The server's price for the goods (spec 054 FE 4b), the same figure the cart page shows. The total is only
+  // visible from the `lg` width up (see the cart link below), so a phone does not ask the server for it.
+  const cartTotalVisible = useMediaQuery("(min-width: 64rem)");
+  const cartSubtotal = usePricedCartSubtotal({ enabled: cartTotalVisible });
   const isCartHydrated = useCartStore((state) => state.isHydrated);
   const wishlistCount = useCartStore((state) => state.wishlist.length);
 
@@ -102,7 +115,7 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
 
           {/* Desktop Nav */}
           <nav aria-label="Main" className="hidden md:flex items-center gap-4 lg:gap-7">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
@@ -284,7 +297,7 @@ export default function Header({ initialCategories }: HeaderProps = {}) {
             <MobileMenu
               isOpen={menuOpen}
               onClose={() => setMenuOpen(false)}
-              navLinks={NAV_LINKS}
+              navLinks={navLinks}
               pathname={pathname}
               session={session}
               isLoggedIn={isLoggedIn}

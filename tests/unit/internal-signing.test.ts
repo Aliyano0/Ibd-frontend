@@ -50,6 +50,8 @@ describe("isServiceRead", () => {
     "/categories/tree-view",
     "/variants/1/images",
     "/payments/xpay/config",
+    "/campaigns/slugs",
+    "/campaigns/slug/back-to-school/products",
   ])("treats GET %s as a public read", (p) => expect(isServiceRead("GET", p, false)).toBe(true));
 
   it.each([
@@ -72,6 +74,8 @@ describe("isServiceRead", () => {
       "/store-settings",
       "/variants",
       "/payments/xpay/config",
+      "/campaigns",
+      "/kits",
     ]);
   });
 });

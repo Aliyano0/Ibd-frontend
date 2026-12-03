@@ -12,6 +12,7 @@ import { formatRs } from "@/lib/shipping";
 import { signIn } from "next-auth/react";
 import { motion } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
+import { usePricedCartSubtotal } from "@/hooks/usePricedCartSubtotal";
 import { sendDraftLink } from "@/app/actions/draftOrders";
 
 interface CheckoutGateProps {
@@ -19,7 +20,9 @@ interface CheckoutGateProps {
 }
 
 export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
-  const { items, subtotal } = useCartStore();
+  const { items, kits } = useCartStore();
+  const lineCount = items.length + kits.length;
+  const goodsSubtotal = usePricedCartSubtotal();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // "Email me my saved checkout" (Spec 040 §7) — lets a returning guest pull up a
@@ -94,7 +97,7 @@ export function CheckoutGate({ onGuestSelected }: CheckoutGateProps) {
         <div className="text-center mb-8">
           <h1 className="font-body font-bold text-3xl md:text-4xl text-ibd-dark mb-2">Checkout</h1>
           <p className="font-body text-sm text-gray-600">
-            {items.length} {items.length === 1 ? "item" : "items"} • {formatRs(subtotal())}
+            {lineCount} {lineCount === 1 ? "item" : "items"} • {formatRs(goodsSubtotal)}
           </p>
         </div>
 

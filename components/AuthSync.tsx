@@ -1,11 +1,13 @@
 "use client";
 
 import { mergeCarts, wishlistProduct } from "@/lib/cartLines";
+import { fromServerKit, mergeCartKits } from "@/lib/cartKits";
+import { toast } from "sonner";
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
-import { getCart } from "@/app/actions/cart";
+import { addKitToCart, getCart, updateCartKit } from "@/app/actions/cart";
 import { getUserProfile, getWishlist, mergeWishlist } from "@/app/actions/user";
 import type { Product, User } from "@/types/api";
 
@@ -53,7 +55,7 @@ export function AuthSync() {
         fullName: session.user.name || session.user.email!,
         phoneNumber: null, // Not in NextAuth session
         role: session.user.role as "USER" | "ADMIN" | "MODERATOR",
-        isEmailVerified: true,
+        emailVerified: true,
         isActive: true, // Assume active if logged in
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -145,6 +147,8 @@ export function AuthSync() {
 
         // Merge strategy: keep higher quantity, preserve both item sets. Lines are product plus option.
         const mergedItems = mergeCarts(localItems, backendItems);
+        // Kits the browser holds, read before the cart is cleared below (spec 054 FE 5b)
+        const mergedKits = mergeCartKits(useCartStore.getState().kits, response.data.kits ?? []);
 
         // Clear and repopulate with merged items
         clearCart();
@@ -194,9 +198,50 @@ export function AuthSync() {
             }
           }
         }
+
+        await syncKits(mergedKits);
       }
     } catch (error) {
       console.error("[AuthSync] Failed to sync backend cart:", error);
+    }
+  };
+
+  /**
+   * Kits at sign-in (spec 054 FE 5b): the browser's kits and the account's become one list, the larger quantity of a
+   * line both have. What the account does not hold yet is sent to it; a kit the account refuses (gone, short of
+   * stock) is dropped with a message, because the order of a signed-in shopper is built from the account's cart and
+   * a kit that only the browser knows would show a total the order cannot honour.
+   */
+  const syncKits = async (merged: ReturnType<typeof mergeCartKits>) => {
+    const { setCartKits } = useCartStore.getState();
+    // Show the merged list at once; ids and refusals follow
+    setCartKits(merged.map(({ needsBackendSync: _sync, ...kit }) => kit));
+
+    let latest: Awaited<ReturnType<typeof addKitToCart>>["data"];
+    const refused = new Set<string>();
+    for (const kit of merged.filter((k) => k.needsBackendSync)) {
+      try {
+        const res = kit.cartKitId
+          ? await updateCartKit(kit.cartKitId, kit.quantity)
+          : await addKitToCart({ kitId: kit.kitId, quantity: kit.quantity, choices: kit.choices });
+        if (res.success && res.data) {
+          latest = res.data;
+        } else {
+          refused.add(kit.name);
+          if (!kit.cartKitId)
+            toast.error(`${kit.name} is no longer available and was removed from your cart.`);
+        }
+      } catch (error) {
+        console.error("[AuthSync] Failed to sync kit to backend:", kit.name, error);
+      }
+    }
+
+    // The account's answer is the truth (it carries each line's id); without one, what was shown stays.
+    const state = useCartStore.getState();
+    if (latest?.kits) {
+      setCartKits(latest.kits.map(fromServerKit));
+    } else if (refused.size > 0) {
+      setCartKits(state.kits.filter((k) => !refused.has(k.name) || k.cartKitId));
     }
   };
 

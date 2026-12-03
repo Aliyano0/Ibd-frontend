@@ -14,6 +14,8 @@ import { getProductVariants } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import ColorSwatchSelector from "./ColorSwatchSelector";
 import SizeTileSelector from "./SizeTileSelector";
+import { useNow } from "@/hooks/useNow";
+import { detailPriceView } from "@/lib/saleDisplay";
 import StockIndicator from "./StockIndicator";
 import { AddToCartButton } from "../Buttons";
 
@@ -243,7 +245,10 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   }, [selectedVariant, product.id, product.images]);
 
   const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
-  const currentPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+  const now = useNow();
+  // Spec 054 FE 2: a live sale wins over an old markdown; an ended one is hidden even from a cached answer
+  const priceView = detailPriceView(product, selectedVariant, now);
+  const currentPrice = priceView.amount;
 
   // For each attribute, the set of values that have NO in-stock variant
   // matching the currently-selected attributes (combination-based disabling).
@@ -388,17 +393,29 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                   </div>
 
                   {/* Price */}
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-2xl sm:text-3xl font-bold text-ibd-navy">
-                      {formatRs(currentPrice)}
-                    </span>
-                    {!selectedVariant &&
-                      product.originalPrice &&
-                      Number(product.originalPrice) > currentPrice && (
-                        <span className="text-lg text-gray-400 line-through">
-                          {formatRs(Number(product.originalPrice))}
-                        </span>
+                  <div>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="text-2xl sm:text-3xl font-bold text-ibd-navy">
+                        {formatRs(currentPrice)}
+                      </span>
+                      {priceView.was !== null && (priceView.onSale || !selectedVariant) && (
+                        <>
+                          <span className="text-lg text-gray-400 line-through">
+                            {formatRs(priceView.was)}
+                          </span>
+                          {priceView.onSale && (
+                            <span className="font-body font-bold text-sm text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">
+                              {priceView.percentOff}% OFF
+                            </span>
+                          )}
+                        </>
                       )}
+                    </div>
+                    {priceView.endsLabel && (
+                      <p className="mt-1 font-body text-sm font-bold text-ibd-clay-dark">
+                        {priceView.endsLabel}
+                      </p>
+                    )}
                   </div>
 
                   {/* Stock Indicator */}
@@ -549,7 +566,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         type="productDetails"
                         quantity={quantity}
                         variantId={selectedVariant?.id}
-                        variantPrice={selectedVariant ? currentPrice : undefined}
+                        variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
                         variantStock={selectedVariant ? selectedVariant.stockQuantity : undefined}
                         variantLabel={
                           selectedVariant

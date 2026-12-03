@@ -7,7 +7,6 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { placeOrder } from "@/app/actions/orders";
-import { validatePromoCode } from "@/app/actions/promoCode";
 import { useCartStore } from "@/store/useCartStore";
 import { normalizePhone } from "@/lib/validators/checkout";
 import { logger } from "../utils/logger";
@@ -15,6 +14,7 @@ import type { CheckoutFormData, OrderSubmissionResult } from "../types";
 import type { CreateOrderData } from "@/types/api";
 import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { isLineWrapped } from "@/lib/giftWrap";
+import { kitRequests } from "@/lib/cartKits";
 import { SESSION_ENDED_MESSAGE, signOutSessionEnded } from "@/lib/session-signout";
 import {
   checkoutFingerprint,
@@ -48,8 +48,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
   const router = useRouter();
   const { data: session } = useSession();
   const isAuthenticated = !!session?.user;
-  const { items, subtotal, clearCart } = useCartStore();
-  const { enabled: giftWrapEnabled, giftWrapTotal } = useGiftWrapTotals();
+  const { items, kits, clearCart } = useCartStore();
+  const { enabled: giftWrapEnabled } = useGiftWrapTotals();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
@@ -59,11 +59,14 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
   const submitOrder = useCallback(
     async (
       formData: CheckoutFormData,
-      shippingCost: number,
-      discount: number,
-      promoCode: string | null = null,
+      /**
+       * From the basket quote taken just before placing (spec 054 FE 4b): its `totals.total` is the order's
+       * `expectedTotal`, and the code is sent only when the server applied it. The server prices the order itself;
+       * the total is only its check.
+       */
+      pricing: { total: number; promoCode: string | null },
     ): Promise<OrderSubmissionResult> => {
-      logger.info("Submitting order", { itemCount: items.length });
+      logger.info("Submitting order", { itemCount: items.length, kitCount: kits.length });
 
       setIsSubmitting(true);
       setError(null);
@@ -91,45 +94,6 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
             success: false,
             error: "CSRF token missing",
           };
-        }
-
-        // Re-validate promo code if provided (prevent expired/invalid codes)
-        let freshDiscount = discount;
-        if (promoCode) {
-          logger.info("Re-validating promo code before order submission", { code: promoCode });
-
-          const freshValidation = await validatePromoCode({
-            code: promoCode,
-            subtotal: subtotal(),
-          });
-
-          if (!freshValidation.success || !freshValidation.data?.valid) {
-            const errorMsg =
-              freshValidation.data?.message ||
-              "Promo code is no longer valid. Please remove it and try again.";
-
-            logger.warn("Promo code re-validation failed", {
-              code: promoCode,
-              message: errorMsg,
-            });
-
-            setError(errorMsg);
-            setIsSubmitting(false);
-            return {
-              success: false,
-              error: errorMsg,
-            };
-          }
-
-          // Use fresh discount amount
-          freshDiscount = freshValidation.data.discountAmount || 0;
-
-          if (freshDiscount !== discount) {
-            logger.info("Promo discount updated from fresh validation", {
-              oldDiscount: discount,
-              newDiscount: freshDiscount,
-            });
-          }
         }
 
         // Normalize phone numbers
@@ -184,9 +148,9 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           _honeypot: formData.guest.honeypot,
 
           // Promo code and validation (use fresh discount)
-          promoCode: promoCode || undefined,
+          promoCode: pricing.promoCode || undefined,
           shippingMethodId: formData.shippingMethodId,
-          expectedTotal: subtotal() + shippingCost - freshDiscount + giftWrapTotal,
+          expectedTotal: pricing.total,
 
           // Guest-specific fields
           ...(!isAuthenticated && {
@@ -202,6 +166,8 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
                 ? { giftWrap: true, giftMessage: item.giftMessage || null }
                 : {}),
             })),
+            // Kits for a guest (a signed-in shopper's kits are read from the account cart by the server)
+            ...(kits.length > 0 ? { kits: kitRequests(kits) } : {}),
             createAccount: formData.guest.createAccount,
             password: formData.guest.createAccount ? formData.guest.password : undefined,
           }),
@@ -321,16 +287,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         setIsSubmitting(false);
       }
     },
-    [
-      items,
-      subtotal,
-      giftWrapEnabled,
-      giftWrapTotal,
-      isAuthenticated,
-      csrfToken,
-      csrfSignature,
-      clearCart,
-    ],
+    [items, kits, giftWrapEnabled, isAuthenticated, csrfToken, csrfSignature, clearCart],
   );
 
   /**
