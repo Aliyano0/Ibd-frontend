@@ -44,7 +44,7 @@ export async function getAllShippingMethodsAdmin(): Promise<
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -68,7 +68,7 @@ export async function createShippingMethod(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -93,7 +93,7 @@ export async function updateShippingMethod(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -114,7 +114,7 @@ export async function deleteShippingMethod(id: string): Promise<ApiResponse<void
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

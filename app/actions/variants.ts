@@ -23,7 +23,7 @@ export async function getProductVariants(
       },
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -43,7 +43,7 @@ export async function createVariant(variantData: {
   sku: string;
   price: number;
   stockQuantity: number;
-  attributes?: Record<string, any>;
+  attributes?: Record<string, string | number>;
   isActive?: boolean;
   isDefault?: boolean;
 }): Promise<ApiResponse<ProductVariant>> {
@@ -54,7 +54,7 @@ export async function createVariant(variantData: {
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -75,7 +75,7 @@ export async function updateVariant(
     sku?: string;
     price?: number;
     stockQuantity?: number;
-    attributes?: Record<string, any>;
+    attributes?: Record<string, string | number>;
     isActive?: boolean;
     isDefault?: boolean;
   },
@@ -87,7 +87,7 @@ export async function updateVariant(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -108,7 +108,7 @@ export async function deleteVariant(variantId: string): Promise<ApiResponse<void
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -133,7 +133,7 @@ export async function setDefaultVariant(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -154,7 +154,7 @@ export async function bulkCreateVariants(
     sku: string;
     price: number;
     stockQuantity: number;
-    attributes?: Record<string, any>;
+    attributes?: Record<string, string | number>;
     isActive?: boolean;
     isDefault?: boolean;
   }>,
@@ -169,7 +169,7 @@ export async function bulkCreateVariants(
       },
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -190,7 +190,7 @@ export async function bulkUpdateVariants(
     sku?: string;
     price?: number;
     stockQuantity?: number;
-    attributes?: Record<string, any>;
+    attributes?: Record<string, string | number>;
     isActive?: boolean;
     isDefault?: boolean;
   }>,
@@ -202,7 +202,7 @@ export async function bulkUpdateVariants(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -226,7 +226,7 @@ export async function bulkDeleteVariants(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

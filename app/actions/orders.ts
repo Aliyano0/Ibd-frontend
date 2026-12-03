@@ -1,7 +1,7 @@
 "use server";
 
 import { apiClient } from "@/lib/api-client";
-import { handleApiError } from "@/lib/errors";
+import { handleApiError, thrownFields } from "@/lib/errors";
 import type {
   ApiResponse,
   Order,
@@ -47,7 +47,7 @@ export async function placeOrder(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -79,7 +79,7 @@ export async function getOrders(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -100,7 +100,7 @@ export async function getOrderById(orderId: string): Promise<ApiResponse<Order>>
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -123,7 +123,7 @@ export async function cancelOrder(orderId: string, reason?: string): Promise<Api
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -149,10 +149,10 @@ export async function downloadInvoice(
       success: true,
       url: `${API_URL}/orders/${orderId}/invoice`,
     };
-  } catch (error: any) {
+  } catch (error) {
     return {
       success: false,
-      error: error.message || "Failed to get invoice URL",
+      error: thrownFields(error).message || "Failed to get invoice URL",
     };
   }
 }
@@ -172,7 +172,7 @@ export async function trackGuestOrder(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

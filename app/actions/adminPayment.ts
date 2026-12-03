@@ -35,7 +35,7 @@ export async function getPendingVerifications(
 
     const endpoint = `/admin/orders/pending-verification${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     return await apiClient<PendingVerificationResponse>(endpoint, { requireAuth: true });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -60,7 +60,7 @@ export async function verifyOrderPayment(
       requireAuth: true,
       body: JSON.stringify(data),
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -87,7 +87,7 @@ export async function getVerificationHistory(
 
     const endpoint = `/admin/orders/verification-history${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     return await apiClient<VerificationHistoryResponse>(endpoint, { requireAuth: true });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

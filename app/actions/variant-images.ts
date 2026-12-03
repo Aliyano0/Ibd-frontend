@@ -42,7 +42,7 @@ export async function getVariantImages(
       ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])),
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -93,7 +93,7 @@ export async function uploadVariantImages(
       message: data.message || "Images uploaded successfully",
       data: data.data,
     };
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -123,7 +123,7 @@ export async function addVariantImage(
       body: JSON.stringify(data),
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -147,7 +147,7 @@ export async function updateVariantImage(
       body: JSON.stringify(data),
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -169,7 +169,7 @@ export async function deleteVariantImage(
       method: "DELETE",
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

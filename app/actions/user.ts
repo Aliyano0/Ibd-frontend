@@ -22,7 +22,7 @@ export async function getUserProfile(): Promise<ApiResponse<User>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -47,7 +47,7 @@ export async function updateUserProfile(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -73,7 +73,7 @@ export async function updatePassword(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -93,7 +93,7 @@ export async function getUserAddresses(): Promise<ApiResponse<Address[]>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -116,7 +116,7 @@ export async function addAddress(data: CreateAddressData): Promise<ApiResponse<A
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -142,7 +142,7 @@ export async function updateAddress(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -164,7 +164,7 @@ export async function deleteAddress(addressId: string): Promise<ApiResponse<null
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -191,7 +191,7 @@ export async function getMyDraft(): Promise<ApiResponse<ActiveDraftSummary | nul
     return await apiClient<ActiveDraftSummary | null>("/users/me/draft", {
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -212,7 +212,7 @@ export async function resumeMyDraft(): Promise<ApiResponse<DraftResumeResult>> {
       method: "POST",
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -230,7 +230,7 @@ export async function discardMyDraft(): Promise<ApiResponse<{ deleted: number }>
       method: "DELETE",
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -251,7 +251,7 @@ export async function getWishlist(): Promise<ApiResponse<{ items: WishlistProduc
     return await apiClient<{ items: WishlistProductItem[] }>("/users/me/wishlist", {
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -275,7 +275,7 @@ export async function addWishlistItem(
       requireAuth: true,
       body: JSON.stringify({ productId }),
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -292,7 +292,7 @@ export async function removeWishlistItem(productId: string): Promise<ApiResponse
       method: "DELETE",
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -316,7 +316,7 @@ export async function mergeWishlist(
       requireAuth: true,
       body: JSON.stringify({ productIds }),
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

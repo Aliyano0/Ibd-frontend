@@ -26,7 +26,7 @@ export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: C
   try {
     const response = await apiClient<{ categories: Category[] }>("/categories/tree-view");
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -60,7 +60,7 @@ export async function updateCategory(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -84,7 +84,7 @@ export async function reorderCategories(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -114,7 +114,7 @@ export async function createCategory(categoryData: {
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -135,7 +135,7 @@ export async function deleteCategory(categoryId: string): Promise<ApiResponse<vo
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -169,7 +169,7 @@ export async function bulkCreateCategories(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -193,7 +193,7 @@ export async function bulkDeleteCategories(
       requireAuth: true,
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

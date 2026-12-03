@@ -34,13 +34,13 @@ export function measureRenderTime(componentName: string, callback: () => void) {
 /**
  * Debounce function for expensive operations
  */
-export function debounce<T extends (...args: any[]) => any>(
-  func: T,
+export function debounce<A extends unknown[]>(
+  func: (...args: A) => unknown,
   wait: number,
-): (...args: Parameters<T>) => void {
+): (...args: A) => void {
   let timeout: NodeJS.Timeout | null = null;
 
-  return function executedFunction(...args: Parameters<T>) {
+  return function executedFunction(...args: A) {
     const later = () => {
       timeout = null;
       func(...args);
@@ -56,13 +56,13 @@ export function debounce<T extends (...args: any[]) => any>(
 /**
  * Throttle function for frequent events (scroll, resize, drag)
  */
-export function throttle<T extends (...args: any[]) => any>(
-  func: T,
+export function throttle<A extends unknown[]>(
+  func: (...args: A) => unknown,
   limit: number,
-): (...args: Parameters<T>) => void {
+): (...args: A) => void {
   let inThrottle: boolean;
 
-  return function executedFunction(...args: Parameters<T>) {
+  return function executedFunction(...args: A) {
     if (!inThrottle) {
       func(...args);
       inThrottle = true;
@@ -107,14 +107,14 @@ export function useLazyImage(ref: React.RefObject<HTMLImageElement>, src: string
 /**
  * Memoization helper for expensive computations
  */
-export function memoize<T extends (...args: any[]) => any>(fn: T): T {
-  const cache = new Map();
+export function memoize<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  const cache = new Map<string, R>();
 
-  return ((...args: Parameters<T>): ReturnType<T> => {
+  return (...args: A): R => {
     const key = JSON.stringify(args);
 
     if (cache.has(key)) {
-      return cache.get(key);
+      return cache.get(key) as R;
     }
 
     const result = fn(...args);
@@ -123,11 +123,11 @@ export function memoize<T extends (...args: any[]) => any>(fn: T): T {
     // Limit cache size to prevent memory leaks
     if (cache.size > 100) {
       const firstKey = cache.keys().next().value;
-      cache.delete(firstKey);
+      if (firstKey !== undefined) cache.delete(firstKey);
     }
 
     return result;
-  }) as T;
+  };
 }
 
 /**
@@ -218,7 +218,7 @@ export function isLowEndDevice(): boolean {
   if (typeof navigator === "undefined") return false;
 
   // Check for memory constraint
-  const memory = (navigator as any).deviceMemory;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   if (memory && memory < 4) return true;
 
   // Check for hardware concurrency (CPU cores)
@@ -226,7 +226,8 @@ export function isLowEndDevice(): boolean {
   if (cores && cores < 4) return true;
 
   // Check for slow connection
-  const connection = (navigator as any).connection;
+  const connection = (navigator as Navigator & { connection?: { effectiveType?: string } })
+    .connection;
   if (connection) {
     const effectiveType = connection.effectiveType;
     if (effectiveType === "slow-2g" || effectiveType === "2g") return true;
@@ -256,12 +257,13 @@ export function getAdaptiveConfig() {
  * Memory usage monitor (for development)
  */
 export function logMemoryUsage(label: string) {
-  if (
-    process.env.NODE_ENV === "development" &&
-    typeof performance !== "undefined" &&
-    (performance as any).memory
-  ) {
-    const memory = (performance as any).memory;
+  if (process.env.NODE_ENV !== "development" || typeof performance === "undefined") return;
+
+  // Chromium only.
+  const { memory } = performance as Performance & {
+    memory?: { usedJSHeapSize: number; totalJSHeapSize: number; jsHeapSizeLimit: number };
+  };
+  if (memory) {
     console.log(`[Memory] ${label}:`, {
       used: `${(memory.usedJSHeapSize / 1048576).toFixed(2)} MB`,
       total: `${(memory.totalJSHeapSize / 1048576).toFixed(2)} MB`,

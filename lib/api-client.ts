@@ -12,7 +12,7 @@ export class ApiClientError extends Error implements ApiClientErrorType {
     public statusCode: number,
     public code: string,
     message: string,
-    public details?: any,
+    public details?: unknown,
   ) {
     super(message);
     this.name = "ApiClientError";
@@ -48,6 +48,8 @@ export async function apiClient<T>(
       console.error("[API Client] Session has ended, redirecting to login");
       // Force client-side redirect to login
       if (typeof window !== "undefined") {
+        // A full page load on purpose: it drops every piece of client state belonging to the ended session.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/login?error=SessionExpired";
       }
       throw new ApiClientError(401, "TOKEN_REVOKED", "Session ended, please login again");
@@ -72,7 +74,7 @@ export async function apiClient<T>(
     // first prevents a SyntaxError that would otherwise be misreported below as
     // a network error, and keeps raw parser text out of the UI.
     const rawBody = await response.text();
-    let data: any = null;
+    let data: ApiResponse<T> | null = null;
     if (rawBody) {
       try {
         data = JSON.parse(rawBody);
@@ -86,7 +88,7 @@ export async function apiClient<T>(
 
       const retryAfter = isRateLimited
         ? (parseRetryAfterHeader(response.headers.get("retry-after")) ??
-          data?.error?.details?.retryAfter)
+          (data?.error?.details as { retryAfter?: number } | undefined)?.retryAfter)
         : undefined;
 
       // D2 (spec 041 §5.2c): surface a support correlation id so a failed payment

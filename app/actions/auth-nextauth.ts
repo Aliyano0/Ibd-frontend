@@ -3,7 +3,7 @@
 import { signIn, signOut } from "@/auth";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { apiClient } from "@/lib/api-client";
-import { handleApiError } from "@/lib/errors";
+import { handleApiError, thrownFields } from "@/lib/errors";
 import type { ApiResponse, User, RegisterData } from "@/types/api";
 
 /**
@@ -69,7 +69,7 @@ export async function registerUser(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -91,7 +91,7 @@ export async function verifyEmail(token: string): Promise<ApiResponse<{ message:
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -115,7 +115,7 @@ export async function resendVerificationEmail(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -139,7 +139,7 @@ export async function requestPasswordReset(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -164,7 +164,7 @@ export async function resetPassword(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -190,7 +190,7 @@ export async function changePassword(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -215,10 +215,10 @@ export async function logoutAllDevices(): Promise<ApiResponse<{ message: string 
     await signOut({ redirect: false });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     return {
       success: false,
-      message: error.message || "Failed to logout from all devices",
+      message: thrownFields(error).message || "Failed to logout from all devices",
     };
   }
 }
@@ -235,10 +235,10 @@ export async function deleteAccount(password?: string): Promise<ApiResponse<{ me
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     return {
       success: false,
-      message: error.message || "Failed to delete account",
+      message: thrownFields(error).message || "Failed to delete account",
     };
   }
 }

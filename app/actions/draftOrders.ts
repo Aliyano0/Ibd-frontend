@@ -41,7 +41,7 @@ export async function saveDraftOrder(
       body: JSON.stringify(data),
       headers,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -64,7 +64,7 @@ export async function resumeDraftOrder(
     return await apiClient<DraftResumeResponse>(`/orders/draft/${encodeURIComponent(token)}`, {
       requireAuth: false,
     });
-  } catch (error: any) {
+  } catch (error) {
     // 410 Gone → the checkout shows the "link expired" banner + fresh start
     if (error instanceof ApiClientError && (error.statusCode === 410 || error.statusCode === 404)) {
       return {
@@ -102,7 +102,7 @@ export async function sendDraftLink(email: string): Promise<ApiResponse<null>> {
       method: "POST",
       body: JSON.stringify({ email }),
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

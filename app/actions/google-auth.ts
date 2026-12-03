@@ -1,5 +1,7 @@
 "use server";
 
+import type { User } from "@/types/api";
+import { thrownFields } from "@/lib/errors";
 import { cookies } from "next/headers";
 
 /**
@@ -11,7 +13,7 @@ export async function completeGoogleOAuth(): Promise<{
   error?: string;
   accessToken?: string;
   refreshToken?: string;
-  user?: any;
+  user?: Partial<User>;
 }> {
   try {
     const cookieStore = await cookies();
@@ -46,11 +48,11 @@ export async function completeGoogleOAuth(): Promise<{
       refreshToken,
       user,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("[Google OAuth] Error completing OAuth:", error);
     return {
       success: false,
-      error: error.message || "Failed to complete Google sign-in",
+      error: thrownFields(error).message || "Failed to complete Google sign-in",
     };
   }
 }

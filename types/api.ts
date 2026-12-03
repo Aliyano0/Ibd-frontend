@@ -4,14 +4,14 @@ import type { KitRequest, QuoteKit, ServerCartKit } from "@/types/kits";
 
 // ─── Base API Response Types ───────────────────────────────────────────
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data?: T;
   meta?: PaginationMeta;
   error?: {
     code?: string;
-    details?: any;
+    details?: unknown;
     /**
      * Support correlation id (spec 041 §5.2c / D2), rendered as
      * "Reference: req_…" in the payment failure view.
@@ -30,7 +30,7 @@ export interface ApiError {
   message: string;
   error: {
     code: string;
-    details?: any;
+    details?: unknown;
   };
 }
 
@@ -297,6 +297,38 @@ export interface ProductSpecification {
 
 /** Spec 059: a category as embedded in other answers (product links, a parent). */
 export type CategoryRef = Pick<Category, "id" | "name" | "slug"> & Partial<Category>;
+
+/** What the admin product forms send. An update sends only what it changes. */
+export interface ProductWriteInput {
+  name: string;
+  slug?: string;
+  description: string;
+  sku: string;
+  price: number;
+  originalPrice?: number;
+  stockQuantity: number;
+  lowStockThreshold?: number;
+  categoryIds: string[];
+  brandId?: string | null;
+  badges?: string[];
+  inStock: boolean;
+  isActive: boolean;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  locallyManufactured: boolean;
+  giftWrapAvailable: boolean;
+}
+
+/** What the admin category screens send. An update sends only what it changes. */
+export interface CategoryWriteInput {
+  name: string;
+  slug: string;
+  description?: string;
+  parentId?: string;
+  isActive: boolean;
+  displayOrder?: number;
+  imageUrl?: string | null;
+}
 
 export interface Category {
   id: string;
@@ -1260,7 +1292,7 @@ export class ApiClientError extends Error {
     public statusCode: number,
     public code: string,
     message: string,
-    public details?: any,
+    public details?: unknown,
   ) {
     super(message);
     this.name = "ApiClientError";
