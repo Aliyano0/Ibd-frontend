@@ -5,7 +5,13 @@ import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { getProductById, getCategoryTreeView } from "@/app/actions/products";
-import { updateProduct, uploadProductImages, deleteProductImage } from "@/app/actions/admin";
+import {
+  updateProduct,
+  uploadProductImages,
+  deleteProductImage,
+  saveProductImageOrder,
+} from "@/app/actions/admin";
+import { arrangeImages, imageOrderChanges } from "@/lib/imageOrder";
 import { bulkCreateVariants } from "@/app/actions/variants";
 import { VariantManagement } from "@/components/admin/VariantManagement";
 import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
@@ -170,6 +176,27 @@ export default function AdminProductEditPage() {
     } else {
       throw new Error(response.message || "Failed to delete image");
     }
+  };
+
+  const [savingOrder, setSavingOrder] = useState(false);
+
+  const handleImagesReorder = async (arranged: Array<{ id: string }>) => {
+    const stored = product?.images ?? [];
+    const changes = imageOrderChanges(stored, arranged);
+    if (changes.length === 0) return;
+
+    // Show the new order at once; if it cannot be saved, go back and read what is stored
+    setSavingOrder(true);
+    setProduct((saved) => saved && { ...saved, images: arrangeImages(stored, arranged) });
+    const response = await saveProductImageOrder(changes);
+    if (response.success) {
+      toast.success("Image order saved");
+    } else {
+      setProduct((saved) => saved && { ...saved, images: stored });
+      toast.error(response.message || "Failed to save the image order");
+    }
+    await refetchProduct();
+    setSavingOrder(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -547,10 +574,8 @@ export default function AdminProductEditPage() {
             altText: img.altText,
             isPrimary: img.displayOrder === 0,
           }))}
-          onImagesChange={() => {
-            // Drag-to-reorder updates local state inside the grid; display order
-            // persistence requires a product-image reorder endpoint (not yet available)
-          }}
+          onImagesChange={handleImagesReorder}
+          busy={savingOrder}
           onUpload={handleProductImageUpload}
           onDelete={handleProductImageDelete}
           maxImages={5}

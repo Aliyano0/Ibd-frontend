@@ -554,6 +554,46 @@ export async function deleteProductImage(
 }
 
 /**
+ * Save the places of a product's pictures after the admin dragged them (admin only). Stops at the first refusal; the
+ * screen then reads back what is stored.
+ */
+export async function saveProductImageOrder(
+  changes: Array<{ id: string; displayOrder: number }>,
+): Promise<ApiResponse<unknown>> {
+  // An action can be called with anything, so check before sending
+  const valid = changes.every(
+    (change) =>
+      typeof change.id === "string" &&
+      change.id !== "" &&
+      Number.isInteger(change.displayOrder) &&
+      change.displayOrder >= 0,
+  );
+  if (!valid || changes.length > 50) {
+    return { success: false, message: "That picture order is not valid", data: undefined };
+  }
+
+  try {
+    for (const { id, displayOrder } of changes) {
+      const response = await apiClient(`/images/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        requireAuth: true,
+        body: JSON.stringify({ displayOrder }),
+      });
+      if (!response.success) return response;
+    }
+    return { success: true, message: "Image order saved", data: undefined };
+  } catch (error) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
  * Update product stock (admin only)
  */
 export async function updateProductStock(

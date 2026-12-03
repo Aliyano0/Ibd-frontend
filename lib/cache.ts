@@ -71,6 +71,8 @@ const RULES: Rule[] = [
     immediate: true,
   },
   { test: /^\/admin\/reviews(\/|$)/, tags: [CACHE_TAGS.catalog], immediate: true },
+  // The order of a product's pictures: the first one is on every card.
+  { test: /^\/images(\/|$)/, tags: [CACHE_TAGS.catalog], immediate: true },
   // Sales, campaigns and deals change the price shoppers see on cards and product pages; a kit changes the
   // cached kit list and kit pages (spec 054).
   {
