@@ -20,7 +20,9 @@ type Status = "verifying" | "success" | "error" | "already-verified";
 function VerifyEmailClient() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const [status, setStatus] = useState<Status>("verifying");
+  const [verification, setStatus] = useState<Status>("verifying");
+  // A link without a token has nothing to verify
+  const status: Status = token ? verification : "error";
   const [email, setEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -30,10 +32,7 @@ function VerifyEmailClient() {
   } | null>(null);
 
   useEffect(() => {
-    if (!token) {
-      setStatus("error");
-      return;
-    }
+    if (!token) return;
 
     const verify = async () => {
       try {
