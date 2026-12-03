@@ -21,10 +21,6 @@ export function VariantSelector({
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchVariants();
-  }, [productId]);
-
   const fetchVariants = async () => {
     try {
       const response = await getProductVariants(productId);
@@ -47,6 +43,12 @@ export function VariantSelector({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchVariants();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per product; onVariantChange may be new on every render
+  }, [productId]);
 
   const handleVariantSelect = (variant: ProductVariant) => {
     setSelectedVariant(variant);

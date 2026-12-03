@@ -68,6 +68,21 @@ interface ProductsPageClientProps {
   categoryIntro?: { categoryId: string; text: string } | null;
 }
 
+// Flatten tree structure to flat list
+const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
+  const result: Category[] = [];
+  const flatten = (items: CategoryWithChildren[]) => {
+    items.forEach((item) => {
+      result.push(item);
+      if (item.children && item.children.length > 0) {
+        flatten(item.children);
+      }
+    });
+  };
+  flatten(tree);
+  return result;
+};
+
 export default function ProductsPageClient({
   initialCategories,
   categoryIntro = null,
@@ -154,21 +169,6 @@ export default function ProductsPageClient({
     }
     fetchCategories();
   }, [initialCategories]);
-
-  // Flatten tree structure to flat list
-  const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
-    const result: Category[] = [];
-    const flatten = (items: CategoryWithChildren[]) => {
-      items.forEach((item) => {
-        result.push(item);
-        if (item.children && item.children.length > 0) {
-          flatten(item.children);
-        }
-      });
-    };
-    flatten(tree);
-    return result;
-  };
 
   // Fetch products when the query *content* changes (spec 047). `apiParams` gets a new identity on
   // mount (URL sync) and again when the price debounce settles, with identical content; keying on
@@ -618,6 +618,7 @@ function FilterSidebar({
     if (categories.length === 0 || filters.categories.length === 0) return;
 
     const selected = new Set(filters.categories);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the parents of ticked categories without closing what the shopper opened
     setExpandedCategories((prev) => {
       let changed = false;
       const next = new Set(prev);
