@@ -9,7 +9,9 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 2. Types in actions and lib | `any` | ✅ done | 2026-12-03 | 368 → 198, limit 198 |
 | 3. Types in screens and tests | `any` | ✅ done | 2026-12-03 | 198 → 73, limit 73; no `any` left |
 | 4. React Hooks rules | Screen by screen | ✅ done | 2026-12-03 | 73 → 0, limit 0 |
-| 5. Rules as errors | Proposal | ⏸ owner decision | | Not applied |
+| 5. Rules as errors | Owner approved | ✅ done | 2026-12-03 | `LEGACY_WARN` removed |
+| 6. Follow-up fixes | Findings | ✅ done | 2026-12-03 | Search, variant pictures |
+| 7. Unused files | Delete? | ⏸ owner decision | | Under discussion |
 
 2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
 
@@ -56,7 +58,17 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 - Checks: format, lint (0), typecheck, 812/812 tests, build; browser journey before and after at 375px and 1440px
   ([test cases](./055-lint-cleanup-TEST-CASES.md)).
 
-### Proposal: make the rules errors (owner decision)
-With both counts at 0, delete `LEGACY_WARN` from `eslint.config.mjs` here and `eslint.config.*` in the backend, so the
-listed rules fall back to errors (`no-unused-vars` becomes `"error"` with the same ignore patterns). `lint:ci` stays
-at `--max-warnings 0`. One config commit per repo; no code change expected.
+### Rules as errors and follow-up fixes (2026-12-03, owner approved)
+- `LEGACY_WARN` removed from `eslint.config.mjs`; those rules and `no-unused-vars` are errors. `exhaustive-deps` and
+  `no-img-element` keep Next.js's warning level, and `lint:ci` (`--max-warnings 0`) fails on them too.
+- Header search shows "Searching…" until the answer for the typed text arrives. Also fixed, found by its test: a late
+  answer to an older search replaced the newer results.
+- Variant edit form shows "Loading images…". Also fixed: it showed the previously opened variant's pictures until the
+  answer arrived, and a late answer could put another variant's pictures in the form.
+- **Correction:** the phase 1 note that image dragging shows no preview was wrong. `VisualImageGrid` renders one
+  (checked in the browser).
+- Found by that check, not changed: dropping a product image does not reorder anything, although the screen says
+  "Drag images to reorder them". The page ignores the new order (`onImagesChange` is empty). The backend can store
+  `displayOrder` (`PUT /api/v1/images/:id`), so saving it is possible; alternatively remove the drag handle and tip.
+- XPay is disabled; the owner will review it when live credentials arrive. The XPay note above
+  (`resumeFromOrder` dependencies) belongs to that review, with the browser checks of card and wallet payment.

@@ -56,7 +56,19 @@ Interactions checked after the rewrites only, each without sideways overflow, hy
 | 31 | Verify email with a bad token fails | ✅ |
 | 32 | Guest checkout reaches the payment step with delivery priced; no order placed | ✅ |
 
-## 4. Not covered
+## 4. Follow-up fixes (2026-12-03)
+The new tests failed before their fixes. Afterwards all checks passed: lint (0, rules as errors), format, typecheck,
+70 files / 818 tests, build.
+
+| # | Case | How | Result |
+|---|---|---|---|
+| 33 | Search says it is searching; "no results" only after an empty answer; earlier results are not labelled with newer text; a late older answer is ignored; a failed request ends the search | `tests/unit/header-search-state.test.tsx` | ✅ |
+| 34 | Variant form says pictures are loading; another variant's late answer is ignored; empty answer says none | `tests/unit/variant-images-loading.test.tsx` | ✅ |
+| 35 | Search and variant form at 375px and 1440px with slowed requests | browser | ✅ no overflow or page errors |
+| 36 | Product image drag shows a preview (1440px) | browser | ✅ preview shown; order does not change on drop (see progress) |
+| 37 | Deleting a Google account (no body) through the local API | `DELETE /api/v1/auth/account` with a throwaway user | ✅ 200, account inactive |
+
+## 5. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
   Phase 4 changed only comments there; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
