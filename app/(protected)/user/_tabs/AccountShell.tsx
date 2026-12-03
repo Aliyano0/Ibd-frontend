@@ -197,6 +197,7 @@ export default function ProfileClient() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
     void refreshDraft();
   }, [refreshDraft]);
 
@@ -248,7 +249,7 @@ export default function ProfileClient() {
     } finally {
       setDraftBusy(false);
     }
-  }, [draftBusy, router]);
+  }, [router]);
 
   const handleResumeDraft = useCallback(() => {
     if (draftBusy) return;
@@ -1406,6 +1407,7 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
   // Fetch a fresh short-TTL signed URL every time (never cache client-side)
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- another order starts another signed-URL request; the flags belong to it
     setReceiptLoading(true);
     setReceiptAvailable(false);
 
@@ -1858,10 +1860,12 @@ function SettingsTab({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  // Update form when profile changes
-  useEffect(() => {
+  // Update form when profile changes (adjusted during render)
+  const [formProfile, setFormProfile] = useState(profile);
+  if (formProfile !== profile) {
+    setFormProfile(profile);
     setForm(profile);
-  }, [profile]);
+  }
 
   // Persist to the backend via PUT /users/profile (Spec 040). The zustand store
   // alone does not survive a reload, which is why profile edits used to vanish.
