@@ -2,7 +2,7 @@
 
 import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import CategoryTreeWithInlineEdit from "@/components/admin/CategoryTreeWithInlineEdit";
 import CategoryTreeWithDragDrop from "@/components/admin/CategoryTreeWithDragDrop";
 import {
@@ -41,11 +41,7 @@ export default function AdminCategoriesPage() {
   // Tree interaction mode: inline editing or drag-and-drop reordering
   const [viewMode, setViewMode] = useState<"edit" | "reorder">("edit");
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     setLoading(true);
     const response = await getCategoryTreeView();
 
@@ -66,7 +62,12 @@ export default function AdminCategoriesPage() {
       toast.error(response.message || "Failed to load categories");
     }
     setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchCategories();
+  }, [fetchCategories]);
 
   const findCategoryById = (cats: Category[], categoryId: string): Category | null => {
     for (const cat of cats) {
