@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { backendFetch } from "@/lib/backend-fetch";
@@ -118,6 +119,19 @@ export default {
             // Redacted (F2): the backend message is a safe machine reason, but the
             // typed email address is PII and never leaves this function.
             const errorData = await response.json().catch(() => ({}));
+
+            // Spec 050 §2: a rate-limited login must show the wait time from
+            // `details.retryAfter`, not "invalid password". The code carries the
+            // seconds so the login page can render the window; it is not secret.
+            if (response.status === 429) {
+              const retryAfter = Number(errorData?.error?.details?.retryAfter);
+              const seconds =
+                Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 900;
+              const rateLimited = new CredentialsSignin();
+              rateLimited.code = `rate_limit_${seconds}`;
+              throw rateLimited;
+            }
+
             console.error("[NextAuth] Login rejected", {
               reason: errorData?.message || `http_${response.status}`,
             });
@@ -148,6 +162,9 @@ export default {
             rememberMe: rememberMe || false,
           };
         } catch (error) {
+          // A deliberate CredentialsSignin (the rate-limit code above) must reach
+          // the caller; the generic catch below would turn it into "invalid login".
+          if (error instanceof CredentialsSignin) throw error;
           // Redacted (F2): never log the credential payload or the thrown error's
           // message, which can echo the request body.
           console.error("[NextAuth] Auth error", {
@@ -270,6 +287,12 @@ async function refreshAccessToken(token: any) {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
+      // Spec 050 §1: the backend ended this session (logout-all, password
+      // change/reset, role change, deactivation). That is not a transient refresh
+      // failure, so mark it distinctly and let the session handler sign out once.
+      if (response.status === 401 && data?.error?.code === "TOKEN_REVOKED") {
+        return { ...token, error: "SessionRevoked" };
+      }
       // Thrown and logged once by the catch below (F2) — the old code logged here
       // *and* in the catch, doubling every refresh failure in the console.
       throw new Error(data.message || `Failed to refresh token (http_${response.status})`);

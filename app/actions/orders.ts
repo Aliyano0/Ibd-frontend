@@ -12,11 +12,15 @@ import type {
 
 /**
  * Place a new order from the cart (supports both authenticated and guest checkout)
+ *
+ * Spec 050 §3: the optional `Idempotency-Key` makes a retried checkout return the
+ * order that was already saved instead of creating a second one (backend 053 §5).
  */
 export async function placeOrder(
   data: CreateOrderData,
   csrfToken?: string | null,
   csrfSignature?: string | null,
+  idempotencyKey?: string | null,
 ): Promise<ApiResponse<Order>> {
   try {
     const headers: Record<string, string> = {};
@@ -28,6 +32,11 @@ export async function placeOrder(
     if (isGuestCheckout && csrfToken && csrfSignature) {
       headers["X-XSRF-TOKEN"] = csrfToken;
       headers["X-XSRF-SIGNATURE"] = csrfSignature;
+    }
+
+    // One key per checkout attempt. Absent means the old behaviour (no replay guard).
+    if (idempotencyKey) {
+      headers["Idempotency-Key"] = idempotencyKey;
     }
 
     const response = await apiClient<Order>("/orders", {

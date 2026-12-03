@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { resetPassword } from "@/app/actions/auth";
+import { getRateLimitMessage } from "@/lib/errors";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -93,7 +94,12 @@ function ResetPasswordClient() {
       const result = await resetPassword(token, form.password);
 
       if (!result.success) {
-        throw new Error(result.message);
+        // Spec 050 §2: show the wait from details.retryAfter on a 429.
+        throw new Error(
+          result.error?.code === "RATE_LIMIT_EXCEEDED"
+            ? getRateLimitMessage(result.error.details)
+            : result.message,
+        );
       }
 
       setDone(true);

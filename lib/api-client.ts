@@ -43,14 +43,14 @@ export async function apiClient<T>(
   if (requireAuth) {
     const session = await auth();
 
-    // Check if session has error (token refresh failed)
-    if (session?.error === "RefreshAccessTokenError") {
-      console.error("[API Client] Session has refresh error, redirecting to login");
+    // Check if session has error (token refresh failed or the backend revoked it)
+    if (session?.error === "RefreshAccessTokenError" || session?.error === "SessionRevoked") {
+      console.error("[API Client] Session has ended, redirecting to login");
       // Force client-side redirect to login
       if (typeof window !== "undefined") {
         window.location.href = "/login?error=SessionExpired";
       }
-      throw new ApiClientError(401, "UNAUTHORIZED", "Session expired, please login again");
+      throw new ApiClientError(401, "TOKEN_REVOKED", "Session ended, please login again");
     }
 
     if (session?.accessToken) {
@@ -123,6 +123,18 @@ export async function apiClient<T>(
     return data;
   } catch (error) {
     if (error instanceof ApiClientError) {
+      // Spec 050 §1: the backend revoked this session. In a server action we can
+      // clear the Auth.js cookie here, so the next render is signed out instead of
+      // retrying with a token that can never work again. A server component render
+      // cannot mutate cookies — there the throw below is the signal.
+      if (requireAuth && error.code === "TOKEN_REVOKED") {
+        try {
+          const { signOut } = await import("@/auth");
+          await signOut({ redirect: false });
+        } catch {
+          // Read-only render context; nothing to clear here.
+        }
+      }
       throw error;
     }
     throw new ApiClientError(500, "NETWORK_ERROR", "Network error occurred");

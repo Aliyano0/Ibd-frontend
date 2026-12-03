@@ -28,6 +28,7 @@ import { getProductById } from "@/app/actions/products";
 import { removeFromCart } from "@/app/actions/cart";
 import { validatePromoCode } from "@/app/actions/promoCode";
 import { normalizePhone } from "@/lib/validators/checkout";
+import { getRateLimitMessage } from "@/lib/errors";
 import { logger } from "../utils/logger";
 import type { CheckoutFormData, CheckoutStep, ShippingFormData, BillingFormData } from "../types";
 import type { CreateDraftOrderData, DraftResumeResponse, OrderAddress, Product } from "@/types/api";
@@ -132,7 +133,12 @@ export function useDraftOrder({
 
     if (!response.success || !response.data) {
       setResumeStatus(response.expired ? "expired" : "empty");
-      setResumeMessage(response.message ?? "We could not restore this checkout.");
+      // Spec 050 §2: saved-checkout reads are limited per IP; show the wait.
+      setResumeMessage(
+        response.error?.code === "RATE_LIMIT_EXCEEDED"
+          ? getRateLimitMessage(response.error.details)
+          : (response.message ?? "We could not restore this checkout."),
+      );
       return;
     }
 

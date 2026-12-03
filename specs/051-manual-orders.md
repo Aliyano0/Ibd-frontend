@@ -47,7 +47,7 @@ Reached from a **New order** button on Orders. Open to admins and moderators: ad
 - A summary shows goods, gift wrap, delivery, discount and total, using the shared price formatter. Send it as
   `expectedTotal`; on a mismatch, reload prices and show what changed. Take delivery rules from the same code the
   checkout uses (`lib/shipping.ts`).
-- One idempotency key per filled-in order; the button is disabled while saving.
+- One idempotency key per filled-in order (**required** by the API); the button is disabled while saving.
 - After saving: the order number with a copy button, links to the order and to **New order**.
 - Warn before leaving with unsaved entries. Show field errors beside the fields and keep everything typed.
 - On a phone the sections stack, the item list becomes cards and the total stays easy to reach. No sideways scroll.

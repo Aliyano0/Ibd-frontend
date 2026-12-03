@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
@@ -1851,7 +1851,6 @@ function SettingsTab({
   });
   const [passwordChanging, setPasswordChanging] = useState(false);
   const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState(false);
 
   // Delete account state
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -1905,7 +1904,6 @@ function SettingsTab({
   const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPasswordError("");
-    setPasswordSuccess(false);
 
     // Validation
     if (
@@ -1939,14 +1937,21 @@ function SettingsTab({
       const result = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
 
       if (!result.success) {
-        setPasswordError(result.message || "Failed to change password");
+        // Spec 050 §2: a rate-limited password change shows the wait window.
+        const { getRateLimitMessage } = await import("@/lib/errors");
+        setPasswordError(
+          result.error?.code === "RATE_LIMIT_EXCEEDED"
+            ? getRateLimitMessage(result.error.details)
+            : result.message || "Failed to change password",
+        );
         return;
       }
 
-      // Success
-      setPasswordSuccess(true);
+      // Spec 050 §1: the backend signs out every device on a password change,
+      // including this one, so leave cleanly instead of letting the next call fail.
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      setTimeout(() => setPasswordSuccess(false), 3000);
+      toast.success("Password changed. Please sign in again.");
+      await signOut({ callbackUrl: "/login?error=PasswordChanged" });
     } catch (error) {
       setPasswordError("An error occurred. Please try again.");
     } finally {
@@ -2214,24 +2219,6 @@ function SettingsTab({
           {passwordError && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
               <p className="font-body text-sm text-red-700">{passwordError}</p>
-            </div>
-          )}
-
-          {/* Success Message */}
-          {passwordSuccess && (
-            <div className="p-3 bg-green-50 border border-green-200 rounded-xl">
-              <p className="font-body text-sm text-green-600 flex items-center gap-2">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                Password changed successfully!
-              </p>
             </div>
           )}
 

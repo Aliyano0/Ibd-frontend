@@ -1,24 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { isRevokedSession } from "@/lib/errors";
+import { sessionEndedLoginUrl } from "@/lib/session-signout";
 
 /**
  * Component that monitors session errors and forces logout when token refresh fails
+ * or the backend has revoked the session (spec 050 §1).
  */
 export function SessionErrorHandler() {
   const { data: session, status } = useSession();
-  const router = useRouter();
+  const pathname = usePathname();
+  const handled = useRef(false);
 
   useEffect(() => {
-    if (status === "authenticated" && session?.error === "RefreshAccessTokenError") {
-      console.error("[SessionErrorHandler] Token refresh failed, forcing logout");
+    if (handled.current) return;
 
-      // Sign out and redirect to login
-      signOut({ callbackUrl: "/login?error=SessionExpired" });
-    }
-  }, [session, status, router]);
+    const ended = isRevokedSession(session?.error);
+    // Already on the login page: the banner there is the message. Calling
+    // signOut again would redirect to itself and loop.
+    if (status !== "authenticated" || !ended || pathname.startsWith("/login")) return;
+
+    handled.current = true;
+    console.error("[SessionErrorHandler] Session ended, signing out");
+
+    // `sessionEndedLoginUrl` keeps the current page as the return address, so a
+    // customer who was checking out lands back there after signing in.
+    signOut({ callbackUrl: sessionEndedLoginUrl(pathname) });
+  }, [session, status, pathname]);
 
   return null; // This component doesn't render anything
 }
