@@ -2,7 +2,7 @@
 
 import { thrownFields } from "@/lib/errors";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { ProductVariant } from "@/types/api";
 import {
   getProductVariants,
@@ -65,6 +65,9 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
 
   // Image state
   const [variantImages, setVariantImages] = useState<VariantImage[]>([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
+  // The variant whose pictures the open form is showing; answers for any other one are not its pictures
+  const formImagesFor = useRef<string | null>(null);
 
   // Per-variant image map for the list previews
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
@@ -126,11 +129,16 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       });
 
       // Load variant images if editing
+      formImagesFor.current = variant.id;
+      setVariantImages([]);
+      setImagesLoading(true);
       loadVariantImages(variant.id);
     } else {
       setEditingVariant(null);
       setFormData(emptyFormData);
+      formImagesFor.current = null;
       setVariantImages([]);
+      setImagesLoading(false);
     }
     setIsModalOpen(true);
     setError("");
@@ -141,12 +149,14 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
     try {
       const response = await getVariantImages(variantId, { admin: true });
       if (response.success && response.data) {
-        setVariantImages(response.data);
+        if (formImagesFor.current === variantId) setVariantImages(response.data);
         // Keep the list-row preview in sync with the edited variant's images
         setVariantImagesMap((prev) => ({ ...prev, [variantId]: response.data! }));
       }
     } catch (err) {
       console.error("Failed to load variant images", err);
+    } finally {
+      if (formImagesFor.current === variantId) setImagesLoading(false);
     }
   };
 
@@ -637,6 +647,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   <VariantImageUpload
                     variantId={editingVariant.id}
                     images={variantImages}
+                    loading={imagesLoading}
                     onImagesChange={() => loadVariantImages(editingVariant.id)}
                   />
                 </div>
