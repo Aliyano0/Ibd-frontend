@@ -190,6 +190,7 @@ function AdminOrdersContent() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
     void fetchOrders();
   }, [fetchOrders]);
 

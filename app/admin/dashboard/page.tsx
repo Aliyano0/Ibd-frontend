@@ -40,6 +40,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount and for a new period; the loading flag belongs to the request
     void load(days);
   }, [load, days]);
 

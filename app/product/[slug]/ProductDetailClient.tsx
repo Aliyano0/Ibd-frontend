@@ -269,6 +269,7 @@ export default function ProductDetailClient({
   // Fetch variants on mount — only when the server did not send them (spec 047)
   useEffect(() => {
     if (initialVariants !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- takes the variants the server sent, or else fetches them
       setVariants(initialVariants);
       setLoading(false);
       return;
@@ -326,6 +327,7 @@ export default function ProductDetailClient({
   // Smart default: session preferences → default variant → first in-stock → first active
   useEffect(() => {
     if (variants.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the starting choice uses the saved preference, which only the browser has
       setSelectedVariant(null);
       setSelectedAttributes({});
       return;
@@ -373,6 +375,7 @@ export default function ProductDetailClient({
         );
       }) ?? null;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the picked options and saves them as the preference in one step
     setSelectedVariant(matchingVariant);
 
     // Session memory: remember the shopper's preferences for next time
@@ -409,6 +412,7 @@ export default function ProductDetailClient({
 
   // Start at the first photo whenever the photo set changes (variant photos ↔ product photos).
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new photo set starts at its first photo
     setActiveImage(0);
   }, [gallerySource]);
 

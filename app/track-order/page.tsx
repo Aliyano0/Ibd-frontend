@@ -33,6 +33,7 @@ export default function TrackOrderPage() {
   // (checkout redirects guests here after a bank-transfer order is placed)
   useEffect(() => {
     const prefill = new URLSearchParams(window.location.search).get("orderNumber");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the address after mount, so the server HTML stays static
     if (prefill) setOrderNumber(prefill);
   }, []);
 

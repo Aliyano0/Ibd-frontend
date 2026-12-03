@@ -39,14 +39,17 @@ export default function VariantSelector({
   useEffect(() => {
     const defaultVariant = variants.find((v) => v.isDefault) || variants[0];
     if (defaultVariant) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- picks the default again when the variants change
       setSelectedAttributes(defaultVariant.attributes);
       onVariantChange(defaultVariant);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs for new variants only; onVariantChange may be new on every render
   }, [variants]);
 
   // Update parent when selected variant changes
   useEffect(() => {
     onVariantChange(selectedVariant || null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reports a new choice only; onVariantChange may be new on every render
   }, [selectedVariant]);
 
   const handleAttributeSelect = (attributeName: string, value: string) => {

@@ -121,10 +121,12 @@ export default function PaymentVerificationPage() {
   }, [historyPage, historyStatus]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the tab being opened; the loading flag belongs to the request
     if (tab === "pending") void fetchPending();
   }, [tab, fetchPending]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the tab being opened; the loading flag belongs to the request
     if (tab === "history") void fetchHistory();
   }, [tab, fetchHistory]);
 

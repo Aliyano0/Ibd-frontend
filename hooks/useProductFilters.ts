@@ -157,6 +157,7 @@ export function useProductFilters(categories: Category[]) {
   // Text that cannot be a brand at all is dropped at once
   useEffect(() => {
     if (brandParam.unreadable.length && categories.length) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- rewrites the address bar once the categories show a brand is unknown
       dropUnknownBrands(brandParam.unreadable);
     }
   }, [brandParam, categories, dropUnknownBrands]);

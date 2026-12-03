@@ -28,6 +28,7 @@ export function ProductImageUpload({
 
   // Update local images state when existingImages prop changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- takes the list again when the parent sends a new one
     setImages(existingImages);
   }, [existingImages]);
 
