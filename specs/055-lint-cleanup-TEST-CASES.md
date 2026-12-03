@@ -1,0 +1,65 @@
+# 055 — Test cases: storefront lint warnings cleanup
+
+Spec: [055-lint-cleanup.md](./055-lint-cleanup.md) · Progress: [055-Progress.md](./055-Progress.md)
+Run on 2026-12-03 on `chore/lint-cleanup`. Browser checks used the local backend and local Docker database, with
+jobs, email, XPay and Cloudinary off and Sentry blocked.
+
+## 1. Whole-project checks
+| # | Check | Expected | Result |
+|---|---|---|---|
+| 1 | `npm run lint:ci` | 0 warnings, limit 0 | ✅ |
+| 2 | `npm run format:check`, `npm run typecheck` | clean | ✅ |
+| 3 | `npm test` | all pass | ✅ 68 files, 812 tests (796 before + 16 new) |
+| 4 | `npm run build` (stand-in settings) | builds | ✅ |
+
+## 2. Behaviour pinned by unit tests
+`tests/unit/hooks-cleanup.test.tsx` and `tests/unit/hooks-cleanup-screens.test.tsx`. All 16 passed on the code as it
+was before phase 4 (a temporary worktree of the earlier commit) and on the code after it.
+
+| # | Screen | Case |
+|---|---|---|
+| 5 | Admin shell | Current page marked, waiting reviews shown, drawer closes when the page changes |
+| 6 | Variant wizard | Starts empty each time it opens |
+| 7 | Receipt re-upload | Forgets the uploaded file when reopened |
+| 8 | Email verification | A link without a token fails at once |
+| 9 | Header search | Old results go when the text becomes too short, and do not come back stale |
+| 10 | Receipt viewer | Keyboard shortcuts with a mouse, none on touch |
+| 11 | Home hero | Server HTML has the autoplay controls; reduced motion removes pause after mount |
+| 12 | Quick view | Nothing on the server, dialog in the browser |
+| 13 | Checkout shipping | Default saved address fills the form; addresses are loaded once |
+| 14 | Account sync | Profile loaded once per signed-in person, cart synced again for a new session object |
+| 15 | Checkout delivery | First method selected, loaded once |
+| 16 | Cart delivery | First method selected; the shopper's later choice stays |
+| 17–20 | Admin categories, promo codes, shipping, variants | List loads once on opening; variants again only for another product |
+
+## 3. Browser checks (375px and 1440px)
+The same journey ran before and after the rewrites: page facts (headings, fields, selected states, text, sideways
+overflow, errors) for 40 screen checks. The only difference was a relative time ("3h ago" → "4h ago").
+
+| # | Screens in the journey | Result |
+|---|---|---|
+| 21 | Guest: home, products, search, quick view (open, close, reopen), product, track order with a prefilled number, verify email without a token, cart, checkout step 1 | ✅ same |
+| 22 | Admin: dashboard, categories, promo codes, shipping, orders, payment verification, product edit, phone drawer | ✅ same |
+| 23 | Customer: account overview, settings, addresses | ✅ same |
+
+Interactions checked after the rewrites only, each without sideways overflow, hydration or page errors:
+
+| # | Interaction | Result |
+|---|---|---|
+| 24 | Saved default address fills checkout | ✅ |
+| 25 | Cart selects a delivery method by default and follows a click | ✅ |
+| 26 | Search: results, then too short (gone), then results again | ✅ |
+| 27 | `/products?category=school-supplies` ticks the category and opens it | ✅ |
+| 28 | Category bar: bottom sheet below 1280px, hover menu above | ✅ |
+| 29 | Home hero with reduced motion has no pause button | ✅ |
+| 30 | Receipt viewer shortcut hint on desktop only (temporary local order, restored) | ✅ |
+| 31 | Verify email with a bad token fails | ✅ |
+| 32 | Guest checkout reaches the payment step with delivery priced; no order placed | ✅ |
+
+## 4. Not covered
+- XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
+  Phase 4 changed only comments there; existing unit tests pass.
+- Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
+- The variant wizard, `ProductImageUpload` and both `VariantSelector` components are not used by any screen, so they
+  have no browser check.
+- Nothing was tested against production or a deployed preview.
