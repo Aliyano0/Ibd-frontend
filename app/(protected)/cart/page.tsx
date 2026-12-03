@@ -85,8 +85,8 @@ function CartContent() {
           setShippingMethods(methods);
 
           // Set first method as default
-          if (methods.length > 0 && !shippingId) {
-            setShippingId(methods[0].id);
+          if (methods.length > 0) {
+            setShippingId((chosen) => chosen || methods[0].id);
           }
         }
       } catch (error) {
