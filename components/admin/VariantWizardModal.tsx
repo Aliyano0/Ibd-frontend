@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Plus, Trash2, AlertCircle } from "lucide-react";
 import {
@@ -60,9 +60,11 @@ export default function VariantWizardModal({
   const [customValue, setCustomValue] = useState("");
   const [customValues, setCustomValues] = useState<string[]>([]);
 
-  useEffect(() => {
+  // Reset state when the modal opens (adjusted during render)
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
-      // Reset state when modal opens
       setStep(1);
       setAttributes([]);
       setVariants([]);
@@ -71,7 +73,7 @@ export default function VariantWizardModal({
       setCustomValue("");
       setCustomValues([]);
     }
-  }, [isOpen]);
+  }
 
   const addPresetAttribute = (name: string, values: string[]) => {
     if (attributes.some((attr) => attr.name === name)) {

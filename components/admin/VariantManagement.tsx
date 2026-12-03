@@ -2,7 +2,7 @@
 
 import { thrownFields } from "@/lib/errors";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { ProductVariant } from "@/types/api";
 import {
   getProductVariants,
@@ -69,11 +69,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   // Per-variant image map for the list previews
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
 
-  useEffect(() => {
-    fetchVariants();
-  }, [productId]);
-
-  const fetchVariants = async () => {
+  const fetchVariants = useCallback(async () => {
     try {
       const response = await getProductVariants(productId, { admin: true });
 
@@ -103,7 +99,12 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchVariants();
+  }, [fetchVariants]);
 
   const handleOpenModal = (variant?: ProductVariant) => {
     if (variant) {
