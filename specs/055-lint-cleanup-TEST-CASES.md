@@ -96,7 +96,26 @@ All checks passed afterwards: lint (0), format, typecheck, 74 files / 835 tests,
 | 51 | Neither variant form asks for or sends an original price, also for a variant that has one stored | `tests/components/admin/VariantForm.test.tsx`, `BulkVariantWizard.test.tsx` | ✅ |
 | 52 | Both forms without the field | browser, 375px and 1440px | ✅ |
 
-## 7. Not covered
+## 7. End-to-end flows on the finished branch (2026-12-04)
+Production build against a local backend with request signing `enforce`, on a throwaway copy of the local database.
+Backend checks the same day: 118 suites / 2174 tests. One run failed on the 3 s `/health/db` timing test (5.8 s under
+load); it passed three times alone and in a second full run.
+
+| # | Flow | Widths | Result |
+|---|---|---|---|
+| 53 | Guest cash order for a colour variant, correct totals and stored variant; track it | 375, 1440 | ✅ |
+| 54 | Admin bulk-creates colours; shopper buys a new one | 1440, 375 | ✅ |
+| 55 | Admin: courier details, Processing → Shipped → Delivered; shopper sees status and a safe parcel link | 1440, 375 | ✅ |
+| 56 | Signed-in cash order, listed in the account, account cart emptied | 375, 1440 | ✅ |
+| 57 | Manual cash order | 375 | ✅ |
+| 58 | Register, wrong password, forgot password, delete account | 375 | ✅ |
+| 59 | Second browser still holding a line already bought in the first, then adds another and orders | 375 | ❌ open |
+
+**59 (open, not caused by this branch: the merge rule is the same on `origin/main`):** at sign-in sync a browser line
+whose account cart line no longer exists is kept on screen (`mergeCarts`), but the server builds the order from the
+account's cart. Every attempt answers "Price mismatch detected"; reloading does not help. Removing the old line does.
+
+## 8. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
   Phase 4 changed only comments there; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
