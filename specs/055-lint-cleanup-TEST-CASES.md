@@ -82,7 +82,19 @@ selector went with it.
 | 43 | Choosing a colour and adding to the cart on the product page and Quick View, 375px and 1440px | browser | ✅ |
 | 44 | The 40-screen journey after the deletion | browser | ✅ only local data and relative times differ |
 
-## 6. Not covered
+## 6. Bulk variant generator (2026-12-04)
+All checks passed afterwards: lint (0), format, typecheck, 74 files / 835 tests, build.
+
+| # | Case | How | Result |
+|---|---|---|---|
+| 45 | SKUs carry the product SKU and full values; look-alike colours differ; taken SKU gets a number | `tests/components/admin/BulkVariantWizard.test.tsx` | ✅ |
+| 46 | Existing combinations left out; nothing new or unreadable list → Generate held | same file | ✅ |
+| 47 | Value added once; page count whole and sent as a number; price above 0; 50 limit; empty again after success; error keeps it open | same file | ✅ |
+| 48 | Variant list reads again after creating | `tests/unit/bulk-variants-screen.test.tsx` | ✅ |
+| 49 | Before the fix: the four errors and the stale list reproduced | browser, 1440px | ✅ reproduced |
+| 50 | After: same colours on two products, Green/Grey, light colours, page count, price 0, adding one colour, nothing new, product with old short SKUs | browser, 375px and 1440px; stored SKUs and attributes read from the local database | ✅ |
+
+## 7. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
   Phase 4 changed only comments there; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).

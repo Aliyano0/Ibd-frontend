@@ -141,12 +141,16 @@ export default function AdminProductEditPage() {
   // ── Bulk Variant Wizard ──────────────────────────────────────
   const [isBulkWizardOpen, setIsBulkWizardOpen] = useState(false);
 
+  // The variant list loads its own data: a new key makes it read again after the wizard creates variants
+  const [variantListVersion, setVariantListVersion] = useState(0);
+
   const handleBulkGenerate = async (variants: BulkVariantInput[]) => {
     const response = await bulkCreateVariants(productId, variants);
 
     if (response.success) {
       const count = response.data?.count ?? variants.length;
       toast.success(`Created ${count} variant${count === 1 ? "" : "s"} successfully`);
+      setVariantListVersion((version) => version + 1);
       await refetchProduct();
     } else {
       // Throwing lets the wizard show the error and stay open
@@ -597,6 +601,7 @@ export default function AdminProductEditPage() {
           </button>
         </div>
         <VariantManagement
+          key={variantListVersion}
           productId={productId}
           onSuccess={async () => {
             await refetchProduct();
@@ -609,6 +614,7 @@ export default function AdminProductEditPage() {
         isOpen={isBulkWizardOpen}
         onClose={() => setIsBulkWizardOpen(false)}
         productId={productId}
+        productSku={product?.sku ?? ""}
         onGenerate={handleBulkGenerate}
       />
     </div>

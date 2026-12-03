@@ -13,6 +13,7 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 6. Follow-up fixes | Findings | ✅ done | 2026-12-03 | Search, variant pictures |
 | 7. Unused files | Owner approved | ✅ done | 2026-12-03 | Five files deleted; live parts tested |
 | 8. Product image order | Owner approved | ✅ done | 2026-12-03 | Dragging saves the order |
+| 9. Bulk variant generator | Owner reported SKU errors | ✅ done | 2026-12-04 | Reproduced and fixed |
 
 2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
 
@@ -83,12 +84,32 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
   Older notes (specs 023 and 025, `audits/`, root `*.md` guides) still name them.
 - `createProductVariant` and `setDefaultVariant` in `app/actions/admin.ts` lost their only user with the wizard and
   were removed (owner, 2026-12-04). `app/actions/variants.ts` makes the same backend calls and is what the screens use.
-- Also without a user, not removed: `bulkUpdateVariants` and `bulkDeleteVariants` in `app/actions/variants.ts`,
-  `addVariantImage` and `updateVariantImage` in `app/actions/variant-images.ts`.
+- `bulkUpdateVariants`, `bulkDeleteVariants` (`app/actions/variants.ts`), `addVariantImage` and `updateVariantImage`
+  (`app/actions/variant-images.ts`) had no user either and were removed (owner, 2026-12-04). The backend routes stay.
 - Dragging a product picture now saves the order (`saveProductImageOrder`, `lib/imageOrder.ts`, existing
   `PUT /images/:id`): shown at once, dragging held while saving, the stored order restored with a message on failure.
   `/images/…` writes clear the catalogue cache. On touch screens the drag and delete buttons are now visible.
 - Backend partner (058): new uploads go after the existing pictures, so they do not collide with a saved order. Until
   that is released, an upload can still tie with the first picture.
 - Not changed: variant pictures cannot be reordered, and their uploads still number from 0.
+
+### Bulk variant generator (2026-12-04, owner reported "SKU already exists" for colour variants)
+Reproduced in the browser on the local database before changing anything:
+
+| Fault | Seen | Cause | Fix |
+|---|---|---|---|
+| Same colours on a second product | `SKUs already exist: RED, GRE` | SKU was the first 3 letters of each value; SKUs are unique shop-wide | `<product SKU>-<full values>` (`lib/bulkVariants.ts`) |
+| Green with Grey, Light Blue with Light Green | `Duplicate SKUs in batch` | Same 3 letters | Full values; a number is added if still taken |
+| Page Count | `Validation failed` | Sent as text; the server wants a number | Whole numbers only, sent as numbers |
+| Price left at 0 | `Validation failed` | No check before sending | Message under the price; Next held |
+| New variants not listed until reload | List unchanged | The list loads only once | List reads again after creating |
+| Reopening after success | Showed the finished run (from the code) | State reset only on Cancel | Reset after success too |
+
+Also: the wizard reads the product's variants and leaves out combinations it already has (letter case aside), so old
+short-SKU variants are not created twice; if they cannot be read, nothing is generated. A value can be added once, and
+a run over the server's 50 is held with a message. Existing SKUs are not renamed.
+
+- **Open (owner decision):** a variant's *Original Price* is never saved. The backend drops it in bulk create, single
+  create and update, and no shop screen reads it. Remove the field from both admin forms, or save and show it.
+- Checks: lint (0), format, typecheck, 74 files / 835 tests, build.
 
