@@ -144,3 +144,9 @@ same code is on `origin/main`.
 - **Open follow-ups:** what has not been tested is listed as F1–F10 in the test cases, §12.
 - 2026-12-04, later: F4, F5 and F8 run locally (test cases §13). F8 closed. F4 and F5 found faults B1–B7, listed
   there and not fixed yet; B1 is new on this branch and should be fixed before release.
+
+### Faults B1–B7 fixed (2026-12-04, owner: fix all, remove the avatar field)
+- All seven fixed, and an eighth found while retesting: restoring a saved checkout while signed in did not update the
+  account's cart, so Place Order failed. Details and cases 94–104: test cases §14.
+- B5 needs the backend change (backend spec 058). The rest works with the older API.
+- New files: `lib/accountCart.ts`, `lib/profileForm.ts`, `checkout/components/SavedCheckoutLink.tsx`.

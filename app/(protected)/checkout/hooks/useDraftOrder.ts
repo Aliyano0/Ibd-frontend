@@ -13,7 +13,8 @@
  *  - GET /api/orders/draft/:token - prefill payload + server revalidated totals
  *    + change report. 404/410 - "link expired" state for the banner.
  *  - The cart is rebuilt so it mirrors the revalidated snapshot exactly
- *    (out-of-stock items removed, changed prices/quantities updated).
+ *    (out-of-stock items removed, changed prices/quantities updated), and for a
+ *    signed-in shopper so is the account's cart (lib/accountCart).
  *  - Receipt upload state is NEVER restored - a fresh receipt is required
  *    after resume (token validity - 24h).
  */
@@ -24,9 +25,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
 import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore";
 import { cartKitKey, kitRequests } from "@/lib/cartKits";
+import { cartLineKey } from "@/lib/cartLines";
+import { cartTurn, matchAccountCart } from "@/lib/accountCart";
 import { saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
 import { getProductById } from "@/app/actions/products";
-import { removeCartKit, removeFromCart } from "@/app/actions/cart";
 import { normalizePhone } from "@/lib/validators/checkout";
 import { getRateLimitMessage } from "@/lib/errors";
 import { logger } from "../utils/logger";
@@ -40,7 +42,7 @@ export type ResumeStatus = "idle" | "loading" | "ready" | "expired" | "empty";
 
 /** Human-readable notice rendered in the resume banner */
 export interface ResumeNotice {
-  kind: "price" | "stock" | "unavailable" | "promo" | "shipping";
+  kind: "price" | "stock" | "unavailable" | "promo" | "shipping" | "cart";
   message: string;
 }
 
@@ -72,6 +74,8 @@ interface UseDraftOrderParams {
   /** The code the server applied to the basket (from the quote); null when none */
   appliedPromoCode: string | null;
   isAuthenticated: boolean;
+  /** True until it is known whether the shopper is signed in: a restore waits for that */
+  isSessionLoading?: boolean;
   /** Guest CSRF token/signature (forwarded to the draft endpoint) */
   csrfToken: string | null;
   csrfSignature: string | null;
@@ -86,6 +90,7 @@ export function useDraftOrder({
   totals,
   appliedPromoCode,
   isAuthenticated,
+  isSessionLoading = false,
   csrfToken,
   csrfSignature,
   enabled,
@@ -107,6 +112,10 @@ export function useDraftOrder({
   // switches would otherwise re-save an unchanged draft and burn the draft rate
   // limit for nothing (spec 039 · TC-044/TC-045).
   const flushedSignatureRef = useRef<string | null>(null);
+
+  const signedInRef = useRef(isAuthenticated);
+  // eslint-disable-next-line react-hooks/refs -- latest value for the restore, which reads it after its request
+  signedInRef.current = isAuthenticated;
 
   // eslint-disable-next-line react-hooks/refs -- latest value for the delayed and page-hide saves, which read it later
   enabledRef.current = enabled;
@@ -133,6 +142,8 @@ export function useDraftOrder({
   const resume = useCallback(async (token: string) => {
     setResumeStatus("loading");
     setResumeMessage(null);
+    // The prices the shopper last saw: the sign-in merge, which goes first, brings in today's
+    const seen = useCartStore.getState().items;
 
     const response = await resumeDraftOrder(token);
 
@@ -148,7 +159,7 @@ export function useDraftOrder({
     }
 
     const draft = response.data;
-    const { notices } = await reconcileCart(draft);
+    const { notices } = await cartTurn(() => reconcileCart(draft, seen, signedInRef.current));
 
     // The saved code goes back in the cart; the basket quote decides whether it still works (spec 054 FE 4b).
     // A code that no longer works is dropped with its reason, like one typed by hand.
@@ -187,11 +198,11 @@ export function useDraftOrder({
   }, []);
 
   useEffect(() => {
-    if (resumeToken) {
+    if (resumeToken && !isSessionLoading) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- resumes the draft named in the address
       void resume(resumeToken);
     }
-  }, [resumeToken, resume]);
+  }, [resumeToken, isSessionLoading, resume]);
 
   // --- Debounced save (payment step onward) -----------------------------
 
@@ -330,20 +341,21 @@ function buildDraftPayload(
 /**
  * Rebuild the local cart from the server's revalidated snapshot so it mirrors
  * exactly what the server will bill: out-of-stock/unavailable lines are dropped
- * and revalidated prices/quantities are applied. For authenticated customers
- * the matching DB cart lines are removed as well (order placement for auth users
- * reads the DB cart), using the existing cart actions.
+ * and revalidated prices/quantities are applied. For a signed-in shopper the
+ * account's cart is made to match (their order is built from it).
  */
-async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: ResumeNotice[] }> {
+async function reconcileCart(
+  draft: DraftResumeResponse,
+  seen: CartItem[],
+  signedIn: boolean,
+): Promise<{ notices: ResumeNotice[] }> {
   const notices: ResumeNotice[] = [];
   const cart = useCartStore.getState();
   const previous = cart.items;
   const previousKits = cart.kits;
-  const removedKitIds: string[] = [];
 
   const productCache = new Map<string, Product | null>();
   const rebuilt: CartItem[] = [];
-  const removedIds: string[] = [];
 
   for (const item of draft.revalidated.items) {
     const existing = previous.find(
@@ -355,7 +367,6 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
         kind: "stock",
         message: `${item.name} is now out of stock - it has been removed.`,
       });
-      if (existing?.cartItemId) removedIds.push(existing.cartItemId);
       continue;
     }
 
@@ -372,7 +383,6 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
         kind: "unavailable",
         message: `${item.name} is no longer available - it has been removed.`,
       });
-      if (existing?.cartItemId) removedIds.push(existing.cartItemId);
       continue;
     }
 
@@ -381,10 +391,15 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
       : undefined;
 
     // Price change detection against the customer's last seen price
-    if (existing && existing.priceValue !== item.unitPrice) {
+    const lastSeen =
+      seen.find(
+        (line) => line.id === item.productId && (line.variantId ?? null) === item.variantId,
+      ) ?? existing;
+    if (lastSeen && lastSeen.priceValue !== item.unitPrice) {
       notices.push({
         kind: "price",
-        message: `Price updated: ${item.name} is now ${formatRs(item.unitPrice)}.`,
+        // The banner already labels it "Price updated"
+        message: `${item.name} is now ${formatRs(item.unitPrice)}.`,
       });
     }
 
@@ -406,20 +421,8 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
     });
   }
 
-  // Drop DB cart lines that no longer survive revalidation (auth users only -
-  // the server cart is what authenticated order placement reads)
-  for (const cartItemId of removedIds) {
-    const response = await removeFromCart(cartItemId);
-    if (!response.success) {
-      logger.warn("Failed to remove cart line while resuming checkout", {
-        cartItemId,
-        message: response.message,
-      });
-    }
-  }
-
   // Kits (spec 054 FE 5b): rebuilt from the saved kit list and today's figures. A kit that can no longer be
-  // bought is dropped with its reason, and for a signed-in shopper its account cart line goes too.
+  // bought is dropped with its reason.
   const rebuiltKits: CartKit[] = [];
   const savedKits = draft.draftOrder.kits ?? [];
   const pricedKits = draft.revalidated.kits ?? [];
@@ -436,7 +439,6 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
           message: `${priced?.name ?? "A kit"} is no longer available - it has been removed.`,
         });
       }
-      if (existing?.cartKitId) removedKitIds.push(existing.cartKitId);
       continue;
     }
     const labels = priced.parts
@@ -454,12 +456,34 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
       ...(existing?.cartKitId ? { cartKitId: existing.cartKitId } : {}),
     });
   }
-  for (const cartKitId of removedKitIds) {
-    const response = await removeCartKit(cartKitId);
-    if (!response.success) {
-      logger.warn("Failed to remove kit line while resuming checkout", {
-        cartKitId,
-        message: response.message,
+  let lines = rebuilt;
+  let kits = rebuiltKits;
+  if (signedIn) {
+    const account = await matchAccountCart(
+      rebuilt,
+      rebuiltKits,
+      new Set([
+        // From the saved list: today's list leaves out what can no longer be bought at all
+        ...draft.draftOrder.items.map((item) =>
+          cartLineKey({ id: item.productId, variantId: item.variantId }),
+        ),
+        ...savedKits.map((kit) => cartKitKey({ kitId: kit.kitId, choices: kit.choices })),
+      ]),
+    );
+    lines = account.lines;
+    kits = account.kits;
+    for (const name of account.removedOthers) {
+      notices.push({
+        kind: "cart",
+        message: `${name} was not part of this saved checkout - it has been taken out of your cart.`,
+      });
+    }
+    if (!account.complete) {
+      logger.warn("Account cart does not match the restored checkout");
+      notices.push({
+        kind: "cart",
+        message:
+          "Your account cart could not be updated. Reload the page and check your cart before ordering.",
       });
     }
   }
@@ -467,10 +491,10 @@ async function reconcileCart(draft: DraftResumeResponse): Promise<{ notices: Res
   // Replace local cart contents. `clearCart` also drops a stale promo
   // validation, which the resume flow re-applies immediately afterwards.
   cart.clearCart();
-  for (const line of rebuilt) {
+  for (const line of lines) {
     useCartStore.getState().addItem(line, line.quantity);
   }
-  useCartStore.getState().setCartKits(rebuiltKits);
+  useCartStore.getState().setCartKits(kits);
 
   return { notices };
 }

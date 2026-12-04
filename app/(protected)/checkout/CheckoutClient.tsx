@@ -44,7 +44,7 @@ export default function CheckoutClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const resumeToken = searchParams.get("resume");
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, kits, isHydrated, clearCart } = useCartStore();
 
@@ -163,6 +163,7 @@ export default function CheckoutClient() {
   const { resumeStatus, resumeMessage, resumePatch, resumeNotices, dismissNotices } = useDraftOrder(
     {
       resumeToken,
+      isSessionLoading: sessionStatus === "loading",
       step,
       formData,
       totals: {
@@ -496,7 +497,13 @@ export default function CheckoutClient() {
   const shouldShowGate = features.checkoutGate && !isAuthenticated && showGate;
 
   if (shouldShowGate) {
-    return <CheckoutGate onGuestSelected={() => setShowGate(false)} />;
+    return (
+      <CheckoutGate
+        // Someone who came from an emailed link signs in and returns to that saved checkout
+        returnTo={resumeToken ? `/checkout?resume=${encodeURIComponent(resumeToken)}` : "/checkout"}
+        onGuestSelected={() => setShowGate(false)}
+      />
+    );
   }
 
   /**

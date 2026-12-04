@@ -22,6 +22,8 @@ import {
 import { cartKitKey, kitProblem } from "@/lib/cartKits";
 import { kitPath } from "@/lib/kitDisplay";
 import { FreeShippingProgress } from "@/app/(protected)/checkout/components/FreeShippingProgress";
+import { SavedCheckoutLink } from "@/app/(protected)/checkout/components/SavedCheckoutLink";
+import { features } from "@/lib/features";
 import type { ShippingMethod } from "@/types/api";
 import type { QuoteLine, QuoteUnavailable } from "@/types/quote";
 import type { QuoteKit } from "@/types/kits";
@@ -981,6 +983,8 @@ function SummaryRow({
 
 // ─── Empty state ──────────────────────────────────────────────
 function EmptyCart() {
+  const { status } = useSession();
+
   return (
     <motion.div
       variants={fadeIn}
@@ -1006,6 +1010,10 @@ function EmptyCart() {
       <Link href="/products" className="btn-primary">
         Start Shopping
       </Link>
+      {/* A shopper on a new device has nothing here, and cannot reach the checkout gate (spec 055) */}
+      {features.checkoutGate && status === "unauthenticated" && (
+        <SavedCheckoutLink className="mt-10 w-full max-w-md text-left" />
+      )}
     </motion.div>
   );
 }

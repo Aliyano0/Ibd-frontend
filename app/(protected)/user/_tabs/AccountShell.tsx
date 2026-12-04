@@ -33,6 +33,7 @@ import {
   discardMyDraft,
 } from "@/app/actions/user";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { checkProfileForm, type ProfileFieldErrors } from "@/lib/profileForm";
 import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
 import AddressesTab from "./AddressesTab";
@@ -1841,7 +1842,7 @@ function SettingsTab({
   const logout = useLogout();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [avatarError, setAvatarError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
   const [loggingOut, setLoggingOut] = useState(false);
   const [form, setForm] = useState(profile);
 
@@ -1871,16 +1872,16 @@ function SettingsTab({
   // alone does not survive a reload, which is why profile edits used to vanish.
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const checked = checkProfileForm(form, profile.phone);
+    setFieldErrors(checked.errors);
+    if (!checked.data) return;
     setSaving(true);
 
     try {
-      const response = await updateUserProfile({
-        fullName: form.name,
-        phoneNumber: form.phone,
-      });
+      const response = await updateUserProfile(checked.data);
 
       if (response.success && response.data) {
-        // Mirror the server's values into the store so the banner/avatar stay in
+        // Mirror the server's values into the store so the banner stays in
         // sync without a refetch
         updateProfile({
           ...form,
@@ -2002,36 +2003,6 @@ function SettingsTab({
           Personal Information
         </h3>
         <form onSubmit={handleSave} className="space-y-4">
-          {/* Avatar */}
-          <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden ring-4 ring-ibd-navy/10 shrink-0">
-              <Image
-                src={form.avatar || profile.avatar}
-                alt="Avatar"
-                fill
-                className="object-cover"
-                sizes="64px"
-              />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="accountshell-avatar-url" className={labelCls}>
-                Avatar URL
-              </label>
-              <input
-                id="accountshell-avatar-url"
-                type="url"
-                value={form.avatar}
-                onChange={(e) => {
-                  setForm({ ...form, avatar: e.target.value });
-                  setAvatarError("");
-                }}
-                placeholder="https://..."
-                className={inputCls}
-              />
-              {avatarError && <p className="font-body text-xs text-red-700 mt-1">{avatarError}</p>}
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="accountshell-full-name" className={labelCls}>
@@ -2041,10 +2012,23 @@ function SettingsTab({
                 id="accountshell-full-name"
                 type="text"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, name: e.target.value });
+                  setFieldErrors((errors) => ({ phone: errors.phone }));
+                }}
+                aria-invalid={!!fieldErrors.name}
+                aria-describedby={fieldErrors.name ? "accountshell-full-name-error" : undefined}
                 className={inputCls}
                 placeholder="Your name"
               />
+              {fieldErrors.name && (
+                <p
+                  id="accountshell-full-name-error"
+                  className="font-body text-xs text-red-700 mt-1"
+                >
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="accountshell-email" className={labelCls}>
@@ -2073,10 +2057,20 @@ function SettingsTab({
                 id="accountshell-phone"
                 type="tel"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, phone: e.target.value });
+                  setFieldErrors((errors) => ({ name: errors.name }));
+                }}
+                aria-invalid={!!fieldErrors.phone}
+                aria-describedby={fieldErrors.phone ? "accountshell-phone-error" : undefined}
                 className={inputCls}
-                placeholder="+92 300 000 0000"
+                placeholder="0300 1234567"
               />
+              {fieldErrors.phone && (
+                <p id="accountshell-phone-error" className="font-body text-xs text-red-700 mt-1">
+                  {fieldErrors.phone}
+                </p>
+              )}
             </div>
           </div>
 

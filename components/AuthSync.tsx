@@ -3,6 +3,7 @@
 import { cartLineKey, mergeCarts, wishlistProduct } from "@/lib/cartLines";
 import { cartKitKey, fromServerKit, mergeCartKits } from "@/lib/cartKits";
 import { pendingAdds, settleAdd } from "@/lib/pendingAdds";
+import { cartTurn } from "@/lib/accountCart";
 import { toast } from "sonner";
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
@@ -249,8 +250,8 @@ export function AuthSync() {
         void syncProfile(sessionUser);
       }
 
-      // Sync backend cart to frontend for authenticated users
-      syncBackendCart();
+      // Sync backend cart to frontend for authenticated users, taking turns with a checkout restore
+      void cartTurn(syncBackendCart);
 
       // Merge the guest's local wishlist into the account, then adopt the server
       // list as the source of truth (Spec 040 §7)

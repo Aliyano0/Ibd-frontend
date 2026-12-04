@@ -362,9 +362,10 @@ function AdminOrdersContent() {
 
       {/* Filters */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
-        {/* Search + Sort row */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1">
+        {/* Search + Sort row. Below the widest screens the search takes a row of its own: sharing one with the
+            filters left it too narrow to read */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+          <div className="relative sm:basis-full xl:basis-0 xl:flex-1">
             <input
               type="text"
               value={searchQuery}

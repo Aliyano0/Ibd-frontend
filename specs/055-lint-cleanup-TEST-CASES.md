@@ -200,11 +200,11 @@ Added 2026-12-04 at the owner's request. Close a row by running it and writing t
 | F1 | XPay card and wallet payment | Live credentials (XPay is parked) | Open |
 | F2 | Bank-transfer receipt upload, also on a resumed checkout | A test upload target (Cloudinary is off locally) | Open |
 | F3 | Receipt re-upload in the browser (has a unit test) | Same as F2 | Open |
-| F4 | Saving the profile form in the browser | A local run | Run 2026-12-04: faults, §13 B2, B3 |
-| F5 | The checkout gate's "email me my link" button | A local build with the checkout gate switched on | Run 2026-12-04: button works; §13 B1, B4, B5 |
+| F4 | Saving the profile form in the browser | A local run | Run 2026-12-04: faults, §13 B2, B3; fixed, §14 |
+| F5 | The checkout gate's "email me my link" button | A local build with the checkout gate switched on | Run 2026-12-04: button works; §13 B1, B4, B5; fixed, §14 |
 | F6 | Real email delivery: saved-checkout link, review invite (only a local catcher was used) | A test mailbox and mail settings that cannot reach customers | Open |
 | F7 | A real Cloudinary upload, also after reordering pictures (upload order has a backend unit test) | A test Cloudinary cloud | Open |
-| F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Closed 2026-12-04: passed at 768 and 1440; layout §13 B6, B7 |
+| F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Closed 2026-12-04: passed at 768 and 1440; §13 B6, B7; fixed, §14 |
 | F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A deployed preview | Open |
 | F10 | Anything on production or a deployed preview | The owner's go-ahead; read-only checks on production | Open |
 
@@ -224,7 +224,7 @@ Production build, local backend on a new throwaway database, signing `enforce`, 
 
 Case 71 (new storefront, older API) was not repeated: it is about compatibility, not width.
 
-### Found, not fixed (waiting for the owner)
+### Found (fixed later the same day: §14)
 | ID | Fault | Detail | On the live branch? |
 |---|---|---|---|
 | B1 | Gate "Login to Checkout" ends on the home page after sign-in | `signIn` passes a full address and `safeCallbackPath` (spec 056) refuses it. The Google button on that page gets the same fallback (from the code; Google not run) | No: new on this branch, would ship with it |
@@ -239,3 +239,40 @@ B1, B4 and B5 matter in production only if the checkout gate is switched on ther
 
 Cache note: a test-only preload `performance.now = () => Date.now() - performance.timeOrigin` kept cache clears and
 signed calls both working for the whole run.
+
+## 14. Faults B1–B7 fixed, and B8 (2026-12-04)
+Owner: fix all, and remove the avatar field.
+
+| ID | Fix |
+|---|---|
+| B1 | The gate sends the shopper to `/login` with a path to come back to; from an emailed link, back to that link |
+| B2 | The settings form accepts the usual ways of writing a number, sends the API's form, leaves out an empty phone for an account without one, and names the wrong field. A saved number cannot be erased |
+| B3 | The avatar URL field is removed. The picture is still shown |
+| B4 | While the gate is on, a signed-out shopper's empty cart offers "Email Me My Link" |
+| B5 | The backend also finds an account holder's saved checkout (backend spec 058); signing in returns to it (B1) |
+| B6 | Header: labels stay on one line; at tablet widths "Home" is left to the logo and search is an icon below 1280px. Admin order search has its own row below 1280px |
+| B7 | The price notice no longer repeats its label |
+| B8 | Found while retesting: a signed-in shopper restoring a checkout got "Price mismatch" at Place Order whenever the account cart differed from it, because only the browser's cart was rebuilt. The account cart is now made to match, and the banner names anything taken out. The sign-in merge and the restore take turns. Same rebuild code on `origin/main` (read, not tried there) |
+
+### Cases (local production build, gate on, local backend and mail catcher)
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 94 | Gate "Login to Checkout", sign in: back at the checkout | 375 | ✅ |
+| 95 | Empty cart on a new device: an account holder asks for the link, it arrives; link, Login: saved checkout with address, order placed | 375 | ✅ |
+| 96 | Empty cart with the link form | 375, 768, 1440 | ✅ |
+| 97 | Profile: an account registered with `03001234567` changes its name; the spaced form saves; a short number, a one-letter name and an erased number are named under their field and nothing changes; an account with no phone changes its name | 375; error layout also 768, 1440 | ✅ |
+| 98 | No avatar field | 375 | ✅ |
+| 99 | Header, signed out and in: every label on one line, nothing past the edge | 768, 834, 1024, 1100, 1280, 1440 | ✅ |
+| 100 | Admin order search width: 325, 686, 678, 318, 438px | 375, 768, 1024, 1280, 1440 | ✅ |
+| 101 | Price notice appears once: guest, and signed in with the line in the cart | 375 | ✅ |
+| 102 | Restore with other items in the account cart: from the account page, and from the link after Login; order placed | 375 | ✅ |
+| 103 | Restore from the link while signed in with other items: account cart matched, removal named, still matched after a reload | 768, 1440 | ✅ |
+| 104 | A checkout with a kit restored while signed in, account cart empty and different; order placed | 375 | ✅ |
+
+Unit tests: `profile-form.test.ts`, `saved-checkout-link.test.tsx`, `resume-account-cart.test.tsx`,
+`checkout-resume-email.test.tsx`.
+
+### Not covered
+- Google sign-in from the gate (B1): the path it is given is now accepted (from the code); Google was not run.
+- Seen, not changed: after a restore, once the checkout has saved itself again on the payment step, reloading the
+  same link says "This checkout link has expired". The cart stays. The save issues a new link (from the code).
