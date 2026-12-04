@@ -200,12 +200,42 @@ Added 2026-12-04 at the owner's request. Close a row by running it and writing t
 | F1 | XPay card and wallet payment | Live credentials (XPay is parked) | Open |
 | F2 | Bank-transfer receipt upload, also on a resumed checkout | A test upload target (Cloudinary is off locally) | Open |
 | F3 | Receipt re-upload in the browser (has a unit test) | Same as F2 | Open |
-| F4 | Saving the profile form in the browser | A local run | Open |
-| F5 | The checkout gate's "email me my link" button | A local build with the checkout gate switched on | Open |
+| F4 | Saving the profile form in the browser | A local run | Run 2026-12-04: faults, §13 B2, B3 |
+| F5 | The checkout gate's "email me my link" button | A local build with the checkout gate switched on | Run 2026-12-04: button works; §13 B1, B4, B5 |
 | F6 | Real email delivery: saved-checkout link, review invite (only a local catcher was used) | A test mailbox and mail settings that cannot reach customers | Open |
 | F7 | A real Cloudinary upload, also after reordering pictures (upload order has a backend unit test) | A test Cloudinary cloud | Open |
-| F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Open |
+| F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Closed 2026-12-04: passed at 768 and 1440; layout §13 B6, B7 |
 | F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A deployed preview | Open |
 | F10 | Anything on production or a deployed preview | The owner's go-ahead; read-only checks on production | Open |
 
 Phase 4 changed only comments in the payment code (F1–F3); the existing unit tests pass.
+
+## 13. Follow-ups F4, F5 and F8 run locally (2026-12-04)
+Production build, local backend on a new throwaway database, signing `enforce`, mail to a local catcher.
+
+### Passed
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 89 | §9 cases 68, 70, 72–76 and 78–88 again; 69 and 77 also at 768 | 768, 1440 | ✅ no page wider than the screen |
+| 90 | Checkout gate: a guest saves; "Email Me My Link" mails the link; an unknown address gets the same words and no mail; the fourth request in an hour is refused | 375 | ✅ |
+| 91 | The emailed link with the gate on: gate first, "Continue as Guest" shows the restored checkout, order placed | 375 | ✅ |
+| 92 | Gate layout | 375, 768, 1440 | ✅ |
+| 93 | Profile: `+923001234567` saves and survives a reload; email is read-only | 375 | ✅ |
+
+Case 71 (new storefront, older API) was not repeated: it is about compatibility, not width.
+
+### Found, not fixed (waiting for the owner)
+| ID | Fault | Detail | On the live branch? |
+|---|---|---|---|
+| B1 | Gate "Login to Checkout" ends on the home page after sign-in | `signIn` passes a full address and `safeCallbackPath` (spec 056) refuses it. The Google button on that page gets the same fallback (from the code; Google not run) | No: new on this branch, would ship with it |
+| B2 | Profile cannot be saved for common phone numbers | The API accepts only `+923001234567` form. Registration accepts and stores `03001234567`, and such an account cannot even change its name. An account with no phone cannot either; the placeholder's spaced form is refused. The message is only "Validation failed" (also for a one-letter name) | Yes, same code on `origin/main` |
+| B3 | Avatar URL says "Profile updated" and is never saved | The form sends only name and phone | The field is on `origin/main` too |
+| B4 | "Email Me My Link" cannot be reached with an empty cart | `/checkout` goes to `/cart` first, as on a new device | Not checked |
+| B5 | "Email Me My Link" finds only guest checkouts | An account holder's address gets the same "we've emailed you a link" and nothing arrives. Choosing Login after opening a reminder link keeps the cart but not the address | Not checked |
+| B6 | Tablet layout | Admin order search is 70px wide at 768 and 62px at 1024. Signed-out header: "About us" and "Track order" wrap to two lines at 768–1024 | Likely: same markup on `origin/main` |
+| B7 | A saved checkout's price notice repeats its label | "Price updated: Price updated: Osaka Tape is now Rs. 550." | Not checked |
+
+B1, B4 and B5 matter in production only if the checkout gate is switched on there (not checked).
+
+Cache note: a test-only preload `performance.now = () => Date.now() - performance.timeOrigin` kept cache clears and
+signed calls both working for the whole run.

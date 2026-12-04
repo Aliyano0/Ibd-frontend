@@ -142,3 +142,5 @@ same code is on `origin/main`.
 - Seen and left as they are: test cases §11.
 - Checks: lint (0), format, typecheck, 77 files / 857 tests, build.
 - **Open follow-ups:** what has not been tested is listed as F1–F10 in the test cases, §12.
+- 2026-12-04, later: F4, F5 and F8 run locally (test cases §13). F8 closed. F4 and F5 found faults B1–B7, listed
+  there and not fixed yet; B1 is new on this branch and should be fixed before release.
