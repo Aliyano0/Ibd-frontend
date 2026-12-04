@@ -141,3 +141,4 @@ same code is on `origin/main`.
   backend's resume answer; works with the older API by opening on step 1.
 - Seen and left as they are: test cases §11.
 - Checks: lint (0), format, typecheck, 77 files / 857 tests, build.
+- **Open follow-ups:** what has not been tested is listed as F1–F10 in the test cases, §12.

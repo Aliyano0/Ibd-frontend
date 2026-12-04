@@ -192,11 +192,20 @@ Unit: `tests/unit/checkout-resume-email.test.tsx`. Browser: cases 69–71.
 - The sold-out kit message misses a full stop: "Only 0 available Change the quantity or remove it to continue."
 - The footer still offers "Cards & JazzCash" while XPay is off.
 
-## 12. Not covered
-- XPay card and wallet payment, and bank-transfer receipt upload (also on a resumed checkout) were not run in the browser.
-- The checkout gate's "email me my link" button was not run (its switch is off in the local build).
-- Most flows of §9 ran at 375px only.
-- Phase 4 changed only comments in the payment code; existing unit tests pass.
-- Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
-- A real upload after reordering was not run (Cloudinary off); the upload order has a backend unit test.
-- Nothing was tested against production or a deployed preview.
+## 12. Open follow-ups: not tested
+Added 2026-12-04 at the owner's request. Close a row by running it and writing the date and result.
+
+| ID | Not tested yet | What it needs | Status |
+|---|---|---|---|
+| F1 | XPay card and wallet payment | Live credentials (XPay is parked) | Open |
+| F2 | Bank-transfer receipt upload, also on a resumed checkout | A test upload target (Cloudinary is off locally) | Open |
+| F3 | Receipt re-upload in the browser (has a unit test) | Same as F2 | Open |
+| F4 | Saving the profile form in the browser | A local run | Open |
+| F5 | The checkout gate's "email me my link" button | A local build with the checkout gate switched on | Open |
+| F6 | Real email delivery: saved-checkout link, review invite (only a local catcher was used) | A test mailbox and mail settings that cannot reach customers | Open |
+| F7 | A real Cloudinary upload, also after reordering pictures (upload order has a backend unit test) | A test Cloudinary cloud | Open |
+| F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Open |
+| F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A deployed preview | Open |
+| F10 | Anything on production or a deployed preview | The owner's go-ahead; read-only checks on production | Open |
+
+Phase 4 changed only comments in the payment code (F1–F3); the existing unit tests pass.
