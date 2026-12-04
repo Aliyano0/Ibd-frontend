@@ -205,7 +205,7 @@ Added 2026-12-04 at the owner's request. Close a row by running it and writing t
 | F6 | Real email delivery: saved-checkout link, review invite (only a local catcher was used) | A test mailbox and mail settings that cannot reach customers | Open |
 | F7 | A real Cloudinary upload, also after reordering pictures (upload order has a backend unit test) | A test Cloudinary cloud | Open |
 | F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Closed 2026-12-04: passed at 768 and 1440; §13 B6, B7; fixed, §14 |
-| F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A deployed preview | Open |
+| F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A Vercel deployment that is not tied to production | Open on Vercel. 2026-12-04: reproduced locally, also on the real app, and cause found, §15 |
 | F10 | Anything on production or a deployed preview | The owner's go-ahead; read-only checks on production | Open |
 
 Phase 4 changed only comments in the payment code (F1–F3); the existing unit tests pass.
@@ -276,3 +276,40 @@ Unit tests: `profile-form.test.ts`, `saved-checkout-link.test.tsx`, `resume-acco
 - Google sign-in from the gate (B1): the path it is given is now accepted (from the code); Google was not run.
 - Seen, not changed: after a restore, once the checkout has saved itself again on the payment step, reloading the
   same link says "This checkout link has expired". The cart stays. The save issues a new link (from the code).
+
+## 15. F9: the old page after an order follows a price change (2026-12-04)
+Run on a throwaway app with the storefront's `lib/cache.ts` unchanged and the same Next version (16.4.6), as a local
+production build, once with a tagged `fetch` and once with a tagged cached value: same results. Each case 3 times.
+
+| # | Events, then two views of the cached page | Result |
+|---|---|---|
+| 105 | Price change | new at once |
+| 106 | Price change, then an order | ❌ old once, then new |
+| 107 | Order, then price change | new at once |
+| 108 | Price change, then an order that clears at once (fix A, tried only in the throwaway app) | new at once |
+| 109 | Price change, then an order that refreshes a tag of its own, `stock` (fix B, likewise) | new at once |
+
+**Cause** (Next's local tag record, `file-system-cache.js`): a tag holds one expiry time. The admin save sets it to
+now; the order's `revalidateTag("catalog", "max")` then moves it far into the future, so a page cached before the
+price change counts as only stale and is served once more.
+
+**Reach (from the code, not run):** every order write in `RULES` that refreshes in the background, for any product;
+each cached catalogue page not viewed in between; and a timed sale starting or ending, which clears the same tag.
+
+### Real storefront and backend (same day, local Docker database)
+Production build, signing `enforce`. The admin saves a price on the product screen; the order is a guest cash order for
+**another** product. Then the changed product's page and the product list are viewed twice. 3 runs each.
+
+| # | Events | Code | Result (page and list) |
+|---|---|---|---|
+| 110 | Price change | as it is | new at once |
+| 111 | Price change, then an order | as it is | ❌ old once, then new |
+| 112 | Order, then price change | as it is | new at once |
+| 113 | Price change, then an order | fix B, tried and then removed | new at once |
+| 114 | A price changed straight in the database, then an order | fix B | old once, then new: orders still refresh pages |
+| 115 | The same change without an order | fix B | stays old, as expected |
+
+Fix B as tried (`lib/cache.ts` only): a `stock` tag; `cachedFetch` adds it to every `catalog` read; the order rules
+(`/orders`, cancel, admin order status and payment, manual order) clear `stock` in the background instead of `catalog`.
+
+**Not fixed.** 2026-12-04: the owner had it recorded in backend spec 062 §8 (phase 0 of the email rework). **Vercel has its own cache, so these runs do not show what Vercel does.**
