@@ -21,6 +21,8 @@ export function reorderOutcome(
   added: number,
   needOption: string[],
   unavailable: string[],
+  /** Lines the account's cart would not take, each with the server's reason */
+  refused: string[] = [],
 ): ReorderOutcome {
   const parts: string[] = [];
   if (added > 0) parts.push(`${items(added)} added to your cart.`);
@@ -30,6 +32,7 @@ export function reorderOutcome(
   if (unavailable.length > 0) {
     parts.push(`${items(unavailable.length)} unavailable: ${unavailable.join(", ")}`);
   }
+  if (refused.length > 0) parts.push(`Could not be added: ${refused.join(", ")}`);
   const complete = added > 0 && parts.length === 1;
   return {
     title: complete

@@ -1,5 +1,6 @@
 "use client";
 
+import { addToBothCarts } from "@/lib/accountCart";
 import { reorderLine } from "@/lib/cartLines";
 import { cardPrice } from "@/lib/variantOptions";
 import { AdminCardListSkeleton, PageSkeleton, SkeletonCard } from "@/components/ui/skeleton";
@@ -977,6 +978,7 @@ function OrderDetailsTab({
       let addedCount = 0;
       const unavailableItems: string[] = [];
       const needOption: string[] = [];
+      const refused: string[] = [];
 
       // Fetch current product data for each order item
       for (const item of order.items) {
@@ -996,19 +998,19 @@ function OrderDetailsTab({
               );
               continue;
             }
-            addItem(result.line, item.quantity);
-
-            addedCount++;
+            const saved = await addToBothCarts(result.line, item.quantity, addItem);
+            if (saved.added) addedCount++;
+            else refused.push(`${item.productName} (${saved.reason || "please try again"})`);
           } else {
             unavailableItems.push(item.productName);
           }
         } catch (error) {
-          console.error(`Failed to fetch product ${item.productId}:`, error);
+          console.error(`Failed to reorder product ${item.productId}:`, error);
           unavailableItems.push(item.productName);
         }
       }
 
-      onReordered(reorderOutcome(addedCount, needOption, unavailableItems));
+      onReordered(reorderOutcome(addedCount, needOption, unavailableItems, refused));
     } catch (error) {
       console.error("Reorder failed:", error);
       onReordered(REORDER_FAILED);
