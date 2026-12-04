@@ -313,3 +313,60 @@ Fix B as tried (`lib/cache.ts` only): a `stock` tag; `cachedFetch` adds it to ev
 (`/orders`, cancel, admin order status and payment, manual order) clear `stock` in the background instead of `catalog`.
 
 **Not fixed.** 2026-12-04: the owner had it recorded in backend spec 062 §8 (phase 0 of the email rework). **Vercel has its own cache, so these runs do not show what Vercel does.**
+
+## 16. B9: "Cancel Order" on the account page cancelled nothing (found and fixed 2026-12-05)
+
+The owner reported it on the live site. The button asked with the browser's `confirm` box, waited one second without
+calling the server (a `TODO` left in July 2026) and then said "Order cancelled successfully" with `alert`.
+
+Fix: new `app/(protected)/user/_tabs/CancelOrderDialogs.tsx` asks in the site's own dialog, calls the existing
+`cancelOrder` server action with the reason "Cancelled by customer", shows what the backend answered and reloads the
+order list. `ConfirmDialog` gained `hideCancel` for the one-button result. No backend change: the backend lets a
+customer cancel their own `PENDING` or `CONFIRMED` order and puts the stock back. It lets them do so for a paid
+`CONFIRMED` order too, and refunds stay a staff task.
+
+Automated: `tests/unit/cancel-order-dialogs.test.tsx` (6). Browser: production build, local backend on a copy of the
+local Docker database, signing enforce, signed-in customer, cash on delivery orders.
+
+| # | Case | Result |
+|---|---|---|
+| 116 | Cancel Order asks first in a page dialog naming the order (375) | ✅ |
+| 117 | "Keep order" changes nothing; Escape does the same (768, 1440) | ✅ |
+| 118 | Confirming cancels: status `CANCELLED`, reason stored, stock put back | ✅ |
+| 119 | The success dialog stays while the list reloads; the card then says Cancelled and has no cancel button, also after a page reload | ✅ |
+| 120 | Staff moved the order to `PROCESSING` while the page was open: "Order not cancelled" with the backend's reason, nothing changed, list refreshed | ✅ |
+| 121 | A double click on confirm cancels once | ✅ |
+| 122 | No browser `alert`/`confirm` box and no page error in the whole run | ✅ |
+
+Not tested: a paid bank-transfer or XPay order; the live site.
+
+Seen, not changed: "Download Invoice" on the same screen only shows an `alert` saying it is not built yet, and
+"Reorder" reports its result with `alert`.
+
+## 17. "Reorder" on the account page: dialog, and B10 (2026-12-05)
+
+**Dialog (owner request).** The result is now said in the site's own dialog instead of `alert`
+(`user/_tabs/ReorderResultDialog.tsx`). `ConfirmDialog` now keeps line breaks and scrolls a long message.
+
+**B10, found while testing it.** Reorder put the items in the browser's cart only. A signed-in shopper's order is built
+from the account's cart, so going on to checkout without reloading the page ended in "Order Failed: Cart is empty".
+The live site has the same code. Fix: `addToBothCarts` (`lib/accountCart.ts`) adds each line to the account's cart
+first and shows it in the browser only if the account took it; a refused line is named in the dialog with the
+server's reason.
+
+Automated: `tests/unit/reorder-result-dialog.test.tsx` (8). Browser: production build, local backend on a copy of the
+local Docker database, signed-in customer.
+
+| # | Case | Result |
+|---|---|---|
+| 123 | Reorder before the B10 fix: account cart stays empty, Place Order fails "Cart is empty" | ❌ reproduced |
+| 124 | Reorder answers "Added to your cart" in a page dialog; OK closes it (375) | ✅ |
+| 125 | The item is in the account's cart at once | ✅ |
+| 126 | Cart, then checkout without a reload: the order is placed | ✅ |
+| 127 | Product with no stock left: "Nothing was added to your cart" with the reason, account cart unchanged | ✅ |
+| 128 | The dialog fits at 768 and 1440; Escape closes it; no browser `alert` and no page error | ✅ |
+
+Not tested in the browser: an order with several items, with a size or colour, or with a kit; the live site.
+
+Seen, not changed (from the code, not tested): reordering an order that had a kit adds its items one by one at their
+normal prices. "Download Invoice" still shows an `alert`; it is up for discussion in backend spec 062 §9.

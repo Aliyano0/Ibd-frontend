@@ -150,3 +150,15 @@ same code is on `origin/main`.
   account's cart, so Place Order failed. Details and cases 94–104: test cases §14.
 - B5 needs the backend change (backend spec 058). The rest works with the older API.
 - New files: `lib/accountCart.ts`, `lib/profileForm.ts`, `checkout/components/SavedCheckoutLink.tsx`.
+
+### B9: customer "Cancel Order" did nothing (2026-12-05, branch `fix/customer-order-cancel`)
+- The button only pretended to cancel. It now cancels on the server and reports the answer in a dialog; no browser
+  `confirm`/`alert`. Details and cases 116–122: test cases §16.
+- Files: new `user/_tabs/CancelOrderDialogs.tsx`; `AccountShell.tsx`; `ConfirmDialog.tsx` (`hideCancel`).
+- Checks: format, lint (0), typecheck, 81 files / 900 tests, build, browser run. Merged into main and pushed the same day (owner).
+
+### Reorder: dialog and B10 (2026-12-05, same branch)
+- Reorder reports in a dialog, no `alert`. B10: reordered items never reached the account's cart, so checkout failed
+  with "Cart is empty"; fixed in a separate commit. Cases 123–128: test cases §17.
+- Checks: format, lint (0), typecheck, 82 files / 908 tests, build, browser run. Merged into main and pushed the same day (owner).
+- "Download Invoice": recorded for discussion in backend spec 062 §9; button unchanged.

@@ -37,6 +37,27 @@ export function cartTurn<T>(task: () => Promise<T>): Promise<T> {
   return turn;
 }
 
+/**
+ * "Reorder": the line goes into the account's cart first, because that is what the order is built from, and only
+ * then into the browser's (`add`), carrying the account's id. A line the account refuses is not shown as added.
+ */
+export function addToBothCarts(
+  line: Omit<CartItem, "quantity">,
+  quantity: number,
+  add: (line: Omit<CartItem, "quantity">, quantity: number) => void,
+): Promise<{ added: boolean; reason?: string }> {
+  return cartTurn(async () => {
+    const response = await addToCart({ productId: line.id, variantId: line.variantId, quantity });
+    if (!response.success) return { added: false, reason: response.message };
+    const held = response.data?.items.find(
+      (item) =>
+        cartLineKey({ id: item.product.id, variantId: item.variantId }) === cartLineKey(line),
+    );
+    add(held ? { ...line, cartItemId: held.id } : line, quantity);
+    return { added: true };
+  });
+}
+
 export interface AccountCartMatch {
   /** The wanted lines, carrying the account's ids */
   lines: CartItem[];

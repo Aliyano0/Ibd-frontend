@@ -35,7 +35,7 @@ const CONFIRM_CLASSES: Record<ConfirmTone, string> = {
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
-  /** Body copy — plain text, rendered as-is */
+  /** Body copy — plain text, rendered as-is; line breaks are kept */
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -43,6 +43,8 @@ interface ConfirmDialogProps {
   tone?: ConfirmTone;
   /** True while the confirmed action is in flight — disables buttons, shows a spinner */
   busy?: boolean;
+  /** For a message with nothing to decide: only the confirm button is shown */
+  hideCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -55,6 +57,7 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   tone = "navy",
   busy = false,
+  hideCancel = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -85,16 +88,20 @@ export function ConfirmDialog({
         <h3 id="confirm-dialog-title" className="font-heading text-base text-ibd-dark mb-2">
           {title}
         </h3>
-        <p className="font-body text-sm text-gray-600 mb-5">{message}</p>
+        <p className="font-body text-sm text-gray-600 mb-5 max-h-[50vh] overflow-y-auto whitespace-pre-line wrap-break-word">
+          {message}
+        </p>
         <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={busy}
-            className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
-          >
-            {cancelLabel}
-          </button>
+          {!hideCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={busy}
+              className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-body font-bold text-sm rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+            >
+              {cancelLabel}
+            </button>
+          )}
           <button
             type="button"
             onClick={onConfirm}
