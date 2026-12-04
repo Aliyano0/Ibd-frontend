@@ -179,13 +179,13 @@ export default function CheckoutClient() {
     },
   );
 
-  // Apply the resumed draft to the form (prefill + revalidated totals) and send
-  // the customer straight to the payment step — all checkout data is present
+  // Apply the resumed draft to the form (prefill + revalidated totals) and send the customer to the payment
+  // step. With no email to go with it (an older API), stop at the first step, where the empty field is.
   useEffect(() => {
     if (resumeStatus !== "ready" || !resumePatch) return;
     applyDraftResume(resumePatch);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- applies a resumed draft once the server has returned it
-    setStep("payment");
+    setStep(resumePatch.shipping.email || formData.shipping.email ? "payment" : "shipping");
     if (resumePatch.shippingMethodId) {
       setShippingId(resumePatch.shippingMethodId);
     }

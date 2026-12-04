@@ -134,3 +134,10 @@ same code is on `origin/main`.
 
 - Checks: lint (0), format, typecheck, 76 files / 854 tests, build.
 
+### Feature flows and the reopened checkout (2026-12-04, owner: test review links, timed discounts, kits, saved checkout)
+- Review links, timed discounts (sales, campaign, quantity deal, spend and save), kits and saved checkout were run end
+  to end on a local production build: test cases §9.
+- Found and fixed: a checkout reopened from the emailed link had no email, so the order was refused (§10). Needs the
+  backend's resume answer; works with the older API by opening on step 1.
+- Seen and left as they are: test cases §11.
+- Checks: lint (0), format, typecheck, 77 files / 857 tests, build.

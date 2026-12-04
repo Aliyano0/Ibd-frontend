@@ -156,7 +156,11 @@ export function useDraftOrder({
 
     setResumeNotices(collectNotices(draft, notices));
     setResumePatch({
-      shipping: addressToShippingForm(draft.draftOrder.shippingAddress),
+      shipping: {
+        ...addressToShippingForm(draft.draftOrder.shippingAddress),
+        // An address has no email and the order needs one. Without it, keep whatever the form already holds.
+        ...(draft.draftOrder.email ? { email: draft.draftOrder.email } : {}),
+      },
       billing: draft.draftOrder.billingAddress
         ? (addressToBillingForm(draft.draftOrder.billingAddress) as BillingFormData)
         : null,

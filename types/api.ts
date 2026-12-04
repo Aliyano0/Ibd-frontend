@@ -1010,6 +1010,8 @@ export interface DraftResumeChange {
 export interface DraftResumeResponse {
   draftOrder: {
     id: string;
+    /** The shopper's email, which the address snapshot lacks. Absent from an older API */
+    email?: string | null;
     shippingAddress: OrderAddress;
     billingAddress: OrderAddress;
     items: DraftOrderItem[];

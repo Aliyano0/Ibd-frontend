@@ -127,9 +127,76 @@ Checks: lint (0), format, typecheck, 76 files / 854 tests, build. Browser: produ
 
 All in `tests/unit/cart-races.test.tsx`.
 
-## 9. Not covered
-- XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
-  Phase 4 changed only comments there; existing unit tests pass.
+## 9. Feature flows run again (2026-12-04)
+Production build, local backend on a throwaway copy of the local database, signing `enforce`, mail to a local catcher,
+background jobs off (the cart-email and review-invite jobs were run by hand once each).
+
+### Saved checkout
+| # | Flow | Widths | Result |
+|---|---|---|---|
+| 68 | Signed-in shopper leaves at the payment step; resumes from the account; orders; the draft is removed | 375 | ✅ |
+| 69 | Guest opens the emailed link in a clean browser and orders without typing anything again | 375, 1440 | 🔧 fixed, §10 |
+| 70 | Signed-in shopper opens the emailed link directly and orders | 375 | 🔧 fixed, §10 |
+| 71 | New storefront against the older API: opens on step 1 with the empty email field; order goes through | 375 | ✅ |
+| 72 | Price changed since saving: the shopper is told and the new total is charged | 375 | ✅ |
+| 73 | Expired link and made-up link: message and "Start Fresh Checkout" | 375 | ✅ |
+| 74 | An account's emailed link on a signed-out device places a guest order under that email | 375 | ✅ see §11 |
+
+### Review links
+| # | Flow | Widths | Result |
+|---|---|---|---|
+| 75 | Delivering an order schedules one invite 3 days ahead; the job mails a link that expires in 7 days | 1440 | ✅ |
+| 76 | Guest reviews from the link; it waits as pending; the link offers no second review; a changed link is refused | 375 | ✅ |
+| 77 | Admin approves; the product page and its review list show it on the next visit | 375, 1440 | ✅ see note |
+
+### Timed discounts
+| # | Flow | Widths | Result |
+|---|---|---|---|
+| 78 | Admin creates a sale: 95% refused, create held until a preview; product page and shop card change at once | 375 | ✅ |
+| 79 | Guest buys at the sale price; the order line keeps the sale price, the regular price and the sale's name | 375 | ✅ |
+| 80 | Sale switched off while a shopper is on review: told the new total; the second press charges it | 375 | ✅ |
+| 81 | Sale ends while the product page is open: the price goes back without a reload; the cart charges the regular price | 375 | ✅ |
+| 82 | New campaign, a sale moved into it: the campaign page lists the product; an unknown address is 404 | 375 | ✅ |
+| 83 | New quantity deal shows its tier on the product page; signed-in order with a quantity price and spend and save is stored at the shown total | 375 | ✅ |
+
+### Kits
+| # | Flow | Widths | Result |
+|---|---|---|---|
+| 84 | Admin builds a kit with a colour the shopper chooses; it is listed | 375 | ✅ |
+| 85 | Guest: add held until a colour is chosen; quantity; delete stays deleted after reload; order; part lines add up to the kit price; stock goes down; tracking shows the kit | 375 | ✅ |
+| 86 | Signed-in: saved to the account; quantity; double-click delete; delete while adding; order listed in the account | 375 | ✅ |
+| 87 | A part sells out: the cart says which and holds the checkout button | 375 | ✅ |
+| 88 | Admin switches the kit off: its page is 404 and it leaves the list | 375 | ✅ |
+
+Note on cache checks: this machine's clock drifts from Node's monotonic clock, so a local production server that has
+run for a while stops honouring cache clears (case 77 first looked like a fault; after a restart it passed). Run cache
+checks on a freshly started server, or with a test-only preload that makes `Date.now` use the monotonic clock. The
+preload makes signed calls fail after a few minutes.
+
+## 10. A reopened checkout had no email (2026-12-04)
+A saved address has no email, so a checkout reopened from the emailed link showed every step complete, and "Place
+Order" answered only "Please fix the errors before submitting": the empty field was back on step 1. It also could not
+save the guest's draft again. The same code is on `origin/main`.
+
+Fix: the API now returns the shopper's email with a resumed draft (backend spec 058) and the form takes it. With an
+older API the checkout opens on step 1 instead. Checks: lint (0), format, typecheck, 77 files / 857 tests, build.
+Unit: `tests/unit/checkout-resume-email.test.tsx`. Browser: cases 69–71.
+
+## 11. Seen, not changed
+- An order placed between an admin price change and the next view of that page can leave the old page up for one more
+  view; the view after it is right, and cart and checkout always use the server's price. Seen twice on the local server;
+  not checked on Vercel.
+- An account's saved draft stays (until its 72 hours end) when the order is placed signed out from its link.
+- A signed-in shopper who opens `/checkout` directly gets an empty form; after visiting the account page it is filled.
+- The review confirmation does not say the review waits for approval.
+- The sold-out kit message misses a full stop: "Only 0 available Change the quantity or remove it to continue."
+- The footer still offers "Cards & JazzCash" while XPay is off.
+
+## 12. Not covered
+- XPay card and wallet payment, and bank-transfer receipt upload (also on a resumed checkout) were not run in the browser.
+- The checkout gate's "email me my link" button was not run (its switch is off in the local build).
+- Most flows of §9 ran at 375px only.
+- Phase 4 changed only comments in the payment code; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).
 - A real upload after reordering was not run (Cloudinary off); the upload order has a backend unit test.
 - Nothing was tested against production or a deployed preview.
