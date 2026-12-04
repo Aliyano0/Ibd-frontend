@@ -13,3 +13,11 @@ no delivery bar (owner, 2026-12-05).
 **When it fails:** change the theme in the backend, copy the file here, and deploy the backend.
 
 No page changes. The test cannot see a change made only in the backend's file: copy it whenever it is edited.
+
+## Links from emails (2026-12-05, backend spec 062 phase 3)
+
+Emails keep their addresses for as long as they sit in an inbox. `tests/unit/email-links.test.ts` checks that every
+page an email links to exists and still reads its link parameter (`token`, `orderNumber`, `resume`).
+
+The footer's "Contact us" (website and emails) points at `/about#contact`, which had no target: the About page's
+contact section now has that id, with room above it for the header.

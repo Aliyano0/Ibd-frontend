@@ -396,7 +396,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Contact ── */}
-        <section className="bg-ibd-cream py-16">
+        <section id="contact" className="bg-ibd-cream py-16 scroll-mt-24">
           <div className="max-w-300 mx-auto px-6">
             <div className="text-center mb-10">
               <p className="font-body text-xs uppercase tracking-widest text-ibd-navy mb-2 font-bold">
