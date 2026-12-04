@@ -35,7 +35,7 @@ const CONFIRM_CLASSES: Record<ConfirmTone, string> = {
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
-  /** Body copy — plain text, rendered as-is */
+  /** Body copy — plain text, rendered as-is; line breaks are kept */
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -88,7 +88,9 @@ export function ConfirmDialog({
         <h3 id="confirm-dialog-title" className="font-heading text-base text-ibd-dark mb-2">
           {title}
         </h3>
-        <p className="font-body text-sm text-gray-600 mb-5">{message}</p>
+        <p className="font-body text-sm text-gray-600 mb-5 max-h-[50vh] overflow-y-auto whitespace-pre-line wrap-break-word">
+          {message}
+        </p>
         <div className="flex gap-3">
           {!hideCancel && (
             <button

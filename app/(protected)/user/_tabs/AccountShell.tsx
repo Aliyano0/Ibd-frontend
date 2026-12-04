@@ -34,6 +34,12 @@ import {
 } from "@/app/actions/user";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CancelOrderDialogs } from "./CancelOrderDialogs";
+import {
+  REORDER_FAILED,
+  ReorderResultDialog,
+  reorderOutcome,
+  type ReorderOutcome,
+} from "./ReorderResultDialog";
 import { checkProfileForm, type ProfileFieldErrors } from "@/lib/profileForm";
 import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
@@ -709,6 +715,7 @@ function OrdersTab({
   // Receipt re-upload modal (Spec 039 — PAYMENT_REJECTED recovery)
   const [reUploadOrderId, setReUploadOrderId] = useState<string | null>(null);
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
+  const [reorderResult, setReorderResult] = useState<ReorderOutcome | null>(null);
 
   if (ordersLoading) {
     return <AdminCardListSkeleton label="Loading your orders" rows={3} className="space-y-4" />;
@@ -902,6 +909,7 @@ function OrdersTab({
                       key="details"
                       order={order}
                       onCancel={() => setOrderToCancel(order)}
+                      onReordered={setReorderResult}
                     />
                   ) : (
                     <motion.div
@@ -920,6 +928,8 @@ function OrdersTab({
           </AnimatePresence>
         </div>
       ))}
+
+      <ReorderResultDialog outcome={reorderResult} onClose={() => setReorderResult(null)} />
 
       <CancelOrderDialogs
         order={orderToCancel}
@@ -942,7 +952,15 @@ function OrdersTab({
 }
 
 // ── Order Details Tab ──────────────────────────────────────────
-function OrderDetailsTab({ order, onCancel }: { order: Order; onCancel: () => void }) {
+function OrderDetailsTab({
+  order,
+  onCancel,
+  onReordered,
+}: {
+  order: Order;
+  onCancel: () => void;
+  onReordered: (outcome: ReorderOutcome) => void;
+}) {
   const { addItem } = useCartStore();
   const [copied, setCopied] = useState(false);
   const [reordering, setReordering] = useState(false);
@@ -990,23 +1008,10 @@ function OrderDetailsTab({ order, onCancel }: { order: Order; onCancel: () => vo
         }
       }
 
-      // Show appropriate message
-      const parts: string[] = [];
-      if (addedCount > 0) {
-        parts.push(`✓ ${addedCount} item${addedCount !== 1 ? "s" : ""} added to cart!`);
-      }
-      if (needOption.length > 0) {
-        parts.push(`⚠ Choose a size or colour on the product page for:\n${needOption.join(", ")}`);
-      }
-      if (unavailableItems.length > 0) {
-        parts.push(
-          `⚠ ${unavailableItems.length} item${unavailableItems.length !== 1 ? "s" : ""} unavailable:\n${unavailableItems.join(", ")}`,
-        );
-      }
-      alert(parts.join("\n\n") || "⚠ All items from this order are currently unavailable.");
+      onReordered(reorderOutcome(addedCount, needOption, unavailableItems));
     } catch (error) {
       console.error("Reorder failed:", error);
-      alert("Failed to reorder. Please try again.");
+      onReordered(REORDER_FAILED);
     } finally {
       setReordering(false);
     }
