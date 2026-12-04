@@ -1,7 +1,11 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
+import type { BulkVariantInput, ProductVariant } from "@/types/api";
+import { getProductVariants } from "@/app/actions/variants";
+import { buildVariantSkus, hasOptions, MAX_BULK_VARIANTS } from "@/lib/bulkVariants";
 import { formatRs } from "@/lib/shipping";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, ChevronLeft, ChevronRight, Plus, Trash2, AlertCircle } from "lucide-react";
 
@@ -9,7 +13,9 @@ interface BulkVariantWizardProps {
   isOpen: boolean;
   onClose: () => void;
   productId: string;
-  onGenerate: (variants: any[]) => Promise<void>;
+  /** Every generated SKU starts with it */
+  productSku: string;
+  onGenerate: (variants: BulkVariantInput[]) => Promise<void>;
 }
 
 interface AttributeDefinition {
@@ -30,53 +36,66 @@ const AVAILABLE_ATTRIBUTES = [
   { name: "material", label: "Material", common: true },
 ];
 
+const emptyAttributes = (): Record<string, AttributeDefinition> =>
+  Object.fromEntries(
+    AVAILABLE_ATTRIBUTES.map((attr) => [
+      attr.name,
+      {
+        name: attr.name,
+        label: attr.label,
+        enabled: false,
+        values: [],
+        isCommon: attr.common,
+        commonValue: "",
+      },
+    ]),
+  );
+
 export default function BulkVariantWizard({
   isOpen,
   onClose,
   productId,
+  productSku,
   onGenerate,
 }: BulkVariantWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
-  const [attributes, setAttributes] = useState<Record<string, AttributeDefinition>>(
-    Object.fromEntries(
-      AVAILABLE_ATTRIBUTES.map((attr) => [
-        attr.name,
-        {
-          name: attr.name,
-          label: attr.label,
-          enabled: false,
-          values: [],
-          isCommon: attr.common,
-          commonValue: "",
-        },
-      ]),
-    ),
-  );
+  const [attributes, setAttributes] = useState(emptyAttributes);
   const [basePrice, setBasePrice] = useState<number>(0);
-  const [baseOriginalPrice, setBaseOriginalPrice] = useState<number>(0);
   const [stockPerVariant, setStockPerVariant] = useState<number>(50);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Calculate total variants that will be created
-  const variantCount = useMemo(() => {
-    const varyingAttrs = Object.values(attributes).filter(
-      (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0,
-    );
-    if (varyingAttrs.length === 0) return 0;
-    return varyingAttrs.reduce((total, attr) => total * attr.values.length, 1);
-  }, [attributes]);
+  // What the product already offers; null until it has been read
+  const [existing, setExisting] = useState<ProductVariant[] | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
 
-  // Generate preview of variants
-  const variantPreviews = useMemo(() => {
+  useEffect(() => {
+    if (!isOpen) return;
+    let current = true;
+    const failed = () => {
+      if (current) setCheckFailed(true);
+    };
+    getProductVariants(productId, { admin: true }).then((response) => {
+      if (!response.success || !response.data) return failed();
+      if (current) setExisting(response.data.variants ?? []);
+    }, failed);
+    return () => {
+      current = false;
+      setExisting(null);
+      setCheckFailed(false);
+    };
+  }, [isOpen, productId]);
+
+  // The variants to create, and the combinations left out because the product has them
+  const { variantPreviews, alreadyThere } = useMemo(() => {
     const varyingAttrs = Object.values(attributes).filter(
       (attr) => attr.enabled && !attr.isCommon && attr.values.length > 0,
     );
     const commonAttrs = Object.values(attributes).filter(
-      (attr) => attr.enabled && attr.isCommon && attr.commonValue,
+      (attr) => attr.enabled && attr.isCommon && attr.commonValue?.trim(),
     );
 
-    if (varyingAttrs.length === 0) return [];
+    if (varyingAttrs.length === 0) return { variantPreviews: [], alreadyThere: [] };
 
     // Generate cartesian product
     const generateCombinations = (attrs: AttributeDefinition[]): Record<string, string>[] => {
@@ -96,32 +115,47 @@ export default function BulkVariantWizard({
     const combinations = generateCombinations(varyingAttrs);
 
     // Add common attributes to each combination
-    return combinations.map((combo) => {
+    const wanted = combinations.map((combo) => {
       const allAttrs = { ...combo };
       commonAttrs.forEach((attr) => {
-        allAttrs[attr.name] = attr.commonValue!;
+        allAttrs[attr.name] = attr.commonValue!.trim();
       });
-
-      // Generate variant name
-      const name = Object.entries(allAttrs)
-        .map(([key, value]) => value)
-        .join(" ");
-
-      // Generate SKU (simplified)
-      const sku = Object.entries(allAttrs)
-        .map(([key, value]) => value.substring(0, 3).toUpperCase())
-        .join("-");
-
-      return {
-        name,
-        sku,
-        price: basePrice,
-        originalPrice: baseOriginalPrice > 0 ? baseOriginalPrice : undefined,
-        stockQuantity: stockPerVariant,
-        attributes: allAttrs,
-      };
+      return allAttrs;
     });
-  }, [attributes, basePrice, baseOriginalPrice, stockPerVariant]);
+    const fresh = wanted.filter((options) => !hasOptions(existing ?? [], options));
+    const skus = buildVariantSkus(
+      productSku,
+      fresh.map((options) => Object.values(options)),
+      (existing ?? []).map((variant) => variant.sku),
+    );
+
+    return {
+      variantPreviews: fresh.map((options, index) => ({
+        name: Object.values(options).join(" "),
+        sku: skus[index],
+        price: basePrice,
+        stockQuantity: stockPerVariant,
+        // The server wants the page count as a number
+        attributes: Object.fromEntries(
+          Object.entries(options).map(([name, value]) => [
+            name,
+            name === "pageCount" ? Number(value) : value,
+          ]),
+        ),
+      })),
+      alreadyThere: wanted
+        .filter((options) => hasOptions(existing ?? [], options))
+        .map((options) => Object.values(options).join(" ")),
+    };
+  }, [attributes, basePrice, stockPerVariant, productSku, existing]);
+
+  const variantCount = variantPreviews.length;
+  const variantWord = variantCount === 1 ? "variant" : "variants";
+  const priceProblem = !(basePrice > 0)
+    ? "Enter a base price above 0"
+    : !Number.isInteger(stockPerVariant) || stockPerVariant < 0
+      ? "Stock must be a whole number, 0 or more"
+      : null;
 
   const handleAttributeToggle = (attrName: string) => {
     setAttributes((prev) => ({
@@ -169,15 +203,25 @@ export default function BulkVariantWizard({
     return enabledVarying.every((attr) => attr.values.length > 0);
   };
 
+  // Ready for the next run: reopening must not offer what was just created
+  const reset = () => {
+    setCurrentStep(1);
+    setAttributes(emptyAttributes());
+    setBasePrice(0);
+    setStockPerVariant(50);
+    setError(null);
+  };
+
   const handleGenerate = async () => {
     setGenerating(true);
     setError(null);
 
     try {
       await onGenerate(variantPreviews);
+      reset();
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to generate variants");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to generate variants");
     } finally {
       setGenerating(false);
     }
@@ -185,25 +229,7 @@ export default function BulkVariantWizard({
 
   const handleClose = () => {
     if (!generating) {
-      setCurrentStep(1);
-      setAttributes(
-        Object.fromEntries(
-          AVAILABLE_ATTRIBUTES.map((attr) => [
-            attr.name,
-            {
-              name: attr.name,
-              label: attr.label,
-              enabled: false,
-              values: [],
-              isCommon: attr.common,
-              commonValue: "",
-            },
-          ]),
-        ),
-      );
-      setBasePrice(0);
-      setStockPerVariant(50);
-      setError(null);
+      reset();
       onClose();
     }
   };
@@ -363,28 +389,12 @@ export default function BulkVariantWizard({
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
                       placeholder="250.00"
                     />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bulkvariantwizard-original-price-rs"
-                      className="block text-sm font-medium text-gray-700 mb-1"
-                    >
-                      Original Price (Rs.){" "}
-                      <span className="text-gray-500 text-xs">
-                        (optional, for discount display)
-                      </span>
-                    </label>
-                    <input
-                      id="bulkvariantwizard-original-price-rs"
-                      type="number"
-                      value={baseOriginalPrice}
-                      onChange={(e) => setBaseOriginalPrice(Number(e.target.value))}
-                      min="0"
-                      step="0.01"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
-                      placeholder="300.00"
-                    />
+                    {priceProblem && (
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-yellow-800">
+                        <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0" />
+                        {priceProblem}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -439,15 +449,39 @@ export default function BulkVariantWizard({
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">Review and generate</h3>
                   <p className="text-sm text-gray-600 mb-4">
-                    Will create <strong>{variantCount} variants</strong>
+                    Will create{" "}
+                    <strong>
+                      {variantCount} {variantWord}
+                    </strong>
                   </p>
                 </div>
+
+                {existing === null && (
+                  <p className="text-sm text-gray-600" role="status">
+                    {checkFailed
+                      ? "Could not check which variants this product already has. Close and try again."
+                      : "Checking which variants this product already has…"}
+                  </p>
+                )}
+
+                {alreadyThere.length > 0 && (
+                  <p className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 break-words">
+                    Already on this product, will not be created again: {alreadyThere.join(", ")}
+                  </p>
+                )}
+
+                {variantCount > MAX_BULK_VARIANTS && (
+                  <p className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+                    One run creates at most {MAX_BULK_VARIANTS} variants. Go back and use fewer
+                    values.
+                  </p>
+                )}
 
                 <div className="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
                   {variantPreviews.slice(0, 10).map((variant, index) => (
                     <div key={index} className="px-4 py-3 border-b border-gray-100 last:border-b-0">
                       <div className="font-medium text-sm text-gray-900">{variant.name}</div>
-                      <div className="text-xs text-gray-500 mt-1">
+                      <div className="text-xs text-gray-500 mt-1 break-words">
                         SKU: {variant.sku} • {formatRs(variant.price)} • Stock:{" "}
                         {variant.stockQuantity}
                       </div>
@@ -495,7 +529,8 @@ export default function BulkVariantWizard({
                   onClick={() => setCurrentStep((prev) => prev + 1)}
                   disabled={
                     (currentStep === 1 && !canProceedToStep2()) ||
-                    (currentStep === 2 && !canProceedToStep3())
+                    (currentStep === 2 && !canProceedToStep3()) ||
+                    (currentStep === 3 && priceProblem !== null)
                   }
                   className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-ibd-navy hover:bg-ibd-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -505,10 +540,17 @@ export default function BulkVariantWizard({
               ) : (
                 <button
                   onClick={handleGenerate}
-                  disabled={generating || variantCount === 0}
+                  disabled={
+                    generating ||
+                    existing === null ||
+                    variantCount === 0 ||
+                    variantCount > MAX_BULK_VARIANTS
+                  }
                   className="px-6 py-2 text-sm font-medium text-white bg-ibd-navy hover:bg-ibd-dark rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {generating ? "Generating..." : `Generate ${variantCount} Variants`}
+                  {generating
+                    ? "Generating..."
+                    : `Generate ${variantCount} ${variantCount === 1 ? "Variant" : "Variants"}`}
                 </button>
               )}
             </div>
@@ -530,12 +572,22 @@ function AttributeValueEditor({
   onRemoveValue: (attrName: string, index: number) => void;
 }) {
   const [inputValue, setInputValue] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
 
   const handleAdd = () => {
-    if (inputValue.trim()) {
-      onAddValue(attribute.name, inputValue);
-      setInputValue("");
+    const value = inputValue.trim();
+    if (!value) return;
+    if (attribute.name === "pageCount" && !/^[1-9]\d*$/.test(value)) {
+      setProblem("Page count must be a whole number, such as 100");
+      return;
     }
+    if (attribute.values.some((added) => added.toLowerCase() === value.toLowerCase())) {
+      setProblem(`"${value}" is already added`);
+    } else {
+      onAddValue(attribute.name, value);
+      setProblem(null);
+    }
+    setInputValue("");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -553,7 +605,10 @@ function AttributeValueEditor({
         <input
           type="text"
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            setProblem(null);
+          }}
           onKeyPress={handleKeyPress}
           placeholder={`Add ${attribute.label.toLowerCase()} value`}
           className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-ibd-navy focus:border-transparent"
@@ -566,6 +621,12 @@ function AttributeValueEditor({
           Add
         </button>
       </div>
+
+      {problem && (
+        <p className="text-xs text-red-600 mb-2" role="alert">
+          {problem}
+        </p>
+      )}
 
       {attribute.values.length > 0 && (
         <div className="flex flex-wrap gap-2">

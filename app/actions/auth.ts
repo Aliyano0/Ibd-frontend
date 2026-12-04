@@ -1,5 +1,6 @@
 "use server";
 
+import { thrownFields } from "@/lib/errors";
 import { auth } from "@/auth";
 import type { ApiResponse, User, LoginData } from "@/types/api";
 import {
@@ -49,10 +50,10 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
       message: "User retrieved successfully",
       data: user,
     };
-  } catch (error: any) {
+  } catch (error) {
     return {
       success: false,
-      message: error.message || "Failed to get user data",
+      message: thrownFields(error).message || "Failed to get user data",
       data: undefined,
     };
   }
@@ -94,10 +95,10 @@ export async function loginUser(
         message: "Login successful",
       },
     };
-  } catch (error: any) {
+  } catch (error) {
     return {
       success: false,
-      message: error.message || "Login failed",
+      message: thrownFields(error).message || "Login failed",
       data: undefined,
     };
   }

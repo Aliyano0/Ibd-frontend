@@ -21,6 +21,11 @@ import type {
   Review,
   ReviewStatus,
   LowStockProduct,
+  Product,
+  ProductImage,
+  Category,
+  ProductWriteInput,
+  CategoryWriteInput,
 } from "@/types/api";
 import { backendFetch } from "@/lib/backend-fetch";
 
@@ -37,7 +42,7 @@ export async function getDashboardOverview(
     return await apiClient<DashboardOverview>(`/admin/dashboard/overview?days=${days}`, {
       requireAuth: true,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -67,7 +72,7 @@ export async function getDashboardStats(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -98,7 +103,7 @@ export async function generateSalesReport(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -119,7 +124,7 @@ export async function generateInventoryReport(): Promise<ApiResponse<InventoryRe
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -148,7 +153,7 @@ export async function generateCustomerReport(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -181,7 +186,7 @@ export async function getUsers(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -207,7 +212,7 @@ export async function updateUserRole(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -233,7 +238,7 @@ export async function updateUserStatus(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -266,7 +271,7 @@ export async function getAllOrders(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -299,7 +304,7 @@ export async function updateOrderStatus(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -380,7 +385,7 @@ export async function updateOrderPaymentStatus(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -396,16 +401,16 @@ export async function updateOrderPaymentStatus(
 /**
  * Create a new product (admin only)
  */
-export async function createProduct(data: any): Promise<ApiResponse<any>> {
+export async function createProduct(data: ProductWriteInput): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient("/admin/products", {
+    const response = await apiClient<Product>("/admin/products", {
       method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -419,16 +424,19 @@ export async function createProduct(data: any): Promise<ApiResponse<any>> {
 /**
  * Update a product (admin only)
  */
-export async function updateProduct(productId: string, data: any): Promise<ApiResponse<any>> {
+export async function updateProduct(
+  productId: string,
+  data: Partial<ProductWriteInput>,
+): Promise<ApiResponse<Product>> {
   try {
-    const response = await apiClient(`/admin/products/${productId}`, {
+    const response = await apiClient<Product>(`/admin/products/${productId}`, {
       method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -442,7 +450,7 @@ export async function updateProduct(productId: string, data: any): Promise<ApiRe
 /**
  * Delete a product (admin only)
  */
-export async function deleteProduct(productId: string): Promise<ApiResponse<any>> {
+export async function deleteProduct(productId: string): Promise<ApiResponse<unknown>> {
   try {
     const response = await apiClient(`/admin/products/${productId}`, {
       method: "DELETE",
@@ -450,7 +458,7 @@ export async function deleteProduct(productId: string): Promise<ApiResponse<any>
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -467,7 +475,7 @@ export async function deleteProduct(productId: string): Promise<ApiResponse<any>
 export async function uploadProductImages(
   productId: string,
   formData: FormData,
-): Promise<ApiResponse<any>> {
+): Promise<ApiResponse<ProductImage[]>> {
   try {
     const session = await auth();
 
@@ -507,7 +515,7 @@ export async function uploadProductImages(
     invalidateAfterWrite(`/admin/products/${productId}/images`, "POST");
 
     return data;
-  } catch (error: any) {
+  } catch (error) {
     console.error("[uploadProductImages] Error caught:", error);
     const errorResponse = handleApiError(error);
     return {
@@ -525,7 +533,7 @@ export async function uploadProductImages(
 export async function deleteProductImage(
   productId: string,
   imageId: string,
-): Promise<ApiResponse<any>> {
+): Promise<ApiResponse<unknown>> {
   try {
     const response = await apiClient(`/admin/products/${productId}/images/${imageId}`, {
       method: "DELETE",
@@ -533,7 +541,47 @@ export async function deleteProductImage(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: undefined,
+    };
+  }
+}
+
+/**
+ * Save the places of a product's pictures after the admin dragged them (admin only). Stops at the first refusal; the
+ * screen then reads back what is stored.
+ */
+export async function saveProductImageOrder(
+  changes: Array<{ id: string; displayOrder: number }>,
+): Promise<ApiResponse<unknown>> {
+  // An action can be called with anything, so check before sending
+  const valid = changes.every(
+    (change) =>
+      typeof change.id === "string" &&
+      change.id !== "" &&
+      Number.isInteger(change.displayOrder) &&
+      change.displayOrder >= 0,
+  );
+  if (!valid || changes.length > 50) {
+    return { success: false, message: "That picture order is not valid", data: undefined };
+  }
+
+  try {
+    for (const { id, displayOrder } of changes) {
+      const response = await apiClient(`/images/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        requireAuth: true,
+        body: JSON.stringify({ displayOrder }),
+      });
+      if (!response.success) return response;
+    }
+    return { success: true, message: "Image order saved", data: undefined };
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -551,7 +599,7 @@ export async function updateProductStock(
   productId: string,
   stockQuantity: number,
   lowStockThreshold?: number,
-): Promise<ApiResponse<any>> {
+): Promise<ApiResponse<unknown>> {
   try {
     const response = await apiClient(`/admin/products/${productId}/stock`, {
       method: "PUT",
@@ -560,64 +608,7 @@ export async function updateProductStock(
     });
 
     return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
- * Create product variant (admin only)
- */
-export async function createProductVariant(data: {
-  productId: string;
-  name: string;
-  sku: string;
-  attributes: Record<string, string>;
-  price: number;
-  stockQuantity: number;
-  isActive: boolean;
-}): Promise<ApiResponse<any>> {
-  try {
-    const response = await apiClient("/variants", {
-      method: "POST",
-      requireAuth: true,
-      body: JSON.stringify(data),
-    });
-
-    return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
- * Set default product variant (admin only)
- */
-export async function setDefaultVariant(
-  productId: string,
-  variantId: string,
-): Promise<ApiResponse<any>> {
-  try {
-    const response = await apiClient(`/products/${productId}/default-variant`, {
-      method: "PATCH",
-      requireAuth: true,
-      body: JSON.stringify({ variantId }),
-    });
-
-    return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -649,7 +640,7 @@ export async function getLowStockProducts(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -668,7 +659,7 @@ export async function getLowStockProducts(
 export async function updateReviewApproval(
   reviewId: string,
   isApproved: boolean,
-): Promise<ApiResponse<any>> {
+): Promise<ApiResponse<unknown>> {
   try {
     const response = await apiClient(`/admin/reviews/${reviewId}/approve`, {
       method: "PUT",
@@ -677,7 +668,7 @@ export async function updateReviewApproval(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -747,16 +738,16 @@ export async function setReviewStatus(
 /**
  * Create a new category (admin only)
  */
-export async function createCategory(data: any): Promise<ApiResponse<any>> {
+export async function createCategory(data: CategoryWriteInput): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient("/admin/categories", {
+    const response = await apiClient<Category>("/admin/categories", {
       method: "POST",
       requireAuth: true,
       body: JSON.stringify(data),
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -770,16 +761,19 @@ export async function createCategory(data: any): Promise<ApiResponse<any>> {
 /**
  * Update a category (admin only)
  */
-export async function updateCategory(categoryId: string, data: any): Promise<ApiResponse<any>> {
+export async function updateCategory(
+  categoryId: string,
+  data: Partial<CategoryWriteInput>,
+): Promise<ApiResponse<Category>> {
   try {
-    const response = await apiClient(`/admin/categories/${categoryId}`, {
+    const response = await apiClient<Category>(`/admin/categories/${categoryId}`, {
       method: "PUT",
       requireAuth: true,
       body: JSON.stringify(data),
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -793,7 +787,7 @@ export async function updateCategory(categoryId: string, data: any): Promise<Api
 /**
  * Delete a category (admin only)
  */
-export async function deleteCategory(categoryId: string): Promise<ApiResponse<any>> {
+export async function deleteCategory(categoryId: string): Promise<ApiResponse<unknown>> {
   try {
     const response = await apiClient(`/admin/categories/${categoryId}`, {
       method: "DELETE",
@@ -801,7 +795,7 @@ export async function deleteCategory(categoryId: string): Promise<ApiResponse<an
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -827,7 +821,7 @@ export async function setOrderItemWrapped(
       `/admin/orders/${orderId}/items/${itemId}/wrapped`,
       { method: "PATCH", requireAuth: true, body: JSON.stringify({ wrapped }) },
     );
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

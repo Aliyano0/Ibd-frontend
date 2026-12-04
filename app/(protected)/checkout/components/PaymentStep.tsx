@@ -196,7 +196,6 @@ export function PaymentStep({
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accountsError, setAccountsError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [honeypot, setHoneypot] = useState("");
 
   // Guards against double-fetching (StrictMode double-invoke, dep re-runs)
   const fetchRequestedRef = useRef(false);
@@ -212,6 +211,7 @@ export function PaymentStep({
     if (accounts || fetchRequestedRef.current) return;
 
     if (bankDetailsCache && Date.now() - bankDetailsCache.fetchedAt < BANK_DETAILS_TTL_MS) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reuses the cached bank accounts instead of fetching them again
       setAccounts(bankDetailsCache.data);
       return;
     }
@@ -700,17 +700,6 @@ export function PaymentStep({
                     Transfer this exact amount to the selected account
                   </p>
                 </div>
-
-                {/* Honeypot (Spec 039 — hidden field, included with submissions) */}
-                <input
-                  type="text"
-                  name="_honeypot"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="sr-only"
-                  onChange={(e) => setHoneypot(e.target.value)}
-                />
 
                 {/* Receipt upload — gated until an account is selected so the
                     customer always knows where to send the money first */}

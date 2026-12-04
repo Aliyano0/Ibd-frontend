@@ -7,7 +7,6 @@ export const GIFT_MESSAGE_MAX = 120;
 /** Same rules as the server: control characters and line breaks become spaces, runs of spaces collapse, capped at 120. */
 export function cleanGiftMessage(raw: string | null | undefined): string {
   if (!raw) return "";
-  // eslint-disable-next-line no-control-regex
   return raw
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\s+/g, " ")

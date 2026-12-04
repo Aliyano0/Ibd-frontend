@@ -19,7 +19,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession, signOut } from "next-auth/react";
-import { useUserStore, type InventoryProduct, type UserProfile } from "@/store/userStore";
+import { useUserStore, type UserProfile } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
 import { AddToCartButton, WishListButton } from "@/components/Buttons";
 import { useLogout } from "@/hooks/useLogout";
@@ -27,15 +27,13 @@ import { getOrders } from "@/app/actions/orders";
 import { getReceiptThumbnail } from "@/app/actions/payment";
 import {
   getUserAddresses,
-  addAddress,
-  updateAddress,
-  deleteAddress,
   updateUserProfile,
   getMyDraft,
   resumeMyDraft,
   discardMyDraft,
 } from "@/app/actions/user";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { checkProfileForm, type ProfileFieldErrors } from "@/lib/profileForm";
 import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
 import AddressesTab from "./AddressesTab";
@@ -177,7 +175,7 @@ export default function ProfileClient() {
   const [ordersLoading, setOrdersLoading] = useState(true);
   // Bumped by the Orders tab after a receipt re-upload to refetch statuses
   const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
-  const { profile, inventory } = useUserStore();
+  const { profile } = useUserStore();
   const { wishlist, items: cartItems } = useCartStore();
   const router = useRouter();
 
@@ -200,6 +198,7 @@ export default function ProfileClient() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
     void refreshDraft();
   }, [refreshDraft]);
 
@@ -251,7 +250,7 @@ export default function ProfileClient() {
     } finally {
       setDraftBusy(false);
     }
-  }, [draftBusy, router]);
+  }, [router]);
 
   const handleResumeDraft = useCallback(() => {
     if (draftBusy) return;
@@ -1010,7 +1009,7 @@ function OrderDetailsTab({ order }: { order: Order }) {
       // TODO: Call cancel order API
       await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API call
       alert("Order cancelled successfully");
-    } catch (error) {
+    } catch {
       alert("Failed to cancel order");
     } finally {
       setCancelling(false);
@@ -1409,6 +1408,7 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
   // Fetch a fresh short-TTL signed URL every time (never cache client-side)
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- another order starts another signed-URL request; the flags belong to it
     setReceiptLoading(true);
     setReceiptAvailable(false);
 
@@ -1735,7 +1735,7 @@ function OrderTracking({ order }: { order: Order }) {
 
 // ─── Wishlist Tab ─────────────────────────────────────────────
 function WishlistTab() {
-  const { wishlist, addItem } = useCartStore();
+  const { wishlist } = useCartStore();
   const { data: session } = useSession();
   const isGuest = !session?.user;
 
@@ -1842,7 +1842,7 @@ function SettingsTab({
   const logout = useLogout();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [avatarError, setAvatarError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
   const [loggingOut, setLoggingOut] = useState(false);
   const [form, setForm] = useState(profile);
 
@@ -1861,25 +1861,27 @@ function SettingsTab({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  // Update form when profile changes
-  useEffect(() => {
+  // Update form when profile changes (adjusted during render)
+  const [formProfile, setFormProfile] = useState(profile);
+  if (formProfile !== profile) {
+    setFormProfile(profile);
     setForm(profile);
-  }, [profile]);
+  }
 
   // Persist to the backend via PUT /users/profile (Spec 040). The zustand store
   // alone does not survive a reload, which is why profile edits used to vanish.
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const checked = checkProfileForm(form, profile.phone);
+    setFieldErrors(checked.errors);
+    if (!checked.data) return;
     setSaving(true);
 
     try {
-      const response = await updateUserProfile({
-        fullName: form.name,
-        phoneNumber: form.phone,
-      });
+      const response = await updateUserProfile(checked.data);
 
       if (response.success && response.data) {
-        // Mirror the server's values into the store so the banner/avatar stay in
+        // Mirror the server's values into the store so the banner stays in
         // sync without a refetch
         updateProfile({
           ...form,
@@ -1955,7 +1957,7 @@ function SettingsTab({
       setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast.success("Password changed. Please sign in again.");
       await signOut({ callbackUrl: "/login?error=PasswordChanged" });
-    } catch (error) {
+    } catch {
       setPasswordError("An error occurred. Please try again.");
     } finally {
       setPasswordChanging(false);
@@ -1986,7 +1988,7 @@ function SettingsTab({
 
       // Success - logout and redirect
       await logout();
-    } catch (error) {
+    } catch {
       setDeleteError("An error occurred. Please try again.");
     } finally {
       setDeleting(false);
@@ -2001,36 +2003,6 @@ function SettingsTab({
           Personal Information
         </h3>
         <form onSubmit={handleSave} className="space-y-4">
-          {/* Avatar */}
-          <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden ring-4 ring-ibd-navy/10 shrink-0">
-              <Image
-                src={form.avatar || profile.avatar}
-                alt="Avatar"
-                fill
-                className="object-cover"
-                sizes="64px"
-              />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="accountshell-avatar-url" className={labelCls}>
-                Avatar URL
-              </label>
-              <input
-                id="accountshell-avatar-url"
-                type="url"
-                value={form.avatar}
-                onChange={(e) => {
-                  setForm({ ...form, avatar: e.target.value });
-                  setAvatarError("");
-                }}
-                placeholder="https://..."
-                className={inputCls}
-              />
-              {avatarError && <p className="font-body text-xs text-red-700 mt-1">{avatarError}</p>}
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="accountshell-full-name" className={labelCls}>
@@ -2040,10 +2012,23 @@ function SettingsTab({
                 id="accountshell-full-name"
                 type="text"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, name: e.target.value });
+                  setFieldErrors((errors) => ({ phone: errors.phone }));
+                }}
+                aria-invalid={!!fieldErrors.name}
+                aria-describedby={fieldErrors.name ? "accountshell-full-name-error" : undefined}
                 className={inputCls}
                 placeholder="Your name"
               />
+              {fieldErrors.name && (
+                <p
+                  id="accountshell-full-name-error"
+                  className="font-body text-xs text-red-700 mt-1"
+                >
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="accountshell-email" className={labelCls}>
@@ -2072,10 +2057,20 @@ function SettingsTab({
                 id="accountshell-phone"
                 type="tel"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, phone: e.target.value });
+                  setFieldErrors((errors) => ({ name: errors.name }));
+                }}
+                aria-invalid={!!fieldErrors.phone}
+                aria-describedby={fieldErrors.phone ? "accountshell-phone-error" : undefined}
                 className={inputCls}
-                placeholder="+92 300 000 0000"
+                placeholder="0300 1234567"
               />
+              {fieldErrors.phone && (
+                <p id="accountshell-phone-error" className="font-body text-xs text-red-700 mt-1">
+                  {fieldErrors.phone}
+                </p>
+              )}
             </div>
           </div>
 

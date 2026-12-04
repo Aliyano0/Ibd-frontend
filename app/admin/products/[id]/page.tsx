@@ -1,10 +1,17 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { getProductById, getCategoryTreeView } from "@/app/actions/products";
-import { updateProduct, uploadProductImages, deleteProductImage } from "@/app/actions/admin";
+import {
+  updateProduct,
+  uploadProductImages,
+  deleteProductImage,
+  saveProductImageOrder,
+} from "@/app/actions/admin";
+import { arrangeImages, imageOrderChanges } from "@/lib/imageOrder";
 import { bulkCreateVariants } from "@/app/actions/variants";
 import { VariantManagement } from "@/components/admin/VariantManagement";
 import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
@@ -13,7 +20,7 @@ import CategorySelector from "@/components/admin/CategorySelector";
 import { savedLocallyManufactured } from "@/lib/adminProductForm";
 import { BrandSelect } from "@/components/admin/BrandSelect";
 import { brandPatch } from "@/lib/brands";
-import type { Product, Category } from "@/types/api";
+import type { Product, Category, BulkVariantInput } from "@/types/api";
 import { toast } from "sonner";
 
 interface CategoryWithChildren extends Category {
@@ -70,8 +77,7 @@ export default function AdminProductEditPage() {
           setProduct(productResponse.data);
 
           // Extract category IDs from the product's categories
-          const categoryIds =
-            productResponse.data.categories?.map((pc: any) => pc.category.id) || [];
+          const categoryIds = productResponse.data.categories?.map((pc) => pc.category.id) || [];
 
           setFormData({
             name: productResponse.data.name,
@@ -106,9 +112,9 @@ export default function AdminProductEditPage() {
         } else {
           setCategoriesError(categoriesResponse.message || "Failed to load categories");
         }
-      } catch (err: any) {
+      } catch (err) {
         setError("Failed to load product");
-        setCategoriesError(err.message || "An error occurred loading categories");
+        setCategoriesError(thrownFields(err).message || "An error occurred loading categories");
       } finally {
         setLoading(false);
         setCategoriesLoading(false);
@@ -135,12 +141,16 @@ export default function AdminProductEditPage() {
   // ── Bulk Variant Wizard ──────────────────────────────────────
   const [isBulkWizardOpen, setIsBulkWizardOpen] = useState(false);
 
-  const handleBulkGenerate = async (variants: any[]) => {
+  // The variant list loads its own data: a new key makes it read again after the wizard creates variants
+  const [variantListVersion, setVariantListVersion] = useState(0);
+
+  const handleBulkGenerate = async (variants: BulkVariantInput[]) => {
     const response = await bulkCreateVariants(productId, variants);
 
     if (response.success) {
       const count = response.data?.count ?? variants.length;
       toast.success(`Created ${count} variant${count === 1 ? "" : "s"} successfully`);
+      setVariantListVersion((version) => version + 1);
       await refetchProduct();
     } else {
       // Throwing lets the wizard show the error and stay open
@@ -170,6 +180,27 @@ export default function AdminProductEditPage() {
     } else {
       throw new Error(response.message || "Failed to delete image");
     }
+  };
+
+  const [savingOrder, setSavingOrder] = useState(false);
+
+  const handleImagesReorder = async (arranged: Array<{ id: string }>) => {
+    const stored = product?.images ?? [];
+    const changes = imageOrderChanges(stored, arranged);
+    if (changes.length === 0) return;
+
+    // Show the new order at once; if it cannot be saved, go back and read what is stored
+    setSavingOrder(true);
+    setProduct((saved) => saved && { ...saved, images: arrangeImages(stored, arranged) });
+    const response = await saveProductImageOrder(changes);
+    if (response.success) {
+      toast.success("Image order saved");
+    } else {
+      setProduct((saved) => saved && { ...saved, images: stored });
+      toast.error(response.message || "Failed to save the image order");
+    }
+    await refetchProduct();
+    setSavingOrder(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -547,10 +578,8 @@ export default function AdminProductEditPage() {
             altText: img.altText,
             isPrimary: img.displayOrder === 0,
           }))}
-          onImagesChange={() => {
-            // Drag-to-reorder updates local state inside the grid; display order
-            // persistence requires a product-image reorder endpoint (not yet available)
-          }}
+          onImagesChange={handleImagesReorder}
+          busy={savingOrder}
           onUpload={handleProductImageUpload}
           onDelete={handleProductImageDelete}
           maxImages={5}
@@ -572,6 +601,7 @@ export default function AdminProductEditPage() {
           </button>
         </div>
         <VariantManagement
+          key={variantListVersion}
           productId={productId}
           onSuccess={async () => {
             await refetchProduct();
@@ -584,6 +614,7 @@ export default function AdminProductEditPage() {
         isOpen={isBulkWizardOpen}
         onClose={() => setIsBulkWizardOpen(false)}
         productId={productId}
+        productSku={product?.sku ?? ""}
         onGenerate={handleBulkGenerate}
       />
     </div>

@@ -15,7 +15,7 @@ export async function getCart(): Promise<ApiResponse<CartResponse>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -38,7 +38,7 @@ export async function addToCart(data: AddToCartData): Promise<ApiResponse<CartRe
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -64,7 +64,7 @@ export async function updateCartItem(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -86,7 +86,7 @@ export async function removeFromCart(cartItemId: string): Promise<ApiResponse<Ca
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -108,7 +108,7 @@ export async function clearCart(): Promise<ApiResponse<{ message: string }>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -128,7 +128,7 @@ export async function getCartCount(): Promise<ApiResponse<{ count: number }>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

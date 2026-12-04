@@ -36,7 +36,6 @@ export function SortableCategory({
   hasChildren,
   isExpanded,
   isEditing,
-  isDragging,
   editValue,
   saving,
   inputRef,

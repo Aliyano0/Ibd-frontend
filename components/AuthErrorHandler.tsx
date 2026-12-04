@@ -13,6 +13,7 @@ export default function AuthErrorHandler() {
     const error = searchParams.get("error");
 
     if (error === "unauthorized") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the message named in the address for five seconds
       setErrorMessage("Access denied. You don't have permission to access the admin panel.");
       setShowError(true);
 

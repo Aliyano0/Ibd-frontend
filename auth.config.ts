@@ -272,7 +272,7 @@ export default {
 /**
  * Refresh the access token using the refresh token
  */
-async function refreshAccessToken(token: any) {
+async function refreshAccessToken<T extends Record<string, unknown>>(token: T) {
   try {
     trace("refreshing access token");
 

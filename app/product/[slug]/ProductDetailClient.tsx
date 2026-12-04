@@ -18,7 +18,6 @@ import { getProductVariants } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
 import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
 import SizeTileSelector from "@/components/product/SizeTileSelector";
-import StockIndicator from "@/components/product/StockIndicator";
 import GiftWrapOption from "@/components/product/GiftWrapOption";
 import { QuantityDealTable } from "@/components/product/QuantityDealTable";
 import { needsOption } from "@/lib/variantOptions";
@@ -270,6 +269,7 @@ export default function ProductDetailClient({
   // Fetch variants on mount — only when the server did not send them (spec 047)
   useEffect(() => {
     if (initialVariants !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- takes the variants the server sent, or else fetches them
       setVariants(initialVariants);
       setLoading(false);
       return;
@@ -327,6 +327,7 @@ export default function ProductDetailClient({
   // Smart default: session preferences → default variant → first in-stock → first active
   useEffect(() => {
     if (variants.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the starting choice uses the saved preference, which only the browser has
       setSelectedVariant(null);
       setSelectedAttributes({});
       return;
@@ -374,6 +375,7 @@ export default function ProductDetailClient({
         );
       }) ?? null;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the picked options and saves them as the preference in one step
     setSelectedVariant(matchingVariant);
 
     // Session memory: remember the shopper's preferences for next time
@@ -410,6 +412,7 @@ export default function ProductDetailClient({
 
   // Start at the first photo whenever the photo set changes (variant photos ↔ product photos).
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new photo set starts at its first photo
     setActiveImage(0);
   }, [gallerySource]);
 
@@ -635,7 +638,7 @@ export default function ProductDetailClient({
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 {product.categories && product.categories.length > 0 ? (
-                  product.categories.map((pc: any, idx: number) => (
+                  product.categories.map((pc, idx) => (
                     <Link
                       key={pc.category.id}
                       href={categoryPath(pc.category.name)}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useIsClient } from "@/hooks/useIsClient";
+import { useIsNarrowerThan } from "@/hooks/useIsNarrowerThan";
+import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { categoryPath } from "@/lib/collections";
@@ -25,7 +27,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
   const activeCategory = searchParams.get("category");
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const buttonRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Mobile bottom sheet state
@@ -33,22 +35,8 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
   const [selectedMobileCategory, setSelectedMobileCategory] = useState<CategoryWithChildren | null>(
     null,
   );
-  const [isMobileView, setIsMobileView] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-
-    // Check if screen width is less than 1280px for mobile view
-    const checkScreenSize = () => {
-      const isMobile = window.innerWidth < 1280;
-      setIsMobileView(isMobile);
-    };
-
-    checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
-
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
+  // The bottom sheet replaces the hover menu below this width
+  const isMobileView = useIsNarrowerThan(1280);
 
   const isActive = (categoryName: string) => {
     return pathname === "/products" && activeCategory === categoryName;
@@ -238,7 +226,7 @@ export default function CategoryBar({ categories }: CategoryBarProps) {
                   <div className="overflow-y-auto max-h-[calc(70vh-120px)]">
                     {selectedMobileCategory.children
                       ?.filter((c) => c.isActive)
-                      .map((subcat, index) => (
+                      .map((subcat) => (
                         <Link
                           key={subcat.id}
                           href={categoryPath(subcat.name)}

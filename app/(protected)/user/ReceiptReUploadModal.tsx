@@ -39,8 +39,10 @@ export function ReceiptReUploadModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorTitle, setSubmitErrorTitle] = useState<string | null>(null);
 
-  // Reset local state whenever the modal is (re)opened
-  useEffect(() => {
+  // Reset local state whenever the modal is (re)opened (adjusted during render)
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (open) {
       setReceiptToken(null);
       setFileType("");
@@ -48,7 +50,7 @@ export function ReceiptReUploadModal({
       setSubmitErrorTitle(null);
       setSubmitting(false);
     }
-  }, [open]);
+  }
 
   // Esc closes the modal
   useEffect(() => {

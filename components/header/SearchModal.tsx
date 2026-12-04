@@ -17,8 +17,14 @@ interface SearchModalProps {
 
 export default function SearchModal({ onClose, categories }: SearchModalProps) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Product[]>([]);
-  const [searching, setSearching] = useState(false);
+  // What came back, and for which text: until it matches what is typed, a search is still running
+  const [answer, setAnswer] = useState<{ term: string; results: Product[] }>({
+    term: "",
+    results: [],
+  });
+  const term = query.trim();
+  const searching = term.length > 1 && answer.term !== term;
+  const { results } = answer;
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -37,30 +43,33 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
 
+  // Too short to search: the earlier results go with the text that found them
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    if (value.trim().length <= 1) setAnswer({ term: "", results: [] });
+  };
+
   // Debounced search
   useEffect(() => {
-    if (query.trim().length <= 1) {
-      setResults([]);
-      return;
-    }
+    if (term.length <= 1) return;
+    let superseded = false; // a newer text was typed; its answer is the one that counts
 
-    setSearching(true);
     const timeoutId = setTimeout(async () => {
+      let found: Product[] = [];
       try {
-        const response = await getProducts({ search: query.trim(), limit: 6 });
-        if (response.success && response.data) {
-          setResults(response.data.products);
-        }
+        const response = await getProducts({ search: term, limit: 6 });
+        if (response.success && response.data) found = response.data.products;
       } catch (error) {
         console.error("Search failed:", error);
-        setResults([]);
-      } finally {
-        setSearching(false);
       }
+      if (!superseded) setAnswer({ term, results: found });
     }, 300); // 300ms debounce
 
-    return () => clearTimeout(timeoutId);
-  }, [query]);
+    return () => {
+      superseded = true;
+      clearTimeout(timeoutId);
+    };
+  }, [term]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -103,7 +112,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => changeQuery(e.target.value)}
             placeholder="Search products, categories, tags…"
             aria-label="Search products"
             className="flex-1 font-body text-base text-ibd-dark placeholder:text-gray-400 bg-transparent border-none outline-none"
@@ -111,7 +120,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
           {query && (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => changeQuery("")}
               aria-label="Clear search"
               className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
             >
@@ -138,7 +147,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
 
         {/* Results dropdown */}
         <AnimatePresence>
-          {(results.length > 0 || query.trim().length > 1) && (
+          {(results.length > 0 || term.length > 1) && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -149,10 +158,14 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
               <div className="max-w-300 mx-auto px-6 py-3">
                 {results.length > 0 ? (
                   <>
-                    <p className="font-body text-xs text-gray-400 uppercase tracking-widest mb-3">
-                      {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}
-                      &rdquo;
-                    </p>
+                    {searching ? (
+                      <Searching className="mb-3" />
+                    ) : (
+                      <p className="font-body text-xs text-gray-400 uppercase tracking-widest mb-3">
+                        {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}
+                        &rdquo;
+                      </p>
+                    )}
                     <div className="space-y-1">
                       {results.map((product) => (
                         <Link
@@ -210,6 +223,8 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
                       </svg>
                     </Link>
                   </>
+                ) : searching ? (
+                  <Searching className="justify-center py-8" />
                 ) : (
                   <div className="py-8 text-center">
                     <p className="font-body text-sm text-gray-400">
@@ -247,6 +262,18 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
         )}
       </motion.div>
     </>
+  );
+}
+
+function Searching({ className }: { className: string }) {
+  return (
+    <p
+      role="status"
+      className={`flex items-center gap-2 font-body text-xs text-gray-400 uppercase tracking-widest ${className}`}
+    >
+      <span className="size-3 animate-spin rounded-full border-2 border-gray-300 border-t-ibd-navy" />
+      Searching…
+    </p>
   );
 }
 

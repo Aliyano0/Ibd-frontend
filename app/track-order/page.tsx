@@ -33,6 +33,7 @@ export default function TrackOrderPage() {
   // (checkout redirects guests here after a bank-transfer order is placed)
   useEffect(() => {
     const prefill = new URLSearchParams(window.location.search).get("orderNumber");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the address after mount, so the server HTML stays static
     if (prefill) setOrderNumber(prefill);
   }, []);
 
@@ -48,7 +49,7 @@ export default function TrackOrderPage() {
       } else {
         setError(response.message || "Order not found");
       }
-    } catch (err: any) {
+    } catch {
       setError("Failed to track order. Please try again.");
     } finally {
       setLoading(false);
@@ -378,20 +379,16 @@ export default function TrackOrderPage() {
                   Delivery Address
                 </h3>
                 <div className="font-body text-sm text-gray-700 space-y-1">
-                  <p className="font-bold text-ibd-dark">
-                    {(order.shippingAddress as any).fullName}
-                  </p>
-                  <p>{(order.shippingAddress as any).addressLine1}</p>
-                  {(order.shippingAddress as any).addressLine2 && (
-                    <p>{(order.shippingAddress as any).addressLine2}</p>
+                  <p className="font-bold text-ibd-dark">{order.shippingAddress.fullName}</p>
+                  <p>{order.shippingAddress.addressLine1}</p>
+                  {order.shippingAddress.addressLine2 && (
+                    <p>{order.shippingAddress.addressLine2}</p>
                   )}
                   <p>
-                    {(order.shippingAddress as any).city}, {(order.shippingAddress as any).state}{" "}
-                    {(order.shippingAddress as any).postalCode}
+                    {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+                    {order.shippingAddress.postalCode}
                   </p>
-                  <p className="text-gray-500">
-                    Phone: {(order.shippingAddress as any).phoneNumber}
-                  </p>
+                  <p className="text-gray-500">Phone: {order.shippingAddress.phoneNumber}</p>
                 </div>
               </div>
             )}

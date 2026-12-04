@@ -65,7 +65,7 @@ export async function getAllPromoCodes(): Promise<ApiResponse<{ promoCodes: Prom
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -85,7 +85,7 @@ export async function getPromoCodeStats(id: string): Promise<ApiResponse<PromoCo
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -107,7 +107,7 @@ export async function createPromoCode(data: CreatePromoCodeData): Promise<ApiRes
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -132,7 +132,7 @@ export async function updatePromoCode(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -153,7 +153,7 @@ export async function deletePromoCode(id: string): Promise<ApiResponse<void>> {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

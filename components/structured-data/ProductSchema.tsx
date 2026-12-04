@@ -131,7 +131,7 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
 
   // Add category if available
   if (product.categories && product.categories.length > 0) {
-    (schema as any).category = product.categories[0].category.name;
+    Object.assign(schema, { category: product.categories[0].category.name });
   }
 
   return (

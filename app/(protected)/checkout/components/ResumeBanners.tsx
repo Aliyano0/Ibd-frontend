@@ -69,6 +69,7 @@ const NOTICE_STYLES: Record<ResumeNotice["kind"], { label: string; classes: stri
   unavailable: { label: "Item removed", classes: "text-red-800" },
   promo: { label: "Promo code", classes: "text-amber-800" },
   shipping: { label: "Shipping", classes: "text-amber-800" },
+  cart: { label: "Your cart", classes: "text-amber-800" },
 };
 
 interface ResumeChangesBannerProps {

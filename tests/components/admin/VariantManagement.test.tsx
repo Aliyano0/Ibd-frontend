@@ -23,11 +23,11 @@ const mockDeleteVariant = vi.fn();
 const mockSetDefaultVariant = vi.fn();
 
 vi.mock("@/app/actions/variants", () => ({
-  getProductVariants: (...args: any[]) => mockGetProductVariants(...args),
-  createVariant: (...args: any[]) => mockCreateVariant(...args),
-  updateVariant: (...args: any[]) => mockUpdateVariant(...args),
-  deleteVariant: (...args: any[]) => mockDeleteVariant(...args),
-  setDefaultVariant: (...args: any[]) => mockSetDefaultVariant(...args),
+  getProductVariants: (...args: unknown[]) => mockGetProductVariants(...args),
+  createVariant: (...args: unknown[]) => mockCreateVariant(...args),
+  updateVariant: (...args: unknown[]) => mockUpdateVariant(...args),
+  deleteVariant: (...args: unknown[]) => mockDeleteVariant(...args),
+  setDefaultVariant: (...args: unknown[]) => mockSetDefaultVariant(...args),
 }));
 
 vi.mock("@/app/actions/variant-images", () => ({
@@ -391,7 +391,7 @@ describe("VariantManagement", () => {
     it("should show confirmation before deleting", async () => {
       const user = userEvent.setup();
       const confirmSpy = vi.fn(() => false);
-      (global as any).confirm = confirmSpy;
+      vi.stubGlobal("confirm", confirmSpy);
 
       renderWithProviders(<VariantManagement productId={mockProductId} />);
 
@@ -408,7 +408,10 @@ describe("VariantManagement", () => {
 
     it("should delete variant when confirmed", async () => {
       const user = userEvent.setup();
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
       mockDeleteVariant.mockResolvedValue({ success: true });
 
       renderWithProviders(<VariantManagement productId={mockProductId} />);
@@ -427,7 +430,10 @@ describe("VariantManagement", () => {
 
     it("should show success message after deleting", async () => {
       const user = userEvent.setup();
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
       mockDeleteVariant.mockResolvedValue({ success: true });
 
       renderWithProviders(<VariantManagement productId={mockProductId} />);
@@ -446,7 +452,10 @@ describe("VariantManagement", () => {
 
     it("should handle delete error gracefully", async () => {
       const user = userEvent.setup();
-      (global as any).confirm = vi.fn(() => true);
+      vi.stubGlobal(
+        "confirm",
+        vi.fn(() => true),
+      );
       mockDeleteVariant.mockResolvedValue({
         success: false,
         message: "Cannot delete default variant",

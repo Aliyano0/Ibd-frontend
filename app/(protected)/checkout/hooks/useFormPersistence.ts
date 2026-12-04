@@ -3,7 +3,7 @@
  * Auto-saves form data and recovers on page refresh
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { logger } from "../utils/logger";
 
 export function useFormPersistence<T>(key: string) {

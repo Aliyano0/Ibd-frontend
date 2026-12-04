@@ -8,7 +8,9 @@ import { onlineMethodsToShow } from "@/lib/securePayments";
 import SecurePayments from "@/components/home/SecurePayments";
 
 const cfg = (over: Record<string, unknown> = {}) =>
-  ({ enabled: true, unavailable: false, methods: ["jazzcash", "card"], ...over }) as any;
+  ({ enabled: true, unavailable: false, methods: ["jazzcash", "card"], ...over }) as Parameters<
+    typeof onlineMethodsToShow
+  >[0];
 
 describe("onlineMethodsToShow", () => {
   it("names what the backend offers, cards first", () => {

@@ -22,7 +22,7 @@ export async function getShippingMethods(): Promise<
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -43,7 +43,7 @@ export async function getShippingMethodById(id: string): Promise<ApiResponse<Shi
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

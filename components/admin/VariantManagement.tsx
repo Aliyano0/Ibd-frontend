@@ -1,7 +1,8 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { ProductVariant } from "@/types/api";
 import {
   getProductVariants,
@@ -24,7 +25,6 @@ interface VariantFormData {
   name: string;
   sku: string;
   price: string;
-  originalPrice: string;
   stockQuantity: string;
   attributes: {
     size?: string;
@@ -43,7 +43,6 @@ const emptyFormData: VariantFormData = {
   name: "",
   sku: "",
   price: "",
-  originalPrice: "",
   stockQuantity: "",
   attributes: {},
   isActive: true,
@@ -65,15 +64,13 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   // Image state
   const [variantImages, setVariantImages] = useState<VariantImage[]>([]);
   const [imagesLoading, setImagesLoading] = useState(false);
+  // The variant whose pictures the open form is showing; answers for any other one are not its pictures
+  const formImagesFor = useRef<string | null>(null);
 
   // Per-variant image map for the list previews
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
 
-  useEffect(() => {
-    fetchVariants();
-  }, [productId]);
-
-  const fetchVariants = async () => {
+  const fetchVariants = useCallback(async () => {
     try {
       const response = await getProductVariants(productId, { admin: true });
 
@@ -98,12 +95,17 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         setError(response.message || "Failed to load variants");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load variants");
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchVariants();
+  }, [fetchVariants]);
 
   const handleOpenModal = (variant?: ProductVariant) => {
     if (variant) {
@@ -117,7 +119,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         name: variant.name,
         sku: variant.sku,
         price: String(variant.price),
-        originalPrice: variant.originalPrice ? String(variant.originalPrice) : "",
         stockQuantity: String(variant.stockQuantity),
         attributes: attrs || {},
         isActive: variant.isActive ?? true,
@@ -125,11 +126,16 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       });
 
       // Load variant images if editing
+      formImagesFor.current = variant.id;
+      setVariantImages([]);
+      setImagesLoading(true);
       loadVariantImages(variant.id);
     } else {
       setEditingVariant(null);
       setFormData(emptyFormData);
+      formImagesFor.current = null;
       setVariantImages([]);
+      setImagesLoading(false);
     }
     setIsModalOpen(true);
     setError("");
@@ -137,18 +143,17 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
   };
 
   const loadVariantImages = async (variantId: string) => {
-    setImagesLoading(true);
     try {
       const response = await getVariantImages(variantId, { admin: true });
       if (response.success && response.data) {
-        setVariantImages(response.data);
+        if (formImagesFor.current === variantId) setVariantImages(response.data);
         // Keep the list-row preview in sync with the edited variant's images
         setVariantImagesMap((prev) => ({ ...prev, [variantId]: response.data! }));
       }
     } catch (err) {
       console.error("Failed to load variant images", err);
     } finally {
-      setImagesLoading(false);
+      if (formImagesFor.current === variantId) setImagesLoading(false);
     }
   };
 
@@ -169,7 +174,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
         name: formData.name.trim(),
         sku: formData.sku.trim(),
         price: parseFloat(formData.price),
-        originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         stockQuantity: parseInt(formData.stockQuantity),
         attributes: formData.attributes,
         isActive: formData.isActive,
@@ -215,8 +219,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to save variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     } finally {
       setModalLoading(false);
     }
@@ -235,8 +239,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to delete variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     }
   };
 
@@ -250,8 +254,8 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
       } else {
         toast.error(response.message || "Failed to set default variant");
       }
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err) {
+      toast.error(thrownFields(err).message || "An error occurred");
     }
   };
 
@@ -265,9 +269,10 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
     }));
   };
 
-  const formatAttributes = (attrs: any) => {
+  const formatAttributes = (attrs: string | Record<string, unknown> | null | undefined) => {
     if (!attrs) return "No attributes";
-    const parsed = typeof attrs === "string" ? JSON.parse(attrs) : attrs;
+    const parsed =
+      typeof attrs === "string" ? (JSON.parse(attrs) as Record<string, unknown>) : attrs;
     const entries = Object.entries(parsed).filter(([_, v]) => v);
     if (entries.length === 0) return "No attributes";
     return entries.map(([k, v]) => `${k}: ${v}`).join(", ");
@@ -469,27 +474,6 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
 
                 <div>
                   <label
-                    htmlFor="variantmanagement-original-price"
-                    className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
-                  >
-                    Original Price{" "}
-                    <span className="text-gray-400 normal-case text-xs">
-                      (optional, for discount)
-                    </span>
-                  </label>
-                  <input
-                    id="variantmanagement-original-price"
-                    type="number"
-                    step="0.01"
-                    value={formData.originalPrice}
-                    onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20"
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div>
-                  <label
                     htmlFor="variantmanagement-stock-quantity"
                     className="block font-body font-bold text-xs uppercase tracking-widest text-gray-500 mb-1.5"
                   >
@@ -638,6 +622,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   <VariantImageUpload
                     variantId={editingVariant.id}
                     images={variantImages}
+                    loading={imagesLoading}
                     onImagesChange={() => loadVariantImages(editingVariant.id)}
                   />
                 </div>

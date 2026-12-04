@@ -1,8 +1,9 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   getAllPromoCodes,
@@ -47,11 +48,7 @@ export default function AdminPromoCodesPage() {
     isActive: true,
   });
 
-  useEffect(() => {
-    fetchPromoCodes();
-  }, []);
-
-  const fetchPromoCodes = async () => {
+  const fetchPromoCodes = useCallback(async () => {
     setLoading(true);
     try {
       const response = await getAllPromoCodes();
@@ -60,12 +57,17 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to load promo codes");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load promo codes");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchPromoCodes();
+  }, [fetchPromoCodes]);
 
   const handleOpenModal = (promo?: PromoCode) => {
     if (promo) {
@@ -143,8 +145,8 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to save promo code");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     } finally {
       setModalLoading(false);
     }
@@ -161,7 +163,7 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to delete promo code");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to delete promo code");
     }
   };
@@ -178,7 +180,7 @@ export default function AdminPromoCodesPage() {
       } else {
         setError(response.message || "Failed to load stats");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load stats");
     } finally {
       setStatsLoading(false);
@@ -456,7 +458,10 @@ export default function AdminPromoCodesPage() {
                         id="page-discount-type"
                         value={formData.discountType}
                         onChange={(e) =>
-                          setFormData({ ...formData, discountType: e.target.value as any })
+                          setFormData({
+                            ...formData,
+                            discountType: e.target.value as typeof formData.discountType,
+                          })
                         }
                         className="w-full px-4 py-2.5 border border-gray-200 rounded-xl font-body text-sm focus:outline-none focus:ring-2 focus:ring-ibd-navy/20 focus:border-ibd-navy"
                       >

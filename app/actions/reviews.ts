@@ -28,7 +28,7 @@ export async function createReview(data: CreateReviewData): Promise<ApiResponse<
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -63,7 +63,7 @@ export async function getProductReviews(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -90,7 +90,7 @@ export async function addProductReview(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -122,7 +122,7 @@ export async function getMyReviews(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -143,7 +143,7 @@ export async function getReviewById(reviewId: string): Promise<ApiResponse<Revie
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -169,7 +169,7 @@ export async function updateReview(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -202,7 +202,7 @@ export async function lookupReviewInvite(token: string): Promise<ApiResponse<Rev
       headers,
       cache: "no-store",
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -231,7 +231,7 @@ export async function submitInviteReview(
       headers,
       cache: "no-store",
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -250,7 +250,7 @@ export async function deleteReview(reviewId: string): Promise<ApiResponse<null>>
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

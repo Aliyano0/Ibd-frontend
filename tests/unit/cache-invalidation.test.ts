@@ -28,6 +28,7 @@ describe("tagsForWrite", () => {
     ["/products/p1/default-variant", "PATCH"],
     ["/variants/v1", "DELETE"],
     ["/variant-images/i1", "PUT"],
+    ["/images/i1", "PUT"], // the order of a product's pictures
     ["/admin/variants/v1/images", "POST"],
     ["/admin/reviews/r1/approve", "PATCH"],
   ])("an admin product write %s %s clears the catalog at once", (endpoint, method) => {

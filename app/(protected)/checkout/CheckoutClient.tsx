@@ -44,7 +44,7 @@ export default function CheckoutClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const resumeToken = searchParams.get("resume");
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = !!session?.user;
   const { items, kits, isHydrated, clearCart } = useCartStore();
 
@@ -163,6 +163,7 @@ export default function CheckoutClient() {
   const { resumeStatus, resumeMessage, resumePatch, resumeNotices, dismissNotices } = useDraftOrder(
     {
       resumeToken,
+      isSessionLoading: sessionStatus === "loading",
       step,
       formData,
       totals: {
@@ -179,12 +180,13 @@ export default function CheckoutClient() {
     },
   );
 
-  // Apply the resumed draft to the form (prefill + revalidated totals) and send
-  // the customer straight to the payment step — all checkout data is present
+  // Apply the resumed draft to the form (prefill + revalidated totals) and send the customer to the payment
+  // step. With no email to go with it (an older API), stop at the first step, where the empty field is.
   useEffect(() => {
     if (resumeStatus !== "ready" || !resumePatch) return;
     applyDraftResume(resumePatch);
-    setStep("payment");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- applies a resumed draft once the server has returned it
+    setStep(resumePatch.shipping.email || formData.shipping.email ? "payment" : "shipping");
     if (resumePatch.shippingMethodId) {
       setShippingId(resumePatch.shippingMethodId);
     }
@@ -258,6 +260,7 @@ export default function CheckoutClient() {
   useEffect(() => {
     if (!isAuthenticated && isHydrated) {
       // Initial fetch
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the guest token request; the flag belongs to it
       setCsrfLoading(true);
       getCSRFTokenPair().then((result) => {
         if (result) {
@@ -494,7 +497,13 @@ export default function CheckoutClient() {
   const shouldShowGate = features.checkoutGate && !isAuthenticated && showGate;
 
   if (shouldShowGate) {
-    return <CheckoutGate onGuestSelected={() => setShowGate(false)} />;
+    return (
+      <CheckoutGate
+        // Someone who came from an emailed link signs in and returns to that saved checkout
+        returnTo={resumeToken ? `/checkout?resume=${encodeURIComponent(resumeToken)}` : "/checkout"}
+        onGuestSelected={() => setShowGate(false)}
+      />
+    );
   }
 
   /**

@@ -1,8 +1,9 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   getAllShippingMethodsAdmin,
@@ -45,11 +46,7 @@ export default function AdminShippingMethodsPage() {
   const [formLoading, setFormLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    fetchShippingMethods();
-  }, []);
-
-  const fetchShippingMethods = async () => {
+  const fetchShippingMethods = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -59,12 +56,17 @@ export default function AdminShippingMethodsPage() {
       } else {
         setError(response.message || "Failed to load shipping methods");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to load shipping methods");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    fetchShippingMethods();
+  }, [fetchShippingMethods]);
 
   const handleOpenCreateModal = () => {
     setModalMode("create");
@@ -140,7 +142,7 @@ export default function AdminShippingMethodsPage() {
         // Parse validation errors if available
         if (response?.error?.details && Array.isArray(response.error.details)) {
           const errors: Record<string, string> = {};
-          response.error.details.forEach((detail: any) => {
+          (response.error.details as { field?: string; message?: string }[]).forEach((detail) => {
             if (detail.field && detail.message) {
               errors[detail.field] = detail.message;
             }
@@ -151,8 +153,8 @@ export default function AdminShippingMethodsPage() {
           setError(response?.message || "Failed to save shipping method");
         }
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to save shipping method");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to save shipping method");
     } finally {
       setFormLoading(false);
     }
@@ -176,8 +178,8 @@ export default function AdminShippingMethodsPage() {
       } else {
         setError(response.message || "Failed to delete shipping method");
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to delete shipping method");
+    } catch (err) {
+      setError(thrownFields(err).message || "Failed to delete shipping method");
     } finally {
       setFormLoading(false);
     }

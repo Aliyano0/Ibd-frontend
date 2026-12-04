@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "motion/react";
 import {
   DndContext,
   DragOverlay,
@@ -14,7 +13,7 @@ import {
   DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { Upload, X, AlertCircle, ImageIcon } from "lucide-react";
+import { Upload, AlertCircle, ImageIcon } from "lucide-react";
 import { SortableImageItem } from "./SortableImageItem";
 
 interface ImageItem {
@@ -34,6 +33,8 @@ interface VisualImageGridProps {
   uploadLabel?: string;
   emptyMessage?: string;
   uploading?: boolean;
+  /** A new order is being saved: no further dragging until it is */
+  busy?: boolean;
 }
 
 export default function VisualImageGrid({
@@ -46,8 +47,8 @@ export default function VisualImageGrid({
   uploadLabel = "Upload Images",
   emptyMessage = "No images yet. Upload your first image to get started.",
   uploading = false,
+  busy = false,
 }: VisualImageGridProps) {
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedImage, setDraggedImage] = useState<ImageItem | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -62,7 +63,6 @@ export default function VisualImageGrid({
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
-    setActiveId(active.id as string);
     const image = images.find((img) => img.id === active.id);
     setDraggedImage(image || null);
   };
@@ -78,12 +78,10 @@ export default function VisualImageGrid({
       onImagesChange(reorderedImages);
     }
 
-    setActiveId(null);
     setDraggedImage(null);
   };
 
   const handleDragCancel = () => {
-    setActiveId(null);
     setDraggedImage(null);
   };
 
@@ -224,7 +222,11 @@ export default function VisualImageGrid({
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <SortableContext items={images.map((img) => img.id)} strategy={rectSortingStrategy}>
+          <SortableContext
+            items={images.map((img) => img.id)}
+            strategy={rectSortingStrategy}
+            disabled={busy}
+          >
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {images.map((image) => (
                 <SortableImageItem
@@ -259,8 +261,10 @@ export default function VisualImageGrid({
 
       {/* Helper Text */}
       {images.length > 1 && (
-        <p className="text-xs text-gray-500 text-center">
-          💡 Tip: Drag images to reorder them. The first image is the primary image.
+        <p className="text-xs text-gray-500 text-center" role={busy ? "status" : undefined}>
+          {busy
+            ? "Saving the new order…"
+            : "💡 Tip: Drag images to reorder them. The first image is the primary image."}
         </p>
       )}
     </div>

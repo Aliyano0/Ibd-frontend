@@ -4,6 +4,7 @@
  * fallback rule is `deliveryCostFor` in lib/shipping.ts), because it depends on the goods after deals.
  */
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useEffect, useMemo } from "react";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { logger } from "../utils/logger";
@@ -14,10 +15,6 @@ export function useShippingMethods() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadShippingMethods();
-  }, []);
 
   const loadShippingMethods = async () => {
     setLoading(true);
@@ -49,14 +46,20 @@ export function useShippingMethods() {
           message: response.message,
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       const errorMsg = "An error occurred loading shipping methods";
       setError(errorMsg);
-      logger.error("Shipping methods fetch error", { error: err.message });
+      logger.error("Shipping methods fetch error", { error: thrownFields(err).message });
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
+    loadShippingMethods();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount; the loader reads the selection only to keep an earlier choice
+  }, []);
 
   // Memoized selected method
   const selectedMethod = useMemo(

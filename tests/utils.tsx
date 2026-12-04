@@ -40,7 +40,7 @@ export const waitForAsync = () => new Promise((resolve) => setTimeout(resolve, 0
 /**
  * Mock fetch responses
  */
-export function mockFetch(data: any, success = true) {
+export function mockFetch(data: unknown, success = true) {
   global.fetch = vi.fn(() =>
     Promise.resolve({
       ok: success,
@@ -57,7 +57,7 @@ export function mockFetch(data: any, success = true) {
 /**
  * Create mock product data
  */
-export function createMockProduct(overrides: Record<string, any> = {}) {
+export function createMockProduct(overrides: Record<string, unknown> = {}) {
   const now = new Date().toISOString();
   return {
     id: "prod-123",
@@ -90,7 +90,7 @@ export function createMockProduct(overrides: Record<string, any> = {}) {
 /**
  * Create mock variant data
  */
-export function createMockVariant(overrides: Record<string, any> = {}) {
+export function createMockVariant(overrides: Record<string, unknown> = {}) {
   const now = new Date().toISOString();
   return {
     id: "var-123",
@@ -112,7 +112,7 @@ export function createMockVariant(overrides: Record<string, any> = {}) {
 /**
  * Create mock category data
  */
-export function createMockCategory(overrides: Record<string, any> = {}) {
+export function createMockCategory(overrides: Record<string, unknown> = {}) {
   const now = new Date().toISOString();
   return {
     id: "cat-123",

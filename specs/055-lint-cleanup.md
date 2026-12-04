@@ -1,7 +1,7 @@
 # 055 — Storefront lint warnings cleanup
 
 Backend side: `ibd-backend/specs/058-lint-cleanup.md` · Progress: [055-Progress.md](./055-Progress.md)
-Status: **planned, not started** (written 2026-11-28)
+Status: **built 2026-12-03** (written 2026-11-28), not pushed. Rules are errors and the findings are fixed (owner, 2026-12-03). The unused files are deleted and product image order is saved (owner, 2026-12-03)
 
 ## 0. Start here (new session)
 **Build order:** security (053/050) → manual orders (054/051) → courier (055/052) → review links (056/053) → timed discounts (057/054) → lint cleanup (058/055). This is **step 6 of 6**. Run one spec at a time: several touch the same order code.
@@ -55,3 +55,11 @@ payment screens last, with the most care.
 
 ## Finish
 Count 0, limit 0, then propose making the rules errors.
+
+## Decisions (2026-12-03, owner)
+- Branch `chore/lint-cleanup` cut from `main` (all earlier specs merged locally). Recount: **436 warnings, 0 errors**.
+- React Hooks rules: rewrite where behaviour clearly stays the same (test and browser check). For intentional patterns
+  and risky payment code (checkout, XPay, draft order), keep the code with a one-line disable that gives the reason.
+- About page: delete the commented-out "Meet the Team" section and the unused `TEAM` data.
+- Commit each verified batch locally; no co-author lines; no push or merge.
+- Noted: the honeypot input in `PaymentStep.tsx` sets state nothing reads (`ReceiptUpload` has its own working one).

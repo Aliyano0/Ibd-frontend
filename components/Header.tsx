@@ -38,8 +38,8 @@ const KITS_LINK: NavLink = { label: "Kits", href: "/kits" };
 /** Top-level categories for the bar: active ones only, in the order the owner set in admin (displayOrder). */
 function parentCategories(tree: Category[]): Category[] {
   return tree
-    .filter((c: any) => c.isActive)
-    .sort((a: any, b: any) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+    .filter((c) => c.isActive)
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 }
 
 interface HeaderProps {
@@ -63,7 +63,6 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
   );
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  const cartItems = useCartStore((state) => state.items);
   const totalCartItems = useCartStore((state) => state.totalItems());
   // The server's price for the goods (spec 054 FE 4b), the same figure the cart page shows. The total is only
   // visible from the `lg` width up (see the cart link below), so a phone does not ask the server for it.
@@ -102,7 +101,7 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
       <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm overflow-visible">
         <div className="max-w-300 mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
           {/* Logo - Desktop only */}
-          <Link href="/" className="hidden md:block shrink-0">
+          <Link href="/" className="hidden md:block shrink-0 md:w-34 lg:w-auto">
             <Image
               src="/ibd-logo-main.png"
               alt="Iqbal Book Depot"
@@ -114,12 +113,15 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
           </Link>
 
           {/* Desktop Nav */}
-          <nav aria-label="Main" className="hidden md:flex items-center gap-4 lg:gap-7">
+          {/* Tablets are narrow for this row: tighter gaps, and "Home" is left to the logo, so no label wraps */}
+          <nav aria-label="Main" className="hidden md:flex items-center gap-3 lg:gap-5 xl:gap-7">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className={`font-body text-sm py-2 transition-colors duration-200 relative ${
+                className={`font-body text-sm py-2 whitespace-nowrap transition-colors duration-200 relative ${
+                  link.href === "/" ? "hidden lg:inline " : ""
+                }${
                   isNavActive(link.href)
                     ? "text-ibd-navy font-bold"
                     : "text-ibd-dark hover:text-ibd-navy"
@@ -139,7 +141,7 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
             {/* Orders link - dynamic based on auth status */}
             <Link
               href={isLoggedIn ? "/user/orders" : "/track-order"}
-              className={`font-body text-sm py-2 transition-colors duration-200 relative ${
+              className={`font-body text-sm py-2 whitespace-nowrap transition-colors duration-200 relative ${
                 isNavActive(isLoggedIn ? "/user/orders" : "/track-order")
                   ? "text-ibd-navy font-bold"
                   : "text-ibd-dark hover:text-ibd-navy"
@@ -161,7 +163,7 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Search products"
-              className="hidden lg:flex min-h-11 w-56 items-center gap-2 rounded-full border border-gray-200 bg-ibd-cream px-4 text-left text-sm font-body text-gray-500 transition-colors hover:border-ibd-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy"
+              className="hidden xl:flex min-h-11 w-56 items-center gap-2 rounded-full border border-gray-200 bg-ibd-cream px-4 text-left text-sm font-body text-gray-500 transition-colors hover:border-ibd-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ibd-navy"
             >
               <SearchIcon className="w-4 h-4 shrink-0" />
               Search products…
@@ -169,7 +171,7 @@ export default function Header({ initialCategories, hasKits = false }: HeaderPro
             <button
               onClick={() => setSearchOpen(true)}
               aria-label="Search products"
-              className={`${ICON_BTN} lg:hidden text-ibd-dark hover:text-ibd-navy transition-colors duration-200`}
+              className={`${ICON_BTN} xl:hidden text-ibd-dark hover:text-ibd-navy transition-colors duration-200`}
             >
               <SearchIcon className="w-5 h-5" />
             </button>

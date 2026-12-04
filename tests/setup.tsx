@@ -1,3 +1,9 @@
+import type {
+  AnchorHTMLAttributes,
+  ComponentType,
+  ImgHTMLAttributes,
+  PropsWithChildren,
+} from "react";
 import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
@@ -18,7 +24,7 @@ vi.mock("next/navigation", () => ({
     refresh: vi.fn(),
   })),
   usePathname: vi.fn(() => "/"),
-  useSearchParams: vi.fn(() => new URLSearchParams() as any),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
   useParams: vi.fn(() => ({})),
 }));
 
@@ -34,15 +40,15 @@ vi.mock("@/app/actions/storeSettings", () => ({
 }));
 
 vi.mock("next/image", () => ({
-  default: (props: any) => {
-    // eslint-disable-next-line jsx-a11y/alt-text
+  default: (props: ImgHTMLAttributes<HTMLImageElement>) => {
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- test stand-in for next/image
     return <img {...props} />;
   },
 }));
 
 // Mock Next.js Link component
 vi.mock("next/link", () => ({
-  default: ({ children, href, ...props }: any) => {
+  default: ({ children, href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => {
     return (
       <a href={href} {...props}>
         {children}
@@ -92,10 +98,10 @@ vi.mock("motion/react", async () => {
     "custom",
   ]);
 
-  const componentCache = new Map<string, any>();
+  const componentCache = new Map<string, ComponentType<PropsWithChildren>>();
 
   function createMotionComponent(tag: string) {
-    function MotionComponent({ children, ...props }: any) {
+    function MotionComponent({ children, ...props }: PropsWithChildren) {
       const domProps: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(props)) {
         if (!MOTION_ONLY_PROPS.has(key)) {
@@ -120,7 +126,7 @@ vi.mock("motion/react", async () => {
         },
       },
     ),
-    AnimatePresence: ({ children }: any) => <>{children}</>,
+    AnimatePresence: ({ children }: PropsWithChildren) => <>{children}</>,
     // Present so components can call `useReducedMotion()` (spec 041 FE-10 via
     // `app/(protected)/checkout/utils/xpayMotion.ts`). Defaults to `false` — the
     // animated path — and a test that cares can `vi.mocked(useReducedMotion)
@@ -145,15 +151,18 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 // Mock IntersectionObserver
-global.IntersectionObserver = class IntersectionObserver {
-  constructor() {}
-  disconnect() {}
-  observe() {}
-  takeRecords() {
-    return [];
-  }
-  unobserve() {}
-} as any;
+vi.stubGlobal(
+  "IntersectionObserver",
+  class IntersectionObserver {
+    constructor() {}
+    disconnect() {}
+    observe() {}
+    takeRecords() {
+      return [];
+    }
+    unobserve() {}
+  },
+);
 
 // Mock localStorage
 const localStorageMock = {
@@ -162,15 +171,18 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 };
-global.localStorage = localStorageMock as any;
+vi.stubGlobal("localStorage", localStorageMock);
 
 // Mock ResizeObserver
-global.ResizeObserver = class ResizeObserver {
-  constructor() {}
-  disconnect() {}
-  observe() {}
-  unobserve() {}
-} as any;
+vi.stubGlobal(
+  "ResizeObserver",
+  class ResizeObserver {
+    constructor() {}
+    disconnect() {}
+    observe() {}
+    unobserve() {}
+  },
+);
 
 // Suppress console errors in tests (optional)
 // global.console.error = vi.fn();

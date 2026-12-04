@@ -1,4 +1,5 @@
 "use client";
+import { thrownFields } from "@/lib/errors";
 import { ProductGridSkeleton, Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import Link from "next/link";
 import ProductGridCard from "@/components/ProductGridCard";
@@ -8,7 +9,7 @@ import ProductListCard from "@/components/ProductListCard";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
-import type { FilterState, SortOption, FilterSidebarProps } from "@/types";
+import type { SortOption, FilterSidebarProps } from "@/types";
 import {
   StarRow,
   SearchIcon,
@@ -34,7 +35,7 @@ interface CategoryWithChildren extends Category {
 
 /** Active top-level categories (the tree-view answer as the sidebar shows it). */
 const activeTree = (tree: CategoryWithChildren[]): CategoryWithChildren[] =>
-  tree.filter((c: any) => c.isActive);
+  tree.filter((c) => c.isActive);
 
 /** Tree → flat list, for the filter logic. */
 const flattenTree = (tree: CategoryWithChildren[]): Category[] => {
@@ -66,6 +67,21 @@ interface ProductsPageClientProps {
   /** The category's brand sentence, written on the server so it is in the HTML (spec 049 §7) */
   categoryIntro?: { categoryId: string; text: string } | null;
 }
+
+// Flatten tree structure to flat list
+const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
+  const result: Category[] = [];
+  const flatten = (items: CategoryWithChildren[]) => {
+    items.forEach((item) => {
+      result.push(item);
+      if (item.children && item.children.length > 0) {
+        flatten(item.children);
+      }
+    });
+  };
+  flatten(tree);
+  return result;
+};
 
 export default function ProductsPageClient({
   initialCategories,
@@ -126,7 +142,7 @@ export default function ProductsPageClient({
         const response = await getCategoryTreeView();
 
         if (response.success && response.data) {
-          const treeData = response.data.categories.filter((c: any) => c.isActive);
+          const treeData = response.data.categories.filter((c) => c.isActive);
           setCategories(treeData);
 
           // Flatten for filter logic
@@ -135,7 +151,7 @@ export default function ProductsPageClient({
         } else {
           throw new Error(response.message || "Failed to load categories");
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error("Failed to fetch categories:", error);
 
         // Retry logic
@@ -144,7 +160,7 @@ export default function ProductsPageClient({
           setTimeout(fetchCategories, 1000 * retryCount); // Exponential backoff
         } else {
           setCategoriesError(
-            error.message || "Failed to load categories. Please refresh the page.",
+            thrownFields(error).message || "Failed to load categories. Please refresh the page.",
           );
         }
       } finally {
@@ -153,21 +169,6 @@ export default function ProductsPageClient({
     }
     fetchCategories();
   }, [initialCategories]);
-
-  // Flatten tree structure to flat list
-  const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
-    const result: Category[] = [];
-    const flatten = (items: CategoryWithChildren[]) => {
-      items.forEach((item) => {
-        result.push(item);
-        if (item.children && item.children.length > 0) {
-          flatten(item.children);
-        }
-      });
-    };
-    flatten(tree);
-    return result;
-  };
 
   // Fetch products when the query *content* changes (spec 047). `apiParams` gets a new identity on
   // mount (URL sync) and again when the price debounce settles, with identical content; keying on
@@ -617,6 +618,7 @@ function FilterSidebar({
     if (categories.length === 0 || filters.categories.length === 0) return;
 
     const selected = new Set(filters.categories);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the parents of ticked categories without closing what the shopper opened
     setExpandedCategories((prev) => {
       let changed = false;
       const next = new Set(prev);

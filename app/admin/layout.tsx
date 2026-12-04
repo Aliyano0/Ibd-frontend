@@ -73,61 +73,21 @@ const NAV_ITEMS = [
   { href: "/admin/features", label: "Features", icon: "M5 13l4 4L19 7" },
 ];
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { data: session } = useSession();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [reviewsPending, setReviewsPending] = useState(0);
-
-  // Spec 053 §4 — the menu shows how many reviews are waiting (admins only, like the nav entry).
-  useEffect(() => {
-    let active = true;
-    getDashboardOverview()
-      .then((response) => {
-        if (active && response.success && response.data) {
-          setReviewsPending(response.data.attention.reviewsPending ?? 0);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const role = session?.user?.role;
-  const roleLabel = role === "MODERATOR" ? "Moderator" : "Admin";
-  const navItems = NAV_ITEMS.filter((item) => canOpenAdminPath(role, item.href));
-
-  // Close the drawer when the page changes, and on Escape
-  useEffect(() => setMenuOpen(false), [pathname]);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
-  const handleLogout = async () => {
-    if (loggingOut) return;
-    setLoggingOut(true);
-    try {
-      await logoutUser();
-      router.push("/login");
-      router.refresh();
-    } catch (error) {
-      console.error("Logout failed:", error);
-      setLoggingOut(false);
-    }
-  };
-
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
-
-  const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
+function NavLinks({
+  items,
+  pathname,
+  reviewsPending,
+  onNavigate,
+}: {
+  items: typeof NAV_ITEMS;
+  pathname: string;
+  reviewsPending: number;
+  onNavigate?: () => void;
+}) {
+  return (
     <ul className="space-y-1">
-      {navItems.map((item) => {
-        const active = isActive(item.href);
+      {items.map((item) => {
+        const active = pathname === item.href || pathname.startsWith(item.href + "/");
         return (
           <li key={item.href}>
             <Link
@@ -165,6 +125,60 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       })}
     </ul>
   );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reviewsPending, setReviewsPending] = useState(0);
+
+  // Spec 053 §4 — the menu shows how many reviews are waiting (admins only, like the nav entry).
+  useEffect(() => {
+    let active = true;
+    getDashboardOverview()
+      .then((response) => {
+        if (active && response.success && response.data) {
+          setReviewsPending(response.data.attention.reviewsPending ?? 0);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const role = session?.user?.role;
+  const roleLabel = role === "MODERATOR" ? "Moderator" : "Admin";
+  const navItems = NAV_ITEMS.filter((item) => canOpenAdminPath(role, item.href));
+
+  // Close the drawer when the page changes (adjusted during render), and on Escape
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logoutUser();
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <div className="min-h-dvh w-full bg-ibd-cream">
@@ -280,7 +294,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   </svg>
                 </button>
               </div>
-              <NavLinks onNavigate={() => setMenuOpen(false)} />
+              <NavLinks
+                items={navItems}
+                pathname={pathname}
+                reviewsPending={reviewsPending}
+                onNavigate={() => setMenuOpen(false)}
+              />
             </motion.nav>
           </>
         )}
@@ -293,7 +312,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             aria-label="Admin"
             className="sticky top-20 rounded-2xl border border-gray-100 bg-white p-2 shadow-sm"
           >
-            <NavLinks />
+            <NavLinks items={navItems} pathname={pathname} reviewsPending={reviewsPending} />
           </nav>
         </aside>
 

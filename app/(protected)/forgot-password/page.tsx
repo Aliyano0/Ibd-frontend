@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { requestPasswordReset } from "@/app/actions/auth";
-import { getRateLimitMessage } from "@/lib/errors";
+import { getRateLimitMessage, thrownFields } from "@/lib/errors";
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -47,8 +47,8 @@ export default function ForgotPasswordPage() {
       }
 
       setSent(true);
-    } catch (err: any) {
-      setApiError(err.message || "Something went wrong. Please try again.");
+    } catch (err) {
+      setApiError(thrownFields(err).message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -13,6 +13,7 @@
  * The signed receipt URL (1h TTL) comes from the list fetch and is never cached.
  */
 
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { formatRs } from "@/lib/shipping";
 import { useEffect, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
@@ -46,12 +47,8 @@ export function ReceiptViewerModal({
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [pointerFine, setPointerFine] = useState(false);
-
   // Keyboard shortcuts are desktop-only (spec: disabled on touch)
-  useEffect(() => {
-    setPointerFine(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  }, []);
+  const pointerFine = useMediaQuery("(hover: hover) and (pointer: fine)");
 
   useEffect(() => {
     if (!pointerFine) return;

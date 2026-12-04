@@ -53,7 +53,7 @@ export function SortableImageItem({
         {/* Drag Handle */}
         <button
           type="button"
-          className="absolute top-2 left-2 z-10 p-1.5 bg-white/90 backdrop-blur-sm rounded-md shadow-sm cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity touch-none"
+          className="absolute top-2 left-2 z-10 p-1.5 bg-white/90 backdrop-blur-sm rounded-md shadow-sm cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity touch-none"
           {...attributes}
           {...listeners}
           aria-label="Drag to reorder"
@@ -73,7 +73,7 @@ export function SortableImageItem({
         <button
           onClick={() => onDelete(image.id)}
           disabled={isDeleting}
-          className="absolute top-2 right-2 z-10 p-1.5 bg-red-500 text-white rounded-md shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 disabled:opacity-50"
+          className="absolute top-2 right-2 z-10 p-1.5 bg-red-500 text-white rounded-md shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity hover:bg-red-600 disabled:opacity-50"
           aria-label="Delete image"
           style={{ top: showPrimaryBadge && image.isPrimary ? "2.75rem" : "0.5rem" }}
         >
@@ -84,7 +84,7 @@ export function SortableImageItem({
         {showPrimaryBadge && !image.isPrimary && onSetPrimary && (
           <button
             onClick={() => onSetPrimary(image.id)}
-            className="absolute bottom-2 right-2 z-10 px-2 py-1 bg-white/90 backdrop-blur-sm text-gray-700 text-xs font-medium rounded-md shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+            className="absolute bottom-2 right-2 z-10 px-2 py-1 bg-white/90 backdrop-blur-sm text-gray-700 text-xs font-medium rounded-md shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity hover:bg-white"
             aria-label="Set as primary image"
           >
             <Star className="w-3 h-3 inline mr-1" />

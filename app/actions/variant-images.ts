@@ -42,7 +42,7 @@ export async function getVariantImages(
       ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])),
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -93,7 +93,7 @@ export async function uploadVariantImages(
       message: data.message || "Images uploaded successfully",
       data: data.data,
     };
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -112,53 +112,6 @@ async function getAuthToken(): Promise<string | null> {
 }
 
 /**
- * Add a new image to a variant (manual URL entry)
- */
-export async function addVariantImage(
-  data: AddVariantImageData,
-): Promise<ApiResponse<VariantImage>> {
-  try {
-    const response = await apiClient<VariantImage>("/variant-images", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-    return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
- * Update a variant image
- */
-export async function updateVariantImage(
-  imageId: string,
-  data: UpdateVariantImageData,
-): Promise<ApiResponse<VariantImage>> {
-  try {
-    const response = await apiClient<VariantImage>(`/variant-images/${imageId}`, {
-      method: "PUT",
-      body: JSON.stringify(data),
-    });
-    return response;
-  } catch (error: any) {
-    const errorResponse = handleApiError(error);
-    return {
-      success: false,
-      message: errorResponse.message,
-      error: errorResponse.error,
-      data: undefined,
-    };
-  }
-}
-
-/**
  * Delete a variant image
  */
 export async function deleteVariantImage(
@@ -169,7 +122,7 @@ export async function deleteVariantImage(
       method: "DELETE",
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

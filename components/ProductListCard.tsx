@@ -12,7 +12,7 @@ import type { Product } from "@/types/api";
 import { fadeUp } from "@/lib/animationVariants";
 import { StarRow } from "@/components/SVGs";
 import { badgeColorClass } from "@/lib/badges";
-import { useState, memo } from "react";
+import { memo } from "react";
 import {
   cardHoverVariantList,
   badgeInitial,
@@ -27,8 +27,6 @@ import {
 
 export default memo(
   function ProductListCard({ product, index }: { product: Product; index: number }) {
-    const [isHovered, setIsHovered] = useState(false);
-
     // With sizes or colours, the card shows their lowest price (spec 048)
     const now = useNow();
     const {
@@ -45,8 +43,6 @@ export default memo(
         custom={index}
         layout
         whileHover={cardHoverVariantList}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
         className="group bg-white rounded-2xl overflow-hidden flex shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)] transition-shadow duration-500 ease-out will-change-transform"
       >
         <HoverPrefetchLink

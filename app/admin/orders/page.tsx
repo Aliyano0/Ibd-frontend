@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
 import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
@@ -179,9 +180,9 @@ function AdminOrdersContent() {
         setError(response.message || "Failed to load orders");
         setOrders([]);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Failed to fetch orders:", error);
-      setError(error.message || "An error occurred while loading orders");
+      setError(thrownFields(error).message || "An error occurred while loading orders");
       setOrders([]);
     } finally {
       setLoading(false);
@@ -189,6 +190,7 @@ function AdminOrdersContent() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
     void fetchOrders();
   }, [fetchOrders]);
 
@@ -360,9 +362,10 @@ function AdminOrdersContent() {
 
       {/* Filters */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 space-y-3">
-        {/* Search + Sort row */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1">
+        {/* Search + Sort row. Below the widest screens the search takes a row of its own: sharing one with the
+            filters left it too narrow to read */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+          <div className="relative sm:basis-full xl:basis-0 xl:flex-1">
             <input
               type="text"
               value={searchQuery}
@@ -1198,7 +1201,6 @@ function AdminOrderDetailsTab({
     }
   };
 
-  const subtotal = order.items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
   const summaryRows = orderSummaryRows(order, order.items);
 
   return (

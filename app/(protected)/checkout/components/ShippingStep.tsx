@@ -24,7 +24,7 @@ interface ShippingStepProps {
   guestCreateAccount: boolean;
   honeypot: string;
   setHoneypot: (value: string) => void;
-  onChange: (field: keyof ShippingFormData, value: any) => void;
+  onChange: (field: keyof ShippingFormData, value: string | boolean) => void;
   /**
    * Advance to the payment step. Returns whether validation passed (the parent
    * owns validation), so this step can persist a new address only for data that
@@ -37,7 +37,7 @@ interface ShippingStepProps {
   setUseSeparateBilling: (value: boolean) => void;
   billingData: BillingFormData | null;
   billingErrors: BillingFormErrors;
-  onBillingChange: (field: keyof BillingFormData, value: any) => void;
+  onBillingChange: (field: keyof BillingFormData, value: string | boolean) => void;
 }
 
 const PROVINCES = [
@@ -142,10 +142,21 @@ export function ShippingStep({
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
 
+  const applySavedAddress = (address: Address) => {
+    setSelectedAddressId(address.id);
+    onChange("fullName", address.fullName);
+    onChange("phone", address.phoneNumber);
+    onChange("address", address.addressLine1);
+    onChange("city", address.city);
+    onChange("province", address.state);
+    onChange("postalCode", address.postalCode);
+  };
+
   useEffect(() => {
     if (!isAuthenticated) return;
 
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the saved-address request; the flag belongs to it
     setAddressesLoading(true);
 
     void (async () => {
@@ -170,16 +181,6 @@ export function ShippingStep({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
-
-  const applySavedAddress = (address: Address) => {
-    setSelectedAddressId(address.id);
-    onChange("fullName", address.fullName);
-    onChange("phone", address.phoneNumber);
-    onChange("address", address.addressLine1);
-    onChange("city", address.city);
-    onChange("province", address.state);
-    onChange("postalCode", address.postalCode);
-  };
 
   /**
    * Continue to the next step. Honours the existing "save this address" checkbox:

@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/app/actions/admin";
@@ -52,8 +53,8 @@ export default function AddProductPage() {
         } else {
           setCategoriesError(response.message || "Failed to load categories");
         }
-      } catch (err: any) {
-        setCategoriesError(err.message || "An error occurred loading categories");
+      } catch (err) {
+        setCategoriesError(thrownFields(err).message || "An error occurred loading categories");
       } finally {
         setCategoriesLoading(false);
       }
@@ -129,8 +130,8 @@ export default function AddProductPage() {
       } else {
         setError(response.message || "Failed to create product");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     } finally {
       setLoading(false);
     }

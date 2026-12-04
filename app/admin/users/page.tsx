@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { AdminTableSkeleton, AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -42,9 +43,9 @@ export default function AdminUsersPage() {
           setError(response.message || "Failed to load users");
           setUsers([]);
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error("Failed to fetch users:", error);
-        setError(error.message || "An error occurred while loading users");
+        setError(thrownFields(error).message || "An error occurred while loading users");
         setUsers([]);
       } finally {
         setLoading(false);

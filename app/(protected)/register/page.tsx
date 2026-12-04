@@ -1,8 +1,8 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { registerUser, resendVerificationEmail } from "@/app/actions/auth";
 import { toast } from "sonner";
@@ -26,7 +26,6 @@ const PASSWORD_RULES = [
 ];
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -81,8 +80,8 @@ export default function RegisterPage() {
       }
 
       setSubmitted(true);
-    } catch (err: any) {
-      setApiError(err.message ?? "Registration failed. Please try again.");
+    } catch (err) {
+      setApiError(thrownFields(err).message ?? "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -104,7 +103,7 @@ export default function RegisterPage() {
       } else {
         setResendMessage({ type: "error", text: result.message || "Failed to send email" });
       }
-    } catch (error) {
+    } catch {
       setResendMessage({ type: "error", text: "An error occurred. Please try again." });
     } finally {
       setResendLoading(false);

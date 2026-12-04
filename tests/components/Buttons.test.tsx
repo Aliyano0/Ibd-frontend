@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders, userEvent, createMockProduct } from "@/tests/utils";
-import { AddToCartButton, QuickAddButton, WishListButton } from "@/components/Buttons";
+import { AddToCartButton, QuickAddButton } from "@/components/Buttons";
 import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/useCartStore";
 
@@ -15,11 +15,11 @@ const mockAddToCart = vi.fn();
 const mockCheckStock = vi.fn();
 
 vi.mock("@/app/actions/cart", () => ({
-  addToCart: (...args: any[]) => mockAddToCart(...args),
+  addToCart: (...args: unknown[]) => mockAddToCart(...args),
 }));
 
 vi.mock("@/app/actions/products", () => ({
-  checkStock: (...args: any[]) => mockCheckStock(...args),
+  checkStock: (...args: unknown[]) => mockCheckStock(...args),
 }));
 
 // Default to an unauthenticated (guest) session; individual describes
@@ -27,7 +27,7 @@ vi.mock("@/app/actions/products", () => ({
 const guestSession = {
   data: null,
   status: "unauthenticated",
-} as any;
+} as ReturnType<typeof useSession>;
 
 vi.mocked(useSession).mockReturnValue(guestSession);
 
@@ -40,19 +40,25 @@ const mockRemoveFromWishlist = vi.fn();
 const defaultCartStore = () => ({
   addItem: mockAddItem,
   removeItem: mockRemoveItem,
-  items: [] as any[],
-  wishlist: [] as any[],
+  items: [] as unknown[],
+  wishlist: [] as unknown[],
   addToWishlist: mockAddToWishlist,
   removeFromWishlist: mockRemoveFromWishlist,
 });
 
+/** The component reads only these parts of the store. */
+const partialCartStore = (parts: object) => parts as ReturnType<typeof useCartStore>;
+
 vi.mock("@/store/useCartStore", () => ({
-  useCartStore: vi.fn(() => defaultCartStore()),
+  useCartStore: Object.assign(
+    vi.fn(() => defaultCartStore()),
+    { getState: () => defaultCartStore() },
+  ),
 }));
 
 // Keep the store mock in its default (empty wishlist) state between tests
 beforeEach(() => {
-  vi.mocked(useCartStore).mockReturnValue(defaultCartStore() as any);
+  vi.mocked(useCartStore).mockReturnValue(partialCartStore(defaultCartStore()));
   vi.mocked(useSession).mockReturnValue(guestSession);
 });
 
@@ -154,7 +160,7 @@ describe("AddToCartButton", () => {
       vi.mocked(useSession).mockReturnValue({
         data: { user: { id: "user-123", email: "test@example.com" } },
         status: "authenticated",
-      } as any);
+      } as ReturnType<typeof useSession>);
     });
 
     it("should sync to backend for authenticated user", async () => {

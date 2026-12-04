@@ -98,7 +98,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         canonical: `/product/${product.slug}`,
       },
     };
-  } catch (error) {
+  } catch {
     return { title: "Product Not Found — IBD" };
   }
 }

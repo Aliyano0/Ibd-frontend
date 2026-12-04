@@ -182,6 +182,18 @@ export function parseValidationErrors(details?: unknown): Record<string, string>
   return errors;
 }
 
+type ThrownFields = {
+  message?: string;
+  code?: string;
+  statusCode?: number;
+  details?: unknown;
+};
+
+/** The fields a caller reads off whatever was thrown, which need not be an `Error`. */
+export function thrownFields(error: unknown): ThrownFields {
+  return (error ?? {}) as ThrownFields;
+}
+
 /**
  * Handle common error scenarios and return appropriate response
  */
@@ -198,7 +210,7 @@ export function handleApiError(error: unknown): ErrorResponse {
 
   // If it's an ApiClientError (has statusCode, code, details)
   if (error instanceof Error && "statusCode" in error && "code" in error) {
-    const apiError = error as any;
+    const apiError = error as Error & { code: string; details?: unknown };
     return {
       success: false,
       message: apiError.message || ERROR_MESSAGES.UNKNOWN_ERROR,

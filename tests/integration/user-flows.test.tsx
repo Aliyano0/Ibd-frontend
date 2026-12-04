@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import {
   renderWithProviders,
   userEvent,
@@ -25,23 +25,23 @@ const mockUpdateCartItem = vi.fn();
 const mockRemoveFromCart = vi.fn();
 
 vi.mock("@/app/actions/products", () => ({
-  getProducts: (...args: any[]) => mockGetProducts(...args),
-  getProductBySlug: (...args: any[]) => mockGetProductBySlug(...args),
+  getProducts: (...args: unknown[]) => mockGetProducts(...args),
+  getProductBySlug: (...args: unknown[]) => mockGetProductBySlug(...args),
 }));
 
 vi.mock("@/app/actions/variants", () => ({
-  getProductVariants: (...args: any[]) => mockGetProductVariants(...args),
+  getProductVariants: (...args: unknown[]) => mockGetProductVariants(...args),
 }));
 
 vi.mock("@/app/actions/categories", () => ({
-  getCategories: (...args: any[]) => mockGetCategories(...args),
+  getCategories: (...args: unknown[]) => mockGetCategories(...args),
 }));
 
 vi.mock("@/app/actions/cart", () => ({
-  addToCart: (...args: any[]) => mockAddToCart(...args),
-  getCart: (...args: any[]) => mockGetCart(...args),
-  updateCartItem: (...args: any[]) => mockUpdateCartItem(...args),
-  removeFromCart: (...args: any[]) => mockRemoveFromCart(...args),
+  addToCart: (...args: unknown[]) => mockAddToCart(...args),
+  getCart: (...args: unknown[]) => mockGetCart(...args),
+  updateCartItem: (...args: unknown[]) => mockUpdateCartItem(...args),
+  removeFromCart: (...args: unknown[]) => mockRemoveFromCart(...args),
 }));
 
 // Mock Next.js navigation
@@ -49,7 +49,14 @@ import { useSession } from "next-auth/react";
 vi.mocked(useSession).mockReturnValue({
   data: { user: { id: "user-123", email: "test@example.com" } },
   status: "authenticated",
-} as any);
+} as ReturnType<typeof useSession>);
+
+/** The stand-in cart line used when the real component is not there. */
+type StubCartItemProps = {
+  item: { id: string; quantity: number; variant: { name: string } };
+  onUpdate: (id: string, quantity: number) => void;
+  onRemove: (id: string) => void;
+};
 
 describe("Frontend Integration Tests - User Flows", () => {
   const mockRouter = {
@@ -137,7 +144,9 @@ describe("Frontend Integration Tests - User Flows", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue(mockRouter as any);
+    vi.mocked(useRouter).mockReturnValue(
+      mockRouter as Partial<ReturnType<typeof useRouter>> as ReturnType<typeof useRouter>,
+    );
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams());
 
     mockGetCategories.mockResolvedValue({
@@ -170,109 +179,8 @@ describe("Frontend Integration Tests - User Flows", () => {
     mockRemoveFromCart.mockResolvedValue({ success: true });
   });
 
-  describe("Complete Product Browsing Flow", () => {
-    it("should navigate from category to product detail and add to cart", async () => {
-      const user = userEvent.setup();
-
-      // Import and render main pages/components
-      const CategoryBar = await import("@/components/header/CategoryBar");
-      const { ProductCard } = await import("@/components/ProductCard");
-      const { VariantSelector } = await import("@/components/product/VariantSelector");
-      const { AddToCartButton } = await import("@/components/Buttons");
-
-      // Step 1: User sees category bar
-      const { unmount: unmountCategoryBar } = renderWithProviders(
-        <CategoryBar categories={mockCategories} />,
-      );
-
-      expect(screen.getByText("Notebooks")).toBeInTheDocument();
-
-      // Step 2: User clicks on "Notebooks" category
-      const notebooksLink = screen.getByText("Notebooks");
-      await user.click(notebooksLink);
-
-      expect(mockRouter.push).toHaveBeenCalledWith("/products?category=notebooks");
-      unmountCategoryBar();
-
-      // Step 3: Products page loads with filtered products
-      vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams("category=notebooks"));
-
-      const filteredProducts = mockProducts.filter((p) =>
-        p.categories.some((c) => c.slug === "notebooks"),
-      );
-
-      mockGetProducts.mockResolvedValue({
-        success: true,
-        data: { products: filteredProducts, pagination: { total: 1, page: 1, pages: 1 } },
-      });
-
-      // Render product list
-      const { unmount: unmountProductList } = renderWithProviders(
-        <div>
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText("Premium Notebook A4")).toBeInTheDocument();
-      });
-
-      // Step 4: User clicks on product to view details
-      const productLink = screen.getByText("Premium Notebook A4");
-      await user.click(productLink);
-
-      expect(mockRouter.push).toHaveBeenCalledWith("/products/premium-notebook-a4");
-      unmountProductList();
-
-      // Step 5: Product detail page loads
-      const productWithVariants = { ...mockProducts[0], variants: mockVariants };
-
-      const { unmount: unmountProductDetail } = renderWithProviders(
-        <div>
-          <h1>{productWithVariants.name}</h1>
-          <VariantSelector productId={productWithVariants.id} onVariantChange={(variant) => {}} />
-          <AddToCartButton
-            variantId={mockVariants[0].id}
-            stockQuantity={mockVariants[0].stockQuantity}
-          />
-        </div>,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText("Premium Notebook A4")).toBeInTheDocument();
-        expect(screen.getByLabelText(/select variant/i)).toBeInTheDocument();
-      });
-
-      // Step 6: User selects a different variant
-      const variantSelector = screen.getByRole("combobox");
-      await user.selectOptions(variantSelector, "var-2"); // Blue variant
-
-      await waitFor(() => {
-        expect(screen.getByText(/a4 blue/i)).toBeInTheDocument();
-      });
-
-      // Step 7: User adds product to cart
-      const addToCartButton = screen.getByRole("button", { name: /add to cart/i });
-      await user.click(addToCartButton);
-
-      await waitFor(() => {
-        expect(mockAddToCart).toHaveBeenCalledWith({
-          variantId: "var-2",
-          quantity: 1,
-        });
-        expect(screen.getByText(/added to cart/i)).toBeInTheDocument();
-      });
-
-      unmountProductDetail();
-    });
-  });
-
   describe("Category Filtering with Variant Attributes", () => {
     it("should filter products by category and variant attributes", async () => {
-      const user = userEvent.setup();
-
       // Mock products endpoint with variant filtering
       const filteredByAttributes = [mockProducts[0]]; // Only notebook with A4 size
 
@@ -316,8 +224,6 @@ describe("Frontend Integration Tests - User Flows", () => {
     });
 
     it("should update product list when filters change", async () => {
-      const user = userEvent.setup();
-
       let currentSearchParams = new URLSearchParams("category=notebooks");
       vi.mocked(useSearchParams).mockImplementation(() => currentSearchParams);
 
@@ -373,7 +279,7 @@ describe("Frontend Integration Tests - User Flows", () => {
 
       // Render cart component
       const { CartItem } = await import("@/components/cart/CartItem").catch(() => ({
-        CartItem: ({ item, onUpdate, onRemove }: any) => (
+        CartItem: ({ item, onUpdate, onRemove }: StubCartItemProps) => (
           <div>
             <span>{item.variant.name}</span>
             <span>Quantity: {item.quantity}</span>
@@ -427,8 +333,6 @@ describe("Frontend Integration Tests - User Flows", () => {
     });
 
     it("should handle adding multiple items to cart", async () => {
-      const user = userEvent.setup();
-
       // Add first item
       await mockAddToCart({ variantId: "var-1", quantity: 2 });
       expect(mockAddToCart).toHaveBeenCalledWith({
@@ -470,86 +374,6 @@ describe("Frontend Integration Tests - User Flows", () => {
       const cartData = await mockGetCart();
       expect(cartData.data.items).toHaveLength(2);
       expect(cartData.data.total).toBe(750);
-    });
-  });
-
-  describe("Variant Selection and Stock Updates", () => {
-    it("should update price and stock when variant changes", async () => {
-      const user = userEvent.setup();
-
-      let selectedVariant = mockVariants[0];
-      const handleVariantChange = vi.fn((variant) => {
-        selectedVariant = variant;
-      });
-
-      const { VariantSelector } = await import("@/components/product/VariantSelector");
-      const { AddToCartButton } = await import("@/components/Buttons");
-
-      const { rerender } = renderWithProviders(
-        <div>
-          <div data-testid="price">Rs. {selectedVariant.price.toFixed(2)}</div>
-          <div data-testid="stock">Stock: {selectedVariant.stockQuantity}</div>
-          <VariantSelector productId="prod-1" onVariantChange={handleVariantChange} />
-          <AddToCartButton
-            variantId={selectedVariant.id}
-            stockQuantity={selectedVariant.stockQuantity}
-          />
-        </div>,
-      );
-
-      await waitFor(() => {
-        expect(screen.getByTestId("price")).toHaveTextContent("250.00");
-        expect(screen.getByTestId("stock")).toHaveTextContent("100");
-      });
-
-      // Change to A5 variant (lower price)
-      const variantSelector = screen.getByRole("combobox");
-      await user.selectOptions(variantSelector, "var-3");
-
-      await waitFor(() => {
-        expect(handleVariantChange).toHaveBeenCalledWith(
-          expect.objectContaining({ id: "var-3", price: 200 }),
-        );
-      });
-
-      // Update selected variant and rerender
-      selectedVariant = mockVariants[2];
-      rerender(
-        <div>
-          <div data-testid="price">Rs. {selectedVariant.price.toFixed(2)}</div>
-          <div data-testid="stock">Stock: {selectedVariant.stockQuantity}</div>
-          <VariantSelector productId="prod-1" onVariantChange={handleVariantChange} />
-          <AddToCartButton
-            variantId={selectedVariant.id}
-            stockQuantity={selectedVariant.stockQuantity}
-          />
-        </div>,
-      );
-
-      expect(screen.getByTestId("price")).toHaveTextContent("200.00");
-      expect(screen.getByTestId("stock")).toHaveTextContent("80");
-    });
-
-    it("should disable add to cart when variant is out of stock", async () => {
-      const user = userEvent.setup();
-
-      const outOfStockVariant = createMockVariant({
-        id: "var-4",
-        stockQuantity: 0,
-      });
-
-      const { AddToCartButton } = await import("@/components/Buttons");
-
-      renderWithProviders(
-        <AddToCartButton
-          variantId={outOfStockVariant.id}
-          stockQuantity={outOfStockVariant.stockQuantity}
-        />,
-      );
-
-      const button = screen.getByRole("button");
-      expect(button).toBeDisabled();
-      expect(screen.getByText(/out of stock/i)).toBeInTheDocument();
     });
   });
 

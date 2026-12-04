@@ -120,6 +120,7 @@ export function useXPaySdk(sdkUrl: string | null | undefined, enabled: boolean) 
 
   useEffect(() => {
     if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the script loader: nothing is loading while disabled
       setState("idle");
       return;
     }

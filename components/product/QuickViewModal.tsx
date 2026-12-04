@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsClient } from "@/hooks/useIsClient";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 
@@ -58,18 +59,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   const [currentImage, setCurrentImage] = useState<string>(
     product.images?.[0]?.url || "/placeholder-product.svg",
   );
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient(); // createPortal is client-only
 
   // Cache of each variant's images (fetched lazily on selection)
   const [variantImagesMap, setVariantImagesMap] = useState<Record<string, VariantImage[]>>({});
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  // createPortal is client-only
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const fetchVariants = useCallback(async () => {
     setLoading(true);
@@ -91,6 +87,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   // Fetch variants each time the modal opens — list endpoints may not include them
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- every opening starts clean and loads the options
       setQuantity(1);
       setVariantImagesMap({});
       setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
@@ -146,6 +143,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   // Smart default: session preferences → default variant → first in-stock → first active
   useEffect(() => {
     if (variants.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the starting choice uses the saved preference, which only the browser has
       setSelectedVariant(null);
       setSelectedAttributes({});
       return;
@@ -193,6 +191,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
         );
       }) ?? null;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the picked options and saves them as the preference in one step
     setSelectedVariant(matchingVariant);
 
     // Session memory: remember the shopper's preferences for next time
@@ -207,6 +206,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   // (falls back to the product image if the variant has none / fails to load)
   useEffect(() => {
     if (!selectedVariant) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a new choice moves the main photo, which the thumbnails can also set
       setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
       return;
     }
@@ -242,6 +242,7 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
       .catch(() => {
         setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the cache only to skip a fetch; listing it would rerun after every fetch
   }, [selectedVariant, product.id, product.images]);
 
   const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;

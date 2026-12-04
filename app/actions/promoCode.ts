@@ -18,7 +18,7 @@ export async function validatePromoCode(
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

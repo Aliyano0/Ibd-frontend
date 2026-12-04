@@ -1,5 +1,6 @@
 "use client";
 
+import { thrownFields } from "@/lib/errors";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
@@ -11,10 +12,17 @@ import {
 interface VariantImageUploadProps {
   variantId: string;
   images: VariantImage[];
+  /** The pictures have been asked for and have not arrived */
+  loading?: boolean;
   onImagesChange: () => void;
 }
 
-export function VariantImageUpload({ variantId, images, onImagesChange }: VariantImageUploadProps) {
+export function VariantImageUpload({
+  variantId,
+  images,
+  loading = false,
+  onImagesChange,
+}: VariantImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,8 +50,8 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
       } else {
         setError(response.message || "Failed to upload images");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     } finally {
       setUploading(false);
     }
@@ -60,8 +68,8 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
       } else {
         setError(response.message || "Failed to delete image");
       }
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(thrownFields(err).message || "An error occurred");
     }
   };
 
@@ -94,7 +102,15 @@ export function VariantImageUpload({ variantId, images, onImagesChange }: Varian
         </div>
       )}
 
-      {images.length === 0 ? (
+      {loading && images.length === 0 ? (
+        <div
+          role="status"
+          className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-lg p-6 font-body text-xs text-gray-400"
+        >
+          <span className="size-3 animate-spin rounded-full border-2 border-gray-300 border-t-ibd-navy" />
+          Loading images…
+        </div>
+      ) : images.length === 0 ? (
         <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
           <p className="font-body text-xs text-gray-400">
             No images yet. Add images to showcase this variant.

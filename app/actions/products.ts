@@ -33,7 +33,7 @@ export async function getProducts(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -60,7 +60,7 @@ export async function getProductById(
       ...(options.admin ? {} : cachedFetch([CACHE_TAGS.catalog])),
     });
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -81,7 +81,7 @@ export async function getProductBySlug(slug: string): Promise<ApiResponse<Produc
       cachedFetch([CACHE_TAGS.catalog]),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -116,7 +116,7 @@ export async function getFeaturedProducts(
       cachedFetch([CACHE_TAGS.catalog], revalidate),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -140,7 +140,7 @@ export async function getNewArrivals(
       cachedFetch([CACHE_TAGS.catalog], revalidate),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -163,7 +163,7 @@ export async function getLocallyManufactured(
       cachedFetch([CACHE_TAGS.catalog], revalidate),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -193,7 +193,7 @@ export async function getCategories(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -217,7 +217,7 @@ export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: C
       cachedFetch([CACHE_TAGS.categories], false),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -238,7 +238,7 @@ export async function getCategoryById(id: string): Promise<ApiResponse<Category>
       cachedFetch([CACHE_TAGS.categories]),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -259,7 +259,7 @@ export async function getCategoryBySlug(slug: string): Promise<ApiResponse<Categ
       cachedFetch([CACHE_TAGS.categories]),
     );
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -300,7 +300,7 @@ export async function getProductsByCategorySlug(
     );
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -333,7 +333,7 @@ export async function checkStock(productId: string): Promise<
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,

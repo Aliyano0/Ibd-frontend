@@ -8,7 +8,7 @@
 
 import { auth } from "@/auth";
 import { apiClient } from "@/lib/api-client";
-import { handleApiError, parseRetryAfterHeader } from "@/lib/errors";
+import { handleApiError, parseRetryAfterHeader, thrownFields } from "@/lib/errors";
 import type {
   ApiResponse,
   PaymentAccountsResponse,
@@ -33,7 +33,7 @@ export async function getPaymentAccounts(): Promise<ApiResponse<PaymentAccountsR
     return await apiClient<PaymentAccountsResponse>("/payment/bank-details", {
       requireAuth: false,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("[SERVER ACTION] getPaymentAccounts error:", error);
     const errorResponse = handleApiError(error);
     return {
@@ -93,7 +93,7 @@ export async function uploadPaymentReceipt(
     // JSON. Reading as text first means a raw SyntaxError can never surface in the
     // upload UI, and lets us map 429 → RATE_LIMIT_EXCEEDED with a retry window.
     const rawBody = await response.text();
-    let data: any = null;
+    let data: ApiResponse<ReceiptUploadResponse> | null = null;
     if (rawBody) {
       try {
         data = JSON.parse(rawBody);
@@ -106,7 +106,7 @@ export async function uploadPaymentReceipt(
       if (response.status === 429) {
         const retryAfter =
           parseRetryAfterHeader(response.headers.get("retry-after")) ??
-          data?.error?.details?.retryAfter;
+          (data?.error?.details as { retryAfter?: number } | undefined)?.retryAfter;
 
         return {
           success: false,
@@ -137,7 +137,7 @@ export async function uploadPaymentReceipt(
     }
 
     return data;
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -181,7 +181,7 @@ export async function reUploadOrderReceipt(
       }),
       headers,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -213,7 +213,7 @@ export async function getReceiptThumbnail(
     return await apiClient<ReceiptThumbnailResponse>(endpoint, {
       requireAuth: !isGuest,
     });
-  } catch (error: any) {
+  } catch (error) {
     const errorResponse = handleApiError(error);
     return {
       success: false,
@@ -409,12 +409,12 @@ export async function createXpayIntent(input: {
         _honeypot: input._honeypot ?? "",
       }),
     });
-  } catch (error: any) {
+  } catch (error) {
     // Log the machine code only. The thrown error can quote the request body, which
     // carries the customer's email, and the backend already logs the full detail
     // server-side with a request id (§7.5 / F2 discipline).
     console.error("[SERVER ACTION] createXpayIntent failed", {
-      code: error?.code ?? "UNKNOWN",
+      code: thrownFields(error).code ?? "UNKNOWN",
     });
     return xpayFailure(error);
   }
@@ -448,10 +448,12 @@ export async function getXpayStatus(input: {
       `/payments/xpay/${encodeURIComponent(input.paymentIntentId)}/status${qs ? `?${qs}` : ""}`,
       { requireAuth: !isGuest, headers, cache: "no-store" },
     );
-  } catch (error: any) {
+  } catch (error) {
     // 403/404 land here as codes; the panel maps them to curated copy, so the
     // backend's wording never reaches the customer.
-    console.error("[SERVER ACTION] getXpayStatus failed", { code: error?.code ?? "UNKNOWN" });
+    console.error("[SERVER ACTION] getXpayStatus failed", {
+      code: thrownFields(error).code ?? "UNKNOWN",
+    });
     return xpayFailure(error);
   }
 }
@@ -505,9 +507,9 @@ export async function getOrderPaymentStatus(input: {
       `/payments/xpay/order/${encodeURIComponent(input.orderId)}/status${qs ? `?${qs}` : ""}`,
       { requireAuth: !isGuest, headers, cache: "no-store" },
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("[SERVER ACTION] getOrderPaymentStatus failed", {
-      code: error?.code ?? "UNKNOWN",
+      code: thrownFields(error).code ?? "UNKNOWN",
     });
     return xpayFailure(error);
   }
