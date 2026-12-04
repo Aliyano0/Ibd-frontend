@@ -155,10 +155,10 @@ same code is on `origin/main`.
 - The button only pretended to cancel. It now cancels on the server and reports the answer in a dialog; no browser
   `confirm`/`alert`. Details and cases 116–122: test cases §16.
 - Files: new `user/_tabs/CancelOrderDialogs.tsx`; `AccountShell.tsx`; `ConfirmDialog.tsx` (`hideCancel`).
-- Checks: format, lint (0), typecheck, 81 files / 900 tests, build, browser run. Not merged or pushed.
+- Checks: format, lint (0), typecheck, 81 files / 900 tests, build, browser run. Merged into main and pushed the same day (owner).
 
 ### Reorder: dialog and B10 (2026-12-05, same branch)
 - Reorder reports in a dialog, no `alert`. B10: reordered items never reached the account's cart, so checkout failed
   with "Cart is empty"; fixed in a separate commit. Cases 123–128: test cases §17.
-- Checks: format, lint (0), typecheck, 82 files / 908 tests, build, browser run. Not merged or pushed.
+- Checks: format, lint (0), typecheck, 82 files / 908 tests, build, browser run. Merged into main and pushed the same day (owner).
 - "Download Invoice": recorded for discussion in backend spec 062 §9; button unchanged.
