@@ -1,0 +1,7 @@
+# 059 — Progress: email theme contract
+
+Spec: [059-email-theme-contract.md](./059-email-theme-contract.md) · Backend: `ibd-backend/specs/062-Progress.md`
+
+| Phase | Scope | Status | Date | Notes |
+|---|---|---|---|---|
+| 1. Contract test | Copy of the theme, test | ✅ done | 2026-12-05 | 15 cases; branch `feat/email-rework`, not merged or pushed |
