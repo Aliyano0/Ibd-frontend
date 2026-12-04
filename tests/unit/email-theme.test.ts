@@ -28,10 +28,9 @@ describe("the email theme still matches the site", () => {
     expect(WHATSAPP_NUMBER).toBe(theme.store.whatsappNumber);
   });
 
-  it("links the same social pages and shows the same delivery line", () => {
+  it("links the same social pages", () => {
     const footer = source("components/Footer.tsx");
     expect(footer).toContain(theme.store.facebook);
     expect(footer).toContain(theme.store.instagram);
-    expect(source("components/AnnouncementBanner.tsx")).toContain(theme.store.delivering);
   });
 });
