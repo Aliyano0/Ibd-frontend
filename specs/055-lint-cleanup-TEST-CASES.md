@@ -313,3 +313,32 @@ Fix B as tried (`lib/cache.ts` only): a `stock` tag; `cachedFetch` adds it to ev
 (`/orders`, cancel, admin order status and payment, manual order) clear `stock` in the background instead of `catalog`.
 
 **Not fixed.** 2026-12-04: the owner had it recorded in backend spec 062 §8 (phase 0 of the email rework). **Vercel has its own cache, so these runs do not show what Vercel does.**
+
+## 16. B9: "Cancel Order" on the account page cancelled nothing (found and fixed 2026-12-05)
+
+The owner reported it on the live site. The button asked with the browser's `confirm` box, waited one second without
+calling the server (a `TODO` left in July 2026) and then said "Order cancelled successfully" with `alert`.
+
+Fix: new `app/(protected)/user/_tabs/CancelOrderDialogs.tsx` asks in the site's own dialog, calls the existing
+`cancelOrder` server action with the reason "Cancelled by customer", shows what the backend answered and reloads the
+order list. `ConfirmDialog` gained `hideCancel` for the one-button result. No backend change: the backend lets a
+customer cancel their own `PENDING` or `CONFIRMED` order and puts the stock back. It lets them do so for a paid
+`CONFIRMED` order too, and refunds stay a staff task.
+
+Automated: `tests/unit/cancel-order-dialogs.test.tsx` (6). Browser: production build, local backend on a copy of the
+local Docker database, signing enforce, signed-in customer, cash on delivery orders.
+
+| # | Case | Result |
+|---|---|---|
+| 116 | Cancel Order asks first in a page dialog naming the order (375) | ✅ |
+| 117 | "Keep order" changes nothing; Escape does the same (768, 1440) | ✅ |
+| 118 | Confirming cancels: status `CANCELLED`, reason stored, stock put back | ✅ |
+| 119 | The success dialog stays while the list reloads; the card then says Cancelled and has no cancel button, also after a page reload | ✅ |
+| 120 | Staff moved the order to `PROCESSING` while the page was open: "Order not cancelled" with the backend's reason, nothing changed, list refreshed | ✅ |
+| 121 | A double click on confirm cancels once | ✅ |
+| 122 | No browser `alert`/`confirm` box and no page error in the whole run | ✅ |
+
+Not tested: a paid bank-transfer or XPay order; the live site.
+
+Seen, not changed: "Download Invoice" on the same screen only shows an `alert` saying it is not built yet, and
+"Reorder" reports its result with `alert`.

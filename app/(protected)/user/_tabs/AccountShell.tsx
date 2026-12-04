@@ -33,6 +33,7 @@ import {
   discardMyDraft,
 } from "@/app/actions/user";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { CancelOrderDialogs } from "./CancelOrderDialogs";
 import { checkProfileForm, type ProfileFieldErrors } from "@/lib/profileForm";
 import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
@@ -707,6 +708,7 @@ function OrdersTab({
   const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
   // Receipt re-upload modal (Spec 039 — PAYMENT_REJECTED recovery)
   const [reUploadOrderId, setReUploadOrderId] = useState<string | null>(null);
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
 
   if (ordersLoading) {
     return <AdminCardListSkeleton label="Loading your orders" rows={3} className="space-y-4" />;
@@ -896,7 +898,11 @@ function OrdersTab({
                 {/* Tab Content */}
                 <AnimatePresence mode="wait">
                   {activeTab === "details" ? (
-                    <OrderDetailsTab key="details" order={order} />
+                    <OrderDetailsTab
+                      key="details"
+                      order={order}
+                      onCancel={() => setOrderToCancel(order)}
+                    />
                   ) : (
                     <motion.div
                       key="tracking"
@@ -915,6 +921,12 @@ function OrdersTab({
         </div>
       ))}
 
+      <CancelOrderDialogs
+        order={orderToCancel}
+        onClose={() => setOrderToCancel(null)}
+        onSettled={() => onRefreshOrders?.()}
+      />
+
       {/* Receipt re-upload modal (Spec 039 — PAYMENT_REJECTED recovery) */}
       <ReceiptReUploadModal
         orderId={reUploadOrderId ?? ""}
@@ -930,10 +942,9 @@ function OrdersTab({
 }
 
 // ── Order Details Tab ──────────────────────────────────────────
-function OrderDetailsTab({ order }: { order: Order }) {
+function OrderDetailsTab({ order, onCancel }: { order: Order; onCancel: () => void }) {
   const { addItem } = useCartStore();
   const [copied, setCopied] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
   const [reordering, setReordering] = useState(false);
 
   const copyOrderId = () => {
@@ -998,21 +1009,6 @@ function OrderDetailsTab({ order }: { order: Order }) {
       alert("Failed to reorder. Please try again.");
     } finally {
       setReordering(false);
-    }
-  };
-
-  const handleCancelOrder = async () => {
-    if (!confirm("Are you sure you want to cancel this order?")) return;
-
-    setCancelling(true);
-    try {
-      // TODO: Call cancel order API
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API call
-      alert("Order cancelled successfully");
-    } catch {
-      alert("Failed to cancel order");
-    } finally {
-      setCancelling(false);
     }
   };
 
@@ -1255,37 +1251,19 @@ function OrderDetailsTab({ order }: { order: Order }) {
       <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
         {(order.status === "PENDING" || order.status === "CONFIRMED") && (
           <button
-            onClick={handleCancelOrder}
-            disabled={cancelling}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-red-200 text-red-700 font-body font-bold text-sm rounded-xl hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={onCancel}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-red-200 text-red-700 font-body font-bold text-sm rounded-xl hover:bg-red-50 transition-colors"
           >
-            {cancelling ? (
-              <>
-                <svg
-                  className="w-4 h-4 animate-spin"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                </svg>
-                Cancelling...
-              </>
-            ) : (
-              <>
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-                Cancel Order
-              </>
-            )}
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Cancel Order
           </button>
         )}
 
