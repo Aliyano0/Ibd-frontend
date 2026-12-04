@@ -129,13 +129,26 @@ export function fromServerKit(kit: ServerCartKit): CartKit {
 export function mergeCartKits(
   localKits: ReadonlyArray<CartKit>,
   serverKits: ReadonlyArray<ServerCartKit>,
+  /** What the browser held when the account was asked (see `mergeCarts`) */
+  askedWith: ReadonlyArray<CartKit> = localKits,
 ): Array<CartKit & { needsBackendSync: boolean }> {
   const merged = new Map<string, CartKit & { needsBackendSync: boolean }>();
+  const heldByServer = new Set(serverKits.map((kit) => cartKitKey(fromServerKit(kit))));
+  const askedIds = new Set(askedWith.map((kit) => kit.cartKitId));
   for (const kit of localKits) {
-    merged.set(cartKitKey(kit), { ...kit, needsBackendSync: true });
+    const key = cartKitKey(kit);
+    if (kit.cartKitId && !heldByServer.has(key)) {
+      // Bought or removed elsewhere, unless it was saved after we asked
+      if (!askedIds.has(kit.cartKitId)) merged.set(key, { ...kit, needsBackendSync: false });
+    } else {
+      merged.set(key, { ...kit, needsBackendSync: true });
+    }
   }
+  const asked = new Set(askedWith.map(cartKitKey));
+  const now = new Set(localKits.map(cartKitKey));
   for (const serverKit of serverKits) {
     const line = fromServerKit(serverKit);
+    if (asked.has(cartKitKey(line)) && !now.has(cartKitKey(line))) continue;
     const local = merged.get(cartKitKey(line));
     const quantity = Math.min(MAX_KITS_PER_LINE, Math.max(local?.quantity ?? 0, line.quantity));
     merged.set(cartKitKey(line), {

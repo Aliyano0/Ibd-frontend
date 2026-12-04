@@ -109,13 +109,25 @@ load); it passed three times alone and in a second full run.
 | 56 | Signed-in cash order, listed in the account, account cart emptied | 375, 1440 | ✅ |
 | 57 | Manual cash order | 375 | ✅ |
 | 58 | Register, wrong password, forgot password, delete account | 375 | ✅ |
-| 59 | Second browser still holding a line already bought in the first, then adds another and orders | 375 | ❌ open |
+| 59 | Second browser still holding a line already bought in the first, then adds another and orders | 375 | 🔧 fixed, §8 |
 
-**59 (open, not caused by this branch: the merge rule is the same on `origin/main`):** at sign-in sync a browser line
-whose account cart line no longer exists is kept on screen (`mergeCarts`), but the server builds the order from the
-account's cart. Every attempt answers "Price mismatch detected"; reloading does not help. Removing the old line does.
+## 8. Cart sync and delete (2026-12-04)
+Checks: lint (0), format, typecheck, 76 files / 854 tests, build. Browser: production build, signing `enforce`.
 
-## 8. Not covered
+| # | Case | How | Result |
+|---|---|---|---|
+| 60 | Two quick clicks on delete: button held, one removal message | browser, unit | 🔧 ✅ |
+| 61 | Delete while the add is saving: stays deleted, also in the account; quantity changed meanwhile is saved | browser, unit | 🔧 ✅ |
+| 62 | Delete while the database is paused: line stays, message shown | browser, unit | 🔧 ✅ |
+| 63 | Delete while the cart re-syncs on tab focus; kit deleted while being sent | browser (line), unit (both) | 🔧 ✅ |
+| 64 | Guest adds, signs in, deletes: gone from the account; gift wrap arrives; refused wrap is dropped with a message | browser, unit | 🔧 ✅ |
+| 65 | Reload while an add is saving: one line | browser, unit | 🔧 ✅ |
+| 66 | Valid promo code survives a signed-in reload | browser (after), unit (before and after) | 🔧 ✅ |
+| 67 | Case 59 repeated: the second browser's bought line is gone and its order goes through | browser, unit | 🔧 ✅ |
+
+All in `tests/unit/cart-races.test.tsx`.
+
+## 9. Not covered
 - XPay card and wallet payment, bank-transfer receipt upload and saved-checkout resume were not run in the browser.
   Phase 4 changed only comments there; existing unit tests pass.
 - Receipt re-upload and saving the profile form were not run in the browser (re-upload has a unit test).

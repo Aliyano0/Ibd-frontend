@@ -14,6 +14,7 @@ Spec: [055-lint-cleanup.md](./055-lint-cleanup.md)
 | 7. Unused files | Owner approved | ✅ done | 2026-12-03 | Five files deleted; live parts tested |
 | 8. Product image order | Owner approved | ✅ done | 2026-12-03 | Dragging saves the order |
 | 9. Bulk variant generator | Owner reported SKU errors | ✅ done | 2026-12-04 | Reproduced and fixed |
+| 10. Cart sync and delete | Stale cart and delete races | ✅ done | 2026-12-04 | Eight faults reproduced and fixed |
 
 2026-12-03: branch `chore/lint-cleanup` cut from `main`; recount 436 warnings; owner decisions recorded in the spec. No code changed yet; phase 1 is next.
 
@@ -114,3 +115,22 @@ a run over the server's 50 is held with a message. Existing SKUs are not renamed
   own original price is unchanged; the database column and the backend validators were left as they are.
 - Checks: lint (0), format, typecheck, 74 files / 835 tests, build.
 - Checks after removing the field: lint (0), format, typecheck, 75 files / 837 tests, build.
+
+### Cart sync and delete (2026-12-04, owner: stale cart and suspected delete race)
+Each fault was reproduced in the browser (or, for the promo code, against the previous sync code) before the fix. The
+same code is on `origin/main`.
+
+| Fault | Cause | Fix |
+|---|---|---|
+| A second browser with an already bought line: "Price mismatch" on every order | `mergeCarts` kept a line the account no longer had | Such lines are dropped (kits too) |
+| Deleted while the add was still saving: the line came back | The add's answer re-added it | `lib/pendingAdds`: the answer follows what the browser holds now and tells the account |
+| Deleted while the cart re-synced: came back as a line the account did not have | The sync merged the cart as it was before the request | Reads the cart after the answer; removals made meanwhile stay |
+| Server could not delete or change: screen said it did | `success: false` ignored | Line stays, message shown; "not found" counts as removed |
+| Delete pressed twice: two requests, two messages | Nothing held the buttons | Delete and quantity buttons held while saving |
+| Guest adds, signs in, deletes: stayed in the account | Lines sent at sign-in never learned their account id | The id is recorded |
+| Guest gift wrap not saved to the account | Not sent at sign-in | Sent; if refused, added unwrapped with a message |
+| Reload during an add left a ghost duplicate | The temporary line was saved in the browser | Dropped at the next sync |
+| Signed-in reload or tab focus lost the promo code | The sync cleared the whole cart first | Only the lines are replaced |
+
+- Checks: lint (0), format, typecheck, 76 files / 854 tests, build.
+

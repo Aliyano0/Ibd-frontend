@@ -9,6 +9,7 @@ import { addToCart } from "@/app/actions/cart";
 import { addWishlistItem, removeWishlistItem } from "@/app/actions/user";
 import { checkStock } from "@/app/actions/products";
 import { withCartRetry } from "@/lib/retry";
+import { pendingAdds, settleAdd } from "@/lib/pendingAdds";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import QuickViewModal from "./product/QuickViewModal";
@@ -163,6 +164,7 @@ export const AddToCartButton = memo(
         const tempId = `temp-${Date.now()}-${product.id}`;
 
         // 1. Optimistic update - add to cart immediately
+        pendingAdds.add(tempId);
         addItem({ ...cartItem, id: tempId }, quantity);
         toast.loading(`Adding ${quantity > 1 ? `${quantity}x ` : ""}${product.name} to cart...`, {
           id: tempId,
@@ -186,11 +188,25 @@ export const AddToCartButton = memo(
                 item.product.id === product.id &&
                 (item.variantId ?? undefined) === (variantId ?? undefined),
             );
+            // The shopper may have deleted the line, or changed its quantity, while it was being saved
+            const wanted =
+              useCartStore.getState().items.find((i) => i.id === tempId)?.quantity ?? 0;
             removeItem(tempId, variantId);
-            addItem({ ...cartItem, cartItemId: backendItem?.id }, quantity);
-            toast.success(`${quantity > 1 ? `${quantity}x ` : ""}${product.name} added to cart`, {
-              id: tempId,
-            });
+            if (wanted > 0) addItem({ ...cartItem, cartItemId: backendItem?.id }, wanted);
+            const settled = backendItem
+              ? await settleAdd(backendItem, quantity, wanted)
+              : { success: true };
+            if (!settled.success) {
+              toast.error("Your cart could not be updated. Please check it before checkout.", {
+                id: tempId,
+              });
+            } else if (wanted > 0) {
+              toast.success(`${wanted > 1 ? `${wanted}x ` : ""}${product.name} added to cart`, {
+                id: tempId,
+              });
+            } else {
+              toast.dismiss(tempId);
+            }
             onAddSuccess?.();
           } else {
             // 4. Rollback on failure
@@ -202,6 +218,8 @@ export const AddToCartButton = memo(
           removeItem(tempId, variantId);
           console.error("[Cart] Optimistic update rollback:", error);
           toast.error("Failed to add to cart. Please try again.", { id: tempId });
+        } finally {
+          pendingAdds.delete(tempId);
         }
       } else {
         // Guest users: only update localStorage

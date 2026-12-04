@@ -1,14 +1,23 @@
 "use client";
 
-import { mergeCarts, wishlistProduct } from "@/lib/cartLines";
-import { fromServerKit, mergeCartKits } from "@/lib/cartKits";
+import { cartLineKey, mergeCarts, wishlistProduct } from "@/lib/cartLines";
+import { cartKitKey, fromServerKit, mergeCartKits } from "@/lib/cartKits";
+import { pendingAdds, settleAdd } from "@/lib/pendingAdds";
 import { toast } from "sonner";
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/userStore";
 import { useCartStore } from "@/store/useCartStore";
-import { addKitToCart, getCart, updateCartKit } from "@/app/actions/cart";
+import {
+  addKitToCart,
+  addToCart,
+  getCart,
+  removeCartKit,
+  updateCartItem,
+  updateCartKit,
+} from "@/app/actions/cart";
 import { getUserProfile, getWishlist, mergeWishlist } from "@/app/actions/user";
+import type { CartItem } from "@/store/useCartStore";
 import type { User } from "@/types/api";
 
 /**
@@ -26,14 +35,7 @@ import type { User } from "@/types/api";
 export function AuthSync() {
   const { data: session, status } = useSession();
   const { login, logout, updateFromApiUser, setHydrated } = useUserStore();
-  const {
-    items: localItems,
-    clearCart,
-    addItem,
-    wishlist: localWishlist,
-    clearWishlist,
-    addToWishlist,
-  } = useCartStore();
+  const { wishlist: localWishlist, clearWishlist, addToWishlist } = useCartStore();
 
   // Runs the profile fetch once per signed-in user rather than on every session
   // object change (useSession hands back a new object on focus/refetch).
@@ -86,63 +88,70 @@ export function AuthSync() {
     }
   };
 
+  /**
+   * A line only the browser has goes to the account, with its gift wrap. The shopper may delete or change it while it
+   * is on its way, so what the browser holds afterwards decides.
+   */
+  const sendLine = async (line: CartItem) => {
+    const plain = { productId: line.id, variantId: line.variantId, quantity: line.quantity };
+    let response = await addToCart(
+      line.giftWrap ? { ...plain, giftWrap: true, giftMessage: line.giftMessage || null } : plain,
+    );
+    // The wrap may no longer be offered: the goods still go in
+    const wrapRefused = !response.success && line.giftWrap === true;
+    if (wrapRefused) response = await addToCart(plain);
+
+    const held = response.data?.items.find(
+      (item) =>
+        cartLineKey({ id: item.product.id, variantId: item.variantId }) === cartLineKey(line),
+    );
+    if (!response.success || !held) return;
+
+    const { items, setCartItems } = useCartStore.getState();
+    const current = items.find((item) => cartLineKey(item) === cartLineKey(line));
+    await settleAdd(held, line.quantity, current?.quantity ?? 0);
+    if (!current) return;
+    setCartItems(
+      useCartStore.getState().items.map((item) =>
+        cartLineKey(item) === cartLineKey(line)
+          ? {
+              ...item,
+              cartItemId: held.id,
+              ...(wrapRefused ? { giftWrap: false, giftMessage: undefined } : {}),
+            }
+          : item,
+      ),
+    );
+    if (wrapRefused) toast.error(`Gift wrap is not available for ${line.name} and was removed.`);
+  };
+
   const syncBackendCart = async () => {
     try {
+      const asked = useCartStore.getState();
       const response = await getCart();
       if (response.success && response.data) {
-        const backendItems = response.data.items;
+        // Read the browser's cart now: the shopper may have changed it while we were asking
+        const now = useCartStore.getState();
 
         // Merge strategy: keep higher quantity, preserve both item sets. Lines are product plus option.
-        const mergedItems = mergeCarts(localItems, backendItems);
-        // Kits the browser holds, read before the cart is cleared below (spec 054 FE 5b)
-        const mergedKits = mergeCartKits(useCartStore.getState().kits, response.data.kits ?? []);
+        const mergedItems = mergeCarts(now.items, response.data.items, asked.items, pendingAdds);
+        const mergedKits = mergeCartKits(now.kits, response.data.kits ?? [], asked.kits);
 
-        // Clear and repopulate with merged items
-        clearCart();
-        mergedItems.forEach((item) => {
-          addItem(
-            {
-              id: item.id,
-              slug: item.slug,
-              name: item.name,
-              price: item.price,
-              priceValue: item.priceValue,
-              image: item.image,
-              category: item.category,
-              cartItemId: item.cartItemId,
-              variantId: item.variantId,
-              variantLabel: item.variantLabel,
-              giftWrap: item.giftWrap,
-              giftMessage: item.giftMessage,
-              giftWrapAvailable: item.giftWrapAvailable,
-            },
-            item.quantity,
-          );
-        });
+        // Replace the lines only: the promo code stays
+        now.setCartItems(mergedItems.map(({ needsBackendSync: _sync, ...item }) => item));
+        now.setCartKits(mergedKits.map(({ needsBackendSync: _sync, ...kit }) => kit));
 
-        // Sync items that need backend update (merged or local-only)
-        const itemsNeedingSync = mergedItems.filter((item) => item.needsBackendSync);
-        if (itemsNeedingSync.length > 0) {
-          // Import cart actions dynamically
-          const { addToCart, updateCartItem } = await import("@/app/actions/cart");
-
-          for (const item of itemsNeedingSync) {
-            try {
-              if (item.cartItemId) {
-                // Update existing backend item with merged quantity
-                await updateCartItem(item.cartItemId, { quantity: item.quantity });
-              } else {
-                // Add local-only item to backend
-                // The chosen size or colour goes with it (spec 048)
-                await addToCart({
-                  productId: item.id,
-                  variantId: item.variantId,
-                  quantity: item.quantity,
-                });
-              }
-            } catch (error) {
-              console.error("[AuthSync] Failed to sync item to backend:", item.name, error);
+        for (const item of mergedItems.filter((line) => line.needsBackendSync)) {
+          try {
+            if (item.cartItemId) {
+              // Update existing backend item with merged quantity
+              await updateCartItem(item.cartItemId, { quantity: item.quantity });
+            } else {
+              const { needsBackendSync: _sync, ...line } = item;
+              await sendLine(line);
             }
+          } catch (error) {
+            console.error("[AuthSync] Failed to sync item to backend:", item.name, error);
           }
         }
 
@@ -161,8 +170,8 @@ export function AuthSync() {
    */
   const syncKits = async (merged: ReturnType<typeof mergeCartKits>) => {
     const { setCartKits } = useCartStore.getState();
-    // Show the merged list at once; ids and refusals follow
-    setCartKits(merged.map(({ needsBackendSync: _sync, ...kit }) => kit));
+    const held = (kit: { kitId: string; choices?: Record<string, string> }) =>
+      useCartStore.getState().kits.some((k) => cartKitKey(k) === cartKitKey(kit));
 
     let latest: Awaited<ReturnType<typeof addKitToCart>>["data"];
     const refused = new Set<string>();
@@ -173,6 +182,14 @@ export function AuthSync() {
           : await addKitToCart({ kitId: kit.kitId, quantity: kit.quantity, choices: kit.choices });
         if (res.success && res.data) {
           latest = res.data;
+          // Deleted while it was being sent: take it off the account too
+          const added = res.data.kits
+            ?.map(fromServerKit)
+            .find((k) => cartKitKey(k) === cartKitKey(kit));
+          if (added?.cartKitId && !held(kit)) {
+            const removed = await removeCartKit(added.cartKitId);
+            if (removed.success) latest = removed.data ?? latest;
+          }
         } else {
           refused.add(kit.name);
           if (!kit.cartKitId)
@@ -186,7 +203,8 @@ export function AuthSync() {
     // The account's answer is the truth (it carries each line's id); without one, what was shown stays.
     const state = useCartStore.getState();
     if (latest?.kits) {
-      setCartKits(latest.kits.map(fromServerKit));
+      // A kit deleted during the sync stays deleted
+      setCartKits(latest.kits.map(fromServerKit).filter(held));
     } else if (refused.size > 0) {
       setCartKits(state.kits.filter((k) => !refused.has(k.name) || k.cartKitId));
     }

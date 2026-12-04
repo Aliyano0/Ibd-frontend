@@ -40,17 +40,38 @@ function fromServerLine(item: ServerCartItem): CartItem {
 /**
  * Sign-in: the browser's cart and the account's cart become one, keeping the larger quantity of a line both
  * have. `needsBackendSync` marks what the account still has to be told.
+ *
+ * `askedWith` is what the browser held when the account was asked, `localLines` what it holds now; `pending` are the
+ * lines whose add is still on its way (lib/pendingAdds).
  */
 export function mergeCarts(
   localLines: CartItem[],
   serverLines: ServerCartItem[],
+  askedWith: CartItem[] = localLines,
+  pending: ReadonlySet<string> = new Set(),
 ): Array<CartItem & { needsBackendSync: boolean }> {
   const merged = new Map<string, CartItem & { needsBackendSync: boolean }>();
+  const heldByServer = new Set(serverLines.map((item) => cartLineKey(fromServerLine(item))));
+  const askedIds = new Set(askedWith.map((line) => line.cartItemId));
   for (const line of localLines) {
-    merged.set(cartLineKey(line), { ...line, needsBackendSync: true });
+    const key = cartLineKey(line);
+    if (line.id.startsWith("temp-")) {
+      // The add that made it will replace it. One left from before a reload never will, so it goes.
+      if (pending.has(line.id)) merged.set(key, { ...line, needsBackendSync: false });
+    } else if (line.cartItemId && !heldByServer.has(key)) {
+      // The account had this line and has it no longer: bought or removed elsewhere. Keeping it would show a total
+      // the order cannot match. A line saved after we asked is simply not in this answer yet.
+      if (!askedIds.has(line.cartItemId)) merged.set(key, { ...line, needsBackendSync: false });
+    } else {
+      merged.set(key, { ...line, needsBackendSync: true });
+    }
   }
+  const asked = new Set(askedWith.map(cartLineKey));
+  const now = new Set(localLines.map(cartLineKey));
   for (const item of serverLines) {
     const line = fromServerLine(item);
+    // Removed here while the account was being asked: the answer is older than the removal
+    if (asked.has(cartLineKey(line)) && !now.has(cartLineKey(line))) continue;
     const local = merged.get(cartLineKey(line));
     const quantity = Math.max(local?.quantity ?? 0, line.quantity);
     merged.set(cartLineKey(line), {

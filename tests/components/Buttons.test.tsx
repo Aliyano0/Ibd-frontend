@@ -50,7 +50,10 @@ const defaultCartStore = () => ({
 const partialCartStore = (parts: object) => parts as ReturnType<typeof useCartStore>;
 
 vi.mock("@/store/useCartStore", () => ({
-  useCartStore: vi.fn(() => defaultCartStore()),
+  useCartStore: Object.assign(
+    vi.fn(() => defaultCartStore()),
+    { getState: () => defaultCartStore() },
+  ),
 }));
 
 // Keep the store mock in its default (empty wishlist) state between tests

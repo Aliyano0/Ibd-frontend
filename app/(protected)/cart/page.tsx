@@ -558,14 +558,26 @@ function CartItemRow({
     if (await syncWrap(true, cleaned)) setGiftWrap(item.id, item.variantId, true, cleaned);
   };
 
+  // One change to the line at a time: a second press would be worked out from the old quantity
+  const [saving, setSaving] = useState(false);
+
   const handleRemove = async () => {
+    if (saving) return;
     // Sync to backend if authenticated
     if (isAuthenticated && item.cartItemId) {
+      setSaving(true);
       try {
-        await removeFromCartAPI(item.cartItemId);
+        const res = await removeFromCartAPI(item.cartItemId);
+        // "Not found": the account has dropped the line already
+        if (!res.success && res.error?.code !== "NOT_FOUND") {
+          toast.error(res.message || "Failed to remove item. Please try again.");
+          setSaving(false);
+          return;
+        }
       } catch (error) {
         console.error("[Cart] Failed to remove item from backend:", error);
         toast.error("Failed to remove item. Please try again.");
+        setSaving(false);
         return;
       }
     }
@@ -580,14 +592,22 @@ function CartItemRow({
       return;
     }
 
+    if (saving) return;
     // Sync to backend if authenticated
     if (isAuthenticated && item.cartItemId) {
+      setSaving(true);
       try {
-        await updateCartItem(item.cartItemId, { quantity: newQuantity });
+        const res = await updateCartItem(item.cartItemId, { quantity: newQuantity });
+        if (!res.success) {
+          toast.error(res.message || "Could not change the quantity. Please try again.");
+          return;
+        }
       } catch (error) {
         console.error("[Cart] Failed to update quantity in backend:", error);
         toast.error("Failed to update quantity. Please try again.");
         return;
+      } finally {
+        setSaving(false);
       }
     }
     // Update local store
@@ -636,13 +656,15 @@ function CartItemRow({
           </p>
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
+              disabled={saving}
               quantity={item.quantity}
               onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
               onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
             />
             <button
               onClick={handleRemove}
-              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+              disabled={saving}
+              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-40"
               aria-label="Remove item"
             >
               <TrashIcon className="w-4 h-4" />
@@ -688,6 +710,7 @@ function CartItemRow({
         {/* Quantity */}
         <div>
           <QuantityStepper
+            disabled={saving}
             quantity={item.quantity}
             onDecrement={() => handleUpdateQuantity(item.quantity - 1)}
             onIncrement={() => handleUpdateQuantity(item.quantity + 1)}
@@ -700,7 +723,8 @@ function CartItemRow({
         {/* Remove */}
         <button
           onClick={handleRemove}
-          className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+          disabled={saving}
+          className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-40"
           aria-label="Remove item"
         >
           <TrashIcon className="w-4 h-4" />
@@ -764,17 +788,23 @@ function CartKitRow({
         .join(", ")
     : (kit.choiceLabels ?? []).join(", ");
 
+  const [saving, setSaving] = useState(false);
+
   const handleRemove = async () => {
+    if (saving) return;
     if (isAuthenticated && kit.cartKitId) {
+      setSaving(true);
       try {
         const res = await removeCartKit(kit.cartKitId);
-        if (!res.success) {
+        if (!res.success && res.error?.code !== "NOT_FOUND") {
           toast.error(res.message || "Failed to remove the kit. Please try again.");
+          setSaving(false);
           return;
         }
       } catch (error) {
         console.error("[Cart] Failed to remove kit from backend:", error);
         toast.error("Failed to remove the kit. Please try again.");
+        setSaving(false);
         return;
       }
     }
@@ -787,7 +817,9 @@ function CartKitRow({
       void handleRemove();
       return;
     }
+    if (saving) return;
     if (isAuthenticated && kit.cartKitId) {
+      setSaving(true);
       try {
         const res = await updateCartKit(kit.cartKitId, quantity);
         if (!res.success) {
@@ -798,6 +830,8 @@ function CartKitRow({
         console.error("[Cart] Failed to update kit quantity in backend:", error);
         toast.error("Failed to update quantity. Please try again.");
         return;
+      } finally {
+        setSaving(false);
       }
     }
     updateKitQuantity(key, quantity);
@@ -843,13 +877,15 @@ function CartKitRow({
           ) : null}
           <div className="flex items-center justify-between mt-3">
             <QuantityStepper
+              disabled={saving}
               quantity={kit.quantity}
               onDecrement={() => handleUpdateQuantity(kit.quantity - 1)}
               onIncrement={() => handleUpdateQuantity(kit.quantity + 1)}
             />
             <button
               onClick={handleRemove}
-              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
+              disabled={saving}
+              className="p-2.5 -m-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-40"
               aria-label={`Remove ${kit.name}`}
             >
               <TrashIcon className="w-4 h-4" />
@@ -877,7 +913,9 @@ function QuantityStepper({
   quantity,
   onDecrement,
   onIncrement,
+  disabled,
 }: {
+  disabled?: boolean;
   quantity: number;
   onDecrement: () => void;
   onIncrement: () => void;
@@ -886,7 +924,8 @@ function QuantityStepper({
     <div className="inline-flex items-center gap-1 border border-gray-200 rounded-xl overflow-hidden">
       <button
         onClick={onDecrement}
-        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none"
+        disabled={disabled}
+        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none disabled:opacity-40"
         aria-label="Decrease quantity"
       >
         −
@@ -902,7 +941,8 @@ function QuantityStepper({
       </motion.span>
       <button
         onClick={onIncrement}
-        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none"
+        disabled={disabled}
+        className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-ibd-dark transition-colors font-bold text-lg leading-none disabled:opacity-40"
         aria-label="Increase quantity"
       >
         +

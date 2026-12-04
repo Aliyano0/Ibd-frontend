@@ -44,7 +44,8 @@ describe("product edit screen", () => {
     const { default: Page } = await import("@/app/admin/products/[id]/page");
     render(<Page />);
     await screen.findByText("option list");
-    expect(listLoads).toHaveBeenCalledTimes(1);
+    // the effect runs just after the text appears
+    await waitFor(() => expect(listLoads).toHaveBeenCalledTimes(1));
     await userEvent.click(screen.getByRole("button", { name: "make for SKU-1" }));
     await waitFor(() => expect(listLoads).toHaveBeenCalledTimes(2));
   });
