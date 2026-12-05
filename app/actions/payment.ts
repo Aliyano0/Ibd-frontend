@@ -327,17 +327,19 @@ export async function getXpayConfig(): Promise<ApiResponse<XpayConfigResponse>> 
  * Which online payment methods are switched on, to name them in the homepage "Pay online, safely" section
  * (spec 047; the section itself is shown by NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS).
  *
- * Same endpoint as `getXpayConfig`, but cached for 5 minutes so the statically generated homepage stays static.
+ * Same endpoint as `getXpayConfig`, but cached (5 minutes unless told otherwise) so statically generated pages stay
+ * static. The footer, which is on every page, asks for a day and a tag (spec 055 §19).
  * That is fine for a marketing section: checkout itself always asks `getXpayConfig` (no cache), so a kill switch
  * still takes effect there immediately. Any failure returns `null` and the section falls back to naming cards and JazzCash.
  */
 export async function getXpayAvailability(
   revalidate = 300,
+  tags: string[] = [],
 ): Promise<Pick<XpayConfigResponse, "enabled" | "unavailable" | "methods"> | null> {
   try {
     const res = await apiClient<XpayConfigResponse>("/payments/xpay/config", {
       requireAuth: false,
-      next: { revalidate },
+      next: { revalidate, ...(tags.length > 0 ? { tags } : {}) },
     });
     if (!res.success || !res.data) return null;
     const { enabled, unavailable, methods } = res.data;

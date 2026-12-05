@@ -205,7 +205,7 @@ Added 2026-12-04 at the owner's request. Close a row by running it and writing t
 | F6 | Real email delivery: saved-checkout link, review invite (only a local catcher was used) | A test mailbox and mail settings that cannot reach customers | Open |
 | F7 | A real Cloudinary upload, also after reordering pictures (upload order has a backend unit test) | A test Cloudinary cloud | Open |
 | F8 | Tablet and desktop widths for the §9 flows that ran only at 375px | A local run | Closed 2026-12-04: passed at 768 and 1440; §13 B6, B7; fixed, §14 |
-| F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A Vercel deployment that is not tied to production | Open on Vercel. 2026-12-04: reproduced locally, also on the real app, and cause found, §15 |
+| F9 | The one old page view after an order follows an admin price change (§11), on Vercel | A Vercel deployment that is not tied to production | Open on Vercel. 2026-12-04: reproduced locally, also on the real app, and cause found, §15. 2026-12-05: fixed and run locally, §18 |
 | F10 | Anything on production or a deployed preview | The owner's go-ahead; read-only checks on production | Open |
 
 Phase 4 changed only comments in the payment code (F1–F3); the existing unit tests pass.
@@ -370,3 +370,114 @@ Not tested in the browser: an order with several items, with a size or colour, o
 
 Seen, not changed (from the code, not tested): reordering an order that had a kit adds its items one by one at their
 normal prices. "Download Invoice" still shows an `alert`; it is up for discussion in backend spec 062 §9.
+
+## 18. F9 fixed: the old page after a price change and an order (2026-12-05)
+
+Fix B of §15 (`lib/cache.ts`): new `stock` tag; `cachedFetch` adds it to every `catalog` read; the order rules
+refresh `stock` in the background and no longer touch `catalog`. This also covers a timed sale starting or ending
+(`/api/revalidate-catalog` expires `catalog`, which an order can no longer undo; from the code, not run).
+
+Automated: `tests/unit/cache-invalidation.test.ts` (order rules, `cachedFetch` tags).
+Browser: production build, local backend, temporary local database, signing `enforce`.
+
+| # | Case | Result |
+|---|---|---|
+| 129 | Before the fix: admin saves a price, a guest orders another product, view the changed product | ❌ old once, then new (3 of 3) |
+| 130 | The same after the fix | ✅ new on the first view (3 of 3) |
+| 131 | A price changed straight in the database stays hidden until an order, then appears | ✅ orders still refresh pages |
+
+Not tested: Vercel.
+
+## 19. Footer payment list (2026-12-05)
+
+`components/Footer.tsx` asks the backend (`/payments/xpay/config`) and lists online payment only while it is enabled
+(`footerOnlineLabel`, `lib/securePayments.ts`). No answer means not listed. The answer is cached for a day, so pages
+keep their lifetime; saving any switch in Admin → Features asks again at once. **So after XPay is switched on or off
+on the backend, save a switch in Admin → Features, or wait up to a day.** The homepage "Pay online, safely" section
+still follows `NEXT_PUBLIC_ENABLE_SECURE_PAYMENTS`. FAQ, shipping and terms pages still name cards and JazzCash.
+
+Automated: `tests/unit/footer-payments.test.tsx` (7).
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 132 | XPay off: only cash on delivery and bank transfer, nothing past the edge | 375, 768, 1440 | ✅ |
+| 133 | XPay on (made-up local credentials): unchanged until a switch is saved, then "Cards & JazzCash", also on `/faq` | 375, 768, 1440 | ✅ |
+
+## 20. Reloading a restored checkout (2026-12-05)
+
+Cause: the first automatic save after a restore issued a new token, ending the link in the address bar and the email.
+Fix: a checkout opened from a link sends `resumeToken` with each save, and the backend keeps it when it is that
+draft's current token (backend spec 058). A reminder email or "Continue your checkout" still issues a new link.
+
+Automated: `tests/unit/resume-checkout-link.test.tsx` (saves with and without the token); backend
+`draft-resume-token.db.test.ts`.
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 134 | Before the fix: restore, wait for the save, reload | 375 | ❌ "This checkout link has expired" |
+| 135 | After: reload shows the payment step again | 375 | ✅ |
+| 136 | The same link on a third device after the saves; order placed; saved checkout cleared | 768 | ✅ |
+
+## 21. An account's checkout link opened signed out (2026-12-05)
+
+The backend now says `draftOrder.accountCheckout`. For a signed-out shopper the checkout shows only "Sign in to finish
+your checkout" (before the guest/login fork), restores nothing, saves nothing and leaves the cart alone. Signing in
+returns to the same link. (No guest button at first; added the same day, §24.)
+
+Automated: `tests/unit/resume-checkout-link.test.tsx` (sign-in state, restore after sign-in, guest checkouts, link).
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 137 | Before the fix: the link signed out reaches payment, and the order is saved without the account; the saved checkout stays | 375 | ❌ |
+| 138 | After: the sign-in screen, nothing past the edge | 320, 375, 768, 1440 | ✅ |
+| 139 | Sign in from it: back at the link on the payment step; the order belongs to the account; saved checkout cleared | 375 | ✅ |
+
+Not tested: Google sign-in from that screen.
+
+## 22. Signed-in shopper opening `/checkout` directly (2026-12-05)
+
+The form read the profile only when first drawn, before sign-in had loaded. `useCheckoutForm` now fills empty delivery
+fields when the profile arrives; it never writes over a field the shopper changed, and ignores a stored profile whose
+email is not the session's.
+
+Automated: `tests/unit/resume-checkout-link.test.tsx` (three cases).
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 140 | Before the fix: opened directly, name and email empty (filled when coming from the cart) | 375 | ❌ |
+| 141 | After: name and email filled both ways | 375 | ✅ |
+
+## 23. Sold-out kit warning (2026-12-05)
+
+`kitProblem` (`lib/cartKits.ts`) adds the full stop when the server's reason has none.
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 142 | A kit part sold out: "…Only 0 available. Change the quantity or remove it to continue." | 375 | ✅ |
+
+## 24. Guest option and other accounts on an account's saved checkout (2026-12-05, owner)
+
+- **Continue as guest** on the sign-in screen, for someone who cannot sign in. The backend turns the saved checkout into
+  a guest checkout under the account's email (backend spec 058): the link and reloads keep working, ordering clears it,
+  and the account no longer shows it. The screen says so. A guest order is not listed in the account.
+- **Signed in to a different account:** nothing is restored or saved. The screen offers "Sign out and continue" (back
+  to the link; this device's cart is emptied so it cannot be merged into the other account, and the signed-out account
+  keeps its own) or "Go to my own checkout". The owner's email is not shown. The match is by email, ignoring case.
+
+Automated: `tests/unit/resume-checkout-link.test.tsx` (guest, failure, expiry, other account, sign-out).
+Browser: production build, local backend, temporary local database, signing `enforce`, gate off and on.
+
+| # | Case | Widths | Result |
+|---|---|---|---|
+| 143 | Sign-in screen with the guest button, nothing past the edge | 320, 375, 768, 1440 | ✅ |
+| 144 | Continue as guest: payment step; one guest checkout, none on the account; reload works; order placed as a guest with the account's email; no saved checkout left | 375 | ✅ |
+| 145 | Sign in from the screen still gives the account its order | 375 | ✅ |
+| 146 | Another account opens the link: only the other-account screen; its cart and the saved checkout unchanged; owner's email not shown | 320, 375, 768, 1440 | ✅ |
+| 147 | "Go to my own checkout": own item and email, not the other's | 375 | ✅ |
+| 148 | "Sign out and continue": signed out at the same link; sign in as the owner; restored and ordered; the other account's cart kept | 375 | ✅ |
+| 149 | 143, 144, 146–148 with the checkout gate on: no guest/login fork after choosing guest (after a reload the fork asks again, as for any guest) | 375 | ✅ |
+
+Not tested: Google sign-in; the live site.
+
+Added later on 2026-12-05 (unit): "Continue as guest" with no answer says so and can be pressed again; "Sign out and
+continue" with no answer keeps the cart and says so. See spec 061 (branch `fix/customer-flow-errors`) for the audit.

@@ -89,6 +89,38 @@ export async function resumeDraftOrder(
 }
 
 /**
+ * "Continue as guest" on a checkout saved on an account, for someone holding its link who cannot sign in (spec 055
+ * §21). The backend turns it into a guest checkout under the account's email; the link stays the same.
+ */
+export async function continueDraftAsGuest(
+  token: string,
+): Promise<ApiResponse<null> & { expired?: boolean }> {
+  try {
+    return await apiClient<null>(`/orders/draft/${encodeURIComponent(token)}/continue-as-guest`, {
+      method: "POST",
+      requireAuth: false,
+    });
+  } catch (error) {
+    if (error instanceof ApiClientError && error.statusCode === 410) {
+      return {
+        success: false,
+        expired: true,
+        message: "This checkout link has expired (links last 72 hours).",
+        data: null,
+      };
+    }
+
+    const errorResponse = handleApiError(error);
+    return {
+      success: false,
+      message: errorResponse.message,
+      error: errorResponse.error,
+      data: null,
+    };
+  }
+}
+
+/**
  * Ask the backend to email a fresh resume link for a guest's saved checkout
  * (Spec 040 §7).
  *

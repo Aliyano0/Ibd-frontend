@@ -975,6 +975,8 @@ export interface CreateDraftOrderData {
   total: number;
   promoCode?: string;
   shippingMethodId?: string;
+  /** The resume link the shopper opened this checkout with: a save then keeps it working (spec 055 §20) */
+  resumeToken?: string;
   _honeypot?: string;
 }
 
@@ -1014,6 +1016,8 @@ export interface DraftResumeResponse {
     id: string;
     /** The shopper's email, which the address snapshot lacks. Absent from an older API */
     email?: string | null;
+    /** Saved on an account: a signed-out shopper is asked to sign in first. Absent from an older API */
+    accountCheckout?: boolean;
     shippingAddress: OrderAddress;
     billingAddress: OrderAddress;
     items: DraftOrderItem[];

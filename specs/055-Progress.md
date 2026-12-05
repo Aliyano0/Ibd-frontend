@@ -162,3 +162,31 @@ same code is on `origin/main`.
   with "Cart is empty"; fixed in a separate commit. Cases 123–128: test cases §17.
 - Checks: format, lint (0), typecheck, 82 files / 908 tests, build, browser run. Merged into main and pushed the same day (owner).
 - "Download Invoice": recorded for discussion in backend spec 062 §9; button unchanged.
+
+### Open faults reproduced and fixed (2026-12-05, branch `fix/open-faults` from main)
+
+Todo list, done one by one. All were reproduced first on a local production build with a temporary local database.
+
+| # | Fault | Reproduced | State |
+|---|---|---|---|
+| 1 | Old price after a price change and an order (F9) | 3 of 3 | ✅ fixed, test cases §18 |
+| 2 | `token-revocation.db` times out (backend) | Under heavy CPU load | ✅ fixed, backend 058 |
+| 3 | `order-cancel-restock.db` fails (backend) | With a simulated backwards clock step | ✅ fixed, backend 058 |
+| 4 | Footer lists "Cards & JazzCash" with XPay off | 375, 768, 1440 | ✅ fixed, §19 |
+| 5 | Reloading a restored checkout says "expired" | Yes | ✅ fixed, §20 (needs the backend) |
+| 6 | Account's checkout link opened signed out goes through as guest | Yes | ✅ fixed, §21 (needs the backend) |
+| 7 | Signed-in shopper opening `/checkout` directly gets an empty form | Yes | ✅ fixed, §22 |
+| 8 | Review confirmation does not mention approval | Yes | ➖ left as it was: spec 053 §0b forbids it |
+| 9 | Sold-out kit warning lacks a full stop | Yes | ✅ fixed, §23 |
+| 10 | Dev database failed migration | Checked read-only | ✅ applied on the owner’s word, backend 058 |
+
+- Checks: format, lint (0), typecheck, 87 files / 974 tests, build, browser run.
+- **Merged into local `main`; not pushed or deployed.** Backend first: §20 and §21 need it; with the older API they
+  behave as before.
+
+### Account checkout links: guest option and other accounts (2026-12-05, owner; same branch)
+- "Continue as guest" on the sign-in screen; a different signed-in account is asked to sign out. Test cases §24,
+  cases 143–149. Needs the backend (spec 058). With an older API the guest button only reports that it failed.
+- Checks: format, lint (0), typecheck, 87 files / 981 tests, build, browser run with the checkout gate off and on.
+- Todo item 10 (dev database) done: backend spec 058.
+- Merged into local `main`; not pushed or deployed.

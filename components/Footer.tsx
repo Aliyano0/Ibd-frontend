@@ -4,6 +4,9 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { STORE } from "@/lib/business";
 import { categoryPath } from "@/lib/collections";
 import { whatsAppUrl } from "@/lib/whatsapp";
+import { getXpayAvailability } from "@/app/actions/payment";
+import { CACHE_TAGS, CATALOG_SECONDS } from "@/lib/cache";
+import { footerOnlineLabel } from "@/lib/securePayments";
 
 const COLUMNS: ReadonlyArray<{
   title: string;
@@ -44,10 +47,20 @@ const SOCIAL = [
   { label: "WhatsApp", icon: FaWhatsapp, href: whatsAppUrl() },
 ];
 
-const PAYMENTS = ["Cash on delivery", "Bank transfer", "Cards & JazzCash"];
+const PAYMENTS = ["Cash on delivery", "Bank transfer"];
 
-/** Site footer (spec 043 Phase 6). Static server markup: no scroll animations, nothing to hydrate. */
-export default function Footer() {
+/**
+ * Site footer (spec 043 Phase 6). Static server markup: no scroll animations, nothing to hydrate.
+ *
+ * Online payment is listed only while the backend has it switched on. The answer is cached for a day, because a
+ * page refreshes as often as its shortest-lived read and the footer is on all of them; saving any switch in
+ * Admin → Features asks again at once.
+ */
+export default async function Footer() {
+  const online = footerOnlineLabel(
+    await getXpayAvailability(CATALOG_SECONDS, [CACHE_TAGS.storeSettings]),
+  );
+  const payments = online ? [...PAYMENTS, online] : PAYMENTS;
   return (
     <footer className="bg-ibd-navy-deep text-white/80">
       <div className="mx-auto max-w-300 px-6 pt-14 pb-8">
@@ -132,7 +145,7 @@ export default function Footer() {
         <div className="font-body mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-white/70">We accept</span>
-            {PAYMENTS.map((p) => (
+            {payments.map((p) => (
               <span key={p} className="rounded-full border border-white/25 px-3 py-1 text-white/80">
                 {p}
               </span>
