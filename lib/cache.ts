@@ -26,6 +26,11 @@ export const CACHE_TAGS = {
   shipping: "shipping",
   /** Feature switches and the gift-wrap fee. */
   storeSettings: "store-settings",
+  /**
+   * Stock figures, which orders move. Every `catalog` read carries it as well (`cachedFetch`), so an
+   * order can refresh those pages without touching `catalog` (spec 055 §18).
+   */
+  stock: "stock",
 } as const;
 
 type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
@@ -38,7 +43,8 @@ export const PAGE_SECONDS = 3_600;
 
 /** `fetch` options for a cached public read. `revalidate: false` = until a write clears the tag. */
 export function cachedFetch(tags: CacheTag[], revalidate: number | false = CATALOG_SECONDS) {
-  return { next: { revalidate, tags } };
+  const all = tags.includes(CACHE_TAGS.catalog) ? [...tags, CACHE_TAGS.stock] : tags;
+  return { next: { revalidate, tags: all } };
 }
 
 // ── Invalidation ──────────────────────────────────────────────────────────
@@ -86,16 +92,18 @@ const RULES: Rule[] = [
     tags: [CACHE_TAGS.catalog],
     immediate: true,
   },
-  // Orders move stock: placing one takes it, cancelling one (customer or admin) puts it back.
-  { test: /^\/orders$/, tags: [CACHE_TAGS.catalog], immediate: false },
-  { test: /^\/orders\/[^/]+\/cancel$/, tags: [CACHE_TAGS.catalog], immediate: false },
+  // Orders move stock: placing one takes it, cancelling one (customer or admin) puts it back. They refresh
+  // `stock`, never `catalog`: Next keeps one expiry time per tag, so a background refresh of `catalog` would
+  // cancel an admin's immediate one, and the page cached before a price change would be served once more.
+  { test: /^\/orders$/, tags: [CACHE_TAGS.stock], immediate: false },
+  { test: /^\/orders\/[^/]+\/cancel$/, tags: [CACHE_TAGS.stock], immediate: false },
   {
     test: /^\/admin\/orders\/[^/]+\/(status|payment-status)$/,
-    tags: [CACHE_TAGS.catalog],
+    tags: [CACHE_TAGS.stock],
     immediate: false,
   },
   // A manual order (spec 054) takes stock the moment it is saved, so shoppers see the new figure.
-  { test: /^\/admin\/orders$/, tags: [CACHE_TAGS.catalog], immediate: false },
+  { test: /^\/admin\/orders$/, tags: [CACHE_TAGS.stock], immediate: false },
 ];
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

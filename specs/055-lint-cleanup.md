@@ -63,3 +63,22 @@ Count 0, limit 0, then propose making the rules errors.
 - About page: delete the commented-out "Meet the Team" section and the unused `TEAM` data.
 - Commit each verified batch locally; no co-author lines; no push or merge.
 - Noted: the honeypot input in `PaymentStep.tsx` sets state nothing reads (`ReceiptUpload` has its own working one).
+
+## Open faults fixed (2026-12-05, branch `fix/open-faults`)
+
+Owner asked for the open faults found on record to be reproduced and fixed. Each fault, its fix and its cases are in
+test cases §18–§24; the section numbers are the ones the code comments name. Backend part: backend spec 058.
+
+| § | Fault | Fix |
+|---|---|---|
+| 18 | A price changed, then an order: the old price shown once (F9) | Orders refresh a `stock` tag, never `catalog` |
+| 19 | Footer listed "Cards & JazzCash" with XPay off | Listed only while the backend has XPay on |
+| 20 | Reloading a restored checkout said the link had expired | Saves send the link's token back and the backend keeps it |
+| 21 | An account's checkout link opened signed out placed a guest order | The shopper is asked to sign in first |
+| 22 | Signed-in shopper opening `/checkout` directly got an empty form | The profile fills empty fields when it arrives |
+| 23 | Sold-out kit warning lacked a full stop | The warning is always a whole sentence |
+| 24 | No way on without the password; another account could restore the link | "Continue as guest"; another account must sign out |
+
+**Not changed:** "the review confirmation does not mention approval" was on the same list but is not a fault: spec 053
+§0b (owner, 2026-12-02) forbids telling customers that reviews are approved. A change was made on this branch and
+undone the same day on the owner's word. "Download Invoice" and account discovery (D-03) were not part of this work.

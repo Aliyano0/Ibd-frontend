@@ -164,8 +164,12 @@ export function mergeCartKits(
   return Array.from(merged.values());
 }
 
-/** What the cart says about a kit line that cannot be bought as it stands; null when nothing is wrong. */
+/**
+ * What the cart says about a kit line that cannot be bought as it stands; null when nothing is wrong. Always a whole
+ * sentence: the cart puts what to do about it straight after.
+ */
 export function kitProblem(quoted: QuoteKit | undefined): string | null {
   if (!quoted || quoted.issues.length === 0) return null;
-  return quoted.issues[0]?.message ?? "This kit is no longer available.";
+  const message = quoted.issues[0]?.message ?? "This kit is no longer available.";
+  return /[.!?]$/.test(message) ? message : `${message}.`;
 }

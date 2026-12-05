@@ -3,7 +3,7 @@
  * Handles form data, validation, persistence, and updates
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useUserStore } from "@/store/userStore";
 import { useFormPersistence } from "./useFormPersistence";
 import { validateShippingForm } from "../utils/validation";
@@ -48,7 +48,7 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
   receipt: null,
 };
 
-export function useCheckoutForm(isAuthenticated: boolean) {
+export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string | null) {
   const { profile } = useUserStore();
   const [isHydrated, setIsHydrated] = useState(false);
   const [errors, setErrors] = useState<CheckoutErrors>({});
@@ -76,6 +76,33 @@ export function useCheckoutForm(isAuthenticated: boolean) {
 
   const [formData, setFormData] = useState<CheckoutFormData>(getInitialFormData);
   const [hasRestoredData, setHasRestoredData] = useState(false);
+  /** Delivery fields the shopper has changed: the profile never writes over those, even when left empty */
+  const editedShipping = useRef(new Set<string>());
+
+  // Opened directly, the page renders before sign-in has loaded, so the form starts empty and the profile arrives
+  // later (spec 055 §22). It fills empty fields only: a saved address or checkout may already have filled some.
+  useEffect(() => {
+    if (!isAuthenticated || !profile) return;
+    // The stored profile can still be a previous account's until the new one has loaded
+    if (accountEmail && profile.email !== accountEmail) return;
+    const known = {
+      fullName: profile.name,
+      email: profile.email,
+      phone: profile.phone,
+      address: profile.address,
+      city: profile.city,
+    };
+    setFormData((prev) => {
+      const missing = Object.entries(known).filter(
+        ([field, value]) =>
+          value &&
+          !prev.shipping[field as keyof typeof known] &&
+          !editedShipping.current.has(field),
+      );
+      if (missing.length === 0) return prev;
+      return { ...prev, shipping: { ...prev.shipping, ...Object.fromEntries(missing) } };
+    });
+  }, [isAuthenticated, accountEmail, profile]);
 
   // Form persistence (only for guest users to avoid privacy issues)
   const { savedData, save, clear } = useFormPersistence<CheckoutFormData>("checkout-form");
@@ -139,6 +166,7 @@ export function useCheckoutForm(isAuthenticated: boolean) {
   // Update single field
   const updateField = useCallback(
     (section: keyof CheckoutFormData, field: string, value: unknown) => {
+      if (section === "shipping") editedShipping.current.add(field);
       setFormData((prev) => ({
         ...prev,
         [section]: {

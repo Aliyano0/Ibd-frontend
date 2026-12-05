@@ -33,7 +33,12 @@ import { XPayPaymentPanel } from "./components/XPayPaymentPanel";
 import { OrderSummary } from "./components/OrderSummary";
 import { OrderSuccess } from "./components/OrderSuccess";
 import { GuestAccountCreation } from "./components/GuestAccountCreation";
-import { ResumeExpiredBanner, ResumeChangesBanner } from "./components/ResumeBanners";
+import {
+  ResumeExpiredBanner,
+  ResumeChangesBanner,
+  ResumeOtherAccount,
+  ResumeSignIn,
+} from "./components/ResumeBanners";
 import { toast } from "sonner";
 import type { CheckoutStep } from "./types";
 import { useCartPricing } from "@/hooks/useCartPricing";
@@ -93,7 +98,7 @@ export default function CheckoutClient() {
     setShippingMethodId,
     setReceipt,
     applyDraftResume,
-  } = useCheckoutForm(isAuthenticated);
+  } = useCheckoutForm(isAuthenticated, session?.user?.email);
 
   /**
    * XPay publishable configuration (spec 041 §5.3), resolved once per checkout render.
@@ -164,25 +169,33 @@ export default function CheckoutClient() {
 
   // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
   // payment step onward and restores a saved checkout from ?resume={token}
-  const { resumeStatus, resumeMessage, resumePatch, resumeNotices, dismissNotices } = useDraftOrder(
-    {
-      resumeToken,
-      isSessionLoading: sessionStatus === "loading",
-      step,
-      formData,
-      totals: {
-        subtotal: view.subtotal,
-        shippingCost,
-        discount,
-        total,
-      },
-      appliedPromoCode: pricing.appliedCode,
-      isAuthenticated,
-      csrfToken,
-      csrfSignature,
-      enabled: !orderNumber && !bankTransferPlaced,
+  const {
+    resumeStatus,
+    resumeMessage,
+    resumePatch,
+    resumeNotices,
+    dismissNotices,
+    continueAsGuest,
+    guestPending,
+    guestError,
+  } = useDraftOrder({
+    resumeToken,
+    accountEmail: session?.user?.email,
+    isSessionLoading: sessionStatus === "loading",
+    step,
+    formData,
+    totals: {
+      subtotal: view.subtotal,
+      shippingCost,
+      discount,
+      total,
     },
-  );
+    appliedPromoCode: pricing.appliedCode,
+    isAuthenticated,
+    csrfToken,
+    csrfSignature,
+    enabled: !orderNumber && !bankTransferPlaced,
+  });
 
   // Apply the resumed draft to the form (prefill + revalidated totals) and send the customer to the payment
   // step. With no email to go with it (an older API), stop at the first step, where the empty field is.
@@ -453,6 +466,24 @@ export default function CheckoutClient() {
   // Wait for hydration
   if (!isHydrated || !formHydrated) {
     return null;
+  }
+
+  // An account's saved checkout is held back from anyone else; this comes before the guest/login fork
+  if (resumeStatus === "sign_in" && resumeToken && !isAuthenticated) {
+    return (
+      <ResumeSignIn
+        resumeToken={resumeToken}
+        pending={guestPending}
+        error={guestError}
+        onContinueAsGuest={() => {
+          setShowGate(false); // they have chosen: the guest/login fork would only ask again
+          void continueAsGuest();
+        }}
+      />
+    );
+  }
+  if (resumeStatus === "other_account" && resumeToken) {
+    return <ResumeOtherAccount resumeToken={resumeToken} signedInAs={session?.user?.email} />;
   }
 
   // Show gate for non-authenticated users when feature is enabled

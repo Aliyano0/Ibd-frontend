@@ -10,6 +10,9 @@
  *    server action, so CSRF cookies are forwarded for guests).
  *
  * Resuming (/checkout?resume={token}):
+ *  - A checkout saved on an account is restored only for that account. A signed-out shopper signs in first, or
+ *    chooses to continue as a guest (the checkout then becomes a guest's); another account has to sign out.
+ *  - Saves send the token back, so the link keeps working after a reload (spec 055 §20).
  *  - GET /api/orders/draft/:token - prefill payload + server revalidated totals
  *    + change report. 404/410 - "link expired" state for the banner.
  *  - The cart is rebuilt so it mirrors the revalidated snapshot exactly
@@ -27,7 +30,7 @@ import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore"
 import { cartKitKey, kitRequests } from "@/lib/cartKits";
 import { cartLineKey } from "@/lib/cartLines";
 import { cartTurn, matchAccountCart } from "@/lib/accountCart";
-import { saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
+import { continueDraftAsGuest, saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
 import { thrownFields } from "@/lib/errors";
 import { getProductById } from "@/app/actions/products";
 import { normalizePhone } from "@/lib/validators/checkout";
@@ -39,7 +42,18 @@ import type { CreateDraftOrderData, DraftResumeResponse, OrderAddress, Product }
 /** How long the payment step must be idle before the draft is saved */
 const DRAFT_DEBOUNCE_MS = 3000;
 
-export type ResumeStatus = "idle" | "loading" | "ready" | "expired" | "empty" | "failed";
+export type ResumeStatus =
+  | "idle"
+  | "loading"
+  | "ready"
+  | "expired"
+  | "empty"
+  /** The shop did not answer: the link is still good */
+  | "failed"
+  /** An account's checkout, and nobody is signed in */
+  | "sign_in"
+  /** An account's checkout, and a different account is signed in */
+  | "other_account";
 
 /** Human-readable notice rendered in the resume banner */
 export interface ResumeNotice {
@@ -75,6 +89,8 @@ interface UseDraftOrderParams {
   /** The code the server applied to the basket (from the quote); null when none */
   appliedPromoCode: string | null;
   isAuthenticated: boolean;
+  /** The signed-in account's email, to tell whose saved checkout a link points at */
+  accountEmail?: string | null;
   /** True until it is known whether the shopper is signed in: a restore waits for that */
   isSessionLoading?: boolean;
   /** Guest CSRF token/signature (forwarded to the draft endpoint) */
@@ -91,6 +107,7 @@ export function useDraftOrder({
   totals,
   appliedPromoCode,
   isAuthenticated,
+  accountEmail = null,
   isSessionLoading = false,
   csrfToken,
   csrfSignature,
@@ -117,6 +134,16 @@ export function useDraftOrder({
   const signedInRef = useRef(isAuthenticated);
   // eslint-disable-next-line react-hooks/refs -- latest value for the restore, which reads it after its request
   signedInRef.current = isAuthenticated;
+  const accountEmailRef = useRef(accountEmail);
+  // eslint-disable-next-line react-hooks/refs -- latest value for the restore, which reads it after its request
+  accountEmailRef.current = accountEmail;
+  /** Who was looking when an account's checkout was held back: a change of viewer tries again */
+  const heldFromRef = useRef<string | null>(null);
+
+  const [guestPending, setGuestPending] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
+
+  const held = resumeStatus === "sign_in" || resumeStatus === "other_account";
 
   // eslint-disable-next-line react-hooks/refs -- latest value for the delayed and page-hide saves, which read it later
   enabledRef.current = enabled;
@@ -125,7 +152,9 @@ export function useDraftOrder({
 
   // --- Payload ----------------------------------------------------------
 
-  const payload = enabled
+  // Nothing is saved while an account's checkout is held back: what is on screen is not that checkout
+  const saving = enabled && !(resumeToken && held);
+  const payload = saving
     ? buildDraftPayload(
         formData,
         totals,
@@ -133,6 +162,7 @@ export function useDraftOrder({
         useCartStore.getState().kits,
         isAuthenticated,
         appliedPromoCode,
+        resumeToken,
       )
     : null;
   // eslint-disable-next-line react-hooks/refs -- latest value for the page-hide save, which reads it later
@@ -160,6 +190,21 @@ export function useDraftOrder({
     }
 
     const draft = response.data;
+    // An account's checkout goes only to that account. Restored signed out it would silently place a guest order
+    // and stay on the account; restored into another account it would be ordered as theirs.
+    if (draft.draftOrder.accountCheckout) {
+      const signedIn = signedInRef.current;
+      const mine = accountEmailRef.current;
+      const theirs = draft.draftOrder.email;
+      const otherAccount =
+        signedIn && !!mine && !!theirs && mine.toLowerCase() !== theirs.toLowerCase();
+      if (!signedIn || otherAccount) {
+        heldFromRef.current = viewerKey(signedIn, mine);
+        setResumeStatus(otherAccount ? "other_account" : "sign_in");
+        return;
+      }
+    }
+
     const { notices } = await cartTurn(() => reconcileCart(draft, seen, signedInRef.current));
 
     // The saved code goes back in the cart; the basket quote decides whether it still works (spec 054 FE 4b).
@@ -198,16 +243,52 @@ export function useDraftOrder({
     logger.info("Draft checkout resumed", { items: draft.revalidated.items.length });
   }, []);
 
+  /** A request got no answer: the link is still good, and loading the page again retries it */
+  const restoreFailed = useCallback((error: unknown) => {
+    logger.warn("Checkout restore failed", { message: thrownFields(error).message });
+    setResumeStatus("failed");
+  }, []);
+
   useEffect(() => {
     if (resumeToken && !isSessionLoading) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- resumes the draft named in the address
-      resume(resumeToken).catch((error: unknown) => {
-        // A request got no answer: the link is still good, and loading the page again retries it
-        logger.warn("Checkout restore failed", { message: thrownFields(error).message });
-        setResumeStatus("failed");
-      });
+      resume(resumeToken).catch(restoreFailed);
     }
-  }, [resumeToken, isSessionLoading, resume]);
+  }, [resumeToken, isSessionLoading, resume, restoreFailed]);
+
+  // Signed in or out since it was held back (the session can also arrive a moment after the page)
+  const viewer = viewerKey(isAuthenticated, accountEmail);
+  useEffect(() => {
+    if (held && resumeToken && viewer !== heldFromRef.current) {
+      resume(resumeToken).catch(restoreFailed);
+    }
+  }, [held, viewer, resumeToken, resume, restoreFailed]);
+
+  const continueAsGuest = useCallback(async () => {
+    if (!resumeToken) return;
+    setGuestPending(true);
+    setGuestError(null);
+    const response = await continueDraftAsGuest(resumeToken).catch(() => null); // null: no answer
+    if (response?.success) {
+      await resume(resumeToken).catch(() => {
+        // Already a guest's checkout; the button can be pressed again
+        setResumeStatus("sign_in");
+        setGuestError(NO_ANSWER);
+      });
+    } else if (!response) {
+      setGuestError(NO_ANSWER);
+    } else if (response.expired) {
+      setResumeStatus("expired");
+      setResumeMessage(response.message ?? "This checkout link has expired (links last 72 hours).");
+    } else {
+      setGuestError(
+        response.error?.code === "RATE_LIMIT_EXCEEDED"
+          ? getRateLimitMessage(response.error.details)
+          : "We could not continue as a guest. Please try again.",
+      );
+    }
+    setGuestPending(false);
+  }, [resumeToken, resume]);
 
   // --- Debounced save (payment step onward) -----------------------------
 
@@ -289,8 +370,14 @@ export function useDraftOrder({
     resumePatch,
     resumeNotices,
     dismissNotices,
+    continueAsGuest,
+    guestPending,
+    guestError,
   };
 }
+
+const viewerKey = (signedIn: boolean, email: string | null): string =>
+  signedIn ? `account:${email ?? ""}` : "guest";
 
 // --- Payload builder ----------------------------------------------------
 
@@ -306,6 +393,7 @@ function buildDraftPayload(
   cartKits: CartKit[],
   isAuthenticated: boolean,
   promoCode: string | null,
+  resumeToken: string | null,
 ): CreateDraftOrderData | null {
   if (cartItems.length === 0 && cartKits.length === 0) return null;
   if (!formData.shipping.fullName || !formData.shipping.address) return null;
@@ -337,6 +425,7 @@ function buildDraftPayload(
     discountAmount: totals.discount,
     total: totals.total,
     ...(promoCode ? { promoCode } : {}),
+    ...(resumeToken ? { resumeToken } : {}),
     ...(formData.shippingMethodId ? { shippingMethodId: formData.shippingMethodId } : {}),
     _honeypot: formData.guest.honeypot,
   };
@@ -600,3 +689,5 @@ function addressesDiffer(shipping: OrderAddress, billing: OrderAddress | null): 
     shipping.postalCode !== billing.postalCode
   );
 }
+
+const NO_ANSWER = "We could not reach the shop. Check your connection and try again.";

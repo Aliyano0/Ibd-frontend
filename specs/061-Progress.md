@@ -13,4 +13,10 @@
 ## Phase 3: Place Order wording and the other admin screens (2026-12-05) ✅
 - §5, §6 built. New: `lib/noAnswer.ts`, `tests/unit/admin-request-failures.test.tsx`.
 - Format, lint (0), typecheck, 88 files / 981 tests, build, browser runs. Test cases §4, §5.
-- Committed on `fix/customer-flow-errors`. Not pushed or deployed.
+- Committed on `fix/customer-flow-errors`.
+
+## Merged into `main` with spec 055's open faults (2026-12-05) ✅
+- `fix/customer-flow-errors` first, then `fix/open-faults`. One conflict, in `useDraftOrder.ts`: both sets of restore
+  states kept, and both restore effects now end in `failed` ("We could not restore your checkout", Try again).
+- Format, lint (0), typecheck, 90 files / 1010 tests, build, browser runs on the merged build. Test cases §6.
+- Local `main` only: **not pushed or deployed.** The saved-checkout changes need the backend (spec 058) first.

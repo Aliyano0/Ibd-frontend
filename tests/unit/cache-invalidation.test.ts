@@ -13,7 +13,7 @@ vi.mock("next/cache", () => ({
   revalidateTag: (tag: string, profile: unknown) => revalidateTag(tag, profile),
 }));
 
-const { tagsForWrite, invalidateAfterWrite, CACHE_TAGS } = await import("@/lib/cache");
+const { tagsForWrite, invalidateAfterWrite, cachedFetch, CACHE_TAGS } = await import("@/lib/cache");
 
 describe("tagsForWrite", () => {
   it("clears nothing for reads", () => {
@@ -110,7 +110,7 @@ describe("tagsForWrite", () => {
     ]);
   });
 
-  it("orders refresh the catalog in the background (stock moved)", () => {
+  it("orders refresh the stock tag in the background, never the catalog", () => {
     for (const [endpoint, method] of [
       ["/orders", "POST"],
       ["/orders/o1/cancel", "POST"],
@@ -120,7 +120,7 @@ describe("tagsForWrite", () => {
     ]) {
       expect(tagsForWrite(endpoint, method)).toEqual({
         immediate: [],
-        background: [CACHE_TAGS.catalog],
+        background: [CACHE_TAGS.stock],
       });
     }
   });
@@ -161,7 +161,8 @@ describe("invalidateAfterWrite", () => {
 
   it("uses revalidateTag(…, 'max') for orders", () => {
     invalidateAfterWrite("/orders", "POST");
-    expect(revalidateTag).toHaveBeenCalledWith("catalog", "max");
+    expect(revalidateTag).toHaveBeenCalledWith("stock", "max");
+    expect(revalidateTag).not.toHaveBeenCalledWith("catalog", "max");
     expect(updateTag).not.toHaveBeenCalled();
   });
 
@@ -183,5 +184,22 @@ describe("invalidateAfterWrite", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => invalidateAfterWrite("/admin/products/p1", "PUT")).not.toThrow();
     spy.mockRestore();
+  });
+});
+
+describe("cachedFetch", () => {
+  // An order refreshes `stock` only, so a catalogue read without it would keep an old stock figure for a day.
+  it("tags every catalogue read with stock as well", () => {
+    expect(cachedFetch([CACHE_TAGS.catalog]).next.tags).toEqual(["catalog", "stock"]);
+    expect(cachedFetch([CACHE_TAGS.catalog, CACHE_TAGS.categories]).next.tags).toEqual([
+      "catalog",
+      "categories",
+      "stock",
+    ]);
+  });
+
+  it("leaves other reads alone", () => {
+    expect(cachedFetch([CACHE_TAGS.shipping]).next.tags).toEqual(["shipping"]);
+    expect(cachedFetch([CACHE_TAGS.categories], false).next.tags).toEqual(["categories"]);
   });
 });

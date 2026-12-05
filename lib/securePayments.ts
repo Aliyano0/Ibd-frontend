@@ -33,6 +33,23 @@ const DEFAULT_METHODS = ["card", "jazzcash"];
 const toMethods = (values: string[]): OnlineMethod[] =>
   ORDER.filter((m) => values.includes(m) && KNOWN[m]).map((value) => ({ value, ...KNOWN[value]! }));
 
+/** The footer's shorter names: its labels are single chips. */
+const FOOTER_NAMES: Record<string, string> = { card: "Cards" };
+
+/**
+ * The footer's "We accept" chip for online payment (spec 055 §19): null unless the backend says online payment is
+ * switched on, so no answer never advertises it. `unavailable` (a short outage) is ignored on purpose: the footer
+ * is cached for a day.
+ */
+export function footerOnlineLabel(
+  config: Pick<XpayConfigResponse, "enabled" | "unavailable" | "methods"> | null | undefined,
+): string | null {
+  if (!config?.enabled) return null;
+  return onlineMethodsToShow({ ...config, unavailable: false })
+    .map((method) => FOOTER_NAMES[method.value] ?? method.label)
+    .join(" & ");
+}
+
 /**
  * Methods to name in the section: the ones the backend says are on when online payment is enabled and reachable,
  * otherwise (switch on but no usable answer) cards and JazzCash — the owner's wording. Never empty.

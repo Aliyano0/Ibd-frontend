@@ -65,3 +65,13 @@ Not tested: online payment (switched off) beyond its existing tests; the live si
 
 Not tested in the browser: category edit, reorder, delete and photo; bulk options; campaign picture (covered by the
 shared helper's tests only). The live site was not tested.
+
+## §6 The merged build (with spec 055 §24)
+
+| # | Case | Result |
+|---|---|---|
+| 31 | "Continue as guest" with no answer: says so, button usable; with the network back, payment step (375px) | ✅ |
+| 32 | "Sign out and continue" with no answer on another account: "We could not sign you out", cart kept | ✅ |
+| 33 | An account's link opened with no answer: "could not restore" and Try again; then the sign-in screen | ✅ |
+| 34 | A held checkout read again after signing in gets no answer: the same retry | ✅ unit |
+| 35 | Saved checkout by guest, owner and other account; normal orders; admin sweep; admin list refresh | ✅ |

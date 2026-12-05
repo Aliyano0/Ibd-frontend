@@ -239,7 +239,12 @@ describe("what a kit line says is wrong", () => {
       kitProblem({
         issues: [{ reason: "OUT_OF_STOCK", message: "Only 1 left" }],
       } as unknown as QuoteKit),
-    ).toBe("Only 1 left");
+    ).toBe("Only 1 left.");
+    expect(
+      kitProblem({
+        issues: [{ reason: "OUT_OF_STOCK", message: "Sold out." }],
+      } as unknown as QuoteKit),
+    ).toBe("Sold out.");
   });
 });
 
