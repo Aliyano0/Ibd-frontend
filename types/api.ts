@@ -744,6 +744,8 @@ export interface Order {
     paidAt?: string | null;
     createdAt: string;
   } | null; // Spec 059: null for COD (payment) and guest (user) orders
+  /** Order tracking only: false when the shop took the order itself, so there is no receipt to upload */
+  receiptUploadAllowed?: boolean;
   // Manual orders (spec 054) — staff answers only; customers never receive these.
   source?: OrderSource;
   channel?: ManualOrderChannel | null;
