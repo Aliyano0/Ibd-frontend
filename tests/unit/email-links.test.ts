@@ -19,6 +19,9 @@ describe("pages linked from emails", () => {
     "app/products/page.tsx",
     "app/shipping-and-returns/page.tsx",
     "app/about/page.tsx",
+    "app/admin/dashboard/page.tsx",
+    "app/admin/orders/page.tsx",
+    "app/admin/payment-verification/page.tsx",
   ])("%s exists", (page) => {
     expect(existsSync(page), page).toBe(true);
   });
@@ -28,6 +31,7 @@ describe("pages linked from emails", () => {
     ["app/(protected)/reset-password/page.tsx", 'get("token")'],
     ["app/track-order/page.tsx", 'get("orderNumber")'],
     ["app/(protected)/checkout/CheckoutClient.tsx", 'get("resume")'],
+    ["app/admin/orders/page.tsx", 'get("order")'],
   ])("%s reads %s from the link", (file, read) => {
     expect(source(file)).toContain(read);
   });

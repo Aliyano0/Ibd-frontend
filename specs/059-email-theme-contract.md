@@ -21,3 +21,16 @@ page an email links to exists and still reads its link parameter (`token`, `orde
 
 The footer's "Contact us" (website and emails) points at `/about#contact`, which had no target: the About page's
 contact section now has that id, with room above it for the header.
+
+## Order links from the shop's own emails (2026-12-05, backend spec 062 phase 4)
+
+The new-order notices linked to `/admin/orders/<id>`, a page that never existed. They now link to
+`/admin/orders?order=<id>`:
+
+- the order list opens that order (expanded, with its number in the search box), fetching it when it is older than the
+  100 the list loads;
+- the value is used only if it looks like an order id or number (`lib/adminOrderLink.ts`), as it goes into a request
+  path;
+- `next.config.ts` redirects `/admin/orders/<id>` there (not `/admin/orders/new`), so notices already in the inbox work;
+- login, staff and moderator rules of the admin area apply unchanged.
+

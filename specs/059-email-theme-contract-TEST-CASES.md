@@ -16,3 +16,14 @@ Automated: `tests/unit/email-theme.test.ts`.
 | L1 | Every page the emails link to exists and reads its link parameter (`email-links.test.ts`) | ✅ |
 | L2 | `/about#contact` lands on the contact section at 375 px, below the header | ✅ |
 | L3 | Each email link followed in a browser against a local backend (backend 062 test cases 26–33) | ✅ |
+
+## Admin order links (2026-12-05)
+
+| # | Case | Status |
+|---|---|---|
+| A1 | `?order=` opens the order, expanded and searched, at 375 and 1280 px | ✅ |
+| A2 | An order older than the newest 100 is fetched and opened | ✅ |
+| A3 | Signed out: login, then the same order; a customer is sent away; a moderator may open it | ✅ |
+| A4 | `/admin/orders/<id>` redirects; `/admin/orders/new` does not | ✅ |
+| A5 | A path-like value is ignored; an unknown order shows "No orders found"; clearing the search restores the list | ✅ |
+| A6 | Unit: `admin-order-link.test.ts`, `email-links.test.ts` | ✅ |
