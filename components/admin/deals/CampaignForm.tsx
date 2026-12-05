@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/noAnswer";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { createCampaign, updateCampaign, uploadCampaignHero } from "@/app/actions/adminDeals";
@@ -64,7 +65,7 @@ export function CampaignForm({
     setUploading(true);
     const body = new FormData();
     body.append("image", file);
-    const result = await uploadCampaignHero(body);
+    const result = await answered(uploadCampaignHero(body));
     setUploading(false);
     if (fileInput.current) fileInput.current.value = "";
     if (result.success && result.data) setHeroImage(result.data.url);

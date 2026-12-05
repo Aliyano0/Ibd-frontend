@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useState, useEffect, useCallback } from "react";
@@ -41,9 +42,12 @@ export default function AdminCategoriesPage() {
   // Tree interaction mode: inline editing or drag-and-drop reordering
   const [viewMode, setViewMode] = useState<"edit" | "reorder">("edit");
 
+  const [loadError, setLoadError] = useState("");
+
   const fetchCategories = useCallback(async () => {
     setLoading(true);
-    const response = await getCategoryTreeView();
+    setLoadError("");
+    const response = await answered(getCategoryTreeView(), LOAD_NO_ANSWER);
 
     if (response.success && response.data) {
       // Filter out inactive categories recursively
@@ -59,6 +63,7 @@ export default function AdminCategoriesPage() {
       const activeCategories = filterActive(response.data.categories as Category[]);
       setCategories(activeCategories);
     } else {
+      setLoadError(response.message || "Failed to load categories");
       toast.error(response.message || "Failed to load categories");
     }
     setLoading(false);
@@ -83,7 +88,7 @@ export default function AdminCategoriesPage() {
   };
 
   const handleUpdate = async (categoryId: string, newName: string) => {
-    const response = await updateCategory(categoryId, { name: newName });
+    const response = await answered(updateCategory(categoryId, { name: newName }));
 
     if (response.success) {
       toast.success("Category updated");
@@ -107,7 +112,9 @@ export default function AdminCategoriesPage() {
     _newParentId: string | null,
     newOrder: number,
   ) => {
-    const response = await reorderCategories([{ id: categoryId, displayOrder: newOrder }]);
+    const response = await answered(
+      reorderCategories([{ id: categoryId, displayOrder: newOrder }]),
+    );
 
     if (response.success) {
       toast.success("Category order updated");
@@ -122,7 +129,7 @@ export default function AdminCategoriesPage() {
     if (!categoryToDelete) return;
 
     setDeleteLoading(true);
-    const response = await deleteCategory(categoryToDelete.id);
+    const response = await answered(deleteCategory(categoryToDelete.id));
 
     if (response.success) {
       toast.success("Category deleted");
@@ -145,7 +152,9 @@ export default function AdminCategoriesPage() {
     if (!photoCategory) return;
     setModalLoading(true);
     // An empty box removes the photo (the tile falls back to its icon).
-    const response = await updateCategory(photoCategory.id, { imageUrl: photoUrl.trim() || null });
+    const response = await answered(
+      updateCategory(photoCategory.id, { imageUrl: photoUrl.trim() || null }),
+    );
     setModalLoading(false);
     if (response.success) {
       toast.success(photoUrl.trim() ? "Category photo saved" : "Category photo removed");
@@ -262,7 +271,20 @@ export default function AdminCategoriesPage() {
 
       {/* Category Tree with Inline Edit */}
       <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        {categories.length === 0 ? (
+        {categories.length === 0 && loadError ? (
+          // Not "no categories": inviting a new one here would invite a duplicate
+          <div className="p-8 text-center sm:p-12">
+            <p role="alert" className="font-body text-sm text-red-700">
+              The categories could not be loaded. {loadError}
+            </p>
+            <button
+              onClick={() => void fetchCategories()}
+              className="mt-4 min-h-11 px-3 text-ibd-navy font-body font-bold text-sm hover:underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : categories.length === 0 ? (
           <div className="p-12 text-center">
             <p className="font-body text-sm text-gray-400">No categories found</p>
             <button

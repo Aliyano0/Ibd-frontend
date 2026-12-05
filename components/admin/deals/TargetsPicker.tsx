@@ -59,16 +59,20 @@ export function TargetsPicker({
     const missing = products.filter((id) => !productNames[id] && !asked.current.has(id));
     if (missing.length === 0) return;
     missing.forEach((id) => asked.current.add(id));
-    Promise.all(missing.map((id) => getProductById(id))).then((answers) => {
-      setProductNames((prev) => {
-        const next = { ...prev };
-        answers.forEach((answer, i) => {
-          const id = missing[i] as string;
-          next[id] = answer.success && answer.data ? answer.data.name : "Product no longer listed";
+    Promise.all(missing.map((id) => getProductById(id)))
+      .then((answers) => {
+        setProductNames((prev) => {
+          const next = { ...prev };
+          answers.forEach((answer, i) => {
+            const id = missing[i] as string;
+            next[id] =
+              answer.success && answer.data ? answer.data.name : "Product no longer listed";
+          });
+          return next;
         });
-        return next;
-      });
-    });
+      })
+      // No answer: the names are asked for again at the next change
+      .catch(() => missing.forEach((id) => asked.current.delete(id)));
   }, [products, productNames]);
 
   // Search as the admin types, after a short pause.

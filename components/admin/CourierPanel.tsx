@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getCourierNames, saveOrderShipment } from "@/app/actions/admin";
@@ -133,7 +134,8 @@ export default function CourierPanel({
 
   useEffect(() => {
     let active = true;
-    getCourierNames().then((response) => {
+    // Only suggestions for the courier field: with no answer there are none
+    void answered(getCourierNames(), LOAD_NO_ANSWER).then((response) => {
       if (active && response.success && response.data) setNames(response.data.names);
     });
     return () => {

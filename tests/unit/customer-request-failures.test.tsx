@@ -9,6 +9,9 @@ import PageError from "@/app/error";
 import { useDraftOrder } from "@/app/(protected)/checkout/hooks/useDraftOrder";
 import { useGuestCsrfToken } from "@/app/(protected)/checkout/hooks/useGuestCsrfToken";
 import { useShippingMethods } from "@/app/(protected)/checkout/hooks/useShippingMethods";
+import { useOrderSubmission } from "@/app/(protected)/checkout/hooks/useOrderSubmission";
+import { ErrorRecoveryModal } from "@/app/(protected)/checkout/components/ErrorRecoveryModal";
+import { ORDER_NO_ANSWER } from "@/lib/noAnswer";
 import { ShippingStep } from "@/app/(protected)/checkout/components/ShippingStep";
 import { ReceiptReUploadModal } from "@/app/(protected)/user/ReceiptReUploadModal";
 import type { CheckoutFormData } from "@/app/(protected)/checkout/types";
@@ -26,6 +29,7 @@ const actions = vi.hoisted(() => ({
   getUserAddresses: vi.fn(),
   getCampaignProducts: vi.fn(),
   getShippingMethods: vi.fn(),
+  placeOrder: vi.fn(),
   reUploadOrderReceipt: vi.fn(),
   logoutUserAction: vi.fn(),
   signOut: vi.fn(),
@@ -46,6 +50,7 @@ vi.mock("@/app/actions/user", () => ({
 vi.mock("@/app/actions/shippingMethods", () => ({
   getShippingMethods: actions.getShippingMethods,
 }));
+vi.mock("@/app/actions/orders", () => ({ placeOrder: actions.placeOrder }));
 vi.mock("@/app/actions/campaigns", () => ({ getCampaignProducts: actions.getCampaignProducts }));
 vi.mock("@/app/actions/payment", () => ({ reUploadOrderReceipt: actions.reUploadOrderReceipt }));
 vi.mock("@/app/actions/auth-nextauth", () => ({ logoutUserAction: actions.logoutUserAction }));
@@ -65,6 +70,7 @@ vi.mock("@/app/(protected)/checkout/components/ReceiptUpload", () => ({
 vi.mock("@/components/ProductGridCard", () => ({ default: () => <div /> }));
 vi.mock("next-auth/react", async (original) => ({
   ...(await original<typeof import("next-auth/react")>()),
+  useSession: () => ({ data: null, status: "unauthenticated" }),
   signOut: actions.signOut,
 }));
 vi.mock("sonner", () => ({ toast: { error: actions.toastError, success: actions.toastSuccess } }));
@@ -198,6 +204,84 @@ describe("checkout", () => {
   });
 });
 
+describe("placing an order with no answer", () => {
+  const form = {
+    shipping: {
+      fullName: "A",
+      email: "buyer@example.com",
+      phone: "03001234567",
+      address: "House 1",
+      city: "Karachi",
+      province: "Sindh",
+      postalCode: "75000",
+      saveAddress: false,
+    },
+    billing: null,
+    useSeparateBilling: false,
+    payment: { method: "cod", account: null },
+    shippingMethodId: "m1",
+    promo: { code: null, applied: false },
+    guest: { createAccount: false, password: "", honeypot: "" },
+    receipt: null,
+  } as unknown as CheckoutFormData;
+
+  it.each([
+    ["the browser gets nothing back", () => actions.placeOrder.mockImplementation(noAnswer)],
+    [
+      "the storefront cannot reach the shop",
+      () =>
+        actions.placeOrder.mockResolvedValue({
+          success: false,
+          message: "Network error occurred",
+          error: { code: "NETWORK_ERROR", message: "Network error occurred" },
+        }),
+    ],
+  ])("says so in plain words when %s", async (_case, fail) => {
+    fail();
+    const { result } = renderHook(() => useOrderSubmission("token", "signature"));
+
+    let answer: unknown;
+    await act(async () => {
+      answer = await result.current.submitOrder(form, { total: 700, promoCode: null });
+    });
+
+    expect(answer).toEqual({ success: false, error: ORDER_NO_ANSWER, connectionLost: true });
+    expect(result.current.error).toBe(ORDER_NO_ANSWER);
+    expect(result.current.isSubmitting).toBe(false);
+  });
+
+  it("trying again unchanged sends the same key, so the order cannot be doubled", async () => {
+    actions.placeOrder.mockImplementation(noAnswer);
+    const { result } = renderHook(() => useOrderSubmission("token", "signature"));
+
+    for (let i = 0; i < 2; i++) {
+      await act(
+        async () => void (await result.current.submitOrder(form, { total: 700, promoCode: null })),
+      );
+    }
+
+    const [first, second] = actions.placeOrder.mock.calls;
+    expect(first[3]).toEqual(expect.any(String));
+    expect(second[3]).toBe(first[3]);
+  });
+
+  it("the window gives steps that cannot lead to a second order", () => {
+    render(
+      <ErrorRecoveryModal
+        isOpen
+        error={ORDER_NO_ANSWER}
+        errorDetails={{ code: "NETWORK_ERROR", retryable: true }}
+        onClose={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Connection lost" })).toBeInTheDocument();
+    expect(screen.getByText("Press Try Again without changing your order")).toBeInTheDocument();
+    expect(screen.queryByText(/clear your cart/i)).not.toBeInTheDocument();
+  });
+});
+
 describe("elsewhere", () => {
   it("a receipt upload with no answer says so and can be closed", async () => {
     actions.getCSRFTokenPair.mockImplementation(noAnswer);
@@ -208,8 +292,11 @@ describe("elsewhere", () => {
     fireEvent.click(screen.getByRole("button", { name: /submit/i }));
 
     expect(await screen.findByText(/could not reach the shop/i)).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(onClose).toHaveBeenCalled();
+    // The Escape listener is renewed just after the message is drawn: press until it is heard
+    await waitFor(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(onClose).toHaveBeenCalled();
+    });
   });
 
   it("'Show more' on an offer page with no answer keeps the page", async () => {

@@ -9,3 +9,8 @@
 - Format, lint (0), typecheck, 87 files / 970 tests, build, browser runs. Test cases §2, §3.
 - Not pushed or deployed. Storefront only; it does not wait for a backend release.
 - Overlaps the unfinished `fix/open-faults` work in checkout files.
+
+## Phase 3: Place Order wording and the other admin screens (2026-12-05) ✅
+- §5, §6 built. New: `lib/noAnswer.ts`, `tests/unit/admin-request-failures.test.tsx`.
+- Format, lint (0), typecheck, 88 files / 981 tests, build, browser runs. Test cases §4, §5.
+- Committed on `fix/customer-flow-errors`. Not pushed or deployed.

@@ -44,3 +44,24 @@ Browser: local production build at 375px, server action requests cut; Sentry rep
 
 Automated: `tests/unit/customer-request-failures.test.tsx`, `tests/unit/admin-order-actions.test.tsx`.
 Not tested: online payment (switched off) beyond its existing tests; the live site.
+
+## §4 Place Order with a lost connection
+
+| # | Case | Result |
+|---|---|---|
+| 23 | The request never leaves: "Connection lost", no technical words, no order; Try Again places one (375px) | ✅ |
+| 24 | The order is saved and the reply lost: same window; Try Again shows success; still exactly one order | ✅ |
+| 25 | Storefront cannot reach the shop: same message; retry sends the same key | ✅ unit |
+
+## §5 Admin screens
+
+| # | Case | Result |
+|---|---|---|
+| 26 | 15 admin pages opened with their requests cut: nothing unhandled, nothing stuck loading, nothing past 375px | ✅ |
+| 27 | Payment verification back to the tab with no answer: cards stay, message and Retry | ✅ |
+| 28 | Delete a product, delete and upload a product image, flip a feature switch with no answer: message | ✅ |
+| 29 | Categories: "could not be loaded" with Try again | ✅ |
+| 30 | Normally: 12 admin pages open without errors; approving a payment works | ✅ |
+
+Not tested in the browser: category edit, reorder, delete and photo; bulk options; campaign picture (covered by the
+shared helper's tests only). The live site was not tested.

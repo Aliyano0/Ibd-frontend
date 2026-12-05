@@ -119,6 +119,8 @@ export interface OrderSubmissionResult {
   displayNumber?: string;
   orderId?: string;
   error?: string;
+  /** True when the order request got no answer, so the order may or may not exist (spec 061) */
+  connectionLost?: boolean;
   /** True when the backend rejected the receipt token (invalid or expired) */
   receiptExpired?: boolean;
   /**

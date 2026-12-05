@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { AdminTableSkeleton, AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
@@ -32,11 +33,14 @@ export default function AdminUsersPage() {
       setLoading(true);
       setError("");
       try {
-        const response = await getUsers({
-          page: 1,
-          limit: 100,
-          role: roleFilter === "all" ? undefined : roleFilter,
-        });
+        const response = await answered(
+          getUsers({
+            page: 1,
+            limit: 100,
+            role: roleFilter === "all" ? undefined : roleFilter,
+          }),
+          LOAD_NO_ANSWER,
+        );
         if (response.success && response.data) {
           setUsers(response.data.users);
         } else {

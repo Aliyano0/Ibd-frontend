@@ -52,10 +52,37 @@ then read with its callers. The backend needed nothing: Express 5 catches a reje
 | A page that throws while drawing | Bare "Application error" | `app/error.tsx`: Try again, header and footer kept, reported to Sentry |
 
 Not changed:
-- The admin screens other than the order list have the same gap (about 50 calls: deals, categories, brands, products,
-  payment verification, reviews).
-- When placing an order gets no answer, the message shown is the browser's own ("Failed to fetch"). It is handled and
-  safe to retry; the wording could be friendlier.
 - A link to another page with the connection down still ends on the browser's own error page.
+- (Other admin screens and the Place Order wording: done afterwards, §5 and §6.)
 
 A new call to a server action from the browser needs a `catch`.
+
+`lib/noAnswer.ts` has `answered(call)`, which turns the rejection into the failure answer actions already give.
+
+## §5 Place Order with a lost connection (owner)
+
+Both losses are covered: browser to storefront (the call rejects) and storefront to shop (`NETWORK_ERROR`). The
+shopper sees "Connection lost" with: "We lost the connection while placing your order. Check your internet, then press
+Try Again without changing anything. Your order will not be placed twice." The window's steps no longer suggest
+clearing the cart, which would have made a different order.
+
+The promise rests on spec 050 §3: an unchanged order is sent again with the same idempotency key (kept for the
+browser tab, 24 hours on the backend), and the backend returns the order it already made. Changing the order, or
+closing the tab, starts a new attempt.
+
+## §6 The other admin screens (owner)
+
+Of about 50 admin calls first listed as having no `catch`, **24 were real**; the rest were already caught one level up
+(brands, deal switches, copies and previews, manual orders, reviews).
+
+| Screen | Before, with no answer | Now |
+|---|---|---|
+| Payment verification, both tabs | Unhandled; spinner stayed | Message and Retry; a refresh keeps the list (not a list for other filters). Approve and Reject say so |
+| Categories | Spinner stayed; edit, delete, photo and reorder unhandled | Message; "could not be loaded" with Try again, never "No categories found" |
+| Deals | A list reload after saving could go unhandled | Each list answers for itself and keeps what it showed |
+| Features, campaign picture, courier suggestions, chosen product names | Unhandled or stuck | Message, or asked again |
+| Products: delete, images, bulk options | Unhandled | Message |
+| Orders, products, users lists | Showed "Failed to fetch" | "No answer from the server…" |
+
+Also fixed on the way: a **refused** image upload or delete threw into a component that does not catch it, and the
+payment list's Retry did nothing on page 1.

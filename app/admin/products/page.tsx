@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { AdminTableSkeleton, AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
@@ -30,7 +31,7 @@ export default function AdminProductsPage() {
       setError("");
       try {
         if (filter === "low-stock") {
-          const response = await getLowStockProducts(1, 100);
+          const response = await answered(getLowStockProducts(1, 100), LOAD_NO_ANSWER);
           if (response.success && response.data) {
             setProducts(response.data.products);
           } else {
@@ -38,10 +39,13 @@ export default function AdminProductsPage() {
             setProducts([]);
           }
         } else {
-          const response = await getProducts({
-            limit: 100,
-            includeInactive: true, // Admins should see all products including soft-deleted ones
-          });
+          const response = await answered(
+            getProducts({
+              limit: 100,
+              includeInactive: true, // Admins should see all products including soft-deleted ones
+            }),
+            LOAD_NO_ANSWER,
+          );
           if (response.success && response.data) {
             setProducts(response.data.products);
           } else {
@@ -62,11 +66,11 @@ export default function AdminProductsPage() {
 
   const handleDelete = async (productId: string) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
-    const result = await deleteProduct(productId);
+    const result = await answered(deleteProduct(productId));
     if (result.success) {
       setProducts((prev) => prev.filter((p) => p.id !== productId));
     } else {
-      alert("Failed to delete product");
+      alert(result.message || "Failed to delete product");
     }
   };
 

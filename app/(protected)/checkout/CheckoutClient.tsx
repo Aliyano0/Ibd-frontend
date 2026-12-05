@@ -412,7 +412,8 @@ export default function CheckoutClient() {
       const errorMessage = result.error || "Order placement failed. Please try again.";
       setModalError(errorMessage);
       setErrorDetails({
-        // Error code would come from backend response, not available in current result
+        // Only a lost connection is told apart: the result carries no other backend code
+        code: result.connectionLost ? "NETWORK_ERROR" : undefined,
         retryable: true,
       });
       setShowErrorModal(true);

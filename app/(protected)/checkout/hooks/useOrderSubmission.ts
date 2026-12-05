@@ -16,6 +16,7 @@ import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { isLineWrapped } from "@/lib/giftWrap";
 import { kitRequests } from "@/lib/cartKits";
 import { SESSION_ENDED_MESSAGE, signOutSessionEnded } from "@/lib/session-signout";
+import { ORDER_NO_ANSWER } from "@/lib/noAnswer";
 import {
   checkoutFingerprint,
   clearIdempotencyKey,
@@ -180,13 +181,24 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         // to the order produces a new key.
         const idempotencyKey = getOrCreateIdempotencyKey(checkoutFingerprint(orderData));
 
+        const noAnswer = {
+          success: false as const,
+          message: ORDER_NO_ANSWER,
+          data: undefined,
+          error: { code: "NETWORK_ERROR", message: ORDER_NO_ANSWER },
+        };
+
         const send = () =>
           placeOrder(
             orderData,
             !isAuthenticated ? csrfToken : undefined,
             !isAuthenticated ? csrfSignature : undefined,
             idempotencyKey,
-          );
+          ).catch((err: unknown) => {
+            // Browser to storefront got no answer; storefront to shop answers NETWORK_ERROR itself
+            logger.error("Order request got no answer", { error: thrownFields(err).message });
+            return noAnswer;
+          });
 
         let response = await send();
 
@@ -275,6 +287,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           return {
             success: false,
             error: errorMsg,
+            ...(response.error?.code === "NETWORK_ERROR" && { connectionLost: true }),
             ...(isReceiptTokenError && { receiptExpired: true }),
           };
         }
@@ -319,6 +332,9 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
  */
 function getErrorMessage(errorCode?: string, defaultMessage?: string): string {
   switch (errorCode) {
+    case "NETWORK_ERROR":
+      return ORDER_NO_ANSWER;
+
     case "PRICE_MISMATCH":
       return "The order total has changed. This may be due to price updates or promo code changes. Please review your order and try again.";
 

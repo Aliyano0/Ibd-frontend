@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
@@ -175,16 +176,16 @@ function AdminOrdersContent() {
         // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
         // of the server separately, so a pending wrap is never hidden by the page size.
         const [response, wraps, wrapsAll] = await Promise.all([
-          getAllOrders({ limit: 100 }),
-          getAllOrders({ giftWrap: "pending", limit: 100 }),
-          getAllOrders({ giftWrap: "any", limit: 100 }),
+          answered(getAllOrders({ limit: 100 }), LOAD_NO_ANSWER),
+          answered(getAllOrders({ giftWrap: "pending", limit: 100 }), LOAD_NO_ANSWER),
+          answered(getAllOrders({ giftWrap: "any", limit: 100 }), LOAD_NO_ANSWER),
         ]);
         if (response.success && response.data) {
           let list = response.data.orders;
           let linked = linkedRef ? findLinkedOrder(list, linkedRef) : undefined;
           // An order named in the address may be older than the newest ones the list holds
           if (linkedRef && !linked) {
-            const one = await getOrderById(linkedRef);
+            const one = await answered(getOrderById(linkedRef), LOAD_NO_ANSWER);
             if (one.success && one.data) {
               linked = one.data;
               list = [...list, one.data];
