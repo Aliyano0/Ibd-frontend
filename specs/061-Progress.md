@@ -24,3 +24,12 @@
 ## Phase 4: the restore message on the guest/login fork (2026-12-05) ✅
 - §7. Format, lint (0), typecheck, 91 files / 1013 tests, builds and browser runs with the gate on and off. Test
   cases §7. Branch `fix/restore-error-before-gate`.
+
+## Released (2026-12-05, owner: "merge then deploy")
+- Backend `e76d0bf`: CI green, "Deploy production" run 47545771507 (no pending migration), Space running it,
+  `/api/v1/health` and `/health/db` 200.
+- Storefront `260be56`: CI green, Vercel deployment completed. Read-only live checks: home, products, a product, cart,
+  checkout and login 200; `/admin/orders` signed out goes to login; the new checkout messages are in the live scripts;
+  the footer lists cash on delivery and bank transfer only.
+- Not checked live: anything needing a login or an order (admin screens, saved checkout links, price refresh after a
+  change on Vercel). Go back to: backend `79a5f13`, storefront `dedd047`.

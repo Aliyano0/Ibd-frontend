@@ -190,3 +190,6 @@ Todo list, done one by one. All were reproduced first on a local production buil
 - Checks: format, lint (0), typecheck, 87 files / 981 tests, build, browser run with the checkout gate off and on.
 - Todo item 10 (dev database) done: backend spec 058.
 - Merged into local `main`; not pushed or deployed.
+
+## Released (2026-12-05)
+- The open faults above are live: storefront `260be56` after backend `e76d0bf`. Details in `061-Progress.md`.
