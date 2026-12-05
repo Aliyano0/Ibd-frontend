@@ -62,8 +62,11 @@ export default function CampaignBody({
 
   const showMore = () => {
     startTransition(async () => {
-      const next = await getCampaignProducts(campaign.slug, { page: page + 1, limit: 24 });
-      if (next.success && next.data) {
+      // Left to reject, a transition takes the whole page to the error screen
+      const next = await getCampaignProducts(campaign.slug, { page: page + 1, limit: 24 }).catch(
+        () => null,
+      );
+      if (next?.success && next.data) {
         const seen = new Set(products.map((p) => p.id));
         setProducts([...products, ...next.data.products.filter((p) => !seen.has(p.id))]);
         setPage(page + 1);

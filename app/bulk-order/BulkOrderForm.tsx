@@ -95,6 +95,11 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
         setErrors((result.fieldErrors ?? {}) as Errors);
         setFormError(result.message);
       }
+    } catch (error) {
+      console.error("[BulkOrder] No answer:", error);
+      setFormError(
+        "We could not send your request. Check your connection and try again, or message us on WhatsApp.",
+      );
     } finally {
       setSending(false);
     }

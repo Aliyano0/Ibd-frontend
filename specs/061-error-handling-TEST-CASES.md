@@ -12,3 +12,35 @@ Local production build, local backend, temporary local database.
 | 4 | Copy ID without a clipboard: message | ✅ unit |
 | 5 | Site unreachable: return to tab, Refresh, Update Status, Save Note, Log out: nothing unhandled | ✅ |
 | 6 | Case 1 at 375px | ✅ |
+
+## §2 Failed refresh of the admin order list
+
+| # | Case | Result |
+|---|---|---|
+| 7 | Back to the tab with no answer: all orders stay, warning with the list's time (375px) | ✅ |
+| 8 | Refresh button with no answer: all orders stay | ✅ |
+| 9 | Answered again: warning gone | ✅ |
+| 10 | A refusal keeps the list too; with nothing loaded the page does not claim there are no orders | ✅ unit |
+
+## §3 Customer flows with the request failing
+
+Browser: local production build at 375px, server action requests cut; Sentry reports read locally, never sent. Cases
+11–18 left an unhandled error before the fix. The quote form was switched on for this build.
+
+| # | Case | Result |
+|---|---|---|
+| 11 | Add to cart: message, button works, nothing unhandled | ✅ |
+| 12 | Guest opens checkout with no answer, network back: the order is placed | ✅ |
+| 13 | Email check ends | ✅ |
+| 14 | Restore link: "could not restore" with Try again | ✅ |
+| 15 | Default address: message | ✅ |
+| 16 | Sign out on the account page: message, button works | ✅ |
+| 17 | Phone menu log out: message | ✅ |
+| 18 | Copy order ID without a clipboard: message | ✅ |
+| 19 | Bulk order form: message, can send again | ✅ |
+| 20 | A page that throws while drawing: our error screen, nothing past the edge, reported | ✅ |
+| 21 | Normal guest order, signed-in order and sign out still work | ✅ |
+| 22 | Address save, receipt re-upload, "Show more", token and delivery retries | ✅ unit |
+
+Automated: `tests/unit/customer-request-failures.test.tsx`, `tests/unit/admin-order-actions.test.tsx`.
+Not tested: online payment (switched off) beyond its existing tests; the live site.

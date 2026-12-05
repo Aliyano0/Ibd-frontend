@@ -11,7 +11,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
-import { getCSRFTokenPair } from "@/app/actions/csrf";
 import { purgeLegacyCsrfSignature } from "@/lib/csrf";
 import { getXpayConfig } from "@/app/actions/payment";
 import { features } from "@/lib/features";
@@ -20,6 +19,7 @@ import { useCheckoutForm } from "./hooks/useCheckoutForm";
 import { useShippingMethods } from "./hooks/useShippingMethods";
 import { useOrderSubmission } from "./hooks/useOrderSubmission";
 import { useDraftOrder } from "./hooks/useDraftOrder";
+import { useGuestCsrfToken } from "./hooks/useGuestCsrfToken";
 import { logger } from "./utils/logger";
 import { CheckoutHeader } from "./components/CheckoutHeader";
 import { CheckoutGate } from "./components/CheckoutGate";
@@ -48,10 +48,14 @@ export default function CheckoutClient() {
   const isAuthenticated = !!session?.user;
   const { items, kits, isHydrated, clearCart } = useCartStore();
 
+  // The CSRF pair a guest's order needs, held in memory and handed to the order and payment server actions (F3)
+  const {
+    token: csrfToken,
+    signature: csrfSignature,
+    loading: csrfLoading,
+  } = useGuestCsrfToken(!isAuthenticated && isHydrated);
+
   const [step, setStep] = useState<CheckoutStep>("shipping");
-  const [csrfToken, setCSRFToken] = useState<string | null>(null);
-  const [csrfSignature, setCSRFSignature] = useState<string | null>(null);
-  const [csrfLoading, setCsrfLoading] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   const [showGate, setShowGate] = useState(true);
 
@@ -250,49 +254,6 @@ export default function CheckoutClient() {
   useEffect(() => {
     purgeLegacyCsrfSignature();
   }, []);
-
-  // Fetch CSRF token for guest checkout with auto-refresh.
-  //
-  // Server-side on purpose: the storefront no longer calls the backend from the browser at all,
-  // so checkout needs no CORS allowance on the API host (see lib/csrf.ts for why the browser
-  // fetch had to go). The pair is still held in memory and handed to the order/payment server
-  // actions as an argument, which is what F3 required.
-  useEffect(() => {
-    if (!isAuthenticated && isHydrated) {
-      // Initial fetch
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the guest token request; the flag belongs to it
-      setCsrfLoading(true);
-      getCSRFTokenPair().then((result) => {
-        if (result) {
-          setCSRFToken(result.token);
-          setCSRFSignature(result.signature);
-          logger.debug("CSRF token and signature fetched for guest checkout");
-        } else {
-          logger.warn("Failed to fetch CSRF token");
-        }
-        setCsrfLoading(false);
-      });
-
-      // Auto-refresh every 50 minutes (before 60-minute expiry)
-      const refreshInterval = setInterval(
-        () => {
-          getCSRFTokenPair().then((result) => {
-            if (result) {
-              setCSRFToken(result.token);
-              setCSRFSignature(result.signature);
-              logger.debug("CSRF token auto-refreshed");
-            } else {
-              logger.warn("CSRF token refresh failed");
-            }
-          });
-        },
-        50 * 60 * 1000,
-      ); // 50 minutes
-
-      // Cleanup interval on unmount
-      return () => clearInterval(refreshInterval);
-    }
-  }, [isAuthenticated, isHydrated]);
 
   // Sync shipping method ID with form
   useEffect(() => {
@@ -609,6 +570,15 @@ export default function CheckoutClient() {
               "This checkout link has expired (links last 72 hours). Start a fresh checkout to continue."
             }
             onStartFresh={clearResumeParam}
+          />
+        )}
+
+        {resumeStatus === "failed" && (
+          <ResumeExpiredBanner
+            title="We could not restore your checkout"
+            actionLabel="Try again"
+            message="We could not reach the shop. Check your connection and try again."
+            onStartFresh={() => window.location.reload()}
           />
         )}
 

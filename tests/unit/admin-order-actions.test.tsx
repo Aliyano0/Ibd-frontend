@@ -79,3 +79,39 @@ describe("actions on the admin order list when the request fails", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Could not copy the order ID"));
   });
 });
+
+describe("a refresh of the admin order list that fails", () => {
+  const comeBack = () => fireEvent(window, new Event("focus"));
+
+  it.each([
+    ["no answer", () => admin.getAllOrders.mockRejectedValue(new TypeError("Failed to fetch"))],
+    ["a refusal", () => admin.getAllOrders.mockResolvedValue({ success: false, message: "Busy" })],
+  ])("keeps the list on screen and says so (%s)", async (_name, fail) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(<AdminOrdersPage />);
+    await screen.findByText("IBD-AB123");
+
+    fail();
+    comeBack();
+
+    expect(await screen.findByText("Could not refresh the orders")).toBeInTheDocument();
+    expect(screen.getByText(/showing the list as it was at/i)).toBeInTheDocument();
+    expect(screen.getByText("IBD-AB123")).toBeInTheDocument();
+
+    // The next good answer clears the warning
+    admin.getAllOrders.mockResolvedValue({ success: true, data: { orders: [order] } });
+    comeBack();
+    await waitFor(() =>
+      expect(screen.queryByText("Could not refresh the orders")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("with nothing loaded yet, does not claim there are no orders", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    admin.getAllOrders.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<AdminOrdersPage />);
+
+    expect(await screen.findByText("The orders could not be loaded.")).toBeInTheDocument();
+    expect(screen.queryByText("No orders found.")).not.toBeInTheDocument();
+  });
+});

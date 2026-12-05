@@ -159,6 +159,8 @@ function AdminOrdersContent() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"details" | "tracking">("details");
   const [updating, setUpdating] = useState(false);
+  /** True once a list has loaded: after that, a failed refresh keeps showing it */
+  const [hasList, setHasList] = useState(false);
   /** Shown next to the refresh button so the admin can trust the list */
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   /** The order an email linked to; it is opened once, when it first loads */
@@ -189,22 +191,22 @@ function AdminOrdersContent() {
             }
           }
           setOrders(list);
+          setHasList(true);
           if (linkedRef && openedLink.current !== linkedRef) {
             openedLink.current = linkedRef;
             setSearchQuery(linked ? (linked.displayNumber ?? linked.orderNumber) : linkedRef);
             setExpandedId(linked?.id ?? null);
           }
-          setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
-          setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
+          if (wraps.success && wraps.data) setWrapPending(wraps.data.orders);
+          if (wrapsAll.success && wrapsAll.data) setWrapAny(wrapsAll.data.orders);
           setLastUpdated(new Date());
         } else {
+          // Whatever is already on screen stays: a refresh that fails must not take the list away
           setError(response.message || "Failed to load orders");
-          setOrders([]);
         }
       } catch (error) {
         console.error("Failed to fetch orders:", error);
         setError(thrownFields(error).message || "An error occurred while loading orders");
-        setOrders([]);
       } finally {
         setLoading(false);
       }
@@ -534,8 +536,16 @@ function AdminOrdersContent() {
               />
             </svg>
             <div>
-              <p className="font-body font-bold text-sm text-red-700">Error Loading Orders</p>
+              <p className="font-body font-bold text-sm text-red-700">
+                {hasList ? "Could not refresh the orders" : "Error Loading Orders"}
+              </p>
               <p className="font-body text-xs sm:text-sm text-red-700 mt-0.5">{error}</p>
+              {hasList && lastUpdated && (
+                <p className="font-body text-xs text-red-700 mt-0.5">
+                  Showing the list as it was at{" "}
+                  {lastUpdated.toLocaleTimeString("en-US", { timeStyle: "short" })}.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -547,13 +557,15 @@ function AdminOrdersContent() {
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
           <p className="font-body text-sm text-gray-400">
-            {searchQuery
-              ? "No orders found matching your search."
-              : wrapView === "pending"
-                ? "No gift wraps pending."
-                : wrapView !== "none"
-                  ? "No gift-wrapped orders here."
-                  : "No orders found."}
+            {error && !hasList
+              ? "The orders could not be loaded."
+              : searchQuery
+                ? "No orders found matching your search."
+                : wrapView === "pending"
+                  ? "No gift wraps pending."
+                  : wrapView !== "none"
+                    ? "No gift-wrapped orders here."
+                    : "No orders found."}
           </p>
         </div>
       ) : (

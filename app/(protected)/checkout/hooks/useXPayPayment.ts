@@ -397,7 +397,13 @@ export function useXPayPayment({
       orderNumber: orderNumber || undefined,
       csrfToken,
       csrfSignature,
-    });
+    }).catch(() => null);
+
+    // No answer: the attempt may or may not exist, so reconcile by order instead of judging
+    if (!response) {
+      beginConfirming(null);
+      return;
+    }
 
     if (!response.success || !response.data) {
       const code = response.error?.code ?? null;
@@ -600,13 +606,13 @@ export function useXPayPayment({
       // Network failures deliberately do not count as payment failures — they consume
       // an attempt and nothing else (§4.5), because "we could not reach our own API"
       // says nothing about whether the customer's money moved.
-      const response = intent
-        ? await getXpayStatus({
+      const asked = intent
+        ? getXpayStatus({
             paymentIntentId: intent.paymentIntentId,
             guestEmail: guestEmail || undefined,
             refresh: wantRefresh,
           })
-        : await getOrderPaymentStatus({
+        : getOrderPaymentStatus({
             orderId: orderIdValue,
             guestEmail: guestEmail || undefined,
             // §5.2b: the order-keyed route wants the full guest pair, not just the email —
@@ -614,10 +620,11 @@ export function useXPayPayment({
             orderNumber: orderNumber || undefined,
             refresh: wantRefresh,
           });
+      const response = await asked.catch(() => null); // null: no answer, which only uses up a try
 
       if (cancelled) return;
 
-      if (response.success && response.data && applyStatusView(response.data)) return;
+      if (response?.success && response.data && applyStatusView(response.data)) return;
 
       if (attempts >= POLL_ATTEMPT_CAP) {
         // Out of polling budget, not out of hope: a webhook may still arrive, so this
@@ -742,9 +749,9 @@ export function useXPayPayment({
         guestEmail: guestEmail || undefined,
         orderNumber: orderNumber || undefined,
         refresh,
-      });
+      }).catch(() => null);
 
-      if (response.success && response.data) {
+      if (response?.success && response.data) {
         // Settled (`PAID` / `FAILED`) or a prompt to complete → the view owns the panel.
         if (applyStatusView(response.data)) return;
 
