@@ -1135,10 +1135,14 @@ function AdminOrderDetailsTab({
     ...(canRejectPayment ? (["PAYMENT_REJECTED"] as OrderStatus[]) : []),
   ];
 
-  const copyOrderId = () => {
-    navigator.clipboard.writeText(order.id);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyOrderId = async () => {
+    try {
+      await navigator.clipboard.writeText(order.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy the order ID");
+    }
   };
 
   const handleUpdateStatus = async () => {
@@ -1214,13 +1218,21 @@ function AdminOrderDetailsTab({
       return;
     }
 
-    const response = await updateOrderPaymentStatus(order.id, "PAID");
-    if (response.success) {
-      toast.success("Payment marked as collected");
-      onPaymentStatusUpdate("PAID");
-      setConfirmCollect(false);
-    } else {
-      toast.error(response.message || "Could not update the payment status");
+    try {
+      const response = await updateOrderPaymentStatus(order.id, "PAID");
+      if (response.success) {
+        toast.success("Payment marked as collected");
+        onPaymentStatusUpdate("PAID");
+        setConfirmCollect(false);
+      } else {
+        toast.error(response.message || "Could not update the payment status");
+      }
+    } catch (error) {
+      // The request itself failed (network, or the session ended): it may or may not have reached the server
+      console.error("Failed to mark the payment as collected:", error);
+      toast.error(
+        "Could not update the payment status. Refresh to check the order, then try again.",
+      );
     }
   };
 
