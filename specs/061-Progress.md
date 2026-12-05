@@ -20,3 +20,7 @@
   states kept, and both restore effects now end in `failed` ("We could not restore your checkout", Try again).
 - Format, lint (0), typecheck, 90 files / 1010 tests, build, browser runs on the merged build. Test cases §6.
 - Local `main` only: **not pushed or deployed.** The saved-checkout changes need the backend (spec 058) first.
+
+## Phase 4: the restore message on the guest/login fork (2026-12-05) ✅
+- §7. Format, lint (0), typecheck, 91 files / 1013 tests, builds and browser runs with the gate on and off. Test
+  cases §7. Branch `fix/restore-error-before-gate`.

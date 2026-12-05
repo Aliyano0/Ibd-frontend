@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { formatRs } from "@/lib/shipping";
 import { motion } from "motion/react";
@@ -19,9 +19,11 @@ interface CheckoutGateProps {
   onGuestSelected: () => void;
   /** Where signing in brings the shopper back to: a path on this site. */
   returnTo: string;
+  /** Something to read before choosing, such as a saved checkout that could not be restored */
+  notice?: ReactNode;
 }
 
-export function CheckoutGate({ onGuestSelected, returnTo }: CheckoutGateProps) {
+export function CheckoutGate({ onGuestSelected, returnTo, notice }: CheckoutGateProps) {
   const router = useRouter();
   const { items, kits } = useCartStore();
   const lineCount = items.length + kits.length;
@@ -66,6 +68,8 @@ export function CheckoutGate({ onGuestSelected, returnTo }: CheckoutGateProps) {
         transition={{ duration: 0.4 }}
         className="max-w-4xl w-full"
       >
+        {notice}
+
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="font-body font-bold text-3xl md:text-4xl text-ibd-dark mb-2">Checkout</h1>

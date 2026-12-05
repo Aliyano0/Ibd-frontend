@@ -75,3 +75,13 @@ shared helper's tests only). The live site was not tested.
 | 33 | An account's link opened with no answer: "could not restore" and Try again; then the sign-in screen | ✅ |
 | 34 | A held checkout read again after signing in gets no answer: the same retry | ✅ unit |
 | 35 | Saved checkout by guest, owner and other account; normal orders; admin sweep; admin list refresh | ✅ |
+
+## §7 The restore message on the guest/login fork (gate on)
+
+| # | Case | Result |
+|---|---|---|
+| 36 | Link opened with no answer: message and Try again above the fork; nothing past 320, 375, 768, 1440px | ✅ |
+| 37 | "Login to Checkout" from there keeps the link; choosing guest keeps the message | ✅ |
+| 38 | Try again with the network back: the account's sign-in screen, saved checkout untouched | ✅ |
+| 39 | Saved checkout by guest, owner and other account with the gate on and off; normal orders | ✅ |
+| 40 | No message on the fork when nothing failed | ✅ unit |
