@@ -36,12 +36,6 @@ describe("pages linked from emails", () => {
     expect(source(file)).toContain(read);
   });
 
-  it("serves the logo every email shows, with clear corners around its white plate", () => {
-    const file = readFileSync("public/ibd-logo-email.png");
-    expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([696, 216]);
-    expect(file[25], "PNG colour type with transparency").toBe(6);
-  });
-
   it("has the section that Contact us points at", () => {
     expect(source("app/about/page.tsx")).toContain('id="contact"');
   });

@@ -36,10 +36,10 @@ The new-order notices linked to `/admin/orders/<id>`, a page that never existed.
 
 ## After the owner's review of the sample emails (2026-12-05, backend spec 062 §10)
 
-- `public/ibd-logo-email.png` is the logo every email shows: `ibd-logo-main.png` on a white rounded plate with clear
-  corners, 696 × 216. Emails already sent keep pointing at it, so it must not be moved or removed.
+- Emails show `public/ibd-logo-main.png` in a navy header, so it must not be moved or removed. A rounded-plate copy
+  was built and then dropped: the owner keeps this logo for now and will supply a navy-background one on Cloudinary.
 - Order tracking: when the answer says `receiptUploadAllowed: false` (an order the shop took itself), a rejected payment
   offers "Message us on WhatsApp", naming the order, instead of "Upload New Receipt". Without the field (an older
-  backend) the button shows as before, so this can be deployed first.
+  backend) the button shows as before, so either side can be deployed first.
 - Account page: "Contact Support" on a rejected payment now writes to the shop's address (`STORE.email`), not
   `support@ibd.com`.

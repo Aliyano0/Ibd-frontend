@@ -34,6 +34,4 @@ Automated: `tests/unit/email-theme.test.ts`.
 |---|---|---|
 | R1 | Shop-taken order, payment rejected: no upload button, WhatsApp link names the order (375, 768, 1280 px, no sideways scroll) | ✅ |
 | R2 | Website order, payment rejected: upload button and window as before (same widths) | ✅ |
-| R3 | `public/ibd-logo-email.png` exists, 696 × 216 with transparency (`email-links.test.ts`) | ✅ |
-| R4 | The logo picture opens on the live site | after deploy |
 | R5 | "Contact Support" address on the account page | type check only |
