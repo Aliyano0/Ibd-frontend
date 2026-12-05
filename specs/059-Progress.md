@@ -9,3 +9,5 @@ Spec: [059-email-theme-contract.md](./059-email-theme-contract.md) · Backend: `
 2026-12-05: `#contact` section id on the About page and the email link test (backend 062 phase 3). Not pushed.
 
 2026-12-05: `?order=` on the admin order list and a redirect from the old per-order address (backend 062 phase 4). Built and browser-checked locally. Not pushed.
+
+2026-12-05: email logo picture added, no receipt upload on the tracking page for shop-taken orders, support address fixed (backend 062 §10). Built and browser-checked locally. Not pushed. For this release the storefront is deployed first.
