@@ -13,6 +13,8 @@ import { signOut } from "next-auth/react";
 
 export const SESSION_ENDED_MESSAGE = "Your session has ended. Please sign in again to continue.";
 
+export const SIGN_OUT_FAILED = "We could not sign you out. Check your connection and try again.";
+
 /** Login URL that shows the session-ended banner and remembers where to return. */
 export function sessionEndedLoginUrl(returnTo?: string): string {
   const params = new URLSearchParams({ error: "SessionExpired" });
@@ -22,5 +24,7 @@ export function sessionEndedLoginUrl(returnTo?: string): string {
 
 /** Sign out through Auth.js, then land on the login page with the message. */
 export function signOutSessionEnded(returnTo?: string): void {
-  void signOut({ callbackUrl: sessionEndedLoginUrl(returnTo) });
+  signOut({ callbackUrl: sessionEndedLoginUrl(returnTo) }).catch((error: unknown) => {
+    console.error("Sign out failed:", error); // the caller has already said the session ended
+  });
 }

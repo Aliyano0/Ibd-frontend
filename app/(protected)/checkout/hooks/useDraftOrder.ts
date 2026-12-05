@@ -28,6 +28,7 @@ import { cartKitKey, kitRequests } from "@/lib/cartKits";
 import { cartLineKey } from "@/lib/cartLines";
 import { cartTurn, matchAccountCart } from "@/lib/accountCart";
 import { saveDraftOrder, resumeDraftOrder } from "@/app/actions/draftOrders";
+import { thrownFields } from "@/lib/errors";
 import { getProductById } from "@/app/actions/products";
 import { normalizePhone } from "@/lib/validators/checkout";
 import { getRateLimitMessage } from "@/lib/errors";
@@ -38,7 +39,7 @@ import type { CreateDraftOrderData, DraftResumeResponse, OrderAddress, Product }
 /** How long the payment step must be idle before the draft is saved */
 const DRAFT_DEBOUNCE_MS = 3000;
 
-export type ResumeStatus = "idle" | "loading" | "ready" | "expired" | "empty";
+export type ResumeStatus = "idle" | "loading" | "ready" | "expired" | "empty" | "failed";
 
 /** Human-readable notice rendered in the resume banner */
 export interface ResumeNotice {
@@ -200,7 +201,11 @@ export function useDraftOrder({
   useEffect(() => {
     if (resumeToken && !isSessionLoading) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- resumes the draft named in the address
-      void resume(resumeToken);
+      resume(resumeToken).catch((error: unknown) => {
+        // A request got no answer: the link is still good, and loading the page again retries it
+        logger.warn("Checkout restore failed", { message: thrownFields(error).message });
+        setResumeStatus("failed");
+      });
     }
   }, [resumeToken, isSessionLoading, resume]);
 
@@ -216,12 +221,13 @@ export function useDraftOrder({
     if (signature === savedSignatureRef.current) return;
 
     const timer = setTimeout(async () => {
-      const result = await saveDraftOrder(payload, csrfToken, csrfSignature);
-      if (result.success) {
+      // Saving is in the background: with no answer, the next change tries again
+      const result = await saveDraftOrder(payload, csrfToken, csrfSignature).catch(() => null);
+      if (result?.success) {
         savedSignatureRef.current = signature;
         logger.debug("Checkout draft saved");
       } else {
-        logger.warn("Checkout draft save failed", { message: result.message });
+        logger.warn("Checkout draft save failed", { message: result?.message ?? "no answer" });
       }
     }, DRAFT_DEBOUNCE_MS);
 

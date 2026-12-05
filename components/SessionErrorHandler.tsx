@@ -28,7 +28,10 @@ export function SessionErrorHandler() {
 
     // `sessionEndedLoginUrl` keeps the current page as the return address, so a
     // customer who was checking out lands back there after signing in.
-    signOut({ callbackUrl: sessionEndedLoginUrl(pathname) });
+    signOut({ callbackUrl: sessionEndedLoginUrl(pathname) }).catch((error: unknown) => {
+      console.error("[SessionErrorHandler] Sign out failed:", error);
+      handled.current = false; // tried again when the session is next read
+    });
   }, [session, status, pathname]);
 
   return null; // This component doesn't render anything

@@ -203,9 +203,9 @@ export function ShippingStep({
         state: data.province,
         postalCode: data.postalCode,
         country: "Pakistan",
-      });
-      // Best-effort: a rejected save must never block checkout
-      if (response.success) toast.success("Address saved to your address book");
+      }).catch(() => null);
+      // Best-effort: a rejected or unanswered save must never block checkout
+      if (response?.success) toast.success("Address saved to your address book");
     }
   };
 
@@ -215,10 +215,11 @@ export function ShippingStep({
       setCheckingEmail(true);
       setEmailCheckError("");
 
-      const result = await checkEmailAvailability(data.email);
+      // With no answer, nothing is claimed about the address
+      const result = await checkEmailAvailability(data.email).catch(() => null);
       setCheckingEmail(false);
 
-      if (result.success && result.data && !result.data.available) {
+      if (result?.success && result.data && !result.data.available) {
         setEmailCheckError(
           "This email is already registered. Please login or use a different email.",
         );

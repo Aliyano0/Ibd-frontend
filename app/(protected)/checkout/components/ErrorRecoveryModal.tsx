@@ -30,6 +30,13 @@ interface ErrorRecoveryModalProps {
  */
 function getRecoverySteps(errorCode?: string): string[] {
   switch (errorCode) {
+    // The order may have reached the shop: nothing here may lead to a second, different order
+    case "NETWORK_ERROR":
+      return [
+        "Check your internet connection",
+        "Press Try Again without changing your order",
+        "Still stuck? Message us on WhatsApp before ordering again",
+      ];
     case "PRICE_MISMATCH":
       return [
         "Refresh the page to get latest prices",
@@ -132,7 +139,9 @@ export function ErrorRecoveryModal({
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">Order Failed</h3>
+              <h3 className="font-body font-bold text-lg text-ibd-dark mb-1">
+                {errorDetails?.code === "NETWORK_ERROR" ? "Connection lost" : "Order Failed"}
+              </h3>
               <p className="font-body text-sm text-gray-600">{error}</p>
             </div>
           </div>

@@ -11,9 +11,10 @@
  * Signed receipt URLs are regenerated on every fetch — never cached client-side.
  */
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { toast } from "sonner";
 import {
@@ -82,42 +83,54 @@ export default function PaymentVerificationPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyStatus, setHistoryStatus] = useState<"all" | "approved" | "rejected">("all");
   const [historyPage, setHistoryPage] = useState(1);
+  const [historyError, setHistoryError] = useState("");
+  /** Which filters the list on screen was loaded with */
+  const pendingShown = useRef("");
+  const historyShown = useRef("");
 
   const fetchPending = useCallback(async () => {
     setLoading(true);
     setError("");
-    try {
-      const response = await getPendingVerifications({ page, limit: 20, sortBy, timeRange });
-      if (response.success && response.data) {
-        setOrders(response.data.orders);
-        setPagination(response.data.pagination);
-      } else {
-        setError(response.message || "Failed to load pending verifications");
+    const asked = `${page}|${sortBy}|${timeRange}`;
+    const response = await answered(
+      getPendingVerifications({ page, limit: 20, sortBy, timeRange }),
+      LOAD_NO_ANSWER,
+    );
+    if (response.success && response.data) {
+      setOrders(response.data.orders);
+      setPagination(response.data.pagination);
+      pendingShown.current = asked;
+    } else {
+      setError(response.message || "Failed to load pending verifications");
+      // A refresh that fails keeps the list; a list for other filters would be the wrong one to keep
+      if (pendingShown.current !== asked) {
         setOrders([]);
+        setPagination(null);
       }
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, [page, sortBy, timeRange]);
 
   const fetchHistory = useCallback(async () => {
     setHistoryLoading(true);
-    try {
-      const response = await getVerificationHistory({
-        page: historyPage,
-        limit: 20,
-        status: historyStatus,
-      });
-      if (response.success && response.data) {
-        setHistory(response.data.history);
-        setHistoryPagination(response.data.pagination);
-      } else {
+    setHistoryError("");
+    const asked = `${historyPage}|${historyStatus}`;
+    const response = await answered(
+      getVerificationHistory({ page: historyPage, limit: 20, status: historyStatus }),
+      LOAD_NO_ANSWER,
+    );
+    if (response.success && response.data) {
+      setHistory(response.data.history);
+      setHistoryPagination(response.data.pagination);
+      historyShown.current = asked;
+    } else {
+      setHistoryError(response.message || "Failed to load the history");
+      if (historyShown.current !== asked) {
         setHistory([]);
         setHistoryPagination(null);
       }
-    } finally {
-      setHistoryLoading(false);
     }
+    setHistoryLoading(false);
   }, [historyPage, historyStatus]);
 
   useEffect(() => {
@@ -154,7 +167,7 @@ export default function PaymentVerificationPage() {
   const handleApprove = useCallback(
     async (order: PendingVerificationOrder) => {
       setActionBusy(true);
-      const response = await verifyOrderPayment(order.id, { approved: true });
+      const response = await answered(verifyOrderPayment(order.id, { approved: true }));
 
       if (response.success) {
         toast.success(`Payment approved for ${humanOrderNumber(order)} — customer notified`);
@@ -173,10 +186,9 @@ export default function PaymentVerificationPage() {
   const handleReject = useCallback(
     async (order: PendingVerificationOrder, reason: string) => {
       setActionBusy(true);
-      const response = await verifyOrderPayment(order.id, {
-        approved: false,
-        rejectionReason: reason,
-      });
+      const response = await answered(
+        verifyOrderPayment(order.id, { approved: false, rejectionReason: reason }),
+      );
 
       if (response.success) {
         toast.success(`Payment rejected for ${humanOrderNumber(order)} — customer notified`);
@@ -234,6 +246,7 @@ export default function PaymentVerificationPage() {
           pagination={pagination}
           loading={loading}
           error={error}
+          onRetry={() => void fetchPending()}
           timeRange={timeRange}
           sortBy={sortBy}
           page={page}
@@ -255,6 +268,8 @@ export default function PaymentVerificationPage() {
           entries={history}
           pagination={historyPagination}
           loading={historyLoading}
+          error={historyError}
+          onRetry={() => void fetchHistory()}
           status={historyStatus}
           page={historyPage}
           onStatusChange={(v) => {
@@ -286,6 +301,7 @@ interface PendingListProps {
   pagination: PaginationMeta | null;
   loading: boolean;
   error: string;
+  onRetry: () => void;
   timeRange: (typeof TIME_RANGES)[number]["value"];
   sortBy: (typeof SORT_OPTIONS)[number]["value"];
   page: number;
@@ -300,6 +316,7 @@ function PendingList({
   pagination,
   loading,
   error,
+  onRetry,
   timeRange,
   sortBy,
   page,
@@ -349,9 +366,14 @@ function PendingList({
       {error && (
         <div className="bg-white rounded-2xl border border-red-100 p-6 text-center">
           <p className="font-body text-sm text-red-600 mb-3">{error}</p>
+          {orders.length > 0 && (
+            <p className="font-body text-xs text-gray-500 mb-3">
+              Showing the last list that loaded.
+            </p>
+          )}
           <button
-            onClick={() => onPageChange(1)}
-            className="font-body font-bold text-sm text-ibd-navy underline"
+            onClick={onRetry}
+            className="min-h-11 px-3 font-body font-bold text-sm text-ibd-navy underline"
           >
             Retry
           </button>
@@ -383,7 +405,7 @@ function PendingList({
       )}
 
       {/* Order cards */}
-      {!error && !loading && orders.length > 0 && (
+      {!loading && orders.length > 0 && (
         <div className="space-y-3">
           {orders.map((order) => (
             <div
@@ -458,7 +480,7 @@ function PendingList({
       )}
 
       {/* Pagination */}
-      {pagination && pagination.totalPages > 1 && !error && (
+      {pagination && pagination.totalPages > 1 && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 flex items-center justify-between">
           <button
             onClick={() => onPageChange(page - 1)}
@@ -493,6 +515,8 @@ interface HistoryListProps {
   page: number;
   onStatusChange: (v: "all" | "approved" | "rejected") => void;
   onPageChange: (p: number) => void;
+  error: string;
+  onRetry: () => void;
 }
 
 const HISTORY_FILTERS = [
@@ -509,6 +533,8 @@ function HistoryList({
   page,
   onStatusChange,
   onPageChange,
+  error,
+  onRetry,
 }: HistoryListProps) {
   return (
     <div className="space-y-4">
@@ -532,9 +558,26 @@ function HistoryList({
         </div>
       </div>
 
+      {error && (
+        <div className="bg-white rounded-2xl border border-red-100 p-6 text-center">
+          <p className="font-body text-sm text-red-600 mb-3">{error}</p>
+          {entries.length > 0 && (
+            <p className="font-body text-xs text-gray-500 mb-3">
+              Showing the last list that loaded.
+            </p>
+          )}
+          <button
+            onClick={onRetry}
+            className="min-h-11 px-3 font-body font-bold text-sm text-ibd-navy underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {loading && <AdminCardListSkeleton label="Loading orders to verify" rows={3} />}
 
-      {!loading && entries.length === 0 && (
+      {!error && !loading && entries.length === 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
           <p className="font-body font-bold text-sm text-ibd-dark mb-1">No verifications yet</p>
           <p className="font-body text-xs text-gray-400">

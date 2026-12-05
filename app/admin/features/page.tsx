@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +17,7 @@ export default function AdminFeaturesPage() {
 
   useEffect(() => {
     let alive = true;
-    void getAdminFeatures().then((res) => {
+    void answered(getAdminFeatures(), LOAD_NO_ANSWER).then((res) => {
       if (!alive) return;
       if (res.success && res.data) setFeatures(res.data.features);
       else setError(res.message || "Could not load the features");

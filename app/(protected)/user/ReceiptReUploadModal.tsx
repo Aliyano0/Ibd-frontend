@@ -67,32 +67,39 @@ export function ReceiptReUploadModal({
     setSubmitting(true);
     setSubmitError(null);
 
-    // Guests need the CSRF pair forwarded as headers by the server action
-    // (fetched server-side — browser→backend calls don't pass headers on the
-    // deployment target). Authenticated users skip CSRF via their Bearer token.
-    const csrf = await getCSRFTokenPair();
+    try {
+      // Guests need the CSRF pair forwarded as headers by the server action
+      // (fetched server-side — browser→backend calls don't pass headers on the
+      // deployment target). Authenticated users skip CSRF via their Bearer token.
+      const csrf = await getCSRFTokenPair();
 
-    const response = await reUploadOrderReceipt(
-      orderId,
-      receiptToken,
-      guestEmail,
-      csrf?.token,
-      csrf?.signature,
-    );
-
-    if (response.success) {
-      onSuccess();
-      onClose();
-    } else {
-      const rateLimited = response.error?.code === "RATE_LIMIT_EXCEEDED";
-      setSubmitErrorTitle(rateLimited ? "Too many upload attempts" : "Could not submit receipt");
-      setSubmitError(
-        rateLimited
-          ? getRateLimitMessage(response.error?.details)
-          : response.message || "Could not submit the new receipt. Please try again.",
+      const response = await reUploadOrderReceipt(
+        orderId,
+        receiptToken,
+        guestEmail,
+        csrf?.token,
+        csrf?.signature,
       );
+
+      if (response.success) {
+        onSuccess();
+        onClose();
+      } else {
+        const rateLimited = response.error?.code === "RATE_LIMIT_EXCEEDED";
+        setSubmitErrorTitle(rateLimited ? "Too many upload attempts" : "Could not submit receipt");
+        setSubmitError(
+          rateLimited
+            ? getRateLimitMessage(response.error?.details)
+            : response.message || "Could not submit the new receipt. Please try again.",
+        );
+      }
+    } catch (error) {
+      console.error("[ReceiptReUpload] No answer:", error);
+      setSubmitErrorTitle("Could not submit receipt");
+      setSubmitError("We could not reach the shop. Check your connection and try again.");
+    } finally {
+      setSubmitting(false); // the window cannot be closed while this is set
     }
-    setSubmitting(false);
   };
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
@@ -145,7 +146,7 @@ export default function AdminProductEditPage() {
   const [variantListVersion, setVariantListVersion] = useState(0);
 
   const handleBulkGenerate = async (variants: BulkVariantInput[]) => {
-    const response = await bulkCreateVariants(productId, variants);
+    const response = await answered(bulkCreateVariants(productId, variants));
 
     if (response.success) {
       const count = response.data?.count ?? variants.length;
@@ -163,22 +164,23 @@ export default function AdminProductEditPage() {
     const formData = new FormData();
     files.forEach((file) => formData.append("images", file));
 
-    const response = await uploadProductImages(productId, formData);
+    const response = await answered(uploadProductImages(productId, formData));
     if (response.success) {
       await refetchProduct();
       toast.success("Images uploaded successfully");
     } else {
-      throw new Error(response.message || "Failed to upload images");
+      // Said here: the image grid does not catch a thrown error
+      toast.error(response.message || "Failed to upload images");
     }
   };
 
   const handleProductImageDelete = async (imageId: string) => {
-    const response = await deleteProductImage(productId, imageId);
+    const response = await answered(deleteProductImage(productId, imageId));
     if (response.success) {
       await refetchProduct();
       toast.success("Image deleted successfully");
     } else {
-      throw new Error(response.message || "Failed to delete image");
+      toast.error(response.message || "Failed to delete image");
     }
   };
 
@@ -192,7 +194,7 @@ export default function AdminProductEditPage() {
     // Show the new order at once; if it cannot be saved, go back and read what is stored
     setSavingOrder(true);
     setProduct((saved) => saved && { ...saved, images: arrangeImages(stored, arranged) });
-    const response = await saveProductImageOrder(changes);
+    const response = await answered(saveProductImageOrder(changes));
     if (response.success) {
       toast.success("Image order saved");
     } else {

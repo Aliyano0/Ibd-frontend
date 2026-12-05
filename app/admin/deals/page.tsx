@@ -1,5 +1,6 @@
 "use client";
 
+import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -117,13 +118,14 @@ export default function AdminDealsPage() {
 
   const fetchAll = useCallback(
     () =>
+      // Each list answers for itself: one with no answer leaves what is shown and says so
       Promise.all([
-        getAdminCampaigns(),
-        getAdminSales(),
-        getAdminFeatures(),
-        getAdminQuantityDeals(),
-        getAdminSpendDeals(),
-        getAdminKits(),
+        answered(getAdminCampaigns(), LOAD_NO_ANSWER),
+        answered(getAdminSales(), LOAD_NO_ANSWER),
+        answered(getAdminFeatures(), LOAD_NO_ANSWER),
+        answered(getAdminQuantityDeals(), LOAD_NO_ANSWER),
+        answered(getAdminSpendDeals(), LOAD_NO_ANSWER),
+        answered(getAdminKits(), LOAD_NO_ANSWER),
       ]),
     [],
   );

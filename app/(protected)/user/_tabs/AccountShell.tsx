@@ -966,10 +966,14 @@ function OrderDetailsTab({
   const [copied, setCopied] = useState(false);
   const [reordering, setReordering] = useState(false);
 
-  const copyOrderId = () => {
-    navigator.clipboard.writeText(order.id);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyOrderId = async () => {
+    try {
+      await navigator.clipboard.writeText(order.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy the order ID");
+    }
   };
 
   const handleReorder = async () => {
@@ -1397,10 +1401,11 @@ function BankTransferPaymentSection({ order }: { order: Order }) {
     setReceiptLoading(true);
     setReceiptAvailable(false);
 
-    getReceiptThumbnail(order.id).then((response) => {
+    const asked = getReceiptThumbnail(order.id).catch(() => null); // null: no answer
+    void asked.then((response) => {
       if (cancelled) return;
       setReceiptLoading(false);
-      if (response.success && response.data) {
+      if (response?.success && response.data) {
         setReceiptUrl(response.data.receiptUrl);
         setResourceType(response.data.resourceType);
         setAccountUsed(response.data.accountUsed);
@@ -1888,7 +1893,7 @@ function SettingsTab({
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    await logout();
+    if (!(await logout())) setLoggingOut(false);
   };
 
   const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {

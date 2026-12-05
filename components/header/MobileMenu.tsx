@@ -4,6 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "motion/react";
 import Link from "next/link";
 import Image from "next/image";
+import { toast } from "sonner";
+import { SIGN_OUT_FAILED } from "@/lib/session-signout";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
 import type { NavLink } from "@/types";
@@ -144,7 +146,7 @@ export default function MobileMenu({
                 <button
                   onClick={() => {
                     onClose();
-                    signOut({ callbackUrl: "/" });
+                    signOut({ callbackUrl: "/" }).catch(() => toast.error(SIGN_OUT_FAILED));
                   }}
                   className="w-full font-body text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
                 >

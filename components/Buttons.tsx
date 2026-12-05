@@ -99,8 +99,8 @@ export const AddToCartButton = memo(
         }
       } else {
         // No variant: fall back to the product-level stock check
-        const stockCheck = await checkStock(product.id);
-        if (!stockCheck.success || !stockCheck.data) {
+        const stockCheck = await checkStock(product.id).catch(() => null); // null: no answer
+        if (!stockCheck?.success || !stockCheck.data) {
           toast.error("Unable to verify stock. Please try again.");
           setAdding(false);
           return;

@@ -134,12 +134,12 @@ export default function AddressesTab() {
   };
 
   const handleSetDefault = async (addressId: string) => {
-    const response = await updateAddress(addressId, { isDefault: true });
-    if (response.success) {
+    const response = await updateAddress(addressId, { isDefault: true }).catch(() => null);
+    if (response?.success) {
       toast.success("Default address updated");
       setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === addressId })));
     } else {
-      toast.error(response.message || "Could not set the default address");
+      toast.error(response?.message || "Could not set the default address");
     }
   };
 

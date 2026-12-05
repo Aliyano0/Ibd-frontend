@@ -10,6 +10,8 @@ import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { logger } from "../utils/logger";
 import type { ShippingMethod } from "@/types/api";
 
+const RETRY_MS = 10_000;
+
 export function useShippingMethods() {
   const [methods, setMethods] = useState<ShippingMethod[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -60,6 +62,19 @@ export function useShippingMethods() {
     loadShippingMethods();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount; the loader reads the selection only to keep an earlier choice
   }, []);
+
+  // An order cannot be placed without a delivery method, so a load that failed is tried again (spec 061)
+  useEffect(() => {
+    if (!error) return;
+    const again = () => void loadShippingMethods();
+    const timer = setTimeout(again, RETRY_MS);
+    window.addEventListener("online", again);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", again);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- each new failure schedules one retry; the loader is new on every render
+  }, [error]);
 
   // Memoized selected method
   const selectedMethod = useMemo(

@@ -4,6 +4,7 @@
 
 "use client";
 
+import { ORDER_NO_ANSWER } from "@/lib/noAnswer";
 import { motion } from "motion/react";
 import type { CheckoutFormData } from "../types";
 
@@ -86,7 +87,9 @@ export function ReviewStep({
               />
             </svg>
             <div className="flex-1">
-              <p className="font-body font-bold text-sm text-red-900 mb-1">Order Failed</p>
+              <p className="font-body font-bold text-sm text-red-900 mb-1">
+                {error === ORDER_NO_ANSWER ? "Connection lost" : "Order Failed"}
+              </p>
               <p className="font-body text-sm text-red-700">{error}</p>
             </div>
           </div>
