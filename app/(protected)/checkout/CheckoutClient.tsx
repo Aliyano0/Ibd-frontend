@@ -486,6 +486,16 @@ export default function CheckoutClient() {
     return <ResumeOtherAccount resumeToken={resumeToken} signedInAs={session?.user?.email} />;
   }
 
+  // The restore got no answer. The link is still good, so loading the page again retries it.
+  const restoreFailedNotice = resumeStatus === "failed" && (
+    <ResumeExpiredBanner
+      title="We could not restore your checkout"
+      actionLabel="Try again"
+      message="We could not reach the shop. Check your connection and try again."
+      onStartFresh={() => window.location.reload()}
+    />
+  );
+
   // Show gate for non-authenticated users when feature is enabled
   const shouldShowGate = features.checkoutGate && !isAuthenticated && showGate;
 
@@ -495,6 +505,7 @@ export default function CheckoutClient() {
         // Someone who came from an emailed link signs in and returns to that saved checkout
         returnTo={resumeToken ? `/checkout?resume=${encodeURIComponent(resumeToken)}` : "/checkout"}
         onGuestSelected={() => setShowGate(false)}
+        notice={restoreFailedNotice}
       />
     );
   }
@@ -605,14 +616,7 @@ export default function CheckoutClient() {
           />
         )}
 
-        {resumeStatus === "failed" && (
-          <ResumeExpiredBanner
-            title="We could not restore your checkout"
-            actionLabel="Try again"
-            message="We could not reach the shop. Check your connection and try again."
-            onStartFresh={() => window.location.reload()}
-          />
-        )}
+        {restoreFailedNotice}
 
         {resumeStatus === "empty" && (
           <ResumeExpiredBanner

@@ -86,3 +86,10 @@ Of about 50 admin calls first listed as having no `catch`, **24 were real**; the
 
 Also fixed on the way: a **refused** image upload or delete threw into a component that does not catch it, and the
 payment list's Retry did nothing on page 1.
+
+## §7 A restore with no answer, with the guest/login fork on (owner)
+
+With `NEXT_PUBLIC_ENABLE_CHECKOUT_GATE=true`, a signed-out shopper opening a saved checkout link saw the fork first;
+"We could not restore your checkout" appeared only after choosing guest. The fork now shows that message and its
+**Try again** above the two choices (`CheckoutGate` takes a `notice`). Both choices stay, and logging in keeps the
+link. Unchanged: the "expired" and "nothing left to restore" messages still come after the choice.
