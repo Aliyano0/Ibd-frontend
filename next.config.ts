@@ -78,6 +78,12 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // Staff order emails sent before 2026-12 point at a page that never existed (spec 059)
+      {
+        source: "/admin/orders/:orderId((?!new$)[^/]+)",
+        destination: "/admin/orders?order=:orderId",
+        permanent: false,
+      },
       // Old HTML files from legacy site - redirect to homepage
       {
         source: "/eduiqbal.html",

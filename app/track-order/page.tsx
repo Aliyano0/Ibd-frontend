@@ -282,16 +282,30 @@ export default function TrackOrderPage() {
                       />
                     </svg>
                     <p className="font-body text-xs text-red-700">
-                      Your payment receipt could not be verified. Please upload a new receipt and
-                      our team will verify it again.
+                      {order.receiptUploadAllowed === false
+                        ? "We could not confirm your payment. Please message or call us so we can check it with you."
+                        : "Your payment receipt could not be verified. Please upload a new receipt and our team will verify it again."}
                     </p>
                   </div>
-                  <button
-                    onClick={() => setReUploadOpen(true)}
-                    className="w-full px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
-                  >
-                    Upload New Receipt
-                  </button>
+                  {order.receiptUploadAllowed === false ? (
+                    <a
+                      href={whatsAppUrl(
+                        `Assalam o Alaikum! About the payment for my order ${humanOrderNumber(order)}.`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full px-4 py-2.5 bg-ibd-navy text-white text-center font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                    >
+                      Message us on WhatsApp
+                    </a>
+                  ) : (
+                    <button
+                      onClick={() => setReUploadOpen(true)}
+                      className="w-full px-4 py-2.5 bg-ibd-navy text-white font-body font-bold text-xs rounded-xl hover:bg-ibd-navy/90 transition-all"
+                    >
+                      Upload New Receipt
+                    </button>
+                  )}
                 </div>
               )}
 

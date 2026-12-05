@@ -7,7 +7,7 @@ import { AdminCardListSkeleton, PageSkeleton, SkeletonCard } from "@/components/
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
-import { STANDARD_DELIVERY_DAYS } from "@/lib/business";
+import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { formatRs } from "@/lib/shipping";
 import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
 import {
@@ -870,7 +870,7 @@ function OrdersTab({
                         Upload New Receipt
                       </button>
                       <a
-                        href="mailto:support@ibd.com?subject=Payment%20Rejection%20Help"
+                        href={`mailto:${STORE.email}?subject=Payment%20Rejection%20Help`}
                         className="flex-1 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 font-body font-bold text-xs rounded-xl hover:bg-gray-50 transition-all text-center"
                       >
                         Contact Support

@@ -9,7 +9,7 @@ import {
   OrderLineDealNote,
   OrderSummaryRowsView,
 } from "@/components/order/OrderPricingParts";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
@@ -24,6 +24,8 @@ import {
 } from "@/app/actions/admin";
 import GiftWrapLine from "@/components/order/GiftWrapLine";
 import { orderItemProductHref, orderItemVariantLabel } from "@/lib/orderItem";
+import { findLinkedOrder, linkedOrderRef } from "@/lib/adminOrderLink";
+import { getOrderById } from "@/app/actions/orders";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { manualChannelLabel, toAmount } from "@/lib/manualOrder";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
@@ -127,7 +129,7 @@ function rangeStart(range: DateRange): number | null {
 /** Statuses shown on the tracking timeline (linear flow) */
 const TIMELINE: OrderStatus[] = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
-/** `useSearchParams` (the dashboard links here with `?giftWrap=pending`) needs a Suspense boundary at build time. */
+/** `useSearchParams` (`?giftWrap=pending` from the dashboard, `?order=` from emails) needs a Suspense boundary at build time. */
 export default function AdminOrdersPage() {
   return (
     <Suspense fallback={<AdminCardListSkeleton label="Loading orders" rows={5} />}>
@@ -159,35 +161,56 @@ function AdminOrdersContent() {
   const [updating, setUpdating] = useState(false);
   /** Shown next to the refresh button so the admin can trust the list */
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  /** The order an email linked to; it is opened once, when it first loads */
+  const linkedRef = linkedOrderRef(searchParams.get("order"));
+  const openedLink = useRef<string | null>(null);
 
-  const fetchOrders = useCallback(async (options?: { silent?: boolean }) => {
-    if (!options?.silent) setLoading(true);
-    setError("");
-    try {
-      // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
-      // of the server separately, so a pending wrap is never hidden by the page size.
-      const [response, wraps, wrapsAll] = await Promise.all([
-        getAllOrders({ limit: 100 }),
-        getAllOrders({ giftWrap: "pending", limit: 100 }),
-        getAllOrders({ giftWrap: "any", limit: 100 }),
-      ]);
-      if (response.success && response.data) {
-        setOrders(response.data.orders);
-        setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
-        setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
-        setLastUpdated(new Date());
-      } else {
-        setError(response.message || "Failed to load orders");
+  const fetchOrders = useCallback(
+    async (options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoading(true);
+      setError("");
+      try {
+        // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
+        // of the server separately, so a pending wrap is never hidden by the page size.
+        const [response, wraps, wrapsAll] = await Promise.all([
+          getAllOrders({ limit: 100 }),
+          getAllOrders({ giftWrap: "pending", limit: 100 }),
+          getAllOrders({ giftWrap: "any", limit: 100 }),
+        ]);
+        if (response.success && response.data) {
+          let list = response.data.orders;
+          let linked = linkedRef ? findLinkedOrder(list, linkedRef) : undefined;
+          // An order named in the address may be older than the newest ones the list holds
+          if (linkedRef && !linked) {
+            const one = await getOrderById(linkedRef);
+            if (one.success && one.data) {
+              linked = one.data;
+              list = [...list, one.data];
+            }
+          }
+          setOrders(list);
+          if (linkedRef && openedLink.current !== linkedRef) {
+            openedLink.current = linkedRef;
+            setSearchQuery(linked ? (linked.displayNumber ?? linked.orderNumber) : linkedRef);
+            setExpandedId(linked?.id ?? null);
+          }
+          setWrapPending(wraps.success && wraps.data ? wraps.data.orders : []);
+          setWrapAny(wrapsAll.success && wrapsAll.data ? wrapsAll.data.orders : []);
+          setLastUpdated(new Date());
+        } else {
+          setError(response.message || "Failed to load orders");
+          setOrders([]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch orders:", error);
+        setError(thrownFields(error).message || "An error occurred while loading orders");
         setOrders([]);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error("Failed to fetch orders:", error);
-      setError(thrownFields(error).message || "An error occurred while loading orders");
-      setOrders([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [linkedRef],
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
