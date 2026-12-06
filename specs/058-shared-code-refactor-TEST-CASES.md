@@ -124,3 +124,26 @@ minutes (its own limit); restarting the local backend resets it.
 Not covered: bank transfer and online payment, Google sign-in, sign-up (it sends mail), password reset, reviews by link,
 and anything that needs real mail or payment. Five cancelled test orders for `e2e@example.test` remain in the local
 database.
+
+## F1 — Product cards (2026-12-07)
+
+Two kinds of proof. **Markup:** `tests/components/product/ProductCards.test.tsx` renders the grid, list, carousel and
+fluid-carousel cards for six products (plain, marked down, on sale with three categories and three badges, sold out
+without image or category, options with different prices, options on sale) at two positions, and pins the HTML. The
+36 snapshots were written from the **old** code and the new code matches every one. **Pages:** the home page, `/products`
+as grid (with the first card hovered) and as list, and the product page, at 375, 768 and 1440 px (the list view does not
+exist below 640 px), images from the CDN replaced by a fixed pixel.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F1-1 | Two runs of the unchanged build | the same | ⚠️ not pixel-exact: the "Add to Cart" text of the first card differs by 45–1,100 px of anti-aliasing between two identical runs (crop checked by eye). Rule used: colour tolerance 0.2 and at most 120 px per image; a test change (a 2 px shift of one strip plus a faint colour change of one block) came out at 604 px, so a real change is caught |
+| F1-2 | 36 HTML snapshots, old code against new | identical | ✅ 36 of 36 (one text node was split differently at first: the closing bracket of the review count; fixed so the DOM is identical) |
+| F1-3 | 15 page images against the baseline | identical or within the rule | ✅ 8 identical, 7 with 3–80 px of the same text noise |
+| F1-4 | Page facts: card counts (home 8, grid 9, list 9), card texts, hrefs, hover buttons (Quick view, wishlist, Add to Cart), sideways scroll | same | ✅ identical at all 3 widths |
+| F1-5 | 24 statements in the same test file on what the cards show: the sale prices, the percentage, the end day, two badges at most, categories and "+2", "Uncategorized", the out-of-stock overlay, "From" for options, the placeholder image, the link, the review count | pass for all three cards | ✅ |
+| F1-6 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ 96 files, 1,135 tests |
+
+Not checked in the browser: the cards on the campaign page (covered by the markup snapshots, and the page itself has no
+campaign locally), related products on a product page (the local product has none), and a card of a product that is on
+sale or out of stock on a real page (none such locally; the snapshots cover both).
+
