@@ -1,6 +1,6 @@
 # 058 — Shared code instead of repeated code (storefront)
 
-**Status:** plan for discussion (2026-12-03). Nothing built. Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
+**Status:** in progress since 2026-12-06 (planned 2026-12-03); decisions in §6, state in [058-Progress.md](./058-Progress.md). Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
 
 ## 1. Why
 
@@ -49,7 +49,7 @@ customer-facing ones after, the variant picker last. About 4 to 5 days in total.
 - Build, typecheck, lint (no new warnings), all unit tests.
 - First-load JavaScript per route from `next build`: not larger after any step.
 
-## 6. Questions for the owner
+## 6. Owner decisions (2026-12-06)
 
-1. Start after the droplet move and the email rework (recommended), so only one kind of change is live at a time?
-2. Approve the customer-facing steps (F1, F2, F3, F5) one at a time, or all at once after the admin steps go well?
+1. **Start now**, before the droplet move. The work stays on `refactor/shared-code`; nothing is released until the owner says so.
+2. **Ask before each customer-facing step** (F1, F2, F5, F3). The legal pages and admin steps (F4, F7, F8, F6) follow the plan.
