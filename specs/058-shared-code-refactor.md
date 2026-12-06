@@ -1,6 +1,6 @@
 # 058 — Shared code instead of repeated code (storefront)
 
-**Status:** in progress since 2026-12-06 (planned 2026-12-03); decisions in §6, state in [058-Progress.md](./058-Progress.md). Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
+**Status:** in progress since 2026-12-06 (planned 2026-12-03); F4 built 2026-12-07; decisions in §6, state in [058-Progress.md](./058-Progress.md), test cases in [058-shared-code-refactor-TEST-CASES.md](./058-shared-code-refactor-TEST-CASES.md). Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
 
 ## 1. Why
 
@@ -60,6 +60,6 @@ Backend list with evidence: `ibd-backend/specs/061-shared-code-refactor.md` §9.
 
 | # | What | Where | Suggestion |
 |---|---|---|---|
-| D7 | A product with the `inStock` flag off but stock in the count shows an "Out of Stock" badge next to "In Stock", with the add-to-cart buttons on (seen on the local `hot-glue-gun`, 375 px) | `app/product/[slug]/ProductDetailClient.tsx`: the badge reads `inStock`; the label and the buttons read the stock count | After the owner decides which one rules, read one value in all three places. Fits step F3 |
-| D1 | `getDashboardStats` is not called by any page, and its start date is refused by the API | `app/actions/admin.ts` | Remove it, or fix the endpoint |
+| D7 | **Deferred 2026-12-07** (backend spec 061 §11). A product with the `inStock` flag off but stock in the count shows an "Out of Stock" badge next to "In Stock", with the add-to-cart buttons on (seen on the local `hot-glue-gun`, 375 px) | `app/product/[slug]/ProductDetailClient.tsx`: the badge reads `inStock`; the label and the buttons read the stock count | After the owner decides which one rules, read one value in all three places. Fits step F3 |
+| D1 | `getDashboardStats` is not called by any page, and its start date is refused by the API | `app/actions/admin.ts` | The endpoint now accepts plain dates (backend spec 061 §9 D1), so the action works if a page ever needs it. Remove it only if the owner wants |
 | — | `generateSalesReport` and `generateCustomerReport` are not called by any page. The API now takes their dates (backend spec §8) | `app/actions/admin.ts` | Build a reports screen, or remove the actions |

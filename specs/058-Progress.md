@@ -5,7 +5,7 @@ Spec: [058-shared-code-refactor.md](./058-shared-code-refactor.md) · Backend: `
 | Phase | Scope | Status | Date | Notes |
 |---|---|---|---|---|
 | 0. Plan | Audit, steps F1–F8, checks | ✅ done | 2026-12-03 | Owner decisions 2026-12-06 in spec §6 |
-| 1. F4 Legal pages | `LegalPage` | ⬜ | | |
+| 1. F4 Legal pages | `LegalPage` | ✅ done | 2026-12-07 | `components/legal/LegalPage.tsx` (frame, contents list, closing note, `Section`, `Subsection`, `ContactInfo`); privacy page 649 → 540 lines, terms 769 → 663; 6 screenshots pixel-identical; 7 new tests; gate green |
 | 2. F7 Category trees | `useCategoryTree`, `CategoryRow` | ⬜ | | |
 | 3. F8 Deal forms | Shared deal fields and preview frame | ⬜ | | |
 | 4. F6 Admin product form | Shared form sections | ⬜ | | |
@@ -14,4 +14,4 @@ Spec: [058-shared-code-refactor.md](./058-shared-code-refactor.md) · Backend: `
 | 7. F5 Order details | Shared order display parts | ⬜ | | Owner approval first |
 | 8. F3 Product page and quick view | Variant picker, quantity, add to cart | ⬜ | | Owner approval first; highest risk |
 
-State 2026-12-06: nothing built yet. All backend steps are done (`ibd-backend/specs/061-Progress.md`). Next here: F4.
+State 2026-12-07: **F4 done**, committed on `refactor/shared-code`, not pushed. All backend steps are done (`ibd-backend/specs/061-Progress.md`). Next here: F7, F8, F6 (admin, follow the plan), then F1, F2, F5, F3 (customer-facing: ask the owner before each).
