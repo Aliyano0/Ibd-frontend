@@ -147,3 +147,27 @@ Not checked in the browser: the cards on the campaign page (covered by the marku
 campaign locally), related products on a product page (the local product has none), and a card of a product that is on
 sale or out of stock on a real page (none such locally; the snapshots cover both).
 
+## F2 — Auth pages (2026-12-07)
+
+Pages: `/login`, `/register`, `/forgot-password`, `/reset-password?token=abc` and `/reset-password` (no token), at 375, 768
+and 1440 px; per page and width the page as opened, after the password boxes were shown and "Abc12" typed (strength
+list), and after an empty submit (the client checks only; nothing is sent). 42 images. Alongside the pixels, the page
+facts: heading, every button with its accessible name and `aria-pressed`, every input with its id, type,
+autocomplete and placeholder, the order of 16 presses of Tab, the error texts, sideways scroll.
+**Markup:** `tests/components/auth/AuthPages.test.tsx` pins the HTML of the four pages in 25 states (opened, password
+shown, empty submit, server refusal, "verify your email", Google cancelled, session ended, password changed, weak and
+strong password, both boxes shown, "Check Your Email", reset link sent, invalid link, mismatch, "Password Updated").
+The snapshots were written from the **old** code.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F2-1 | Two runs of the unchanged build: 42 images and the facts | identical | ✅ exactly identical |
+| F2-2 | 25 HTML snapshots, old code against new | identical | ✅ 25 of 25 |
+| F2-3 | 42 images, before against after | identical | ✅ 42 of 42, no tolerance needed |
+| F2-4 | Facts before and after: tab order, accessible names, input attributes, error texts | same | ✅ identical at 3 widths |
+| F2-5 | `tests/components/auth/AuthParts.test.tsx` (18 cases): the password rules and their count, field styles, the frame with and without a subtitle, `FormError` empty and filled, `PasswordField` (hidden first, passes what is typed, the button toggles and names what it shows, keyboard use, error and red border, the fade only when asked), `PasswordStrength` (bar colours by strength, rule list) | pass | ✅ |
+| F2-6 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ |
+
+Not checked: a real sign-in, sign-up or reset (they need a live mail or the rate-limited login), the verify-email page
+(it has its own frame and was not part of this step), and a screen reader (names were checked from the page, not heard).
+

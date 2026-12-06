@@ -2,16 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { requestPasswordReset } from "@/app/actions/auth";
 import { getRateLimitMessage, thrownFields } from "@/lib/errors";
-
-const inputCls = (err?: string) =>
-  `w-full px-4 py-3 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
-    err
-      ? "border-red-300 focus:ring-red-200"
-      : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
-  }`;
+import { inputCls } from "@/components/auth/authStyles";
+import { AuthLayout } from "@/components/auth/AuthLayout";
+import { FormError } from "@/components/auth/FormError";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -106,31 +102,7 @@ export default function ForgotPasswordPage() {
         </motion.div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <AnimatePresence>
-            {apiError && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-100 rounded-xl"
-              >
-                <svg
-                  className="w-4 h-4 text-red-500 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                  />
-                </svg>
-                <p className="font-body text-sm text-red-700">{apiError}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <FormError message={apiError} />
 
           <div>
             <label
@@ -205,38 +177,5 @@ function SpinnerIcon({ className }: { className?: string }) {
     >
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
     </svg>
-  );
-}
-
-function AuthLayout({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="min-h-screen bg-ibd-cream flex items-center justify-center px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="w-full max-w-md"
-      >
-        <div className="text-center mb-8">
-          <Link
-            href="/"
-            className="font-heading text-ibd-dark text-4xl tracking-widest inline-block"
-          >
-            IBD
-          </Link>
-          <h1 className="font-body font-bold text-xl text-ibd-dark mt-2">{title}</h1>
-          <p className="font-body text-sm text-gray-500 mt-1">{subtitle}</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">{children}</div>
-      </motion.div>
-    </div>
   );
 }
