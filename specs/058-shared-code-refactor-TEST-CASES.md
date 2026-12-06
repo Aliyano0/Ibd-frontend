@@ -210,7 +210,7 @@ The riskiest step: the chosen option decides the price and the cart line. Proof 
 | # | Case | Expected | Result |
 |---|---|---|---|
 | F3-1 | Two runs of the unchanged build: 15 images and the facts | same | ✅ facts identical; images within the anti-aliasing rule |
-| F3-2 | Behaviour tests (31) and snapshots (3), old code then new | identical | ✅ 31 of 31 on both, snapshots unchanged |
+| F3-2 | Behaviour tests (31) and snapshots (3), old code then new | identical | ✅ 31 of 31 on both, snapshots unchanged (the quick view quantity case was changed afterwards by the owner decision below) |
 | F3-3 | 15 images and the facts, before against after | same | ✅ identical (10 exactly, 5 within the rule); Black remembered after reload, the quick view starts on Black and moves to White |
 | F3-4 | Existing tests of the pickers, the options on the cart button, the quick view | pass | ✅ |
 | F3-5 | `tests/unit/variant-selection.test.tsx` (25 cases): `parseVariantAttributes` (object, JSON, nothing, rubbish, `"null"`); the cart line's words for nine kinds of option against the product page's old code; `chosenVariantProps` (nothing chosen, price as a number, stock of 0); `optionRequired`; the hook (what can be chosen, the start, picking a value and saving it, a combination that does not exist, the values to grey out, no options, options changing) | pass | ✅ |
@@ -220,7 +220,9 @@ The riskiest step: the chosen option decides the price and the cart line. Proof 
 Not checked: a product with a size and a colour together in the browser (the local data has colours only; the unit tests have both), a product whose
 options have their own photos, and Quick View from the home page cards (the same component, opened from the list).
 
-Seen, not changed: the quick view keeps the quantity when the choice changes, so a quantity of 3 carried over to an option with 2 in stock is
-refused by the Add to Cart button with a message; the product page sets the quantity back to 1. Whether the quick view should do the same is a
-small decision for the owner.
-
+**Owner decision 2026-12-07: the quantity goes back to 1 when the option changes, on both screens.** Before, the product page reset it and the
+quick view kept it, so a quantity of 3 carried to an option with 2 in stock was refused by Add to Cart. The reset now lives in
+`useVariantSelection` (the hook owns the quantity). This is the one deliberate change in behaviour of this step, and it is
+pinned by `VariantSelection.test.tsx` ("goes back to 1" for both screens, and "is kept while the choice does not change") and by the hook test.
+In the browser (375 and 1440 px): quick view 1 → 3 → pick another colour → 1 → 2; product page 1 → 3 → pick another colour → 1;
+the 15 screenshots and facts are unchanged.

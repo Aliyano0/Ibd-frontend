@@ -22,12 +22,16 @@ export interface AvailableAttributes {
  *   with stock, else the first active one. An inactive option is never chosen.
  * - A new choice finds the option that has exactly those attributes (none when the combination does not exist) and
  *   is saved in this browser for next time.
+ * - A new choice sets the quantity back to 1: each option has its own stock, price and quantity deals, so the
+ *   shopper chooses the quantity for the option they end up with (the screens used to differ here: the product
+ *   page reset it, the quick view kept it; owner decision 2026-12-07 to reset in both).
  * - `disabledCombos` lists, per attribute, the values that no option with stock has together with the other
  *   attributes chosen now, so the screens can grey them out.
  */
 export function useVariantSelection(productId: string, variants: ProductVariant[]) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
+  const [quantity, setQuantity] = useState(1);
 
   // Extract selectable attribute values from the fetched variants
   const availableAttributes = useMemo<AvailableAttributes>(() => {
@@ -114,6 +118,9 @@ export function useVariantSelection(productId: string, variants: ProductVariant[
     } catch {
       /* storage unavailable */
     }
+
+    // Reset quantity when variant changes
+    setQuantity(1);
   }, [selectedAttributes, variants, productId]);
 
   // For each attribute, the set of values that have NO in-stock variant
@@ -165,5 +172,7 @@ export function useVariantSelection(productId: string, variants: ProductVariant[
     availableAttributes,
     disabledCombos,
     handleAttributeChange,
+    quantity,
+    setQuantity,
   };
 }

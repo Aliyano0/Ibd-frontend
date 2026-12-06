@@ -233,27 +233,36 @@ describe.each(Object.entries(screens))("what the %s hands to the cart", (_name, 
   });
 });
 
-describe("the quantity when the choice changes", () => {
-  it("product page: goes back to 1", async () => {
-    screens["product page"](four);
-    await screen.findByRole("button", { name: colour("Red") });
-    await userEvent.click(screen.getAllByRole("button", { name: "+" })[0]);
-    await userEvent.click(screen.getByRole("button", { name: colour("Blue") }));
-    await userEvent.click(addToCart());
-    await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1));
-    expect(cartLine()).toMatchObject({ variantId: "blue-a4", quantity: 1 });
-  });
+describe.each(Object.entries(screens))(
+  "the quantity when the choice changes on the %s",
+  (_name, draw) => {
+    // Owner decision 2026-12-07: both screens go back to 1 (the quick view used to keep it)
+    const raise = (screenName: string) =>
+      screenName === "product page"
+        ? screen.getAllByRole("button", { name: "+" })[0]
+        : screen.getByRole("button", { name: "Increase quantity" });
 
-  it("quick view: is kept (as it is today)", async () => {
-    screens["quick view"](four);
-    await screen.findByRole("button", { name: colour("Red") });
-    await userEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
-    await userEvent.click(screen.getByRole("button", { name: colour("Blue") }));
-    await userEvent.click(addToCart());
-    await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1));
-    expect(cartLine()).toMatchObject({ variantId: "blue-a4", quantity: 2 });
-  });
-});
+    it("goes back to 1", async () => {
+      draw(four);
+      await screen.findByRole("button", { name: colour("Red") });
+      await userEvent.click(raise(_name));
+      await userEvent.click(raise(_name));
+      await userEvent.click(screen.getByRole("button", { name: colour("Blue") }));
+      await userEvent.click(addToCart());
+      await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1));
+      expect(cartLine()).toMatchObject({ variantId: "blue-a4", quantity: 1 });
+    });
+
+    it("is kept while the choice does not change", async () => {
+      draw(four);
+      await screen.findByRole("button", { name: colour("Red") });
+      await userEvent.click(raise(_name));
+      await userEvent.click(addToCart());
+      await waitFor(() => expect(useCartStore.getState().items).toHaveLength(1));
+      expect(cartLine()).toMatchObject({ variantId: "red-a4", quantity: 2 });
+    });
+  },
+);
 
 describe("no options to choose", () => {
   it.each(Object.entries(screens))("%s with no options shows no pickers", async (_name, draw) => {

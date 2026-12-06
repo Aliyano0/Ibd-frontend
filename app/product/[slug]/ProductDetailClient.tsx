@@ -150,7 +150,6 @@ export default function ProductDetailClient({
   initialVariantImages,
 }: Props) {
   const [activeImage, setActiveImage] = useState(0);
-  const [quantity, setQuantity] = useState(1);
   const [giftWrap, setGiftWrap] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const storeSettings = useStoreSettings();
@@ -174,6 +173,8 @@ export default function ProductDetailClient({
     availableAttributes,
     disabledCombos,
     handleAttributeChange,
+    quantity,
+    setQuantity,
   } = useVariantSelection(product.id, variants);
 
   const loadReviews = useCallback(
@@ -267,13 +268,6 @@ export default function ProductDetailClient({
 
   // What the add buttons go by once the options are here (spec 048)
   const optionRequired = optionRequiredFor(variants, loading, loadError);
-
-  // Reset quantity when variant changes
-  useEffect(() => {
-    if (variants.length === 0 || Object.keys(selectedAttributes).length === 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new choice of option starts again at one
-    setQuantity(1);
-  }, [selectedAttributes, variants, product.id]);
 
   // Spec 047 Phase 10 — variant photos.
   //

@@ -190,6 +190,15 @@ describe("useVariantSelection", () => {
     expect(result.current.disabledCombos.color?.has("Blue") ?? false).toBe(false);
   });
 
+  it("a new choice sets the quantity back to 1; the start does not touch a quantity already raised", () => {
+    const { result } = renderHook(() => useVariantSelection("p1", list));
+    expect(result.current.quantity).toBe(1);
+    act(() => result.current.setQuantity(4));
+    expect(result.current.quantity).toBe(4);
+    act(() => result.current.handleAttributeChange("color", "Blue"));
+    expect(result.current.quantity).toBe(1);
+  });
+
   it("no options: nothing chosen, nothing to list", () => {
     const { result } = renderHook(() => useVariantSelection("p1", NONE));
     expect(result.current.selectedVariant).toBeNull();

@@ -38,8 +38,9 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
     availableAttributes,
     disabledCombos,
     handleAttributeChange,
+    quantity,
+    setQuantity,
   } = useVariantSelection(product.id, variants);
-  const [quantity, setQuantity] = useState(1);
   const [currentImage, setCurrentImage] = useState<string>(
     product.images?.[0]?.url || "/placeholder-product.svg",
   );
@@ -71,13 +72,13 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   // Fetch variants each time the modal opens — list endpoints may not include them
   useEffect(() => {
     if (isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- every opening starts clean and loads the options
       setQuantity(1);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- every opening starts clean and loads the options
       setVariantImagesMap({});
       setCurrentImage(product.images?.[0]?.url || "/placeholder-product.svg");
       fetchVariants();
     }
-  }, [isOpen, fetchVariants, product.images]);
+  }, [isOpen, fetchVariants, product.images, setQuantity]);
 
   // Escape to close + body scroll lock + focus management
   useEffect(() => {
