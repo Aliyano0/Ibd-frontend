@@ -2,12 +2,13 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, Edit2, Trash2, Check, X, GripVertical } from "lucide-react";
-import type { Category } from "@/types/api";
-
-interface CategoryWithChildren extends Category {
-  children?: CategoryWithChildren[];
-}
+import { Edit2, Trash2, GripVertical } from "lucide-react";
+import {
+  CategoryNameEditor,
+  CategoryRowIcon,
+  ExpandToggle,
+  type CategoryWithChildren,
+} from "@/components/admin/category-tree/CategoryTreeParts";
 
 interface SortableCategoryProps {
   id: string;
@@ -79,65 +80,26 @@ export function SortableCategory({
           <GripVertical className="w-4 h-4" />
         </button>
 
-        {/* Expand/Collapse button */}
-        {hasChildren ? (
-          <button
-            type="button"
-            onClick={() => onToggleExpand(category.id)}
-            className="flex-shrink-0 w-8 h-8 -m-1.5 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
-            aria-label={isExpanded ? "Collapse" : "Expand"}
-          >
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-0" : "-rotate-90"}`}
-            />
-          </button>
-        ) : (
-          <div className="w-5 flex-shrink-0" />
-        )}
+        <ExpandToggle
+          hasChildren={hasChildren}
+          isExpanded={isExpanded}
+          onToggle={() => onToggleExpand(category.id)}
+        />
 
-        {/* Category folder icon */}
-        <div className="flex-shrink-0 text-gray-400">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-            />
-          </svg>
-        </div>
+        <CategoryRowIcon />
 
         {/* Category name (editable or static) */}
         <div className="flex-1 min-w-0 flex items-center gap-2">
           {isEditing ? (
-            <div className="flex items-center gap-2 flex-1">
-              <input
-                ref={inputRef}
-                type="text"
-                value={editValue}
-                onChange={(e) => onEditValueChange(e.target.value)}
-                onKeyDown={onKeyDown}
-                disabled={saving}
-                className="flex-1 px-2 py-1 text-sm border border-ibd-navy rounded focus:ring-2 focus:ring-ibd-navy/20 focus:outline-none disabled:opacity-50"
-                placeholder="Category name"
-              />
-              <button
-                onClick={onSaveEdit}
-                disabled={saving || !editValue.trim()}
-                className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-50"
-                aria-label="Save"
-              >
-                <Check className="w-4 h-4" />
-              </button>
-              <button
-                onClick={onCancelEdit}
-                disabled={saving}
-                className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
-                aria-label="Cancel"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <CategoryNameEditor
+              inputRef={inputRef}
+              value={editValue}
+              saving={saving}
+              onChange={onEditValueChange}
+              onKeyDown={onKeyDown}
+              onSave={onSaveEdit}
+              onCancel={onCancelEdit}
+            />
           ) : (
             <>
               <button

@@ -1,8 +1,6 @@
 "use client";
 
-import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { useState, useRef, useEffect } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -20,12 +18,14 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { GripVertical } from "lucide-react";
-import type { Category } from "@/types/api";
 import { SortableCategory } from "./SortableCategory";
-
-interface CategoryWithChildren extends Category {
-  children?: CategoryWithChildren[];
-}
+import { useCategoryTree } from "@/hooks/useCategoryTree";
+import {
+  CategoryTreeEmpty,
+  CategoryTreeSkeleton,
+  ExpandedChildren,
+  type CategoryWithChildren,
+} from "@/components/admin/category-tree/CategoryTreeParts";
 
 interface CategoryTreeWithDragDropProps {
   categories: CategoryWithChildren[];
@@ -42,12 +42,20 @@ export default function CategoryTreeWithDragDrop({
   onReorder,
   loading = false,
 }: CategoryTreeWithDragDropProps) {
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
-  const [saving, setSaving] = useState(false);
+  const {
+    expandedCategories,
+    editingCategoryId,
+    editValue,
+    setEditValue,
+    saving,
+    inputRef,
+    toggleExpand,
+    startEditing,
+    cancelEditing,
+    saveEdit,
+    handleKeyDown,
+  } = useCategoryTree<CategoryWithChildren>(onUpdate);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -59,60 +67,6 @@ export default function CategoryTreeWithDragDrop({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
-
-  // Focus input when editing starts
-  useEffect(() => {
-    if (editingCategoryId && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, [editingCategoryId]);
-
-  const toggleExpand = (categoryId: string) => {
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(categoryId)) {
-        next.delete(categoryId);
-      } else {
-        next.add(categoryId);
-      }
-      return next;
-    });
-  };
-
-  const startEditing = (category: CategoryWithChildren) => {
-    setEditingCategoryId(category.id);
-    setEditValue(category.name);
-  };
-
-  const cancelEditing = () => {
-    setEditingCategoryId(null);
-    setEditValue("");
-  };
-
-  const saveEdit = async () => {
-    if (!editingCategoryId || !editValue.trim() || saving) return;
-
-    setSaving(true);
-    try {
-      await onUpdate(editingCategoryId, editValue.trim());
-      setEditingCategoryId(null);
-      setEditValue("");
-    } catch (error) {
-      console.error("Failed to update category:", error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveEdit();
-    } else if (e.key === "Escape") {
-      cancelEditing();
-    }
-  };
 
   // Flatten categories for sortable context
   const flattenCategories = (cats: CategoryWithChildren[]): CategoryWithChildren[] => {
@@ -195,15 +149,9 @@ export default function CategoryTreeWithDragDrop({
 
         {/* Render children if expanded */}
         {hasChildren && isExpanded && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="mt-0.5"
-          >
+          <ExpandedChildren>
             {cat.children!.map((child) => renderCategory(child, depth + 1))}
-          </motion.div>
+          </ExpandedChildren>
         )}
       </div>
     );
@@ -211,37 +159,9 @@ export default function CategoryTreeWithDragDrop({
 
   const activeDragCategory = flatCategories.find((cat) => cat.id === activeId);
 
-  if (loading) {
-    return (
-      <SkeletonRegion label="Loading categories" className="space-y-2">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 rounded-lg bg-gray-100" />
-        ))}
-      </SkeletonRegion>
-    );
-  }
+  if (loading) return <CategoryTreeSkeleton />;
 
-  if (categories.length === 0) {
-    return (
-      <div className="text-center py-12 border border-dashed border-gray-300 rounded-xl">
-        <svg
-          className="w-12 h-12 text-gray-400 mx-auto mb-3"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-          />
-        </svg>
-        <p className="text-sm font-medium text-gray-900 mb-1">No categories yet</p>
-        <p className="text-sm text-gray-500">Create your first category to get started</p>
-      </div>
-    );
-  }
+  if (categories.length === 0) return <CategoryTreeEmpty />;
 
   return (
     <DndContext

@@ -1,14 +1,17 @@
 "use client";
 
-import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { useState, useRef, useEffect } from "react";
-import { motion } from "motion/react";
-import { ChevronDown, Edit2, ImageIcon, Trash2, Check, X } from "lucide-react";
+import { Edit2, ImageIcon, Trash2 } from "lucide-react";
 import type { Category } from "@/types/api";
-
-interface CategoryWithChildren extends Category {
-  children?: CategoryWithChildren[];
-}
+import { useCategoryTree } from "@/hooks/useCategoryTree";
+import {
+  CategoryNameEditor,
+  CategoryRowIcon,
+  CategoryTreeEmpty,
+  CategoryTreeSkeleton,
+  ExpandedChildren,
+  ExpandToggle,
+  type CategoryWithChildren,
+} from "@/components/admin/category-tree/CategoryTreeParts";
 
 interface CategoryTreeWithInlineEditProps {
   categories: CategoryWithChildren[];
@@ -26,65 +29,19 @@ export default function CategoryTreeWithInlineEdit({
   onEditPhoto,
   loading = false,
 }: CategoryTreeWithInlineEditProps) {
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
-  const [saving, setSaving] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Focus input when editing starts
-  useEffect(() => {
-    if (editingCategoryId && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, [editingCategoryId]);
-
-  const toggleExpand = (categoryId: string) => {
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(categoryId)) {
-        next.delete(categoryId);
-      } else {
-        next.add(categoryId);
-      }
-      return next;
-    });
-  };
-
-  const startEditing = (category: CategoryWithChildren) => {
-    setEditingCategoryId(category.id);
-    setEditValue(category.name);
-  };
-
-  const cancelEditing = () => {
-    setEditingCategoryId(null);
-    setEditValue("");
-  };
-
-  const saveEdit = async () => {
-    if (!editingCategoryId || !editValue.trim() || saving) return;
-
-    setSaving(true);
-    try {
-      await onUpdate(editingCategoryId, editValue.trim());
-      setEditingCategoryId(null);
-      setEditValue("");
-    } catch (error) {
-      console.error("Failed to update category:", error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveEdit();
-    } else if (e.key === "Escape") {
-      cancelEditing();
-    }
-  };
+  const {
+    expandedCategories,
+    editingCategoryId,
+    editValue,
+    setEditValue,
+    saving,
+    inputRef,
+    toggleExpand,
+    startEditing,
+    cancelEditing,
+    saveEdit,
+    handleKeyDown,
+  } = useCategoryTree<CategoryWithChildren>(onUpdate);
 
   const renderCategory = (cat: CategoryWithChildren, depth = 0) => {
     const hasChildren = cat.children && cat.children.length > 0;
@@ -99,67 +56,26 @@ export default function CategoryTreeWithInlineEdit({
         >
           {/* Top row: Expand button + Icon + Category name */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            {/* Expand/Collapse button */}
-            {hasChildren ? (
-              <button
-                type="button"
-                onClick={() => toggleExpand(cat.id)}
-                className="flex-shrink-0 w-8 h-8 -m-1.5 flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
-                aria-label={isExpanded ? "Collapse" : "Expand"}
-              >
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
-                    isExpanded ? "rotate-0" : "-rotate-90"
-                  }`}
-                />
-              </button>
-            ) : (
-              <div className="w-5 flex-shrink-0" />
-            )}
+            <ExpandToggle
+              hasChildren={!!hasChildren}
+              isExpanded={isExpanded}
+              onToggle={() => toggleExpand(cat.id)}
+            />
 
-            {/* Category folder icon */}
-            <div className="flex-shrink-0 text-gray-400">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                />
-              </svg>
-            </div>
+            <CategoryRowIcon />
 
             {/* Category name (editable or static) */}
             <div className="flex-1 min-w-0 flex items-center gap-2">
               {isEditing ? (
-                <div className="flex items-center gap-2 flex-1">
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={editValue}
-                    onChange={(e) => setEditValue(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    disabled={saving}
-                    className="flex-1 px-2 py-1 text-sm border border-ibd-navy rounded focus:ring-2 focus:ring-ibd-navy/20 focus:outline-none disabled:opacity-50"
-                    placeholder="Category name"
-                  />
-                  <button
-                    onClick={saveEdit}
-                    disabled={saving || !editValue.trim()}
-                    className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-50"
-                    aria-label="Save"
-                  >
-                    <Check className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={cancelEditing}
-                    disabled={saving}
-                    className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
-                    aria-label="Cancel"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                <CategoryNameEditor
+                  inputRef={inputRef}
+                  value={editValue}
+                  saving={saving}
+                  onChange={setEditValue}
+                  onKeyDown={handleKeyDown}
+                  onSave={saveEdit}
+                  onCancel={cancelEditing}
+                />
               ) : (
                 <button
                   onClick={() => startEditing(cat)}
@@ -222,51 +138,17 @@ export default function CategoryTreeWithInlineEdit({
 
         {/* Render children if expanded */}
         {hasChildren && isExpanded && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="mt-0.5"
-          >
+          <ExpandedChildren>
             {cat.children!.map((child) => renderCategory(child, depth + 1))}
-          </motion.div>
+          </ExpandedChildren>
         )}
       </div>
     );
   };
 
-  if (loading) {
-    return (
-      <SkeletonRegion label="Loading categories" className="space-y-2">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 rounded-lg bg-gray-100" />
-        ))}
-      </SkeletonRegion>
-    );
-  }
+  if (loading) return <CategoryTreeSkeleton />;
 
-  if (categories.length === 0) {
-    return (
-      <div className="text-center py-12 border border-dashed border-gray-300 rounded-xl">
-        <svg
-          className="w-12 h-12 text-gray-400 mx-auto mb-3"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-          />
-        </svg>
-        <p className="text-sm font-medium text-gray-900 mb-1">No categories yet</p>
-        <p className="text-sm text-gray-500">Create your first category to get started</p>
-      </div>
-    );
-  }
+  if (categories.length === 0) return <CategoryTreeEmpty />;
 
   return (
     <div className="border border-gray-200 rounded-xl p-4 bg-white">
