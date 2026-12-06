@@ -45,3 +45,24 @@ The browser run changed no data: it opened the rename field and cancelled it. Sa
 are covered by the unit tests only (the drag itself is not exercised in a browser). First-load JavaScript of the admin
 route was not measured (behind the sign-in); the step removes code and adds no dependency.
 
+## F8 — Admin deal forms (2026-12-07)
+
+Page: `/admin/deals`, signed in as the local test admin, at 375, 768 and 1440 px. For a campaign to choose, one
+test campaign ("F8 Test Campaign", 1 Jan to 1 Feb 2027) was inserted into the local database and deleted afterwards.
+Per width: the list of every tab; the empty "New …" dialog of every tab; the same dialog with the campaign chosen
+(dates filled in, hints changed); the saved quantity deal, spend and save deal and kit opened, previewed, then changed
+so the preview is out of date; a new sale previewed (one category) and changed. 25 images per width, 75 in all.
+Previews only read; nothing was saved.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F8-1 | Two runs of the unchanged build: 75 images and the page facts | identical | ✅ with one exception in the first runs: `kit-preview` and `kit-stale` at 1440 px differed by 1 pixel between two unchanged runs (noise); in the final comparison they were identical too |
+| F8-2 | After the change: the 75 images against the baseline | identical | ✅ 75 of 75 identical |
+| F8-3 | Facts before and after: dates filled in by the campaign (`2027-01-01T05:00` to `2027-02-01T05:00`), every field label, the buttons of each dialog, the preview texts (sale: 6 products; quantity deal: 1 product in 2 tiers; spend and save: 3 rows; kit: parts and kit price), the out-of-date note, the "Preview again" button, campaign dates | same | ✅ identical for all 3 widths |
+| F8-4 | `tests/components/admin/DealForms.test.tsx`, 11 cases on the sale form: the labels and hints on its own and with a campaign, the campaign list with "(off)", a saved sale keeps its own inactive campaign, a campaign fills empty dates and never overwrites typed ones, going back to "No campaign" makes the end required again, the action row (Cancel, Preview, Create waiting for a preview, an unchanged saved sale needs none, a changed price rule asks for one, "Preview again", the out-of-date note) | pass **on the old code first**, then on the new | ✅ 11 of 11 on both |
+| F8-5 | The same file, 3 cases on `DealDateRange`, `PreviewFrame`, `StalePreviewNote` | pass on the new code | ✅ (they cannot exist on the old code) |
+| F8-6 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ 94 files, 1,060 tests |
+
+Not checked: saving a deal, dragging, or the deals on the storefront (nothing there changed). First-load JavaScript of
+the admin route was not measured (behind the sign-in).
+

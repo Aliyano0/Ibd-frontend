@@ -17,7 +17,7 @@ import { CampaignWindowFields } from "./CampaignWindowFields";
 import { FormActions } from "./FormActions";
 import { KitPartsEditor, hasActiveOptions, type ProductOptions } from "./KitPartsEditor";
 import { KitPreviewPanel } from "./KitPreviewPanel";
-import { ErrorNote, Field, inputClass } from "./ui";
+import { ErrorNote, Field, inputClass, StalePreviewNote } from "./ui";
 import { useDealPreview } from "./useDealPreview";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -418,11 +418,7 @@ export function KitForm({
       {gate.preview && (
         <div>
           <KitPreviewPanel preview={gate.preview.data.preview} />
-          {!gate.isCurrent && (
-            <p role="status" className="mt-2 font-body text-xs text-amber-700">
-              You changed the kit after this preview. Preview again before saving.
-            </p>
-          )}
+          {!gate.isCurrent && <StalePreviewNote what="kit" />}
         </div>
       )}
 

@@ -3,6 +3,7 @@
 import { formatPrice } from "@/lib/currency";
 import { SKIPPED_REASON_LABELS } from "@/lib/deals";
 import type { SalePreview } from "@/types/deals";
+import { PreviewFrame } from "./ui";
 
 const SAMPLE_ROWS = 6;
 
@@ -30,18 +31,15 @@ export function SalePreviewPanel({
   const sample = affectedProducts.slice(0, SAMPLE_ROWS);
 
   return (
-    <div
-      className="space-y-4 rounded-xl border border-ibd-navy/20 bg-ibd-cream/40 p-4"
-      aria-live="polite"
-    >
-      <p className="font-body text-sm font-bold text-ibd-dark">
-        {affectedProducts.length === 0
+    <PreviewFrame
+      title={
+        affectedProducts.length === 0
           ? "This sale would not change the price of any product."
           : `This sale changes the price of ${affectedProducts.length} ${
               affectedProducts.length === 1 ? "product" : "products"
-            }.`}
-      </p>
-
+            }.`
+      }
+    >
       {sample.length > 0 && (
         <div>
           <ul className="divide-y divide-gray-200 rounded-lg bg-white">
@@ -107,6 +105,6 @@ export function SalePreviewPanel({
           </ul>
         </div>
       )}
-    </div>
+    </PreviewFrame>
   );
 }

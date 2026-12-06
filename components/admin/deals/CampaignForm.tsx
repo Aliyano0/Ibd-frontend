@@ -6,7 +6,7 @@ import Image from "next/image";
 import { createCampaign, updateCampaign, uploadCampaignHero } from "@/app/actions/adminDeals";
 import { isoToPktInput, pktInputToIso, slugify, validateCampaignForm } from "@/lib/deals";
 import type { AdminCampaign, CampaignInput } from "@/types/deals";
-import { ErrorNote, Field, inputClass } from "./ui";
+import { DealDateRange, ErrorNote, Field, inputClass } from "./ui";
 
 const orNull = (text: string): string | null => (text.trim() ? text.trim() : null);
 
@@ -158,26 +158,15 @@ export function CampaignForm({
         </div>
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Starts (Pakistan time) *" htmlFor="campaign-starts">
-          <input
-            id="campaign-starts"
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => setStartsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Ends (Pakistan time) *" htmlFor="campaign-ends">
-          <input
-            id="campaign-ends"
-            type="datetime-local"
-            value={endsAt}
-            onChange={(e) => setEndsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-      </div>
+      <DealDateRange
+        idPrefix="campaign"
+        startsAt={startsAt}
+        endsAt={endsAt}
+        onStartsAt={setStartsAt}
+        onEndsAt={setEndsAt}
+        startLabel="Starts (Pakistan time) *"
+        endLabel="Ends (Pakistan time) *"
+      />
 
       <Field label="Page title" htmlFor="campaign-title">
         <input

@@ -2,11 +2,11 @@
 
 import { formatWindow, isoToPktInput } from "@/lib/deals";
 import type { AdminCampaign } from "@/types/deals";
-import { Field, inputClass } from "./ui";
+import { DealDateRange, Field, inputClass } from "./ui";
 
 /**
- * Campaign choice and start/end dates, shared by the quantity-deal and spend-and-save forms (FE 4).
- * Unlike a sale, these two deal types may run with no end date.
+ * Campaign choice and start/end dates, shared by the sale, quantity-deal, spend-and-save and kit forms (FE 4,
+ * spec 058 F8). A sale on its own must end (`endRequiredAlone`); the other deal types may run with no end date.
  */
 export function CampaignWindowFields({
   idPrefix,
@@ -20,6 +20,8 @@ export function CampaignWindowFields({
   onEndsAt,
   savedCampaignId,
   startRequired = true,
+  endRequiredAlone = false,
+  noCampaignHint,
 }: {
   idPrefix: string;
   what: string;
@@ -34,6 +36,10 @@ export function CampaignWindowFields({
   savedCampaignId?: string | null;
   /** A kit may have no start (it is then available as soon as it is on); the other deal types need one */
   startRequired?: boolean;
+  /** Without a campaign the end date is required (a sale); with one it may be left empty */
+  endRequiredAlone?: boolean;
+  /** Replaces the hint shown under the campaign list when none is chosen */
+  noCampaignHint?: string;
 }) {
   const campaign = campaigns.find((c) => c.id === campaignId) ?? null;
 
@@ -53,7 +59,7 @@ export function CampaignWindowFields({
         hint={
           campaign
             ? `Must sit inside the campaign: ${formatWindow(campaign.startsAt, campaign.endsAt)}.`
-            : `Optional. Without one, the ${what} runs on its own.`
+            : (noCampaignHint ?? `Optional. Without one, the ${what} runs on its own.`)
         }
       >
         <select
@@ -72,44 +78,29 @@ export function CampaignWindowFields({
         </select>
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label={startRequired ? "Starts (Pakistan time) *" : "Starts (Pakistan time)"}
-          htmlFor={`${idPrefix}-starts`}
-          {...(startRequired
-            ? {}
-            : {
-                hint: campaign
-                  ? "Leave empty to start with the campaign."
-                  : "Leave empty to be on sale as soon as it is switched on.",
-              })}
-        >
-          <input
-            id={`${idPrefix}-starts`}
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => onStartsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-        <Field
-          label="Ends (Pakistan time)"
-          htmlFor={`${idPrefix}-ends`}
-          hint={
-            campaign
-              ? "Leave empty to end with the campaign."
+      <DealDateRange
+        idPrefix={idPrefix}
+        startsAt={startsAt}
+        endsAt={endsAt}
+        onStartsAt={onStartsAt}
+        onEndsAt={onEndsAt}
+        startLabel={startRequired ? "Starts (Pakistan time) *" : "Starts (Pakistan time)"}
+        startHint={
+          startRequired
+            ? undefined
+            : campaign
+              ? "Leave empty to start with the campaign."
+              : "Leave empty to be on sale as soon as it is switched on."
+        }
+        endLabel={endRequiredAlone && !campaign ? "Ends (Pakistan time) *" : "Ends (Pakistan time)"}
+        endHint={
+          campaign
+            ? "Leave empty to end with the campaign."
+            : endRequiredAlone
+              ? undefined
               : "Leave empty to run until you switch it off."
-          }
-        >
-          <input
-            id={`${idPrefix}-ends`}
-            type="datetime-local"
-            value={endsAt}
-            onChange={(e) => onEndsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-      </div>
+        }
+      />
     </>
   );
 }

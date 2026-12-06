@@ -28,7 +28,7 @@ import { CampaignWindowFields } from "./CampaignWindowFields";
 import { FormActions } from "./FormActions";
 import { QuantityDealPreviewPanel } from "./QuantityDealPreviewPanel";
 import { TargetsPicker } from "./TargetsPicker";
-import { ErrorNote, Field, inputClass } from "./ui";
+import { ErrorNote, Field, inputClass, StalePreviewNote } from "./ui";
 import { useDealPreview } from "./useDealPreview";
 
 const cleanTargets = (t: SaleTargets): SaleTargets => {
@@ -288,11 +288,7 @@ export function QuantityDealForm({
       {gate.preview && (
         <div>
           <QuantityDealPreviewPanel preview={gate.preview.data.preview} ownDealId={deal?.id} />
-          {!gate.isCurrent && (
-            <p role="status" className="mt-2 font-body text-xs text-amber-700">
-              You changed the deal after this preview. Preview again before saving.
-            </p>
-          )}
+          {!gate.isCurrent && <StalePreviewNote what="deal" />}
         </div>
       )}
 

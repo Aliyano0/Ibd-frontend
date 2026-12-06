@@ -3,6 +3,7 @@
 import { formatPrice } from "@/lib/currency";
 import type { SpendDealPreview } from "@/types/deals";
 import { PreviewNotes } from "./PreviewWarnings";
+import { PreviewFrame } from "./ui";
 
 /**
  * What the API says a spend and save deal would save at 1x, 2x and 5x its minimum, beside the best other live
@@ -21,13 +22,7 @@ export function SpendDealPreviewPanel({
     .map((o) => ({ id: o.dealId, name: o.dealName }));
 
   return (
-    <div
-      className="space-y-4 rounded-xl border border-ibd-navy/20 bg-ibd-cream/40 p-4"
-      aria-live="polite"
-    >
-      <p className="font-body text-sm font-bold text-ibd-dark">
-        What a shopper would save on full-price goods
-      </p>
+    <PreviewFrame title={"What a shopper would save on full-price goods"}>
       <div className="overflow-x-auto rounded-lg bg-white">
         <table className="w-full min-w-[20rem] text-left font-body text-sm">
           <thead>
@@ -65,6 +60,6 @@ export function SpendDealPreviewPanel({
         overlaps={overlaps}
         overlapHint="Deals are not added together; the biggest saving applies."
       />
-    </div>
+    </PreviewFrame>
   );
 }

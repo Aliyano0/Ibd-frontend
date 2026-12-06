@@ -167,3 +167,79 @@ export function ErrorNote({ message }: { message: string }) {
     </div>
   );
 }
+
+/** The two date fields of a deal or campaign (spec 058 F8). Labels and hints are the caller's, they differ by deal. */
+export function DealDateRange({
+  idPrefix,
+  startsAt,
+  endsAt,
+  onStartsAt,
+  onEndsAt,
+  startLabel,
+  startHint,
+  endLabel,
+  endHint,
+}: {
+  idPrefix: string;
+  startsAt: string;
+  endsAt: string;
+  onStartsAt: (value: string) => void;
+  onEndsAt: (value: string) => void;
+  startLabel: string;
+  startHint?: string | undefined;
+  endLabel: string;
+  endHint?: string | undefined;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field
+        label={startLabel}
+        htmlFor={`${idPrefix}-starts`}
+        {...(startHint === undefined ? {} : { hint: startHint })}
+      >
+        <input
+          id={`${idPrefix}-starts`}
+          type="datetime-local"
+          value={startsAt}
+          onChange={(e) => onStartsAt(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+      <Field
+        label={endLabel}
+        htmlFor={`${idPrefix}-ends`}
+        {...(endHint === undefined ? {} : { hint: endHint })}
+      >
+        <input
+          id={`${idPrefix}-ends`}
+          type="datetime-local"
+          value={endsAt}
+          onChange={(e) => onEndsAt(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+    </div>
+  );
+}
+
+/** The frame of an API preview, with its headline (spec 058 F8). `aria-live` tells screen readers when it changes. */
+export function PreviewFrame({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div
+      className="space-y-4 rounded-xl border border-ibd-navy/20 bg-ibd-cream/40 p-4"
+      aria-live="polite"
+    >
+      <p className="font-body text-sm font-bold text-ibd-dark">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+/** Shown under a preview once the form was changed after it (spec 058 F8). `what` is "sale", "deal" or "kit". */
+export function StalePreviewNote({ what }: { what: string }) {
+  return (
+    <p role="status" className="mt-2 font-body text-xs text-amber-700">
+      {`You changed the ${what} after this preview. Preview again before saving.`}
+    </p>
+  );
+}

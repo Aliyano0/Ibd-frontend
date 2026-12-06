@@ -1,6 +1,6 @@
 # 058 — Shared code instead of repeated code (storefront)
 
-**Status:** in progress since 2026-12-06 (planned 2026-12-03); F4 and F7 built 2026-12-07; decisions in §6, state in [058-Progress.md](./058-Progress.md), test cases in [058-shared-code-refactor-TEST-CASES.md](./058-shared-code-refactor-TEST-CASES.md). Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
+**Status:** in progress since 2026-12-06 (planned 2026-12-03); F4, F7 and F8 built 2026-12-07; decisions in §6, state in [058-Progress.md](./058-Progress.md), test cases in [058-shared-code-refactor-TEST-CASES.md](./058-shared-code-refactor-TEST-CASES.md). Backend half: `ibd-backend/specs/061-shared-code-refactor.md`.
 
 ## 1. Why
 
@@ -33,7 +33,7 @@ Line numbers are where the repeated blocks start in each file (2026-12-03).
 | F5 | Order details for customers and admin: `app/(protected)/user/_tabs/AccountShell.tsx` (2,397 lines) and `app/admin/orders/page.tsx` (1,870). Order number with copy button (AccountShell 1038–1116 ↔ admin 1213–1358), status badges and timeline, item rows, totals | `components/orders/`: `OrderNumberCopy`, `OrderStatusBadge`, `OrderItems`, `OrderTotals`, used by both | about 250 lines | Medium: the customer and admin views must keep their different actions; only display parts are shared |
 | F6 | Admin product create and edit: `app/admin/products/new/page.tsx` and `[id]/page.tsx` (form sections 288–340 ↔ 407–455 and others) | `components/admin/product-form/` sections used by both pages (the save logic stays per page; `lib/adminProductForm.ts` already holds the shared rules) | about 120 lines | Medium: the spec 059 F-01 bug (`locallyManufactured` cleared on save) came from these two forms drifting apart |
 | F7 | Admin category trees: `CategoryTreeWithDragDrop.tsx` and `CategoryTreeWithInlineEdit.tsx` (expand, focus and rename state: 64–111 ↔ 36–83; rows 196–279 ↔ 223–269) | `hooks/useCategoryTree.ts` and shared row parts (built as `components/admin/category-tree/CategoryTreeParts.tsx`; a single `CategoryRow` was dropped because the two rows differ in layout) | about 100 lines | Low (admin) |
-| F8 | Admin deal forms and previews: `components/admin/deals/` (quantity, spend and kit forms; sale and quantity previews) | Shared `DealDateRange`, `DealStatusField`, `PreviewPanel` frame | about 100 lines | Low (admin); spec 057/054 deal tests |
+| F8 | Admin deal forms and previews: `components/admin/deals/` (quantity, spend and kit forms; sale and quantity previews) | Shared `DealDateRange`, `PreviewFrame`, `StalePreviewNote`, and the existing `CampaignWindowFields` and `FormActions` used by the sale form too (a `DealStatusField` was dropped: nothing repeats it) | about 100 lines | Low (admin); spec 057/054 deal tests |
 
 ## 4. Order and effort
 

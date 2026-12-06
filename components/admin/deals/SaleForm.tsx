@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { createSale, previewSale, updateSale } from "@/app/actions/adminDeals";
-import { formatWindow, isoToPktInput, pktInputToIso, validateSaleForm } from "@/lib/deals";
+import { isoToPktInput, pktInputToIso, validateSaleForm } from "@/lib/deals";
 import type {
   AdminCampaign,
   AdminSale,
@@ -11,9 +11,11 @@ import type {
   SalePreview,
   SaleTargets,
 } from "@/types/deals";
+import { CampaignWindowFields } from "./CampaignWindowFields";
+import { FormActions } from "./FormActions";
 import { SalePreviewPanel } from "./SalePreviewPanel";
 import { TargetsPicker } from "./TargetsPicker";
-import { ErrorNote, Field, inputClass } from "./ui";
+import { ErrorNote, Field, inputClass, StalePreviewNote } from "./ui";
 
 const cleanTargets = (t: SaleTargets): SaleTargets => {
   const out: SaleTargets = {};
@@ -94,14 +96,6 @@ export function SaleForm({
   const previewIsCurrent = preview?.key === pricingKey;
 
   const problem = validateSaleForm({ ...payload, startsAt: startsIso }, campaign);
-
-  const chooseCampaign = (id: string) => {
-    setCampaignId(id);
-    const picked = campaigns.find((c) => c.id === id);
-    // A sale in a campaign takes its dates unless the admin has already set them.
-    if (picked && !startsAt) setStartsAt(isoToPktInput(picked.startsAt));
-    if (picked && !endsAt && picked.endsAt) setEndsAt(isoToPktInput(picked.endsAt));
-  };
 
   const runPreview = async () => {
     setError("");
@@ -194,55 +188,20 @@ export function SaleForm({
         </Field>
       </div>
 
-      <Field
-        label="Campaign"
-        htmlFor="sale-campaign"
-        hint={
-          campaign
-            ? `Must sit inside the campaign: ${formatWindow(campaign.startsAt, campaign.endsAt)}.`
-            : "Optional. Without one, the sale runs alone and needs its own end date."
-        }
-      >
-        <select
-          id="sale-campaign"
-          value={campaignId}
-          onChange={(e) => chooseCampaign(e.target.value)}
-          className={inputClass}
-        >
-          <option value="">No campaign</option>
-          {campaigns.map((c) => (
-            <option key={c.id} value={c.id} disabled={!c.isActive && c.id !== sale?.campaignId}>
-              {c.name}
-              {c.isActive ? "" : " (off)"}
-            </option>
-          ))}
-        </select>
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Starts (Pakistan time) *" htmlFor="sale-starts">
-          <input
-            id="sale-starts"
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => setStartsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-        <Field
-          label={campaign ? "Ends (Pakistan time)" : "Ends (Pakistan time) *"}
-          htmlFor="sale-ends"
-          hint={campaign ? "Leave empty to end with the campaign." : undefined}
-        >
-          <input
-            id="sale-ends"
-            type="datetime-local"
-            value={endsAt}
-            onChange={(e) => setEndsAt(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-      </div>
+      <CampaignWindowFields
+        idPrefix="sale"
+        what="sale"
+        noCampaignHint="Optional. Without one, the sale runs alone and needs its own end date."
+        endRequiredAlone
+        campaigns={campaigns}
+        campaignId={campaignId}
+        onCampaignChange={setCampaignId}
+        startsAt={startsAt}
+        endsAt={endsAt}
+        onStartsAt={setStartsAt}
+        onEndsAt={setEndsAt}
+        savedCampaignId={sale?.campaignId}
+      />
 
       <div>
         <p className="mb-3 font-body text-sm font-bold text-ibd-dark">What does it apply to? *</p>
@@ -252,47 +211,23 @@ export function SaleForm({
       {preview && (
         <div>
           <SalePreviewPanel preview={preview.data} ownSaleId={sale?.id} />
-          {!previewIsCurrent && (
-            <p role="status" className="mt-2 font-body text-xs text-amber-700">
-              You changed the sale after this preview. Preview again before saving.
-            </p>
-          )}
+          {!previewIsCurrent && <StalePreviewNote what="sale" />}
         </div>
       )}
 
       <ErrorNote message={error} />
 
-      <div className="sticky bottom-0 -mx-4 grid grid-cols-2 gap-2 border-t border-gray-100 bg-white px-4 py-3 sm:-mx-6 sm:flex sm:justify-end sm:px-6">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-11 rounded-xl border border-gray-200 px-5 font-body text-sm font-bold text-gray-700 hover:bg-gray-50"
-        >
-          Cancel
-        </button>
-        {needsPreview && (
-          <button
-            type="button"
-            onClick={() => void runPreview()}
-            disabled={previewing || saving}
-            className="min-h-11 rounded-xl border border-ibd-navy px-5 font-body text-sm font-bold text-ibd-navy hover:bg-ibd-cream disabled:opacity-50"
-          >
-            {previewing ? "Checking…" : preview ? "Preview again" : "Preview"}
-          </button>
-        )}
-        <button
-          type="submit"
-          disabled={saving || previewing || (needsPreview && !previewIsCurrent)}
-          className="btn-primary order-first col-span-2 min-h-11 disabled:opacity-50 sm:order-last sm:col-span-1"
-        >
-          {saving ? "Saving…" : sale ? "Save changes" : "Create sale"}
-        </button>
-      </div>
-      {needsPreview && !previewIsCurrent && (
-        <p className="-mt-2 text-right font-body text-xs text-gray-500">
-          Preview the sale first to see what it changes.
-        </p>
-      )}
+      <FormActions
+        onCancel={onCancel}
+        onPreview={() => void runPreview()}
+        needsPreview={needsPreview}
+        previewIsCurrent={previewIsCurrent}
+        hasPreview={preview !== null}
+        previewing={previewing}
+        saving={saving}
+        saveLabel={sale ? "Save changes" : "Create sale"}
+        previewHint="Preview the sale first to see what it changes."
+      />
     </form>
   );
 }

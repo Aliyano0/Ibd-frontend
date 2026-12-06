@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/currency";
 import { SKIPPED_REASON_LABELS } from "@/lib/deals";
 import type { QuantityDealPreview } from "@/types/deals";
 import { PreviewNotes } from "./PreviewWarnings";
+import { PreviewFrame } from "./ui";
 
 const SAMPLE_ROWS = 6;
 
@@ -27,18 +28,15 @@ export function QuantityDealPreviewPanel({
   const tiers = preview.deal.tiers.length;
 
   return (
-    <div
-      className="space-y-4 rounded-xl border border-ibd-navy/20 bg-ibd-cream/40 p-4"
-      aria-live="polite"
-    >
-      <p className="font-body text-sm font-bold text-ibd-dark">
-        {affectedProducts.length === 0
+    <PreviewFrame
+      title={
+        affectedProducts.length === 0
           ? "This deal would not lower the price of any product."
           : `This deal reaches ${affectedProducts.length} ${
               affectedProducts.length === 1 ? "product" : "products"
-            }, in ${tiers} ${tiers === 1 ? "tier" : "tiers"}.`}
-      </p>
-
+            }, in ${tiers} ${tiers === 1 ? "tier" : "tiers"}.`
+      }
+    >
       {sample.length > 0 && (
         <div>
           <ul className="divide-y divide-gray-200 rounded-lg bg-white">
@@ -103,6 +101,6 @@ export function QuantityDealPreviewPanel({
         overlaps={overlaps}
         overlapHint="Deals are not added together; each item gets its lowest price."
       />
-    </div>
+    </PreviewFrame>
   );
 }

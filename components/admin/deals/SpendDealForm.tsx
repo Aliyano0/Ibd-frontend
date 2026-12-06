@@ -13,7 +13,7 @@ import type {
 import { CampaignWindowFields } from "./CampaignWindowFields";
 import { FormActions } from "./FormActions";
 import { SpendDealPreviewPanel } from "./SpendDealPreviewPanel";
-import { ErrorNote, Field, inputClass } from "./ui";
+import { ErrorNote, Field, inputClass, StalePreviewNote } from "./ui";
 import { useDealPreview } from "./useDealPreview";
 
 /**
@@ -220,11 +220,7 @@ export function SpendDealForm({
       {gate.preview && (
         <div>
           <SpendDealPreviewPanel preview={gate.preview.data.preview} ownDealId={deal?.id} />
-          {!gate.isCurrent && (
-            <p role="status" className="mt-2 font-body text-xs text-amber-700">
-              You changed the deal after this preview. Preview again before saving.
-            </p>
-          )}
+          {!gate.isCurrent && <StalePreviewNote what="deal" />}
         </div>
       )}
 

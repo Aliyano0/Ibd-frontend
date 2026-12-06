@@ -3,6 +3,7 @@
 import { formatPrice } from "@/lib/currency";
 import type { KitPreview } from "@/types/deals";
 import { PreviewNotes } from "./PreviewWarnings";
+import { PreviewFrame } from "./ui";
 
 /**
  * What the API says a proposed kit looks like: each part with today's prices and stock, what the parts cost
@@ -11,12 +12,7 @@ import { PreviewNotes } from "./PreviewWarnings";
  */
 export function KitPreviewPanel({ preview }: { preview: KitPreview }) {
   return (
-    <div
-      className="space-y-4 rounded-xl border border-ibd-navy/20 bg-ibd-cream/40 p-4"
-      aria-live="polite"
-    >
-      <p className="font-body text-sm font-bold text-ibd-dark">What this kit looks like today</p>
-
+    <PreviewFrame title={"What this kit looks like today"}>
       <div className="overflow-x-auto rounded-lg bg-white">
         <table className="w-full text-left font-body text-xs sm:text-sm">
           <thead>
@@ -107,6 +103,6 @@ export function KitPreviewPanel({ preview }: { preview: KitPreview }) {
       </dl>
 
       <PreviewNotes warnings={preview.warnings} overlaps={[]} overlapHint="" />
-    </div>
+    </PreviewFrame>
   );
 }
