@@ -96,3 +96,31 @@ Measured in the browser on the three cards of "Osaka Tape" (any two texts or but
 card; sideways scroll): 320 px 7 overlaps and 2 outside before, 0 and 0 after; 375 px 5 before, 0 after; 414 px 1
 before, 0 after; 768 and 1440 px 0 before and after, with the buttons at their old height. No sideways scroll at any
 width.
+
+## End-to-end pass (2026-12-07, after F8, F6 and the variant-card fix)
+
+Local app only: storefront (production build) on port 3100, backend on port 5000 against the local database
+(`ibd_local`, background jobs off, mail keys empty). One scripted run drives a headless browser through 77 flows; the
+script lives in the session scratchpad, not in the repository.
+
+| Area | Flows | Result |
+|---|---|---|
+| Public pages at 375 and 1440 px | `/`, `/products`, `/about`, `/faq`, `/shipping-and-returns`, `/privacy-policy`, `/terms-and-conditions`, `/track-order`, `/bulk-order`, `/kits`, `/cart`, `/login`, `/register`, `/forgot-password`: status, an `h1`, no sideways scroll, no page errors, no failed requests | ✅ 28 of 28 (`/bulk-order` is a 404 on purpose while the quote-form switch is off) |
+| Guest shopping at 375 px | product list opens a product; quantity + and Add to Cart shows the toast; a colour option (Osaka Tape, White) reaches the cart as that option; cart quantity changes the total; empty address is refused; address, payment (cash on delivery), review, Place Order; the order number is on the confirmation; the cart is empty afterwards; track-order finds the order by email and number | ✅ |
+| Guards | a guest is sent to login from `/user`, `/user/orders`, `/admin`, `/admin/products`; a customer cannot open `/admin` | ✅ |
+| Customer pages at 375 px | `/user`, orders, addresses, settings, wishlist; add to wishlist from a product page, see it listed, remove it | ✅ |
+| Admin at 375 and 1440 px | dashboard, products, new product, categories, brands, deals, orders, payment verification, promo codes, reviews, shipping methods, users, features: load, an `h1`, no sideways scroll | ✅ 26 of 26 |
+| Admin order handling | find an order by its short number, open it, set it to Cancelled with Update Status; the status in the database is `CANCELLED` and the stock came back (notebook 88 → 88, White tape 93 → 93 after the test orders) | ✅ for 5 test orders |
+
+Found and fixed during the pass:
+- **Order panel clipped on phones** (`app/admin/orders/page.tsx`): the long order ID had no way to wrap and pushed the
+  "Copy ID" button out of its box, so the expanded order was 388 px wide inside a 349 px container at 375 px (294 px at
+  320 px). The ID now wraps and the button keeps its size. Measured after: nothing off screen and nothing clipped at
+  320, 375, 414 and 768 px.
+
+Not an app problem: after about 15 logins in an hour the local backend answers "Too many token refreshes" for 15
+minutes (its own limit); restarting the local backend resets it.
+
+Not covered: bank transfer and online payment, Google sign-in, sign-up (it sends mail), password reset, reviews by link,
+and anything that needs real mail or payment. Five cancelled test orders for `e2e@example.test` remain in the local
+database.

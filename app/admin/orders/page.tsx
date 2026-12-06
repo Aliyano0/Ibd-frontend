@@ -1260,14 +1260,14 @@ function AdminOrderDetailsTab({
       className="p-6 space-y-6 bg-white"
     >
       {/* Order ID with Copy Button */}
-      <div className="flex items-center justify-between p-4 bg-ibd-cream/30 rounded-xl">
-        <div>
+      <div className="flex items-center justify-between gap-3 p-4 bg-ibd-cream/30 rounded-xl">
+        <div className="min-w-0">
           <p className="font-body text-xs text-gray-500">Order ID</p>
-          <p className="font-body font-bold text-lg text-ibd-dark">{order.id}</p>
+          <p className="font-body font-bold text-lg text-ibd-dark break-all">{order.id}</p>
         </div>
         <button
           onClick={copyOrderId}
-          className="px-4 py-2 bg-white border border-gray-200 rounded-lg font-body text-sm text-ibd-navy hover:bg-gray-50 transition-colors"
+          className="shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-lg font-body text-sm text-ibd-navy hover:bg-gray-50 transition-colors"
         >
           {copied ? (
             <span className="flex items-center gap-2">
