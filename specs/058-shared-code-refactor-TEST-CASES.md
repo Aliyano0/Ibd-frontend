@@ -226,3 +226,18 @@ quick view kept it, so a quantity of 3 carried to an option with 2 in stock was 
 pinned by `VariantSelection.test.tsx` ("goes back to 1" for both screens, and "is kept while the choice does not change") and by the hook test.
 In the browser (375 and 1440 px): quick view 1 → 3 → pick another colour → 1 → 2; product page 1 → 3 → pick another colour → 1;
 the 15 screenshots and facts are unchanged.
+
+## Customer order ID shows the short number (2026-12-07, reported by the owner)
+
+The expanded order under account → Orders showed the long internal ID ("cmxcfr3dy000e…") in its Order ID card, and Copy ID copied
+it, while the list above it showed the short number ("IBD-HE280") that appears in the email and on the track-order page.
+The card now shows and copies `humanOrderNumber(order)` (the short number), falling back to the long reference and then to the
+internal ID only for an order with no short number. The admin's order card is unchanged: it still shows and copies the internal ID
+(the admin list header already shows the short number).
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| ID-1 | `tests/components/account/OrderDetailsTab.test.tsx` (4 cases): the card shows the short number and not the internal ID; Copy ID copies the short number and then says "Copied!"; the fallbacks; the error toast without a clipboard | pass; fail on the old code | ✅ 4 pass; 3 of them fail on the old code |
+| ID-2 | Browser, signed in as the customer, at 375 and 1440 px: the list shows IBD-BM118, the card shows IBD-BM118, the clipboard holds IBD-BM118 | all the same | ✅ |
+| ID-3 | Other copy buttons (admin order, pending page, no-clipboard toasts) | as before | ✅ |
+

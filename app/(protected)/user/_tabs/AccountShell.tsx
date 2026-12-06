@@ -903,7 +903,7 @@ function OrdersTab({
 }
 
 // ── Order Details Tab ──────────────────────────────────────────
-function OrderDetailsTab({
+export function OrderDetailsTab({
   order,
   onCancel,
   onReordered,
@@ -916,8 +916,11 @@ function OrderDetailsTab({
   const { copied, copy } = useCopyToClipboard();
   const [reordering, setReordering] = useState(false);
 
+  // The short number the customer reads, types and finds in the email ("IBD-QK418"), as in the list above; the long
+  // internal ID is shown only for an order that has no short number.
+  const shownOrderId = humanOrderNumber(order) || order.id;
   const copyOrderId = () =>
-    copy(order.id, { onError: () => toast.error("Could not copy the order ID") });
+    copy(shownOrderId, { onError: () => toast.error("Could not copy the order ID") });
 
   const handleReorder = async () => {
     setReordering(true);
@@ -987,7 +990,7 @@ function OrderDetailsTab({
       <div className="flex items-center justify-between p-4 bg-ibd-cream/30 rounded-xl border border-gray-100">
         <div>
           <p className="font-body text-xs text-gray-500 uppercase tracking-widest mb-1">Order ID</p>
-          <p className="font-body font-bold text-lg text-ibd-dark">{order.id}</p>
+          <p className="font-body font-bold text-lg text-ibd-dark">{shownOrderId}</p>
         </div>
         <button
           onClick={copyOrderId}
