@@ -14,4 +14,4 @@ Spec: [058-shared-code-refactor.md](./058-shared-code-refactor.md) · Backend: `
 | 7. F5 Order details | Shared order display parts | ⬜ | | Owner approval first |
 | 8. F3 Product page and quick view | Variant picker, quantity, add to cart | ⬜ | | Owner approval first; highest risk |
 
-State 2026-12-06: nothing built yet. Backend B1a–B7 are done (`ibd-backend/specs/061-Progress.md`). Next here: F4.
+State 2026-12-06: nothing built yet. All backend steps are done (`ibd-backend/specs/061-Progress.md`). Next here: F4.
