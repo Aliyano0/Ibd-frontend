@@ -53,3 +53,13 @@ customer-facing ones after, the variant picker last. About 4 to 5 days in total.
 
 1. **Start now**, before the droplet move. The work stays on `refactor/shared-code`; nothing is released until the owner says so.
 2. **Ask before each customer-facing step** (F1, F2, F5, F3). The legal pages and admin steps (F4, F7, F8, F6) follow the plan.
+
+## 7. To discuss (noticed during backend spec 061, not changed)
+
+Backend list with evidence: `ibd-backend/specs/061-shared-code-refactor.md` §9. The storefront side:
+
+| # | What | Where | Suggestion |
+|---|---|---|---|
+| D7 | A product with the `inStock` flag off but stock in the count shows an "Out of Stock" badge next to "In Stock", with the add-to-cart buttons on (seen on the local `hot-glue-gun`, 375 px) | `app/product/[slug]/ProductDetailClient.tsx`: the badge reads `inStock`; the label and the buttons read the stock count | After the owner decides which one rules, read one value in all three places. Fits step F3 |
+| D1 | `getDashboardStats` is not called by any page, and its start date is refused by the API | `app/actions/admin.ts` | Remove it, or fix the endpoint |
+| — | `generateSalesReport` and `generateCustomerReport` are not called by any page. The API now takes their dates (backend spec §8) | `app/actions/admin.ts` | Build a reports screen, or remove the actions |
