@@ -87,8 +87,12 @@ Not checked: saving a product from either page (the save request is built by the
 `productFlagsPayload` cases, but no product was created or changed in the browser), and the category checkboxes beyond
 their state in the screenshots.
 
-**Noticed, not changed.** On the edit page at 375 px the option cards of the variants list are cramped: the Edit and
-Delete buttons crowd the option name and the "Active" badge, and "SKU:" runs into "Price:" (screenshot
-`edit-375-final`). It is in `components/admin/VariantManagement.tsx`, the same before this step, and outside "looks
-exactly the same". The project asks for every page to work on every device, so it is a candidate for its own fix.
-
+**Noticed, then fixed on its own (2026-12-07).** On the edit page at 375 px the option cards of the variants list were
+cramped: the Edit and Delete buttons crowded the option name and the "Active" badge, and "SKU:" ran into "Price:".
+This was in `components/admin/VariantManagement.tsx` and was the same before F6, so it is a separate fix, not part of
+the refactor. Fix: below 640 px the text sits above the buttons (side by side from 640 px, as before), the name row and
+the buttons may wrap, a long name or SKU breaks instead of pushing, and the buttons are 36 px tall on phones.
+Measured in the browser on the three cards of "Osaka Tape" (any two texts or buttons overlapping; anything outside the
+card; sideways scroll): 320 px 7 overlaps and 2 outside before, 0 and 0 after; 375 px 5 before, 0 after; 414 px 1
+before, 0 after; 768 and 1440 px 0 before and after, with the buttons at their old height. No sideways scroll at any
+width.

@@ -330,10 +330,12 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
               key={variant.id}
               className="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-body font-bold text-sm text-ibd-dark">{variant.name}</p>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <p className="min-w-0 break-words font-body font-bold text-sm text-ibd-dark">
+                      {variant.name}
+                    </p>
                     {variant.isDefault && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-body font-bold bg-blue-50 text-blue-700 border border-blue-200">
                         Default
@@ -351,7 +353,7 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   </div>
 
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600 font-body mb-2">
-                    <p>
+                    <p className="col-span-2 break-all sm:col-span-1">
                       <span className="text-gray-400">SKU:</span> {variant.sku}
                     </p>
                     <p>
@@ -377,24 +379,24 @@ export function VariantManagement({ productId, onSuccess }: VariantManagementPro
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
                   {!variant.isDefault && (
                     <button
                       onClick={() => handleSetDefault(variant.id)}
-                      className="px-3 py-1.5 text-xs font-body font-bold text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
+                      className="min-h-9 px-3 py-1.5 sm:min-h-0 text-xs font-body font-bold text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors"
                     >
                       Set Default
                     </button>
                   )}
                   <button
                     onClick={() => handleOpenModal(variant)}
-                    className="px-3 py-1.5 text-xs font-body font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
+                    className="min-h-9 px-3 py-1.5 sm:min-h-0 text-xs font-body font-bold text-ibd-navy border border-ibd-navy rounded-lg hover:bg-ibd-navy hover:text-white transition-colors"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(variant.id, variant.name)}
-                    className="px-3 py-1.5 text-xs font-body font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                    className="min-h-9 px-3 py-1.5 sm:min-h-0 text-xs font-body font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
                   >
                     Delete
                   </button>
