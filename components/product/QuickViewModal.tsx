@@ -2,7 +2,7 @@
 
 import { useIsClient } from "@/hooks/useIsClient";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 import { formatRs } from "@/lib/shipping";
 import { createPortal } from "react-dom";
@@ -17,6 +17,8 @@ import ColorSwatchSelector from "./ColorSwatchSelector";
 import SizeTileSelector from "./SizeTileSelector";
 import { useNow } from "@/hooks/useNow";
 import { detailPriceView } from "@/lib/saleDisplay";
+import { chosenVariantProps, optionRequired } from "@/lib/variantOptions";
+import { useVariantSelection } from "@/hooks/useVariantSelection";
 import StockIndicator from "./StockIndicator";
 import { AddToCartButton } from "../Buttons";
 
@@ -26,36 +28,18 @@ interface QuickViewModalProps {
   onClose: () => void;
 }
 
-interface VariantAttribute {
-  [key: string]: string;
-}
-
-interface AvailableAttributes {
-  colors: string[];
-  sizes: string[];
-  [key: string]: string[];
-}
-
-/** Variant attributes can come back as a JSON string or an object */
-function parseAttributes(attrs: ProductVariant["attributes"]): Record<string, string> {
-  if (!attrs) return {};
-  if (typeof attrs === "string") {
-    try {
-      return JSON.parse(attrs);
-    } catch {
-      return {};
-    }
-  }
-  return attrs;
-}
-
 export default function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps) {
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const {
+    selectedVariant,
+    selectedAttributes,
+    availableAttributes,
+    disabledCombos,
+    handleAttributeChange,
+  } = useVariantSelection(product.id, variants);
   const [quantity, setQuantity] = useState(1);
-  const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
   const [currentImage, setCurrentImage] = useState<string>(
     product.images?.[0]?.url || "/placeholder-product.svg",
   );
@@ -115,93 +99,6 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
     };
   }, [isOpen, onClose]);
 
-  // Extract selectable attribute values from the fetched variants
-  const availableAttributes = useMemo<AvailableAttributes>(() => {
-    const colors = new Set<string>();
-    const sizes = new Set<string>();
-    const otherAttrs: Record<string, Set<string>> = {};
-
-    variants.forEach((variant) => {
-      const attrs = parseAttributes(variant.attributes);
-      if (attrs.color) colors.add(attrs.color);
-      if (attrs.size) sizes.add(attrs.size);
-      Object.entries(attrs).forEach(([key, value]) => {
-        if (key !== "color" && key !== "size" && value) {
-          if (!otherAttrs[key]) otherAttrs[key] = new Set();
-          otherAttrs[key].add(value);
-        }
-      });
-    });
-
-    return {
-      colors: Array.from(colors),
-      sizes: Array.from(sizes),
-      ...Object.fromEntries(Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])),
-    };
-  }, [variants]);
-
-  // Smart default: session preferences → default variant → first in-stock → first active
-  useEffect(() => {
-    if (variants.length === 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the starting choice uses the saved preference, which only the browser has
-      setSelectedVariant(null);
-      setSelectedAttributes({});
-      return;
-    }
-
-    let prefs: VariantAttribute = {};
-    try {
-      const saved = localStorage.getItem(`variant-prefs-${product.id}`);
-      if (saved) prefs = JSON.parse(saved);
-    } catch {
-      /* ignore malformed prefs */
-    }
-
-    const matches = (variant: ProductVariant, selection: VariantAttribute) => {
-      const attrs = parseAttributes(variant.attributes);
-      return Object.keys(selection).every((key) => attrs[key] === selection[key]);
-    };
-
-    const active = variants.filter((v) => v.isActive !== false);
-    const preferred =
-      (Object.keys(prefs).length > 0 && active.find((v) => matches(v, prefs))) ||
-      active.find((v) => v.isDefault) ||
-      active.find((v) => v.stockQuantity > 0) ||
-      active[0] ||
-      null;
-
-    if (preferred) {
-      setSelectedVariant(preferred);
-      setSelectedAttributes(parseAttributes(preferred.attributes));
-    } else {
-      setSelectedVariant(null);
-      setSelectedAttributes({});
-    }
-  }, [variants, product.id]);
-
-  // Resolve the matching variant whenever the attribute selection changes
-  useEffect(() => {
-    if (variants.length === 0 || Object.keys(selectedAttributes).length === 0) return;
-
-    const matchingVariant =
-      variants.find((variant) => {
-        const attrs = parseAttributes(variant.attributes);
-        return Object.keys(selectedAttributes).every(
-          (key) => attrs[key] === selectedAttributes[key],
-        );
-      }) ?? null;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the picked options and saves them as the preference in one step
-    setSelectedVariant(matchingVariant);
-
-    // Session memory: remember the shopper's preferences for next time
-    try {
-      localStorage.setItem(`variant-prefs-${product.id}`, JSON.stringify(selectedAttributes));
-    } catch {
-      /* storage unavailable */
-    }
-  }, [selectedAttributes, variants, product.id]);
-
   // Image synchronization: switch the main image to the selected variant's image
   // (falls back to the product image if the variant has none / fails to load)
   useEffect(() => {
@@ -250,49 +147,6 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
   // Spec 054 FE 2: a live sale wins over an old markdown; an ended one is hidden even from a cached answer
   const priceView = detailPriceView(product, selectedVariant, now);
   const currentPrice = priceView.amount;
-
-  // For each attribute, the set of values that have NO in-stock variant
-  // matching the currently-selected attributes (combination-based disabling).
-  const disabledCombos = useMemo<Record<string, Set<string>>>(() => {
-    const disabled: Record<string, Set<string>> = {};
-    const activeVariants = variants.filter((v) => v.isActive !== false);
-
-    // Map the plural display keys back to the singular attribute names stored on variants
-    const attrKeyFor = (displayKey: string): string => {
-      if (displayKey === "colors") return "color";
-      if (displayKey === "sizes") return "size";
-      return displayKey;
-    };
-
-    Object.entries(availableAttributes).forEach(([displayKey, values]) => {
-      const attrKey = attrKeyFor(displayKey);
-
-      values.forEach((value) => {
-        // A value is unavailable if no in-stock variant matches the current
-        // selection AND this value for this attribute
-        const hasAvailable = activeVariants.some((variant) => {
-          if (variant.stockQuantity <= 0) return false;
-          const attrs = parseAttributes(variant.attributes);
-          if (attrs[attrKey] !== value) return false;
-          // All other selected attributes must also match
-          return Object.entries(selectedAttributes).every(
-            ([k, v]) => k === attrKey || attrs[k] === v,
-          );
-        });
-
-        if (!hasAvailable) {
-          if (!disabled[attrKey]) disabled[attrKey] = new Set();
-          disabled[attrKey].add(value);
-        }
-      });
-    });
-
-    return disabled;
-  }, [availableAttributes, variants, selectedAttributes]);
-
-  const handleAttributeChange = (key: string, value: string) => {
-    setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
-  };
 
   const handleQuantityChange = (delta: number) => {
     setQuantity((prev) => Math.min(Math.max(1, prev + delta), Math.max(currentStock, 1)));
@@ -566,30 +420,10 @@ export default function QuickViewModal({ product, isOpen, onClose }: QuickViewMo
                         product={product}
                         type="productDetails"
                         quantity={quantity}
-                        variantId={selectedVariant?.id}
-                        variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
-                        variantStock={selectedVariant ? selectedVariant.stockQuantity : undefined}
-                        variantLabel={
-                          selectedVariant
-                            ? (() => {
-                                // Build variant label from attributes
-                                const attrs = parseAttributes(selectedVariant.attributes);
-                                if (Object.keys(attrs).length > 0) {
-                                  return Object.entries(attrs)
-                                    .map(([key, value]) => `${key}: ${value}`)
-                                    .join(", ");
-                                }
-                                return selectedVariant.name || undefined;
-                              })()
-                            : undefined
-                        }
+                        {...chosenVariantProps(selectedVariant)}
                         onAddSuccess={onClose}
                         optionsLoading={loading}
-                        optionRequired={
-                          loading || loadError
-                            ? undefined
-                            : variants.some((item) => item.isActive !== false)
-                        }
+                        optionRequired={optionRequired(variants, loading, loadError)}
                       />
                     </div>
                     <Link

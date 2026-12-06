@@ -192,3 +192,35 @@ Not checked in the browser: the bank details at checkout (the copy buttons did n
 Transfer chosen, so that site and the manual-order page rely on the hook tests and the type check), and the courier
 tracking copy (covered by its existing test, which passes unchanged).
 
+## F3 — Product page and quick view (2026-12-07)
+
+The riskiest step: the chosen option decides the price and the cart line. Proof in four layers.
+
+1. **Behaviour pinned before the change** (`tests/components/product/VariantSelection.test.tsx`, 31 cases, written against the old
+   code, and the existing `LivePickers` tests): the starting option for the product page and the quick view (saved choice, default,
+   first with stock, first active, never inactive, a saved choice that is not JSON or matches nothing), remembering the
+   choice, attributes sent as a JSON string, other attributes (material) as choices, what the cart line carries (option, label of every attribute,
+   price; the name when there are no attributes), the quantity (page: back to 1; quick view: kept), no options, and 3 HTML snapshots.
+2. **The same tests against the new code:** all pass, the 3 snapshots unchanged.
+3. **Browser, before and after** (`/product/osaka-tape` and its quick view from the list, at 375, 768 and 1440 px): initial, after White, after a
+   reload (the saved choice Black comes back), the quick view. 15 images and the facts (pressed options, disabled options, SKU, prices, quantity,
+   the saved preference).
+4. **The whole end-to-end suite** (73 flows) after the change, including a guest order of an option product through checkout, and the admin cancelling it.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F3-1 | Two runs of the unchanged build: 15 images and the facts | same | ✅ facts identical; images within the anti-aliasing rule |
+| F3-2 | Behaviour tests (31) and snapshots (3), old code then new | identical | ✅ 31 of 31 on both, snapshots unchanged |
+| F3-3 | 15 images and the facts, before against after | same | ✅ identical (10 exactly, 5 within the rule); Black remembered after reload, the quick view starts on Black and moves to White |
+| F3-4 | Existing tests of the pickers, the options on the cart button, the quick view | pass | ✅ |
+| F3-5 | `tests/unit/variant-selection.test.tsx` (25 cases): `parseVariantAttributes` (object, JSON, nothing, rubbish, `"null"`); the cart line's words for nine kinds of option against the product page's old code; `chosenVariantProps` (nothing chosen, price as a number, stock of 0); `optionRequired`; the hook (what can be chosen, the start, picking a value and saving it, a combination that does not exist, the values to grey out, no options, options changing) | pass | ✅ |
+| F3-6 | End-to-end: Osaka Tape White added, checkout by cash on delivery, the order holds "Osaka Tape - White" at Rs. 520, the admin cancels it, the White stock goes back from 92 to 93 | as before | ✅ 73 flows, 71 pass, 2 expected 404s for `/bulk-order` |
+| F3-7 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ 102 files, 1,249 tests |
+
+Not checked: a product with a size and a colour together in the browser (the local data has colours only; the unit tests have both), a product whose
+options have their own photos, and Quick View from the home page cards (the same component, opened from the list).
+
+Seen, not changed: the quick view keeps the quantity when the choice changes, so a quantity of 3 carried over to an option with 2 in stock is
+refused by the Add to Cart button with a message; the product page sets the quantity back to 1. Whether the quick view should do the same is a
+small decision for the owner.
+

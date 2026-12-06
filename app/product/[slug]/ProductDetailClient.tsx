@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +20,12 @@ import ColorSwatchSelector from "@/components/product/ColorSwatchSelector";
 import SizeTileSelector from "@/components/product/SizeTileSelector";
 import GiftWrapOption from "@/components/product/GiftWrapOption";
 import { QuantityDealTable } from "@/components/product/QuantityDealTable";
-import { needsOption } from "@/lib/variantOptions";
+import {
+  chosenVariantProps,
+  needsOption,
+  optionRequired as optionRequiredFor,
+} from "@/lib/variantOptions";
+import { useVariantSelection } from "@/hooks/useVariantSelection";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useNow } from "@/hooks/useNow";
 import { detailPriceView, quantityDealViews } from "@/lib/saleDisplay";
@@ -41,29 +46,6 @@ interface Props {
    * (spec 047 Phase 10). Variants with no photos are absent and are never fetched.
    */
   initialVariantImages?: Record<string, VariantImage[]>;
-}
-
-interface VariantAttribute {
-  [key: string]: string;
-}
-
-interface AvailableAttributes {
-  colors: string[];
-  sizes: string[];
-  [key: string]: string[];
-}
-
-/** Variant attributes can come back as a JSON string or an object */
-function parseAttributes(attrs: ProductVariant["attributes"]): Record<string, string> {
-  if (!attrs) return {};
-  if (typeof attrs === "string") {
-    try {
-      return JSON.parse(attrs);
-    } catch {
-      return {};
-    }
-  }
-  return attrs;
 }
 
 // ── Quantity stepper ───────────────────────────────────────────
@@ -156,23 +138,6 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-/** "Color: Red, Size: M" for the cart line; falls back to the variant name. */
-function buildVariantLabel(variant: ProductVariant | null): string | undefined {
-  if (!variant) return undefined;
-  try {
-    const attrs =
-      typeof variant.attributes === "string" ? JSON.parse(variant.attributes) : variant.attributes;
-    if (attrs && typeof attrs === "object" && Object.keys(attrs).length > 0) {
-      return Object.entries(attrs)
-        .map(([key, value]) => `${key}: ${value}`)
-        .join(", ");
-    }
-  } catch (e) {
-    console.error("Failed to parse variant attributes:", e);
-  }
-  return variant.name || undefined;
-}
-
 // ── Tab panel ─────────────────────────────────────────────────
 type Tab = "description" | "details" | "reviews";
 
@@ -200,11 +165,16 @@ export default function ProductDetailClient({
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviewsError, setReviewsError] = useState("");
   const [imageZoomed, setImageZoomed] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>(initialVariants ?? []);
   const [loading, setLoading] = useState(initialVariants === undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedAttributes, setSelectedAttributes] = useState<VariantAttribute>({});
+  const {
+    selectedVariant,
+    selectedAttributes,
+    availableAttributes,
+    disabledCombos,
+    handleAttributeChange,
+  } = useVariantSelection(product.id, variants);
 
   const loadReviews = useCallback(
     async (page: number) => {
@@ -295,97 +265,13 @@ export default function ProductDetailClient({
     fetchVariants();
   }, [product.id, initialVariants]);
 
-  // Extract selectable attribute values from the fetched variants
-  const availableAttributes = useMemo<AvailableAttributes>(() => {
-    const colors = new Set<string>();
-    const sizes = new Set<string>();
-    const otherAttrs: Record<string, Set<string>> = {};
-
-    variants.forEach((variant) => {
-      const attrs = parseAttributes(variant.attributes);
-      if (attrs.color) colors.add(attrs.color);
-      if (attrs.size) sizes.add(attrs.size);
-      Object.entries(attrs).forEach(([key, value]) => {
-        if (key !== "color" && key !== "size" && value) {
-          if (!otherAttrs[key]) otherAttrs[key] = new Set();
-          otherAttrs[key].add(value);
-        }
-      });
-    });
-
-    return {
-      colors: Array.from(colors),
-      sizes: Array.from(sizes),
-      ...Object.fromEntries(Object.entries(otherAttrs).map(([key, set]) => [key, Array.from(set)])),
-    };
-  }, [variants]);
-
   // What the add buttons go by once the options are here (spec 048)
-  const optionRequired =
-    loading || loadError ? undefined : variants.some((item) => item.isActive !== false);
+  const optionRequired = optionRequiredFor(variants, loading, loadError);
 
-  // Smart default: session preferences → default variant → first in-stock → first active
-  useEffect(() => {
-    if (variants.length === 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the starting choice uses the saved preference, which only the browser has
-      setSelectedVariant(null);
-      setSelectedAttributes({});
-      return;
-    }
-
-    let prefs: VariantAttribute = {};
-    try {
-      const saved = localStorage.getItem(`variant-prefs-${product.id}`);
-      if (saved) prefs = JSON.parse(saved);
-    } catch {
-      /* ignore malformed prefs */
-    }
-
-    const matches = (variant: ProductVariant, selection: VariantAttribute) => {
-      const attrs = parseAttributes(variant.attributes);
-      return Object.keys(selection).every((key) => attrs[key] === selection[key]);
-    };
-
-    const active = variants.filter((v) => v.isActive !== false);
-    const preferred =
-      (Object.keys(prefs).length > 0 && active.find((v) => matches(v, prefs))) ||
-      active.find((v) => v.isDefault) ||
-      active.find((v) => v.stockQuantity > 0) ||
-      active[0] ||
-      null;
-
-    if (preferred) {
-      setSelectedVariant(preferred);
-      setSelectedAttributes(parseAttributes(preferred.attributes));
-    } else {
-      setSelectedVariant(null);
-      setSelectedAttributes({});
-    }
-  }, [variants, product.id]);
-
-  // Resolve the matching variant whenever the attribute selection changes
+  // Reset quantity when variant changes
   useEffect(() => {
     if (variants.length === 0 || Object.keys(selectedAttributes).length === 0) return;
-
-    const matchingVariant =
-      variants.find((variant) => {
-        const attrs = parseAttributes(variant.attributes);
-        return Object.keys(selectedAttributes).every(
-          (key) => attrs[key] === selectedAttributes[key],
-        );
-      }) ?? null;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows the picked options and saves them as the preference in one step
-    setSelectedVariant(matchingVariant);
-
-    // Session memory: remember the shopper's preferences for next time
-    try {
-      localStorage.setItem(`variant-prefs-${product.id}`, JSON.stringify(selectedAttributes));
-    } catch {
-      /* storage unavailable */
-    }
-
-    // Reset quantity when variant changes
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a new choice of option starts again at one
     setQuantity(1);
   }, [selectedAttributes, variants, product.id]);
 
@@ -415,49 +301,6 @@ export default function ProductDetailClient({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new photo set starts at its first photo
     setActiveImage(0);
   }, [gallerySource]);
-
-  // For each attribute, the set of values that have NO in-stock variant
-  // matching the currently-selected attributes (combination-based disabling).
-  const disabledCombos = useMemo<Record<string, Set<string>>>(() => {
-    const disabled: Record<string, Set<string>> = {};
-    const activeVariants = variants.filter((v) => v.isActive !== false);
-
-    // Map the plural display keys back to the singular attribute names stored on variants
-    const attrKeyFor = (displayKey: string): string => {
-      if (displayKey === "colors") return "color";
-      if (displayKey === "sizes") return "size";
-      return displayKey;
-    };
-
-    Object.entries(availableAttributes).forEach(([displayKey, values]) => {
-      const attrKey = attrKeyFor(displayKey);
-
-      values.forEach((value) => {
-        // A value is unavailable if no in-stock variant matches the current
-        // selection AND this value for this attribute
-        const hasAvailable = activeVariants.some((variant) => {
-          if (variant.stockQuantity <= 0) return false;
-          const attrs = parseAttributes(variant.attributes);
-          if (attrs[attrKey] !== value) return false;
-          // All other selected attributes must also match
-          return Object.entries(selectedAttributes).every(
-            ([k, v]) => k === attrKey || attrs[k] === v,
-          );
-        });
-
-        if (!hasAvailable) {
-          if (!disabled[attrKey]) disabled[attrKey] = new Set();
-          disabled[attrKey].add(value);
-        }
-      });
-    });
-
-    return disabled;
-  }, [availableAttributes, variants, selectedAttributes]);
-
-  const handleAttributeChange = (key: string, value: string) => {
-    setSelectedAttributes((prev) => ({ ...prev, [key]: value }));
-  };
 
   // Phones: once the main Add to Cart button has scrolled out of view, a bar with the price and the same button stays
   // at the bottom — until the end of the product content is reached, so it never covers the footer.
@@ -857,10 +700,7 @@ export default function ProductDetailClient({
                 type="productDetails"
                 product={product}
                 quantity={quantity}
-                variantId={selectedVariant?.id}
-                variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
-                variantStock={selectedVariant?.stockQuantity}
-                variantLabel={buildVariantLabel(selectedVariant)}
+                {...chosenVariantProps(selectedVariant)}
                 giftWrap={giftWrapOffered && giftWrap}
                 giftMessage={giftMessage}
                 optionsLoading={loading}
@@ -1169,10 +1009,7 @@ export default function ProductDetailClient({
                 type="productDetails"
                 product={product}
                 quantity={quantity}
-                variantId={selectedVariant?.id}
-                variantPrice={selectedVariant ? Number(selectedVariant.price) : undefined}
-                variantStock={selectedVariant?.stockQuantity}
-                variantLabel={buildVariantLabel(selectedVariant)}
+                {...chosenVariantProps(selectedVariant)}
                 giftWrap={giftWrapOffered && giftWrap}
                 giftMessage={giftMessage}
                 optionsLoading={loading}
