@@ -12,6 +12,7 @@
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { motion } from "motion/react";
 import { getPaymentAccounts } from "@/app/actions/payment";
 import type { PaymentAccount, PaymentAccountsResponse } from "@/types/api";
@@ -131,28 +132,11 @@ function PaymentIcons() {
 
 /** Copy-to-clipboard button with "Copied!" feedback */
 function CopyButton({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
 
+  // Older browsers and non-secure pages use a hidden text box; if that fails too nothing is said (the value can be selected)
   const handleCopy = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-      } else {
-        // Fallback for older browsers / non-secure contexts
-        const textarea = document.createElement("textarea");
-        textarea.value = value;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable — no-op (user can select manually)
-    }
+    await copy(value, { fallback: true });
   };
 
   return (

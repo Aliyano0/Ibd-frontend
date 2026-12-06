@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { Shipment } from "@/types/api";
 import { isHttpsUrl } from "@/lib/courier";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 /**
  * Spec 052 §2 — the customer-facing courier block. Nothing is rendered without a shipment,
@@ -16,19 +16,12 @@ export default function ShipmentDetails({
   shipment?: Shipment | null;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy: copyText } = useCopyToClipboard();
 
   if (!shipment) return null;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(shipment.trackingNumber);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard can be unavailable (insecure context / denied permission); the number stays visible.
-    }
-  };
+  // Clipboard can be unavailable (insecure context / denied permission); the number stays visible.
+  const copy = () => copyText(shipment.trackingNumber);
 
   return (
     <div

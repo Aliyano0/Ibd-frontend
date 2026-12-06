@@ -30,6 +30,7 @@ import { getOrderById } from "@/app/actions/orders";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { manualChannelLabel, toAmount } from "@/lib/manualOrder";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -1094,7 +1095,7 @@ function AdminOrderDetailsTab({
   /** A gift wrap was marked done / undone — the page refreshes its pending count */
   onWrapChanged: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
   const [selectedStatus, setSelectedStatus] = useState(order.status);
   // Spec 052 §1 — the SHIPPED step offers the same fields; leaving them blank ships without tracking.
   const [shippingFields, setShippingFields] = useState<CourierFormValues>(emptyCourierForm);
@@ -1148,15 +1149,8 @@ function AdminOrderDetailsTab({
     ...(canRejectPayment ? (["PAYMENT_REJECTED"] as OrderStatus[]) : []),
   ];
 
-  const copyOrderId = async () => {
-    try {
-      await navigator.clipboard.writeText(order.id);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Could not copy the order ID");
-    }
-  };
+  const copyOrderId = () =>
+    copy(order.id, { onError: () => toast.error("Could not copy the order ID") });
 
   const handleUpdateStatus = async () => {
     if (selectedStatus === order.status) return;

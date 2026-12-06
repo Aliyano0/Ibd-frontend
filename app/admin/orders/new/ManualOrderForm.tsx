@@ -11,6 +11,7 @@ import { getProductById } from "@/app/actions/products";
 import { getProductVariants } from "@/app/actions/variants";
 import { formatRs, deliveryCostFor } from "@/lib/shipping";
 import { useManualQuote } from "@/hooks/useManualQuote";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { humanOrderNumber } from "@/lib/orderNumber";
 import { normalizePhone } from "@/lib/validators/checkout";
 import {
@@ -108,7 +109,7 @@ export default function ManualOrderForm({
   const [saving, setSaving] = useState(false);
   const [refreshingPrices, setRefreshingPrices] = useState(false);
   const [saved, setSaved] = useState<Order | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy, reset: resetCopied } = useCopyToClipboard();
 
   // One key per filled-in order. It is rotated after a successful save and whenever the payload
   // changes after a failed attempt, so an identical retry replays instead of taking stock twice.
@@ -279,7 +280,7 @@ export default function ManualOrderForm({
     setSaved(null);
     setAttemptedPayload(null);
     setIdempotencyKey(newIdempotencyKey());
-    setCopied(false);
+    resetCopied();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -383,14 +384,10 @@ export default function ManualOrderForm({
 
   const copyNumber = async () => {
     if (!saved) return;
-    try {
-      await navigator.clipboard.writeText(humanOrderNumber(saved));
-      setCopied(true);
-      toast.success("Order number copied");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Could not copy — select the number instead.");
-    }
+    await copy(humanOrderNumber(saved), {
+      onSuccess: () => toast.success("Order number copied"),
+      onError: () => toast.error("Could not copy — select the number instead."),
+    });
   };
 
   if (saved) {

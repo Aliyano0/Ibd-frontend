@@ -27,3 +27,27 @@ export const STATUS_BADGE: Record<string, string> = {
   REFUNDED: "bg-orange-50 text-orange-700 border-orange-200",
   PAYMENT_REJECTED: "bg-red-50 text-red-700 border-red-200",
 };
+
+/** Grey, for a status this list does not know. */
+export const UNKNOWN_STATUS_BADGE = "bg-gray-50 text-gray-700 border-gray-200";
+
+/**
+ * The status badge a customer sees on an order (spec 039 F6, spec 058 F5): the plain status, except that a bank
+ * transfer still waiting to be checked reads "Payment Verification Pending" in orange. Colours and words for the
+ * plain statuses are the admin's, so a status looks the same on both sides.
+ */
+export function customerStatusBadge(order: { status: string; paymentMethod?: string | null }): {
+  label: string;
+  cls: string;
+} {
+  if (order.status === "PENDING" && order.paymentMethod === "BANK_TRANSFER") {
+    return {
+      label: "Payment Verification Pending",
+      cls: "bg-orange-50 text-orange-700 border-orange-200",
+    };
+  }
+  return {
+    label: STATUS_LABELS[order.status] ?? order.status,
+    cls: STATUS_BADGE[order.status] ?? UNKNOWN_STATUS_BADGE,
+  };
+}

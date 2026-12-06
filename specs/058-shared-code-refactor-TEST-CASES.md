@@ -171,3 +171,24 @@ The snapshots were written from the **old** code.
 Not checked: a real sign-in, sign-up or reset (they need a live mail or the rate-limited login), the verify-email page
 (it has its own frame and was not part of this step), and a screen reader (names were checked from the page, not heard).
 
+## F5 — Order details, customer and admin (2026-12-07)
+
+What was moved: the "copy for two seconds" behaviour into `hooks/useCopyToClipboard.ts`, used at six places, and the
+customer's order status words and colours into `customerStatusBadge` in `lib/orderStatus.ts`.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F5-1 | In the browser, before and after: the customer's order, **Copy ID**: the button says "Copied!", the clipboard holds the order ID shown, after 2.3 s it says "Copy ID" again, no toast | same | ✅ identical |
+| F5-2 | The same for the admin's order (`/admin/orders`, View Details) | same | ✅ identical |
+| F5-3 | With no clipboard (the page's clipboard removed): customer and admin each show the toast "Could not copy the order ID" and the button stays "Copy ID" | same | ✅ identical |
+| F5-4 | The pending-payment page (`/orders/…/pending`): "Copy" → "Copied!" → "Copy", clipboard holds the order number | same | ✅ identical |
+| F5-5 | The customer's order list at 375 px, before and after | identical | ✅ pixel-identical; badges read Shipped and Confirmed as before |
+| F5-6 | `tests/unit/use-copy-to-clipboard.test.tsx` (12 cases): copies and says Copied for exactly 2 s; onSuccess and onError; no clipboard or a refusal is an error and not "Copied"; silent use; a second copy restarts the 2 s; the hidden text box when asked and only when there is no clipboard; no state change after the button is gone; `reset`; a custom wait | pass | ✅ |
+| F5-7 | `tests/unit/order-status-badge.test.ts` (5 cases): `customerStatusBadge` gives the same words and colours as the account page's own copy of the lists, for every status and every payment method including an unknown status; the bank-transfer pending case | pass | ✅ the reference is the old code written into the test |
+| F5-8 | Existing tests that touch these buttons: `admin-order-actions` (copy without a clipboard), `ShipmentDetails` | still pass | ✅ |
+| F5-9 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ 100 files, 1,193 tests |
+
+Not checked in the browser: the bank details at checkout (the copy buttons did not show in a guest checkout with Bank
+Transfer chosen, so that site and the manual-order page rely on the hook tests and the type check), and the courier
+tracking copy (covered by its existing test, which passes unchanged).
+

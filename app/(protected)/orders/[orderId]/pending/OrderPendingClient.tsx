@@ -8,7 +8,7 @@
  */
 
 import { formatRs } from "@/lib/shipping";
-import { useState } from "react";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import Link from "next/link";
 import { motion } from "motion/react";
 
@@ -35,17 +35,9 @@ export function OrderPendingClient({
   total,
 }: OrderPendingClientProps) {
   const shownNumber = displayNumber || orderNumber;
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shownNumber);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable — no-op
-    }
-  };
+  // Clipboard unavailable: nothing is said, the number stays on the page
+  const { copied, copy } = useCopyToClipboard();
+  const handleCopy = () => copy(shownNumber);
 
   const accountLabel = ACCOUNT_LABELS[account] ?? "Bank / Mobile Wallet";
 
