@@ -18,15 +18,18 @@ import { VariantManagement } from "@/components/admin/VariantManagement";
 import BulkVariantWizard from "@/components/admin/BulkVariantWizard";
 import VisualImageGrid from "@/components/admin/VisualImageGrid";
 import CategorySelector from "@/components/admin/CategorySelector";
-import { savedLocallyManufactured } from "@/lib/adminProductForm";
+import {
+  productFlagsPayload,
+  savedLocallyManufactured,
+  toggleBadge as toggleBadgeList,
+  toggleItem,
+} from "@/lib/adminProductForm";
+import { BadgePicker } from "@/components/admin/product-form/BadgePicker";
+import type { CategoryWithChildren } from "@/components/admin/category-tree/CategoryTreeParts";
 import { BrandSelect } from "@/components/admin/BrandSelect";
 import { brandPatch } from "@/lib/brands";
-import type { Product, Category, BulkVariantInput } from "@/types/api";
+import type { Product, BulkVariantInput } from "@/types/api";
 import { toast } from "sonner";
-
-interface CategoryWithChildren extends Category {
-  children?: CategoryWithChildren[];
-}
 
 export const dynamic = "force-dynamic";
 
@@ -222,13 +225,7 @@ export default function AdminProductEditPage() {
         categoryIds: formData.categoryIds,
         // Sent only when changed from what is saved (spec 049 §3.2)
         ...brandPatch(product?.brandId ?? "", formData.brandId),
-        badges: formData.badges,
-        inStock: formData.inStock,
-        isActive: formData.isActive,
-        isFeatured: formData.isFeatured,
-        isNewArrival: formData.isNewArrival,
-        locallyManufactured: formData.isLocallyManufactured,
-        giftWrapAvailable: formData.giftWrapAvailable,
+        ...productFlagsPayload(formData),
       });
 
       if (!result.success) {
@@ -248,36 +245,13 @@ export default function AdminProductEditPage() {
   };
 
   const toggleCategory = (categoryId: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      categoryIds: prev.categoryIds.includes(categoryId)
-        ? prev.categoryIds.filter((id) => id !== categoryId)
-        : [...prev.categoryIds, categoryId],
-    }));
+    setFormData((prev) => ({ ...prev, categoryIds: toggleItem(prev.categoryIds, categoryId) }));
   };
 
   const toggleBadge = (badge: string) => {
     setFormData((prev) => {
-      const currentBadges = prev.badges;
-
-      // If badge is already selected, remove it
-      if (currentBadges.includes(badge)) {
-        return {
-          ...prev,
-          badges: currentBadges.filter((b) => b !== badge),
-        };
-      }
-
-      // If already have 2 badges, don't add more
-      if (currentBadges.length >= 2) {
-        return prev;
-      }
-
-      // Add the badge
-      return {
-        ...prev,
-        badges: [...currentBadges, badge],
-      };
+      const badges = toggleBadgeList(prev.badges, badge);
+      return badges === prev.badges ? prev : { ...prev, badges };
     });
   };
 
@@ -459,39 +433,7 @@ export default function AdminProductEditPage() {
               Select up to 2 manual badges (automatic badges will be added based on product data)
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { value: "SALE", label: "Sale", color: "bg-red-500" },
-                { value: "HOT", label: "Hot", color: "bg-orange-500" },
-                { value: "NEW", label: "New", color: "bg-green-500" },
-                { value: "LIMITED", label: "Limited", color: "bg-purple-500" },
-              ].map((badge) => (
-                <button
-                  key={badge.value}
-                  type="button"
-                  onClick={() => toggleBadge(badge.value)}
-                  disabled={!formData.badges.includes(badge.value) && formData.badges.length >= 2}
-                  className={`p-3 rounded-xl border-2 transition-all font-body text-sm font-bold flex items-center justify-center gap-2 ${
-                    formData.badges.includes(badge.value)
-                      ? `${badge.color} text-white border-transparent`
-                      : "border-gray-200 text-gray-600 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                  }`}
-                >
-                  <span
-                    className={`w-2 h-2 rounded-full ${formData.badges.includes(badge.value) ? "bg-white" : badge.color}`}
-                  />
-                  {badge.label}
-                </button>
-              ))}
-            </div>
-
-            {formData.badges.length > 0 && (
-              <p className="font-body text-xs text-gray-500 mt-3">
-                {formData.badges.length} {formData.badges.length === 1 ? "badge" : "badges"}{" "}
-                selected
-                {formData.badges.length >= 2 && " (maximum reached)"}
-              </p>
-            )}
+            <BadgePicker selected={formData.badges} onToggle={toggleBadge} />
           </div>
 
           <div className="flex gap-6 flex-wrap">

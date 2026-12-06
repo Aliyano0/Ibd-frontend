@@ -66,3 +66,29 @@ Previews only read; nothing was saved.
 Not checked: saving a deal, dragging, or the deals on the storefront (nothing there changed). First-load JavaScript of
 the admin route was not measured (behind the sign-in).
 
+## F6 — Admin product create and edit forms (2026-12-07)
+
+Pages: `/admin/products/new` and the edit page of the local product "Osaka Tape" (it already carries two badges and
+three options), signed in as the local test admin, at 375, 768 and 1440 px. Per page and width: the form as opened,
+after picking badges (Limited, Hot, then Sale, which must be refused), and after dropping two again. 18 images.
+Product images from the CDN were replaced by a fixed grey pixel so the images do not depend on the network. Nothing
+was saved.
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| F6-1 | Two runs of the unchanged build: 18 images and the page facts | identical | ✅ |
+| F6-2 | After the change: the 18 images against the baseline | identical | ✅ 18 of 18 identical |
+| F6-3 | Facts before and after: the badge counter text, which badge buttons are disabled at each step, the checkboxes and their state, the "In stock" switch (create page), the name, sideways overflow | same | ✅ create page: none → "2 badges selected (maximum reached)" with Sale and New disabled → none; edit page starts with its two saved badges and the same results |
+| F6-4 | `tests/unit/admin-product-form.test.ts` (10 new cases): `toggleBadge` picks, drops, refuses a third and hands back the same list; it gives the same answer as the rule the pages carried inline for every list of up to two badges and every badge; `toggleItem` adds, removes and keeps order; `productFlagsPayload` names the seven flags as the API does, sends exactly those seven, and keeps `locallyManufactured` (spec 059 F-01) | pass | ✅ |
+| F6-5 | `tests/components/admin/BadgePicker.test.tsx` (5 cases): the four buttons and no counter at first, the value sent on a press, "1 badge selected" then "2 badges selected (maximum reached)" with the others disabled, dropping one frees them, colours | pass | ✅ |
+| F6-6 | Gate: typecheck, `lint:ci` (0 warnings), prettier, `npm run build`, all unit tests | green | ✅ 95 files, 1,075 tests |
+
+Not checked: saving a product from either page (the save request is built by the same fields as before, covered by the
+`productFlagsPayload` cases, but no product was created or changed in the browser), and the category checkboxes beyond
+their state in the screenshots.
+
+**Noticed, not changed.** On the edit page at 375 px the option cards of the variants list are cramped: the Edit and
+Delete buttons crowd the option name and the "Active" badge, and "SKU:" runs into "Price:" (screenshot
+`edit-375-final`). It is in `components/admin/VariantManagement.tsx`, the same before this step, and outside "looks
+exactly the same". The project asks for every page to work on every device, so it is a candidate for its own fix.
+
