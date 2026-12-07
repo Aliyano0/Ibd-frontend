@@ -4,14 +4,19 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
-import { scrubReviewToken } from "@/lib/sentryPrivacy";
+import {
+  scrubReviewToken,
+  scrubReviewTokenFromEnvelope,
+  scrubReviewTokenFromSpan,
+} from "@/lib/sentryPrivacy";
 
 Sentry.init({
   dsn: "https://3bf714770fb1481245735622cf8337b2@o4512002683437056.ingest.de.sentry.io/4512002739470416",
 
   // Spec 053 §3 — never send a private review token in a URL to Sentry.
   beforeSend: (event) => scrubReviewToken(event),
-  beforeSendTransaction: (event) => scrubReviewToken(event),
+  // Sentry 11 sends spans, not transactions: `beforeSendTransaction` would never run (spec 063).
+  beforeSendSpan: (span) => scrubReviewTokenFromSpan(span),
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 0.1,
@@ -33,3 +38,6 @@ Sentry.init({
     urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
   },
 });
+
+// The trace header of an envelope names the request too; `beforeSendSpan` cannot reach it (spec 063).
+Sentry.getClient()?.on("beforeEnvelope", scrubReviewTokenFromEnvelope);
