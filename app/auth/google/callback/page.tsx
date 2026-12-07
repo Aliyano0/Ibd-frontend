@@ -1,10 +1,10 @@
 "use client";
 
 import { safeCallbackPath } from "@/lib/safeRedirect";
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { completeGoogleOAuth, clearOAuthCookies } from "@/app/actions/google-auth";
+import { completeGoogleOAuth } from "@/app/actions/google-auth";
 import { signIn } from "next-auth/react";
 
 function GoogleCallbackContent() {
@@ -12,12 +12,25 @@ function GoogleCallbackContent() {
   const searchParams = useSearchParams();
   const { update } = useSession();
   const [error, setError] = useState<string | null>(null);
+  // Spec 064: the one-time code can be traded once. `update` changes identity when the session finishes loading, which
+  // used to re-run this effect and made the page ask twice; the second ask would now be refused.
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+
     const handleGoogleCallback = async () => {
       try {
-        // Get OAuth data from temporary cookies
-        const result = await completeGoogleOAuth();
+        const code = searchParams.get("code");
+        const returnToParam = searchParams.get("returnTo");
+
+        // Take the code out of the address bar at once: no history entry or Referer keeps it.
+        const cleaned = new URL(window.location.href);
+        cleaned.searchParams.delete("code");
+        window.history.replaceState(window.history.state, "", cleaned.pathname + cleaned.search);
+
+        const result = await completeGoogleOAuth(code);
 
         if (!result.success) {
           setError(result.error || "Authentication failed.");
@@ -41,12 +54,8 @@ function GoogleCallbackContent() {
         // Force NextAuth to update session immediately
         await update();
 
-        // Clear temporary OAuth cookies
-        await clearOAuthCookies();
-
         // Redirect to the intended destination
-        const returnTo = safeCallbackPath(searchParams.get("returnTo"));
-        router.push(returnTo);
+        router.push(safeCallbackPath(result.returnTo ?? returnToParam));
         router.refresh();
       } catch (err) {
         console.error("Google OAuth callback error:", err);
