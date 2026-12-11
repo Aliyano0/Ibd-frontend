@@ -43,7 +43,7 @@ const COLUMNS: ReadonlyArray<{
 
 const SOCIAL = [
   { label: "Facebook", icon: FaFacebook, href: "https://www.facebook.com/ibd06/" },
-  { label: "Instagram", icon: FaInstagram, href: "https://www.instagram.com/iqbalbookdepot06/" },
+  { label: "Instagram", icon: FaInstagram, href: "https://www.instagram.com/iqbalbookdepot.pk" },
   { label: "WhatsApp", icon: FaWhatsapp, href: whatsAppUrl() },
 ];
 
