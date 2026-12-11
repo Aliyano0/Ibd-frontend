@@ -350,7 +350,7 @@ exports[`the first look (markup pinned) > product page after choosing Blue and A
             </div>
           </div>
           <div
-            class="flex flex-col sm:flex-row gap-3 pt-1"
+            class="flex flex-col items-start sm:flex-row sm:items-stretch gap-3 pt-1"
           >
             <div
               class="inline-flex items-center border border-gray-200 rounded-xl overflow-hidden"
@@ -371,50 +371,54 @@ exports[`the first look (markup pinned) > product page after choosing Blue and A
                 +
               </button>
             </div>
-            <button
-              class="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
+            <div
+              class="flex w-full gap-3 sm:w-auto sm:flex-1"
             >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
+              <button
+                class="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
               >
-                <circle
-                  cx="9"
-                  cy="21"
-                  r="1"
-                />
-                <circle
-                  cx="20"
-                  cy="21"
-                  r="1"
-                />
-                <path
-                  d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"
-                />
-              </svg>
-              Add to Cart
-            </button>
-            <button
-              aria-label="Add Register to wishlist"
-              class="w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300 will-change-transform border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
-            >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    cx="9"
+                    cy="21"
+                    r="1"
+                  />
+                  <circle
+                    cx="20"
+                    cy="21"
+                    r="1"
+                  />
+                  <path
+                    d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"
+                  />
+                </svg>
+                Add to Cart
+              </button>
+              <button
+                aria-label="Add Register to wishlist"
+                class="w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300 will-change-transform border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
               >
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
           <ul
             class="grid grid-cols-2 gap-2.5 pt-4 border-t border-gray-100"
@@ -962,7 +966,7 @@ exports[`the first look (markup pinned) > product page with options 1`] = `
             </div>
           </div>
           <div
-            class="flex flex-col sm:flex-row gap-3 pt-1"
+            class="flex flex-col items-start sm:flex-row sm:items-stretch gap-3 pt-1"
           >
             <div
               class="inline-flex items-center border border-gray-200 rounded-xl overflow-hidden"
@@ -983,50 +987,54 @@ exports[`the first look (markup pinned) > product page with options 1`] = `
                 +
               </button>
             </div>
-            <button
-              class="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
+            <div
+              class="flex w-full gap-3 sm:w-auto sm:flex-1"
             >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
+              <button
+                class="flex-1 bg-ibd-navy text-white font-body font-bold text-sm py-3 rounded-xl hover:bg-ibd-dark transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 will-change-transform"
               >
-                <circle
-                  cx="9"
-                  cy="21"
-                  r="1"
-                />
-                <circle
-                  cx="20"
-                  cy="21"
-                  r="1"
-                />
-                <path
-                  d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"
-                />
-              </svg>
-              Add to Cart
-            </button>
-            <button
-              aria-label="Add Register to wishlist"
-              class="w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300 will-change-transform border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
-            >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    cx="9"
+                    cy="21"
+                    r="1"
+                  />
+                  <circle
+                    cx="20"
+                    cy="21"
+                    r="1"
+                  />
+                  <path
+                    d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"
+                  />
+                </svg>
+                Add to Cart
+              </button>
+              <button
+                aria-label="Add Register to wishlist"
+                class="w-11 h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300 will-change-transform border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-400"
               >
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
           <ul
             class="grid grid-cols-2 gap-2.5 pt-4 border-t border-gray-100"

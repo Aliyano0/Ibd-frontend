@@ -688,19 +688,24 @@ export default function ProductDetailClient({
             )}
 
             {/* Quantity + CTA */}
-            <div ref={ctaRef} className="flex flex-col sm:flex-row gap-3 pt-1">
+            <div
+              ref={ctaRef}
+              className="flex flex-col items-start sm:flex-row sm:items-stretch gap-3 pt-1"
+            >
               <QuantityStepper value={quantity} onChange={setQuantity} max={displayStock} />
-              <AddToCartButton
-                type="productDetails"
-                product={product}
-                quantity={quantity}
-                {...chosenVariantProps(selectedVariant)}
-                giftWrap={giftWrapOffered && giftWrap}
-                giftMessage={giftMessage}
-                optionsLoading={loading}
-                optionRequired={optionRequired}
-              />
-              <WishListButton type="productDetails" product={product} />
+              <div className="flex w-full gap-3 sm:w-auto sm:flex-1">
+                <AddToCartButton
+                  type="productDetails"
+                  product={product}
+                  quantity={quantity}
+                  {...chosenVariantProps(selectedVariant)}
+                  giftWrap={giftWrapOffered && giftWrap}
+                  giftMessage={giftMessage}
+                  optionsLoading={loading}
+                  optionRequired={optionRequired}
+                />
+                <WishListButton type="productDetails" product={product} />
+              </div>
             </div>
 
             {/* Trust facts — all confirmed by the owner (spec 043 D11) */}
