@@ -36,6 +36,8 @@ interface Props {
   related: Product[];
   /** Order total above which delivery is free (from the standard shipping method); `null` = no such offer. */
   freeDeliveryThreshold?: number | null;
+  /** Delivery is priced by region (spec 060): the amount above is Karachi's */
+  regionalDelivery?: boolean;
   /**
    * Variants loaded with the page on the server (spec 047). When present the browser does not fetch
    * them again; `undefined` means the server could not load them, so the browser tries.
@@ -146,6 +148,7 @@ export default function ProductDetailClient({
   product,
   related,
   freeDeliveryThreshold = null,
+  regionalDelivery = false,
   initialVariants,
   initialVariantImages,
 }: Props) {
@@ -733,7 +736,10 @@ export default function ProductDetailClient({
                 { Icon: Wallet, label: "Cash on delivery" },
                 { Icon: RotateCcw, label: "3-day returns" },
                 freeDeliveryThreshold
-                  ? { Icon: Truck, label: `Free delivery over ${formatRs(freeDeliveryThreshold)}` }
+                  ? {
+                      Icon: Truck,
+                      label: `Free delivery${regionalDelivery ? " in Karachi" : ""} over ${formatRs(freeDeliveryThreshold)}`,
+                    }
                   : { Icon: Truck, label: "Delivery all over Pakistan" },
                 { Icon: Package, label: "Free packaging" },
               ].map(({ Icon, label }) => (

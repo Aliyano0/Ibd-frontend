@@ -3,6 +3,7 @@
  * Used by both frontend (client-side validation) and backend (API validation)
  */
 
+import { resolveRegion } from "@/lib/deliveryRegions";
 import { z } from "zod";
 
 // ═══════════════════════════════════════════════════════════════
@@ -79,7 +80,9 @@ export const shippingAddressSchema = z.object({
 
   city: z.string().min(2, "Please enter a valid city name").max(100, "City name is too long"),
 
-  state: z.string().min(2, "Please select a province"),
+  state: z
+    .string()
+    .refine((state) => resolveRegion(state, "") !== null, "Please select a province"),
 
   postalCode: z
     .string()

@@ -36,6 +36,8 @@ import type {
   PaymentAccountsResponse,
   ShippingMethod,
 } from "@/types/api";
+import RegionSelect from "@/components/address/RegionSelect";
+import { methodsForRegion, resolveRegion } from "@/lib/deliveryRegions";
 import ItemPicker from "./ItemPicker";
 import KitPicker from "./KitPicker";
 import ManualOrderSummary from "./ManualOrderSummary";
@@ -62,7 +64,7 @@ const EMPTY_VALUES: ManualOrderFormValues = {
   addressLine1: "",
   addressLine2: "",
   city: "",
-  state: "Sindh",
+  state: "",
   postalCode: "",
   shippingMethodId: "",
   feeOverride: false,
@@ -89,11 +91,14 @@ const inputClass =
  * fields from them as well.
  */
 export default function ManualOrderForm({
-  shippingMethods,
+  shippingMethods: allMethods,
+  regionalDelivery,
   giftWrap,
   paymentAccounts,
 }: {
   shippingMethods: ShippingMethod[];
+  /** Delivery is priced by region (spec 060) */
+  regionalDelivery: boolean;
   giftWrap: { enabled: boolean; fee: number };
   paymentAccounts: PaymentAccountsResponse | null;
 }) {
@@ -123,6 +128,12 @@ export default function ManualOrderForm({
     setValues((previous) => ({ ...previous, [key]: value }));
   };
 
+  // Only what the address's region offers, at its price. The choice is kept while it is not offered, and reads as none.
+  const region = resolveRegion(values.state, values.city);
+  const shippingMethods = useMemo(
+    () => (regionalDelivery ? methodsForRegion(allMethods, region) : allMethods),
+    [allMethods, regionalDelivery, region],
+  );
   const selectedMethod = useMemo(
     () => shippingMethods.find((method) => method.id === values.shippingMethodId) ?? null,
     [shippingMethods, values.shippingMethodId],
@@ -288,7 +299,7 @@ export default function ManualOrderForm({
     if (saving || cannotSave) return;
 
     const nextErrors = validateManualOrderForm(
-      values,
+      { ...values, shippingMethodId: selectedMethod?.id ?? "" },
       items,
       { isAdmin, goodsSubtotal: totals.goods },
       kits,
@@ -638,6 +649,7 @@ export default function ManualOrderForm({
                   id="manual-city"
                   value={values.city}
                   onChange={(event) => setValue("city", event.target.value)}
+                  readOnly={region === "KARACHI"}
                   autoComplete="off"
                   className={inputClass}
                 />
@@ -648,14 +660,17 @@ export default function ManualOrderForm({
                   htmlFor="manual-state"
                   className="mb-1 block font-body text-xs font-semibold text-gray-600"
                 >
-                  Province
+                  Province / Region
                 </label>
-                <input
+                <RegionSelect
                   id="manual-state"
-                  value={values.state}
-                  onChange={(event) => setValue("state", event.target.value)}
-                  autoComplete="off"
+                  province={values.state}
+                  city={values.city}
+                  onChange={({ province, city }) =>
+                    setValues((previous) => ({ ...previous, state: province, city }))
+                  }
                   className={inputClass}
+                  invalid={!!errors.state}
                 />
                 <FieldError message={errors.state} />
               </div>
@@ -706,11 +721,16 @@ export default function ManualOrderForm({
               </label>
               <select
                 id="manual-shippingMethodId"
-                value={values.shippingMethodId}
+                value={selectedMethod?.id ?? ""}
                 onChange={(event) => chooseMethod(event.target.value)}
+                disabled={regionalDelivery && !region}
                 className={inputClass}
               >
-                <option value="">Choose a delivery method…</option>
+                <option value="">
+                  {regionalDelivery && !region
+                    ? "Select a province first"
+                    : "Choose a delivery method…"}
+                </option>
                 {shippingMethods.map((method) => (
                   <option key={method.id} value={method.id}>
                     {method.name} — {method.duration} ·{" "}

@@ -41,6 +41,7 @@ import {
 } from "./components/ResumeBanners";
 import { toast } from "sonner";
 import type { CheckoutStep } from "./types";
+import { resolveRegion } from "@/lib/deliveryRegions";
 import { useCartPricing } from "@/hooks/useCartPricing";
 import { PricingFailedBanner } from "@/components/cart/PricingNotices";
 import { formatRs, freeShippingProgressFor } from "@/lib/shipping";
@@ -122,6 +123,7 @@ export default function CheckoutClient() {
     total: number;
   } | null>(null);
 
+  const region = resolveRegion(formData.shipping.province, formData.shipping.city);
   const {
     methods: shippingMethods,
     selectedMethod,
@@ -129,13 +131,18 @@ export default function CheckoutClient() {
     setSelectedId: setShippingId,
     loading: shippingMethodsLoading,
     error: shippingMethodsError,
-  } = useShippingMethods();
+    regionalDelivery,
+    deliveryPending,
+    settled: shippingMethodsSettled,
+  } = useShippingMethods(region);
 
   // Every price on this page is the server's quote (spec 054 FE 4b). If the quote fails the page shows regular
   // prices and the order cannot be placed until one succeeds.
   // (Wait for the delivery methods first, so the first quote already carries the chosen one.)
   const pricing = useCartPricing({
     shippingMethod: selectedMethod,
+    region,
+    deliveryPending,
     enabled: isHydrated && !shippingMethodsLoading,
   });
   const { view } = pricing;
@@ -165,7 +172,9 @@ export default function CheckoutClient() {
         ? "Updating prices…"
         : pricing.hasUnavailable
           ? "An item or kit in your cart is no longer available. Fix it in your cart first."
-          : null;
+          : deliveryPending
+            ? "Select a province first, to see the delivery charges."
+            : null;
 
   // Abandoned-checkout recovery (Spec 039 — Feature 8): saves a draft from the
   // payment step onward and restores a saved checkout from ?resume={token}
@@ -198,12 +207,16 @@ export default function CheckoutClient() {
   });
 
   // Apply the resumed draft to the form (prefill + revalidated totals) and send the customer to the payment
-  // step. With no email to go with it (an older API), stop at the first step, where the empty field is.
+  // step. With no email to go with it (an older API), or no province, stop at the first step, where the empty field is.
   useEffect(() => {
     if (resumeStatus !== "ready" || !resumePatch) return;
     applyDraftResume(resumePatch);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- applies a resumed draft once the server has returned it
-    setStep(resumePatch.shipping.email || formData.shipping.email ? "payment" : "shipping");
+    setStep(
+      (resumePatch.shipping.email || formData.shipping.email) && resumePatch.shipping.province
+        ? "payment"
+        : "shipping",
+    );
     if (resumePatch.shippingMethodId) {
       setShippingId(resumePatch.shippingMethodId);
     }
@@ -284,6 +297,8 @@ export default function CheckoutClient() {
     if (isValid) {
       setStep("payment");
       logger.info("Moved to payment step");
+    } else if (!region) {
+      document.getElementById("province")?.focus();
     }
 
     // Reported back to ShippingStep so it only persists a validated address
@@ -645,6 +660,7 @@ export default function CheckoutClient() {
                     data={formData.shipping}
                     errors={errors.shipping || {}}
                     isAuthenticated={isAuthenticated}
+                    regionalDelivery={shippingMethodsSettled ? regionalDelivery : null}
                     guestCreateAccount={formData.guest.createAccount}
                     honeypot={formData.guest.honeypot}
                     setHoneypot={(value) => updateField("guest", "honeypot", value)}
@@ -675,6 +691,7 @@ export default function CheckoutClient() {
                   <div className="mt-5">
                     <ShippingMethodSelect
                       methods={shippingMethods}
+                      deliveryPending={deliveryPending}
                       selectedId={shippingId}
                       loading={shippingMethodsLoading}
                       error={shippingMethodsError}

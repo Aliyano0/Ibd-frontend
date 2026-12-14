@@ -712,6 +712,8 @@ export interface Order {
   giftWrapTotal?: string | number;
   tax?: string | number;
   shippingCost?: string | number;
+  /** The region the delivery charge was for (backend spec 063); null on orders priced without regions */
+  shippingRegion?: string | null;
   total: string | number;
   notes?: string | null;
   adminNotes?: string | null;
@@ -1148,8 +1150,30 @@ export interface ShippingMethod {
   conditionalCost?: number | null;
   isActive?: boolean;
   displayOrder?: number;
+  /** Offered for Karachi addresses only (backend spec 063) */
+  karachiOnly?: boolean;
+  /** False for a method meant only for other regions */
+  offeredInKarachi?: boolean;
+  /** Charges outside Karachi, one per region the method is offered in */
+  rates?: ShippingRate[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** What a method charges in one region outside Karachi (backend spec 063) */
+export interface ShippingRate {
+  region: string;
+  isActive: boolean;
+  charge: number;
+  /** null: no free delivery in this region */
+  freeShippingThreshold: number | null;
+  duration: string;
+}
+
+export interface ShippingMethodsResponse {
+  shippingMethods: ShippingMethod[];
+  /** Delivery is priced by region; absent from an older backend */
+  regionalDelivery?: boolean;
 }
 
 // ─── Admin Dashboard Types ─────────────────────────────────────────────

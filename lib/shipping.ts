@@ -11,7 +11,10 @@ import { formatPrice } from "@/lib/currency";
 export function getFreeDeliveryThreshold(
   methods: ShippingMethod[] | undefined | null,
 ): number | null {
-  const active = (methods ?? []).filter((m) => m.isActive !== false);
+  // While delivery is priced by region (spec 060) a method's own amount is Karachi's, so callers then say "in Karachi"
+  const active = (methods ?? []).filter(
+    (m) => m.isActive !== false && m.offeredInKarachi !== false,
+  );
   const standard = active.find((m) => m.code === "standard");
   const pick = (m?: ShippingMethod) =>
     m?.freeShippingThreshold != null ? Number(m.freeShippingThreshold) : null;
@@ -43,7 +46,7 @@ function parseDeliveryDays(duration: string | undefined): StandardDelivery["days
 }
 
 /**
- * Standard delivery for a given subtotal, following the backend's rule (order.service.ts, which decides what is
+ * Standard delivery **in Karachi** for a given subtotal, following the backend's rule (order.service.ts, which decides what is
  * charged): at or above `freeShippingThreshold` it is free; below it, `conditionalCost`, else `baseCost`; with no
  * threshold, `baseCost`. Returns null when there is no active standard method or the numbers are unusable, so callers
  * say nothing about delivery rather than something wrong.
@@ -52,7 +55,9 @@ export function getStandardDelivery(
   subtotal: number,
   methods: ShippingMethod[] | undefined | null,
 ): StandardDelivery | null {
-  const method = (methods ?? []).find((m) => m.code === "standard" && m.isActive !== false);
+  const method = (methods ?? []).find(
+    (m) => m.code === "standard" && m.isActive !== false && m.offeredInKarachi !== false,
+  );
   if (!method || !Number.isFinite(subtotal)) return null;
 
   const threshold =

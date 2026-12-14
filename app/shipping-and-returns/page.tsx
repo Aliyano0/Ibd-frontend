@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoCard } from "@/components/info/InfoPage";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
+import RegionCharges from "@/components/delivery/RegionCharges";
+import RuralDeliveryNote from "@/components/delivery/RuralDeliveryNote";
+import type { ShippingMethod } from "@/types/api";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
 import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { whatsAppUrl } from "@/lib/whatsapp";
@@ -17,9 +20,12 @@ export const metadata: Metadata = {
 
 export default async function ShippingAndReturnsPage() {
   let threshold: number | null = null;
+  // Set only while delivery is priced by region (spec 060)
+  let regionMethods: ShippingMethod[] | null = null;
   try {
     const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
+    if (res.data?.regionalDelivery) regionMethods = res.data.shippingMethods;
   } catch {
     threshold = null;
   }
@@ -35,11 +41,19 @@ export default async function ShippingAndReturnsPage() {
           <li>
             We deliver <strong>all over Pakistan</strong>.
           </li>
-          <li>
-            Standard delivery usually takes <strong>{STANDARD_DELIVERY_DAYS} business days</strong>{" "}
-            in Karachi. For other cities the time depends on your location.
-          </li>
-          {threshold !== null && (
+          {regionMethods ? (
+            <li>
+              The charge and the delivery time depend on your province. They are listed below, and
+              shown at checkout once you select your province.
+            </li>
+          ) : (
+            <li>
+              Standard delivery usually takes{" "}
+              <strong>{STANDARD_DELIVERY_DAYS} business days</strong> in Karachi. For other cities
+              the time depends on your location.
+            </li>
+          )}
+          {!regionMethods && threshold !== null && (
             <li>
               Delivery is <strong>free on orders over {formatRs(threshold)}</strong>. Below that,
               the delivery charge is shown at checkout before you pay.
@@ -50,6 +64,8 @@ export default async function ShippingAndReturnsPage() {
             wrong address or because the parcel was refused, a re-delivery charge may apply.
           </li>
         </ul>
+        {regionMethods && <RegionCharges methods={regionMethods} />}
+        <RuralDeliveryNote />
         <p>
           Already ordered? <Link href="/track-order">Track your order</Link>.
         </p>

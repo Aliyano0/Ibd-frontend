@@ -101,6 +101,8 @@ export interface BasketQuote {
   spend: { applied: QuoteSpendApplied | null; hint: QuoteSpendHint | null };
   promo: QuotePromo;
   shipping: { methodId: string; cost: number } | null;
+  /** Delivery is priced by region and no province was sent: the totals are goods only (backend spec 063) */
+  deliveryPending?: boolean;
 }
 
 export interface QuoteRequestItem {
@@ -116,4 +118,6 @@ export interface QuoteRequest {
   kits?: KitRequest[];
   promoCode?: string;
   shippingMethodId?: string;
+  /** Where it goes: the region's province, and the city for Karachi (spec 060) */
+  destination?: { state: string; city?: string };
 }

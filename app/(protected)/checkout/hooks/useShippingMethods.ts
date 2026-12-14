@@ -8,12 +8,21 @@ import { thrownFields } from "@/lib/errors";
 import { useState, useEffect, useMemo } from "react";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { logger } from "../utils/logger";
+import { methodsForRegion, regionLabel, type DeliveryRegion } from "@/lib/deliveryRegions";
+import { toast } from "sonner";
 import type { ShippingMethod } from "@/types/api";
 
 const RETRY_MS = 10_000;
 
-export function useShippingMethods() {
-  const [methods, setMethods] = useState<ShippingMethod[]>([]);
+/**
+ * @param region The delivery address's region, or null until a province is chosen. While delivery is priced by region
+ * (spec 060) only the methods offered there are returned, at that region's price and time.
+ */
+export function useShippingMethods(region: DeliveryRegion | null = null) {
+  const [regionalDelivery, setRegionalDelivery] = useState(false);
+  /** A first answer, good or bad, has come back */
+  const [settled, setSettled] = useState(false);
+  const [allMethods, setMethods] = useState<ShippingMethod[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,9 +37,10 @@ export function useShippingMethods() {
       if (response.success && response.data) {
         const shippingMethods = response.data.shippingMethods;
         setMethods(shippingMethods);
+        setRegionalDelivery(response.data.regionalDelivery === true);
 
-        // Auto-select first method if available
-        if (shippingMethods.length > 0 && !selectedId) {
+        // Auto-select first method if available (by region, the effect below picks one once a province is known)
+        if (shippingMethods.length > 0 && !selectedId && !response.data.regionalDelivery) {
           setSelectedId(shippingMethods[0].id);
           logger.info("Auto-selected first shipping method", {
             methodId: shippingMethods[0].id,
@@ -54,6 +64,7 @@ export function useShippingMethods() {
       logger.error("Shipping methods fetch error", { error: thrownFields(err).message });
     } finally {
       setLoading(false);
+      setSettled(true);
     }
   };
 
@@ -76,16 +87,40 @@ export function useShippingMethods() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- each new failure schedules one retry; the loader is new on every render
   }, [error]);
 
-  // Memoized selected method
-  const selectedMethod = useMemo(
-    () => methods.find((m) => m.id === selectedId),
-    [methods, selectedId],
+  const methods = useMemo(
+    () => (regionalDelivery ? methodsForRegion(allMethods, region) : allMethods),
+    [allMethods, regionalDelivery, region],
   );
+
+  // A method the region does not have is never the chosen one, not even until the effect below has run
+  const selectedMethod = useMemo(
+    () => methods.find((m) => m.id === selectedId) ?? (regionalDelivery ? methods[0] : undefined),
+    [methods, selectedId, regionalDelivery],
+  );
+
+  // Say so when the province changed and took the chosen method away (Overnight is Karachi only)
+  useEffect(() => {
+    if (!regionalDelivery || !selectedMethod || selectedMethod.id === selectedId) return;
+    const dropped = allMethods.find((m) => m.id === selectedId);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the choice on a method this region has
+    setSelectedId(selectedMethod.id);
+    if (dropped) {
+      toast.info(
+        `${dropped.name} is not available in ${regionLabel(region)}. We selected ${selectedMethod.name}.`,
+        { id: "delivery-method-changed" },
+      );
+    }
+  }, [regionalDelivery, selectedMethod, selectedId, allMethods, region]);
 
   return {
     methods,
     selectedMethod,
-    selectedId,
+    selectedId: regionalDelivery ? (selectedMethod?.id ?? "") : selectedId,
+    /** Delivery is priced by region */
+    regionalDelivery,
+    /** ...and no province is chosen yet, so there is nothing to show or charge */
+    deliveryPending: regionalDelivery && region === null,
+    settled,
     setSelectedId,
     loading,
     error,

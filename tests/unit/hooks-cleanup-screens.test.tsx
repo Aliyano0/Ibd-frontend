@@ -235,6 +235,7 @@ describe("checkout saved addresses", () => {
         data={data}
         errors={{}}
         isAuthenticated
+        regionalDelivery={false}
         guestCreateAccount={false}
         honeypot=""
         setHoneypot={vi.fn()}

@@ -11,6 +11,8 @@ import type { ShippingMethod } from "@/types/api";
 
 interface ShippingMethodSelectProps {
   methods: ShippingMethod[];
+  /** Delivery is priced by region and no province is chosen yet (spec 060) */
+  deliveryPending?: boolean;
   selectedId: string;
   loading: boolean;
   error: string | null;
@@ -37,6 +39,7 @@ function StepIcon({ d }: { d: string }) {
 
 export function ShippingMethodSelect({
   methods,
+  deliveryPending = false,
   selectedId,
   loading,
   error,
@@ -82,7 +85,11 @@ export function ShippingMethodSelect({
           Shipping Method
         </h2>
         <div className="text-center py-8">
-          <p className="font-body text-sm text-gray-500">No shipping methods available</p>
+          <p className="font-body text-sm text-gray-500">
+            {deliveryPending
+              ? "Select a province first to see delivery options and charges."
+              : "No shipping methods available"}
+          </p>
         </div>
       </div>
     );

@@ -4,6 +4,7 @@ import { answered, LOAD_NO_ANSWER } from "@/lib/noAnswer";
 import { thrownFields } from "@/lib/errors";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
 import { formatRs } from "@/lib/shipping";
+import { regionLabel } from "@/lib/deliveryRegions";
 import { groupOrderLines, orderSummaryRows } from "@/lib/orderPricing";
 import {
   OrderKitBlock,
@@ -1541,6 +1542,11 @@ function AdminOrderDetailsTab({
             {order.shippingAddress?.postalCode && ` - ${order.shippingAddress.postalCode}`}
           </p>
           <p className="font-body text-sm text-gray-600">{order.shippingAddress?.country}</p>
+          {regionLabel(order.shippingRegion) && (
+            <p className="font-body text-xs text-gray-500 mt-1">
+              Delivery charged for: {regionLabel(order.shippingRegion)}
+            </p>
+          )}
           <AddressActions order={order} />
         </div>
       </div>

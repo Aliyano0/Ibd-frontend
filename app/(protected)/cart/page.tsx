@@ -74,6 +74,8 @@ function CartContent() {
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
   const [shippingMethodsLoading, setShippingMethodsLoading] = useState(true);
   const [shippingId, setShippingId] = useState<string>("");
+  /** Delivery is priced by region (spec 060): it is worked out at checkout, where the province is asked */
+  const [regionalDelivery, setRegionalDelivery] = useState(false);
   const [promoInput, setPromoInput] = useState("");
 
   // Fetch shipping methods on mount
@@ -85,6 +87,7 @@ function CartContent() {
         if (response.success && response.data) {
           const methods = response.data.shippingMethods;
           setShippingMethods(methods);
+          setRegionalDelivery(response.data.regionalDelivery === true);
 
           // Set first method as default
           if (methods.length > 0) {
@@ -101,12 +104,15 @@ function CartContent() {
     loadShippingMethods();
   }, []);
 
-  const selectedShippingMethod = shippingMethods.find((m) => m.id === shippingId);
+  const selectedShippingMethod = regionalDelivery
+    ? undefined
+    : shippingMethods.find((m) => m.id === shippingId);
 
   // Prices come from the server's quote (spec 054 FE 4b). If it fails these are the regular prices, with a retry.
   // (Wait for the delivery methods first, so the first quote already carries the chosen one.)
   const pricing = useCartPricing({
     shippingMethod: selectedShippingMethod,
+    deliveryPending: regionalDelivery,
     enabled: !shippingMethodsLoading,
   });
   const { view, quote } = pricing;
@@ -310,6 +316,13 @@ function CartContent() {
                 <div className="text-center py-8 text-gray-400 font-body text-sm">
                   Loading shipping options...
                 </div>
+              ) : regionalDelivery ? (
+                <div className="flex items-start gap-2.5">
+                  <TruckIcon className="w-5 h-5 shrink-0 text-ibd-navy" />
+                  <p className="font-body text-sm text-gray-600">
+                    Delivery charges will be calculated at checkout.
+                  </p>
+                </div>
               ) : shippingMethods.length === 0 ? (
                 <div className="text-center py-8 text-red-500 font-body text-sm">
                   No shipping methods available
@@ -418,10 +431,12 @@ function CartContent() {
                 {giftWrapTotal > 0 && (
                   <SummaryRow label="Gift wrap" value={formatRs(giftWrapTotal)} />
                 )}
-                <SummaryRow
-                  label={`Shipping (${selectedShippingMethod?.name ?? "Standard"})`}
-                  value={shippingCost === 0 ? "Free" : formatRs(shippingCost)}
-                />
+                {!regionalDelivery && (
+                  <SummaryRow
+                    label={`Shipping (${selectedShippingMethod?.name ?? "Standard"})`}
+                    value={shippingCost === 0 ? "Free" : formatRs(shippingCost)}
+                  />
+                )}
                 {view.discount > 0 && view.discountLabel && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <SummaryRow
@@ -432,7 +447,11 @@ function CartContent() {
                   </motion.div>
                 )}
                 <div className="border-t border-gray-100 pt-3 mt-1">
-                  <SummaryRow label="Total" value={formatRs(total)} bold />
+                  <SummaryRow
+                    label={regionalDelivery ? "Total before delivery" : "Total"}
+                    value={formatRs(total)}
+                    bold
+                  />
                 </div>
               </div>
               {quote?.spend.hint && (
@@ -476,7 +495,9 @@ function CartContent() {
                   { icon: <ShieldIcon className="w-4 h-4" />, label: "Secure" },
                   {
                     icon: <TruckIcon className="w-4 h-4" />,
-                    label: `${STANDARD_DELIVERY_DAYS} days delivery`,
+                    label: regionalDelivery
+                      ? "Nationwide delivery"
+                      : `${STANDARD_DELIVERY_DAYS} days delivery`,
                   },
                   { icon: <RefreshIcon className="w-4 h-4" />, label: "3-day returns" },
                   { icon: <UserIcon className="w-4 h-4" />, label: "Guest Checkout" },

@@ -10,9 +10,11 @@ import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
  */
 export default async function AnnouncementBanner() {
   let threshold: number | null = null;
+  let inKarachi = "";
   try {
     const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
+    if (res.data?.regionalDelivery) inKarachi = " in Karachi";
   } catch {
     threshold = null;
   }
@@ -27,7 +29,9 @@ export default async function AnnouncementBanner() {
             <span className="hidden text-white/50 sm:inline" aria-hidden="true">
               ·
             </span>
-            <span className="hidden sm:inline">Free delivery over {formatRs(threshold)}</span>
+            <span className="hidden sm:inline">
+              Free delivery{inKarachi} over {formatRs(threshold)}
+            </span>
           </>
         )}
       </p>

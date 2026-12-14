@@ -16,8 +16,11 @@ interface TrustItem {
  */
 export default function TrustBar({
   freeDeliveryThreshold,
+  regionalDelivery = false,
 }: {
   freeDeliveryThreshold: number | null;
+  /** Delivery is priced by region (spec 060): the amount is Karachi's */
+  regionalDelivery?: boolean;
 }) {
   const items: TrustItem[] = [
     { icon: Wallet, title: "Cash on delivery", sub: "Pay when your order arrives" },
@@ -30,7 +33,7 @@ export default function TrustBar({
     freeDeliveryThreshold
       ? {
           icon: Truck,
-          title: "Free delivery",
+          title: regionalDelivery ? "Free delivery in Karachi" : "Free delivery",
           sub: `On orders over ${formatRs(freeDeliveryThreshold)}`,
         }
       : { icon: Truck, title: "Nationwide delivery", sub: "All over Pakistan" },

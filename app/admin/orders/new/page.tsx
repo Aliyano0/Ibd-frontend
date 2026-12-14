@@ -28,6 +28,7 @@ export default async function NewManualOrderPage() {
   return (
     <ManualOrderForm
       shippingMethods={shippingMethods}
+      regionalDelivery={methodsResponse.data?.regionalDelivery === true}
       giftWrap={{
         enabled: settings?.features?.giftWrap === true,
         fee: Number(settings?.giftWrapFee ?? 0),

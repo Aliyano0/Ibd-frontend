@@ -38,6 +38,8 @@ export function buildQuoteRequest(
   options: {
     promoCode?: string | null;
     shippingMethodId?: string | null;
+    /** The address's region, as `quoteDestination` words it; null until a province is chosen */
+    destination?: QuoteRequest["destination"] | null;
     giftWrapEnabled: boolean;
     /** Kit lines, in cart order (spec 054 FE 5b) */
     kits?: ReadonlyArray<CartKit>;
@@ -54,6 +56,7 @@ export function buildQuoteRequest(
     ...(kits.length > 0 ? { kits } : {}),
     ...(options.promoCode ? { promoCode: options.promoCode } : {}),
     ...(options.shippingMethodId ? { shippingMethodId: options.shippingMethodId } : {}),
+    ...(options.destination ? { destination: options.destination } : {}),
   };
 }
 
@@ -78,6 +81,7 @@ export function quoteKey(request: QuoteRequest): string {
     (request.kits ?? []).map((k) => [k.kitId, choicesKey(k.choices), k.quantity]),
     request.promoCode ?? null,
     request.shippingMethodId ?? null,
+    request.destination ? [request.destination.state, request.destination.city ?? null] : null,
   ]);
 }
 
@@ -104,9 +108,12 @@ export function resolveTotals(input: {
   /** Cart total at the prices stored on each line */
   localSubtotal: number;
   localGiftWrapTotal: number;
+  /** The chosen method at the price of the address's region (`methodsForRegion`) */
   shippingMethod: ShippingMethod | null | undefined;
+  /** The quote is for an earlier method, region or cart; a newer one is on the way */
+  stale?: boolean;
 }): PricingView {
-  const { quote, localSubtotal, localGiftWrapTotal, shippingMethod } = input;
+  const { quote, localSubtotal, localGiftWrapTotal, shippingMethod, stale = false } = input;
 
   if (!quote) {
     const shippingCost = deliveryCostFor(shippingMethod, localSubtotal);
@@ -125,14 +132,15 @@ export function resolveTotals(input: {
   }
 
   const { totals } = quote;
-  // A quote made for another delivery method (the shopper just switched): delivery follows the chosen method by the
-  // same rule, on the quote's own subtotal, until the new quote lands.
-  const quotedForOtherMethod =
-    !!shippingMethod && !!quote.shipping && quote.shipping.methodId !== shippingMethod.id;
-  const shippingCost = quotedForOtherMethod
+  // A quote made for another delivery method or another region (the shopper just switched): delivery follows the
+  // chosen method by the same rule, on the quote's own subtotal, until the new quote lands.
+  const quotedForOtherDelivery =
+    stale ||
+    (!!shippingMethod && !!quote.shipping && quote.shipping.methodId !== shippingMethod.id);
+  const shippingCost = quotedForOtherDelivery
     ? deliveryCostFor(shippingMethod, totals.subtotal)
     : totals.shippingCost;
-  const total = quotedForOtherMethod
+  const total = quotedForOtherDelivery
     ? totals.subtotal - totals.discountAmount + totals.giftWrapTotal + shippingCost
     : totals.total;
 

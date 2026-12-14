@@ -18,6 +18,9 @@ import type {
   ReceiptState,
 } from "../types";
 
+/** What a guest's browser keeps. `provinceAsked` is missing from forms saved while Sindh was still preselected (spec 060). */
+type SavedCheckoutForm = CheckoutFormData & { provinceAsked?: boolean };
+
 const INITIAL_FORM_DATA: CheckoutFormData = {
   shipping: {
     fullName: "",
@@ -25,7 +28,7 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
     phone: "",
     address: "",
     city: "",
-    province: "Sindh",
+    province: "", // chosen by the shopper, never assumed: delivery is priced by it (spec 060)
     postalCode: "",
     saveAddress: true,
   },
@@ -67,7 +70,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
         phone: profile.phone ?? "",
         address: profile.address ?? "",
         city: profile.city ?? "",
-        province: "Sindh", // Not stored in profile
+        province: "", // Not stored in profile
         postalCode: "", // Not stored in profile
         saveAddress: true,
       },
@@ -105,7 +108,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
   }, [isAuthenticated, accountEmail, profile]);
 
   // Form persistence (only for guest users to avoid privacy issues)
-  const { savedData, save, clear } = useFormPersistence<CheckoutFormData>("checkout-form");
+  const { savedData, save, clear } = useFormPersistence<SavedCheckoutForm>("checkout-form");
 
   // Clear localStorage when user is authenticated
   useEffect(() => {
@@ -117,13 +120,21 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
   // Load from localStorage on mount (guest only, one-time)
   useEffect(() => {
     if (!isAuthenticated && savedData && !hasRestoredData) {
+      const { provinceAsked, ...saved } = savedData;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the guest form from localStorage, which only the browser has
       setFormData((prev) => ({
         ...prev,
-        ...savedData,
+        ...saved,
+        // "Sindh" in a form saved before the province was asked for may only be the old default
+        ...(provinceAsked
+          ? {}
+          : {
+              shipping: { ...saved.shipping, province: "" },
+              billing: saved.billing && { ...saved.billing, province: "" },
+            }),
         // Don't restore password or honeypot
         guest: {
-          ...savedData.guest,
+          ...saved.guest,
           password: "",
           honeypot: "",
         },
@@ -138,7 +149,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
       const timer = setTimeout(() => {
-        save(formData);
+        save({ ...formData, provinceAsked: true });
       }, 500);
       return () => clearTimeout(timer);
     }
@@ -156,7 +167,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
           phone: "",
           address: "",
           city: "",
-          province: "Sindh",
+          province: "",
           postalCode: "",
         },
       }));

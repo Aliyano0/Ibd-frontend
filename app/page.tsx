@@ -105,6 +105,7 @@ export default async function HomePage() {
           freeDeliveryThreshold={getFreeDeliveryThreshold(
             shipping.success ? shipping.data?.shippingMethods : null,
           )}
+          regionalDelivery={shipping.data?.regionalDelivery}
         />
         <PopularProducts
           initial={{

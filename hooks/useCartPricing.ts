@@ -8,6 +8,7 @@ import { usePricedSubtotal } from "@/store/usePricedSubtotal";
 import { useGiftWrapTotals } from "@/hooks/useGiftWrapTotals";
 import { getRateLimitMessage } from "@/lib/errors";
 import { cartKitKey } from "@/lib/cartKits";
+import { quoteDestination, type DeliveryRegion } from "@/lib/deliveryRegions";
 import {
   QUOTE_FAILED_MESSAGE,
   appliedPromoCode,
@@ -69,6 +70,8 @@ export interface CartPricing {
   /** An answer is showing but a newer one is on the way */
   updating: boolean;
   view: PricingView;
+  /** Delivery is priced by region and no province is chosen: the total is goods only (spec 060) */
+  deliveryPending: boolean;
   /** The priced line for this cart line, while the quote still matches its quantity */
   lineFor: (item: CartItem) => QuoteLine | undefined;
   /** Why the server left this cart line out (gone or switched off), if it did */
@@ -91,9 +94,15 @@ export interface CartPricing {
 
 export function useCartPricing({
   shippingMethod,
+  region = null,
+  deliveryPending = false,
   enabled = true,
 }: {
   shippingMethod: ShippingMethod | null | undefined;
+  /** The region of the delivery address, once its province is chosen */
+  region?: DeliveryRegion | null;
+  /** Delivery cannot be priced yet: prices go by region and no province is chosen */
+  deliveryPending?: boolean;
   /** False until the cart has loaded from storage */
   enabled?: boolean;
 }): CartPricing {
@@ -107,10 +116,11 @@ export function useCartPricing({
       buildQuoteRequest(items, {
         promoCode,
         shippingMethodId,
+        destination: quoteDestination(region),
         giftWrapEnabled: features.giftWrap,
         kits,
       }),
-    [items, kits, promoCode, shippingMethodId, features.giftWrap],
+    [items, kits, promoCode, shippingMethodId, region, features.giftWrap],
   );
   const key = useMemo(() => quoteKey(request), [request]);
 
@@ -287,6 +297,7 @@ export function useCartPricing({
     localSubtotal: subtotal(),
     localGiftWrapTotal,
     shippingMethod,
+    stale: !isCurrent,
   });
 
   const appliedCode = appliedPromoCode(quote);
@@ -300,6 +311,7 @@ export function useCartPricing({
     isCurrent,
     updating: status === "loading" && quote !== null,
     view,
+    deliveryPending,
     lineFor,
     unavailableFor,
     kitFor,

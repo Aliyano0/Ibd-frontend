@@ -165,6 +165,7 @@ describe("checkout", () => {
         } as ComponentProps<typeof ShippingStep>["data"]
       }
       errors={{}}
+      regionalDelivery={false}
       isAuthenticated={false}
       guestCreateAccount
       honeypot=""

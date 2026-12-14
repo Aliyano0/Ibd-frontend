@@ -92,6 +92,12 @@ const RULES: Rule[] = [
     tags: [CACHE_TAGS.catalog],
     immediate: true,
   },
+  // Prices by region: the switch is part of the delivery methods' answer, which every page's banner reads (spec 060).
+  {
+    test: /^\/admin\/features\/regionalDelivery(\/|$)/,
+    tags: [CACHE_TAGS.shipping],
+    immediate: true,
+  },
   // Orders move stock: placing one takes it, cancelling one (customer or admin) puts it back. They refresh
   // `stock`, never `catalog`: Next keeps one expiry time per tag, so a background refresh of `catalog` would
   // cancel an admin's immediate one, and the page cached before a price change would be served once more.

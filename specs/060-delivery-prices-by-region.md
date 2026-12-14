@@ -1,6 +1,6 @@
 # 060: Delivery prices by province and region (storefront)
 
-**Status:** plan, owner decisions in (2026-12-05). Nothing built.
+**Status:** phases 3-5 built 2026-12-14 on `feat/delivery-regions`, not released. What changed from this plan: §7.
 Backend half, with the data, price rule, API, rollout and owner decisions:
 `ibd-backend/specs/063-delivery-prices-by-region.md`. Progress: `060-Progress.md`.
 
@@ -98,3 +98,16 @@ Backend spec §4: phase 3 (admin dashboard), phase 4 (shopper screens and manual
   - dashboard: edit a charge and time and see checkout follow; leave the threshold empty; wrong roles.
 - The total on the review step equals the placed order's total.
 - Format, typecheck, lint, tests, production build.
+
+## 7. Changes made while building (2026-12-14)
+
+- **No default province** (owner): every address form starts on "Select province", whether the switch is on or off. A guest
+  form saved in the browser before this release drops its old "Sindh".
+- **Rural note** (owner): "Rural area? Please message us on WhatsApp before ordering, to check delivery availability and
+  payment options." Under the province at checkout (not for Karachi), on the shipping page and in the FAQ.
+- **Old saved addresses:** a saved address that says Sindh, with a city other than Karachi, has its province asked for at
+  checkout. Another province corrects the saved address; "Sindh" is remembered in that browser.
+- **Karachi** fixes the city field, at checkout, in the address book and on manual orders.
+- **Product structured data** keeps its delivery price, which is labelled as Karachi's (§4 said to remove it).
+- `methodsForRegion` gives each method its region's price and time, so price, progress-bar and method components did not
+  need to learn about regions.

@@ -12,6 +12,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { Address } from "@/types/api";
 import { getUserAddresses, addAddress, updateAddress, deleteAddress } from "@/app/actions/user";
 import { toast } from "sonner";
+import RegionSelect from "@/components/address/RegionSelect";
+import { readableProvince, resolveRegion } from "@/lib/deliveryRegions";
 
 interface AddressFormState {
   fullName: string;
@@ -51,6 +53,9 @@ export default function AddressesTab() {
   const [form, setForm] = useState<AddressFormState>(EMPTY_ADDRESS);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  // Karachi has its own delivery price, so its name must stay readable (spec 060)
+  const inKarachi = resolveRegion(form.state, form.city) === "KARACHI";
+
   const fetchAddresses = useCallback(async () => {
     try {
       const response = await getUserAddresses();
@@ -86,7 +91,7 @@ export default function AddressesTab() {
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2 ?? "",
       city: address.city,
-      state: address.state,
+      state: readableProvince(address.state),
       postalCode: address.postalCode,
       country: address.country,
       isDefault: false,
@@ -235,21 +240,28 @@ export default function AddressesTab() {
               </label>
               <input
                 id="addressestab-city"
-                className={inputCls}
+                className={`${inputCls} read-only:bg-gray-50 read-only:text-gray-600`}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
+                readOnly={inKarachi}
                 required
               />
+              {inKarachi && (
+                <p className="font-body text-xs text-gray-500 mt-1.5">
+                  Add your area to address line 1.
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="addressestab-state-province" className={labelCls}>
-                State / Province
+                Province / Region
               </label>
-              <input
+              <RegionSelect
                 id="addressestab-state-province"
                 className={inputCls}
-                value={form.state}
-                onChange={(e) => setForm({ ...form, state: e.target.value })}
+                province={form.state}
+                city={form.city}
+                onChange={({ province, city }) => setForm({ ...form, state: province, city })}
                 required
               />
             </div>

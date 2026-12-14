@@ -14,11 +14,14 @@ import {
   type UpdateShippingMethodData,
 } from "@/app/actions/adminShipping";
 import type { ShippingMethod } from "@/types/api";
+import RegionPrices from "./RegionPrices";
 
 export const dynamic = "force-dynamic";
 
 export default function AdminShippingMethodsPage() {
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
+  /** Prices by region (spec 060); null from a backend that does not have them */
+  const [regional, setRegional] = useState<{ enabled: boolean; missing: string[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -42,26 +45,38 @@ export default function AdminShippingMethodsPage() {
     conditionalCost: null,
     isActive: true,
     displayOrder: 0,
+    karachiOnly: false,
+    offeredInKarachi: true,
   });
   const [formLoading, setFormLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const fetchShippingMethods = useCallback(async () => {
-    setLoading(true);
+  /** Read everything again without the loading state, which would throw away what is typed in other methods' cards */
+  const refreshQuietly = useCallback(async () => {
     setError("");
     try {
       const response = await getAllShippingMethodsAdmin();
       if (response.success && response.data) {
-        setShippingMethods(response.data.shippingMethods);
+        const { shippingMethods: methods, regionalDelivery, missingRegions } = response.data;
+        setShippingMethods(methods);
+        setRegional(
+          regionalDelivery === undefined
+            ? null
+            : { enabled: regionalDelivery, missing: missingRegions ?? [] },
+        );
       } else {
         setError(response.message || "Failed to load shipping methods");
       }
     } catch {
       setError("Failed to load shipping methods");
-    } finally {
-      setLoading(false);
     }
   }, []);
+
+  const fetchShippingMethods = useCallback(async () => {
+    setLoading(true);
+    await refreshQuietly();
+    setLoading(false);
+  }, [refreshQuietly]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loads on mount; the loading flag belongs to that request
@@ -81,6 +96,8 @@ export default function AdminShippingMethodsPage() {
       conditionalCost: null,
       isActive: true,
       displayOrder: 0,
+      karachiOnly: false,
+      offeredInKarachi: true,
     });
     setFormErrors({});
     setShowModal(true);
@@ -99,6 +116,8 @@ export default function AdminShippingMethodsPage() {
       conditionalCost: method.conditionalCost ?? null,
       isActive: method.isActive ?? true,
       displayOrder: method.displayOrder ?? 0,
+      karachiOnly: method.karachiOnly ?? false,
+      offeredInKarachi: method.offeredInKarachi ?? true,
     });
     setFormErrors({});
     setShowModal(true);
@@ -458,6 +477,16 @@ export default function AdminShippingMethodsPage() {
             </motion.div>
           ))}
         </div>
+      )}
+
+      {regional && shippingMethods.length > 0 && (
+        <RegionPrices
+          methods={shippingMethods}
+          enabled={regional.enabled}
+          missingRegions={regional.missing}
+          onEditMethod={handleOpenEditModal}
+          onChanged={refreshQuietly}
+        />
       )}
 
       {/* Create/Edit Modal */}
@@ -1030,6 +1059,42 @@ export default function AdminShippingMethodsPage() {
                       </div>
                     )}
                   </div>
+
+                  {regional && (
+                    <fieldset className="space-y-2">
+                      <legend className="block font-body font-bold text-sm text-gray-700 mb-2">
+                        Where it is offered
+                      </legend>
+                      <label className="flex min-h-9 cursor-pointer items-center gap-2.5 font-body text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={formData.offeredInKarachi !== false}
+                          disabled={formLoading || formData.karachiOnly}
+                          onChange={(e) =>
+                            setFormData({ ...formData, offeredInKarachi: e.target.checked })
+                          }
+                          className="h-4 w-4 rounded border-gray-300 text-ibd-navy"
+                        />
+                        Offered in Karachi, at the prices above
+                      </label>
+                      <label className="flex min-h-9 cursor-pointer items-center gap-2.5 font-body text-sm text-gray-700">
+                        <input
+                          type="checkbox"
+                          checked={formData.karachiOnly === true}
+                          disabled={formLoading}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              karachiOnly: e.target.checked,
+                              ...(e.target.checked ? { offeredInKarachi: true } : {}),
+                            })
+                          }
+                          className="h-4 w-4 rounded border-gray-300 text-ibd-navy"
+                        />
+                        Karachi only
+                      </label>
+                    </fieldset>
+                  )}
 
                   {/* Description */}
                   <div>

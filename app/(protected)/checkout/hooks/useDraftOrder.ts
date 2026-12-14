@@ -26,6 +26,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRs } from "@/lib/shipping";
+import { readableProvince } from "@/lib/deliveryRegions";
 import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore";
 import { cartKitKey, kitRequests } from "@/lib/cartKits";
 import { cartLineKey } from "@/lib/cartLines";
@@ -661,7 +662,7 @@ function addressToShippingForm(address: OrderAddress): Partial<ShippingFormData>
     phone: address.phoneNumber,
     address: address.addressLine1,
     city: address.city,
-    province: address.state,
+    province: readableProvince(address.state),
     postalCode: address.postalCode ?? undefined,
   };
 }
@@ -673,7 +674,7 @@ function addressToBillingForm(address: OrderAddress): BillingFormData {
     phone: address.phoneNumber,
     address: address.addressLine1,
     city: address.city,
-    province: address.state,
+    province: readableProvince(address.state),
     postalCode: address.postalCode ?? "",
   };
 }

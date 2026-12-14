@@ -4,6 +4,7 @@ import InfoPage from "@/components/info/InfoPage";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
 import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
+import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
 
@@ -23,9 +24,11 @@ interface Faq {
 
 export default async function FaqPage() {
   let threshold: number | null = null;
+  let regionalDelivery = false; // spec 060
   try {
     const res = await getShippingMethods();
     threshold = getFreeDeliveryThreshold(res.data?.shippingMethods);
+    regionalDelivery = res.data?.regionalDelivery === true;
   } catch {
     threshold = null;
   }
@@ -33,16 +36,31 @@ export default async function FaqPage() {
   const faqs: Faq[] = [
     {
       q: "Where do you deliver?",
-      a: "We deliver all over Pakistan.",
+      a: "We deliver all over Pakistan. If you live in a rural area, please message us on WhatsApp before ordering, to check delivery availability and payment options.",
+      link: {
+        href: whatsAppUrl(WHATSAPP_MESSAGES.ruralDelivery),
+        label: "Ask about your area on WhatsApp",
+      },
     },
     {
       q: "How long does delivery take?",
-      a: `Standard delivery usually takes ${STANDARD_DELIVERY_DAYS} business days in Karachi. For other cities the time depends on your location.`,
+      ...(regionalDelivery
+        ? {
+            a: "It depends on your province. The time for yours is shown at checkout once you select it.",
+            link: {
+              href: "/shipping-and-returns#delivery",
+              label: "See delivery times by province",
+            },
+          }
+        : {
+            a: `Standard delivery usually takes ${STANDARD_DELIVERY_DAYS} business days in Karachi. For other cities the time depends on your location.`,
+          }),
     },
     {
       q: "Is delivery free?",
-      a:
-        threshold !== null
+      a: regionalDelivery
+        ? `${threshold !== null ? `In Karachi, yes, on orders over ${formatRs(threshold)}. ` : ""}Charges for each province are shown at checkout before you pay.`
+        : threshold !== null
           ? `Yes, on orders over ${formatRs(threshold)}. Below that, the delivery charge is shown at checkout before you pay.`
           : "The delivery charge is shown at checkout before you pay.",
     },

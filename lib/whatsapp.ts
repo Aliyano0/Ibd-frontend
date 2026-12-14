@@ -20,6 +20,12 @@ export const WHATSAPP_MESSAGES = {
     "School & class: ",
     "(I'll send the list here)",
   ].join("\n"),
+  ruralDelivery: [
+    "Assalam o Alaikum! Do you deliver to my area, and how can I pay?",
+    "",
+    "Village / town: ",
+    "District & province: ",
+  ].join("\n"),
   trackOrder: [
     "Assalam o Alaikum! I can't find my order number.",
     "",

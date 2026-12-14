@@ -29,6 +29,7 @@ export async function quoteBasket(
         kits: request.kits ?? [],
         ...(request.promoCode ? { promoCode: request.promoCode } : {}),
         ...(request.shippingMethodId ? { shippingMethodId: request.shippingMethodId } : {}),
+        ...(request.destination ? { destination: request.destination } : {}),
       }),
     });
   } catch (error: unknown) {

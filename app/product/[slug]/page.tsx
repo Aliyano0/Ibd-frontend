@@ -186,6 +186,7 @@ export default async function ProductPage({ params }: Props) {
         product={product}
         related={related}
         freeDeliveryThreshold={freeDeliveryThreshold}
+        regionalDelivery={shipping.data?.regionalDelivery}
         initialVariants={initialVariants}
         initialVariantImages={initialVariantImages}
       />

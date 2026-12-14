@@ -28,7 +28,7 @@ const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
 export const OrderSummary = memo(function OrderSummary({ pricing }: OrderSummaryProps) {
   const { items, kits } = useCartStore();
   const { enabled: giftWrapEnabled } = useGiftWrapTotals();
-  const { view, quote } = pricing;
+  const { view, quote, deliveryPending } = pricing;
   const { shippingCost, giftWrapTotal, total } = view;
 
   return (
@@ -184,7 +184,11 @@ export const OrderSummary = memo(function OrderSummary({ pricing }: OrderSummary
           <div className="flex items-center justify-between font-body text-sm">
             <span className="text-gray-600">Shipping</span>
             <span className="text-ibd-dark">
-              {shippingCost === 0 ? "Free" : formatRs(shippingCost)}
+              {deliveryPending
+                ? "Select a province"
+                : shippingCost === 0
+                  ? "Free"
+                  : formatRs(shippingCost)}
             </span>
           </div>
 
@@ -203,7 +207,9 @@ export const OrderSummary = memo(function OrderSummary({ pricing }: OrderSummary
           )}
 
           <div className="border-t border-gray-100 pt-2.5 flex items-center justify-between">
-            <span className="font-body font-bold text-base text-ibd-dark">Total</span>
+            <span className="font-body font-bold text-base text-ibd-dark">
+              {deliveryPending ? "Total before delivery" : "Total"}
+            </span>
             <span className="font-body font-bold text-lg text-ibd-navy">{formatRs(total)}</span>
           </div>
         </div>

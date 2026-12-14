@@ -7,7 +7,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { checkEmailAvailability } from "@/app/actions/auth";
-import { getUserAddresses, addAddress } from "@/app/actions/user";
+import { getUserAddresses, addAddress, updateAddress } from "@/app/actions/user";
+import RegionSelect from "@/components/address/RegionSelect";
+import RuralDeliveryNote from "@/components/delivery/RuralDeliveryNote";
+import { needsProvinceCheck, rememberSindh } from "@/lib/confirmedSindhAddresses";
+import { readableProvince, resolveRegion } from "@/lib/deliveryRegions";
 import { toast } from "sonner";
 import type { Address } from "@/types/api";
 import type {
@@ -21,6 +25,8 @@ interface ShippingStepProps {
   data: ShippingFormData;
   errors: ShippingFormErrors;
   isAuthenticated: boolean;
+  /** Delivery is priced by region (spec 060); null until the delivery methods have been asked for */
+  regionalDelivery: boolean | null;
   guestCreateAccount: boolean;
   honeypot: string;
   setHoneypot: (value: string) => void;
@@ -39,16 +45,6 @@ interface ShippingStepProps {
   billingErrors: BillingFormErrors;
   onBillingChange: (field: keyof BillingFormData, value: string | boolean) => void;
 }
-
-const PROVINCES = [
-  "Sindh",
-  "Punjab",
-  "Khyber Pakhtunkhwa",
-  "Balochistan",
-  "Islamabad Capital Territory",
-  "Azad Kashmir",
-  "Gilgit-Baltistan",
-];
 
 const inputCls = (err?: string) =>
   `w-full px-4 py-2.5 border rounded-xl font-body text-sm text-ibd-dark placeholder:text-gray-400 focus:outline-none focus:ring-2 transition-all bg-white ${
@@ -119,6 +115,7 @@ export function ShippingStep({
   data,
   errors,
   isAuthenticated,
+  regionalDelivery,
   guestCreateAccount,
   honeypot,
   setHoneypot,
@@ -141,19 +138,59 @@ export function ShippingStep({
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [addressesLoading, setAddressesLoading] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const regionsKnown = regionalDelivery !== null;
+
+  /** A saved "Sindh" address the shopper is being asked about (see `confirmedSindhAddresses`) */
+  const [uncheckedAddress, setUncheckedAddress] = useState<Address | null>(null);
+  const region = resolveRegion(data.province, data.city);
 
   const applySavedAddress = (address: Address) => {
+    const unchecked = regionalDelivery === true && needsProvinceCheck(address);
+    setUncheckedAddress(unchecked ? address : null);
     setSelectedAddressId(address.id);
     onChange("fullName", address.fullName);
     onChange("phone", address.phoneNumber);
     onChange("address", address.addressLine1);
     onChange("city", address.city);
-    onChange("province", address.state);
+    onChange("province", unchecked ? "" : readableProvince(address.state));
     onChange("postalCode", address.postalCode);
   };
 
+  const handleRegion = ({ province, city }: { province: string; city: string }) => {
+    onChange("province", province);
+    if (!uncheckedAddress) {
+      onChange("city", city);
+      return;
+    }
+    // The saved city may be an area of Karachi ("Landhi"): keep it, in the street address, when Karachi is picked
+    const toKarachi = resolveRegion(province, city) === "KARACHI";
+    const plain = uncheckedAddress.addressLine1;
+    const withArea = `${plain}, ${uncheckedAddress.city}`;
+    onChange("city", toKarachi ? city : uncheckedAddress.city);
+    if (data.address === plain || data.address === withArea) {
+      onChange("address", toKarachi ? withArea : plain);
+    }
+  };
+
+  /** The shopper has answered for an old saved address: correct it, or remember that Sindh was right. Best effort. */
+  const settleUncheckedAddress = () => {
+    if (!uncheckedAddress || !region) return;
+    if (region === "SINDH") {
+      rememberSindh({ ...uncheckedAddress, city: data.city });
+    }
+    if (region !== "SINDH" || data.city !== uncheckedAddress.city) {
+      void updateAddress(uncheckedAddress.id, {
+        state: data.province,
+        city: data.city,
+        ...(region === "KARACHI" ? { addressLine1: data.address } : {}),
+      }).catch(() => null);
+    }
+    setUncheckedAddress(null);
+  };
+
   useEffect(() => {
-    if (!isAuthenticated) return;
+    // Wait until it is known whether delivery is priced by region: an old saved province may have to be asked for
+    if (!isAuthenticated || !regionsKnown) return;
 
     let cancelled = false;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the saved-address request; the flag belongs to it
@@ -180,7 +217,7 @@ export function ShippingStep({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [isAuthenticated, regionsKnown]);
 
   /**
    * Continue to the next step. Honours the existing "save this address" checkbox:
@@ -193,6 +230,8 @@ export function ShippingStep({
 
     // Only an explicit `false` means the parent rejected the step
     if (validationResult === false) return;
+
+    settleUncheckedAddress();
 
     if (isAuthenticated && data.saveAddress && !selectedAddressId) {
       const response = await addAddress({
@@ -285,7 +324,10 @@ export function ShippingStep({
 
                 <button
                   type="button"
-                  onClick={() => setSelectedAddressId(null)}
+                  onClick={() => {
+                    setSelectedAddressId(null);
+                    setUncheckedAddress(null);
+                  }}
                   className={`text-left p-3 rounded-xl border-2 border-dashed transition-all ${
                     selectedAddressId === null
                       ? "border-ibd-navy text-ibd-navy"
@@ -366,6 +408,34 @@ export function ShippingStep({
               )}
             </div>
           </Field>
+          {/* Asked before the rest of the address: delivery options and charges depend on it (spec 060) */}
+          <Field
+            label="Province / Region"
+            error={errors.province}
+            className="sm:col-span-2"
+            id="province"
+          >
+            <RegionSelect
+              id="province"
+              province={data.province}
+              city={data.city}
+              onChange={handleRegion}
+              className={inputCls(errors.province)}
+              invalid={!!errors.province}
+              describedBy="province-note"
+            />
+            <div id="province-note" className="mt-1.5 space-y-1.5">
+              {uncheckedAddress && !region && (
+                <p role="status" className="font-body text-xs font-bold text-amber-800">
+                  Please select the province for {uncheckedAddress.city}. Delivery charges depend on
+                  it.
+                </p>
+              )}
+              {region !== "KARACHI" && (
+                <RuralDeliveryNote className="font-body text-xs text-gray-600 leading-relaxed" />
+              )}
+            </div>
+          </Field>
           <Field
             label="Street Address"
             error={errors.address}
@@ -385,9 +455,16 @@ export function ShippingStep({
               id="city"
               value={data.city}
               onChange={(e) => onChange("city", e.target.value)}
-              placeholder="Karachi"
-              className={inputCls(errors.city)}
+              placeholder="City or town"
+              // Karachi has its own delivery price, so its name must stay readable; areas go in the street address
+              readOnly={region === "KARACHI"}
+              className={`${inputCls(errors.city)} read-only:bg-gray-50 read-only:text-gray-600`}
             />
+            {region === "KARACHI" && (
+              <p className="font-body text-xs text-gray-500 mt-1.5">
+                Add your area to the street address.
+              </p>
+            )}
           </Field>
           <Field label="Postal Code" error={errors.postalCode} id="postalCode">
             <input
@@ -397,18 +474,6 @@ export function ShippingStep({
               placeholder="75600"
               className={inputCls(errors.postalCode)}
             />
-          </Field>
-          <Field label="Province" className="sm:col-span-2" id="province">
-            <select
-              id="province"
-              value={data.province}
-              onChange={(e) => onChange("province", e.target.value)}
-              className={inputCls()}
-            >
-              {PROVINCES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
           </Field>
         </div>
 
@@ -572,22 +637,23 @@ export function ShippingStep({
                     id="billing-city"
                     value={billingData.city}
                     onChange={(e) => onBillingChange("city", e.target.value)}
-                    placeholder="Karachi"
+                    placeholder="City or town"
                     className={inputCls(billingErrors.city)}
                   />
                 </Field>
 
-                <Field label="Province" id="billing-province">
-                  <select
+                <Field label="Province" error={billingErrors.province} id="billing-province">
+                  <RegionSelect
                     id="billing-province"
-                    value={billingData.province}
-                    onChange={(e) => onBillingChange("province", e.target.value)}
-                    className={inputCls()}
-                  >
-                    {PROVINCES.map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </select>
+                    province={billingData.province}
+                    city={billingData.city}
+                    onChange={({ province, city }) => {
+                      onBillingChange("province", province);
+                      onBillingChange("city", city);
+                    }}
+                    className={inputCls(billingErrors.province)}
+                    invalid={!!billingErrors.province}
+                  />
                 </Field>
               </div>
             </motion.div>
