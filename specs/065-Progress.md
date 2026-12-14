@@ -9,12 +9,12 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md) · Back
 | Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ released | 2026-12-14 | See below |
 | 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ✅ released | 2026-12-14 | See below |
 | 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ released | 2026-12-14 | See below |
-| 2b. Server-rendered lists | Products in the HTML, noindex rules | ✅ built | 2026-12-14 | Not released |
-| 3. Related products | Rotation | ✅ built | 2026-12-14 | Not released |
-| 4. Category pages | `/category/<slug>`, redirects, menus | ✅ built | 2026-12-14 | Not released. Backend 067 goes live first |
-| 5. Tests and release | Test-cases file, build, browser pass | 🟡 | 2026-12-14 | Tests done; release waits for the owner |
-| 6. Content | Spec §7 | ⬜ | | Owner, any time |
-| 7. Brand pages | `/brand/<slug>` | ✅ built | 2026-12-14 | Not released |
+| 2b. Server-rendered lists | Products in the HTML, noindex rules | ✅ released | 2026-12-14 | See below. Released |
+| 3. Related products | Rotation | ✅ released | 2026-12-14 | See below. Released |
+| 4. Category pages | `/category/<slug>`, redirects, menus | ✅ released | 2026-12-14 | See below. Released. Backend 067 went first |
+| 5. Tests and release | Test-cases file, build, browser pass | ✅ released | 2026-12-14 | See "Second release" |
+| 6. Content | Spec §7 | ⬜ | | Owner. Step-by-step guide with the real products: `PRODUCT_CONTENT_GUIDE.md` in the folder above both repositories |
+| 7. Brand pages | `/brand/<slug>` | ✅ released | 2026-12-14 | See below. Released |
 
 ## Delivery wording (2026-12-14)
 
@@ -63,7 +63,7 @@ Seen live the same day: a product saved in the admin at 01:42 UTC was in the sit
 
 Released with it: the owner's Instagram link change (`iqbalbookdepot.pk`). The e-mails got the same link with the backend release later that day (ab6960d).
 
-## Phases 2b, 3, 4 and 7 (built 2026-12-14, not released)
+## Phases 2b, 3, 4 and 7 (built and released 2026-12-14)
 
 | Part | Where |
 |---|---|
@@ -85,3 +85,9 @@ Checks: 1,341 unit tests, type check, lint, format, production build. On the loc
 Seen once: at 1440 px, after Next and Back, a click on a subcategory had not opened it after 1.5 s. It did not happen again in 46 repeats; no cause found.
 
 **Release order:** backend 067 first, then the frontend. After it: send the new sitemap in Search Console, and check one old category address, one category page and one brand page live.
+
+## Second release (2026-12-14)
+
+Backend 97dcd5a ("Deploy production" workflow), then frontend 41f51d8 on Vercel. Checked live, reading only: plain links from the homepage reach all 70 products, each with at least 3 links; no page answered anything but 200; old category addresses redirect once; unknown category and brand answer 404; browser at 375 and 1440 px without page errors.
+
+Known gap, small: Adhesives & Tapes and Books & Reading have 3 products but are missing from the sitemap. A parent is counted by its largest part (`categorySize`), because the tree cannot say which products overlap. Both are open to Google and linked from every page. Fix: count from the product list the sitemap already loads.

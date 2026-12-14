@@ -1,6 +1,6 @@
 # 065: Better SEO — make every product findable
 
-**Status:** planned 2026-12-14, revised the same day with Search Console data. Released: delivery wording, 24 products a page (D2, D5) and phase 1. Built, not released: phases 2b, 3, 4 and 7. Open: the content checklist (§7, owner). Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. Test cases: [065 test cases](./065-seo-catalogue-discovery-TEST-CASES.md).
+**Status:** planned 2026-12-14, revised the same day with Search Console data. Released 2026-12-14: everything except phase 6. Open: the content checklist (§7, owner). Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. Test cases: [065 test cases](./065-seo-catalogue-discovery-TEST-CASES.md).
 **Replaces:** item A6 (real category pages) of [046](./046-future-addons.md). **Builds on:** 020, 036 (indexing fixes), 047 (caching), 049 (brands).
 
 ## 1. Why, and what Search Console shows

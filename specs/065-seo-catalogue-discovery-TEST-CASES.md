@@ -61,4 +61,4 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md). Covers
 | M1 | Category bar: mouse menu, phone sheet | Only categories with products | ✅ |
 | R2 | Related products | Each product linked equally; out of stock last | ✅ unit |
 | V1 | 375, 768, 1440 px | No sideways scroll, no page errors | ✅ |
-| Z1 | After release: an old address, a category page, a brand page, the sitemap | As above | ⬜ |
+| Z1 | After release: an old address, a category page, a brand page, the sitemap | As above | ✅ live |
