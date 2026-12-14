@@ -6,9 +6,9 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md) · Back
 |---|---|---|---|---|
 | Plan | Audit, spec; revised with Search Console data | ✅ written | 2026-12-14 | Links turned out not to be the main cause (spec §1). Waiting for "start" |
 | 0. Baseline | Search Console export | ✅ | 2026-12-14 | 718 clicks, 29,814 impressions. Indexing report still useful (spec §6) |
-| Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ committed, not released | 2026-12-14 | See below |
-| 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ✅ built, not released | 2026-12-14 | See below |
-| 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ committed, not released | 2026-12-14 | See below |
+| Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ released | 2026-12-14 | See below |
+| 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ✅ released | 2026-12-14 | See below |
+| 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ released | 2026-12-14 | See below |
 | 2b. Server-rendered lists | Products in the HTML of `/products`, noindex rules, 404 past the end | ⬜ | | Until then the page links appear only after the browser has loaded the list |
 | 3. Related products | Rotation | ⬜ | | |
 | 4. Category pages | `/category/<slug>`, redirects, menus | ⬜ | | Needs backend 067 live |
@@ -54,3 +54,11 @@ One browser step (page 3, then Back, 1440 px) showed no products after 1.5 s in 
 Checks: 1,305 unit tests, type check, lint, format; production build with and without an API; local Docker database: a new product reached the sitemap after a cache clear, and with the API down the last sitemap stayed; product tabs in a browser at 375 and 1440 px.
 
 **After release, check on the live site** (the Vercel fault cannot be reproduced locally): `/sitemap.xml` lists `kids-art-drawing-set`; save any product in the admin, open `/sitemap.xml` twice, and its date has changed without a deploy.
+
+## Release (2026-12-14)
+
+Frontend `main` at 5fb7f05, live on Vercel. Checked live, reading only: the sitemap lists all 70 products (`kids-art-drawing-set` included) and 11 categories, and is served by `/api/sitemap`; the five old product addresses each take one redirect; new titles, canonicals and delivery wording are in place; `/products?page=3` shows 22 of 70.
+
+Still to see live: the sitemap changing after a product save without a deploy (test case S4).
+
+Released with it: the owner's Instagram link change (`iqbalbookdepot.pk`). Emails keep the old link until backend `feat/seo-067` (ab6960d) is released.
