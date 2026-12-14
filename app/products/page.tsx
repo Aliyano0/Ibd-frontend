@@ -5,6 +5,7 @@ import ProductsPageClient from "./ProductsPageClient";
 import { getCategoryTreeView } from "@/app/actions/products";
 import { getBrandOptions } from "@/app/actions/brands";
 import { categoryBrandSentence } from "@/lib/brands";
+import { readPageParam } from "@/lib/productsUrl";
 import {
   COLLECTION_INFO,
   categoryPath,
@@ -20,7 +21,7 @@ import {
 /** A parameter that appears more than once arrives as a list */
 type Param = string | string[] | undefined;
 type Props = {
-  searchParams: Promise<{ category?: Param; search?: Param; collection?: Param }>;
+  searchParams: Promise<{ category?: Param; search?: Param; collection?: Param; page?: Param }>;
 };
 
 const firstOf = (value: Param) => (Array.isArray(value) ? value[0] : value);
@@ -42,6 +43,15 @@ async function categoryIntro(name: string | undefined) {
   return text ? { categoryId: category.id, text } : null;
 }
 
+/** Page 2 and on have their own address and title (spec 065 D2); page 1 is the plain address */
+function onPage(page: number) {
+  if (page <= 1) return { path: (path: string) => path, title: (title: string) => title };
+  return {
+    path: (path: string) => `${path}${path.includes("?") ? "&" : "?"}page=${page}`,
+    title: (title: string) => `${title} – Page ${page}`,
+  };
+}
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const raw = await searchParams;
   // A category page is one category. With several ticked the page is All Products (spec 049 §5).
@@ -50,13 +60,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     category: onlyCategory(raw.category),
     collection: firstOf(raw.collection),
   };
+  const paged = onPage(readPageParam(firstOf(raw.page)));
 
   // Collection views (Featured / New arrivals / Locally made) get their own title and description.
   if (isCollection(params.collection)) {
     const info = COLLECTION_INFO[params.collection];
-    const path = `/products?collection=${params.collection}`;
+    const path = paged.path(`/products?collection=${params.collection}`);
     return {
-      title: info.label,
+      title: paged.title(info.label),
       description: info.description,
       alternates: { canonical: path },
       openGraph: {
@@ -80,6 +91,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (params.category) {
     canonicalPath = categoryPath(params.category);
   }
+  canonicalPath = paged.path(canonicalPath);
 
   // Category-specific metadata
   const categoryTitle = params.category
@@ -92,7 +104,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     : "Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Delivering all over Pakistan.";
 
   return {
-    title: categoryTitle,
+    title: paged.title(categoryTitle),
     description: categoryDescription,
     keywords: [
       "stationery products",

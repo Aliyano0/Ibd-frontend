@@ -1,5 +1,11 @@
 import { COLLECTION_INFO, type Collection } from "@/lib/collections";
-import { productsQuery, readBrandParam } from "@/lib/productsUrl";
+import {
+  PRODUCTS_PER_PAGE,
+  pageQuery,
+  productsQuery,
+  readBrandParam,
+  readPageParam,
+} from "@/lib/productsUrl";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import type { FilterState, SortOption } from "@/types";
@@ -90,15 +96,14 @@ export function useProductFilters(categories: Category[]) {
     [localFilters, selectedCategories, brandParam],
   );
 
-  // The page number belongs to one selection: another category or brand starts at page 1. Adjusted while
-  // rendering, so no request is ever made for the old page of the new selection.
-  const selectionKey = `${selectedCategories.join(",")}|${brandParam.slugs.join(",")}`;
-  const [pageState, setPageState] = useState({ key: selectionKey, page: 1 });
-  if (pageState.key !== selectionKey) setPageState({ key: selectionKey, page: 1 });
-  const page = pageState.key === selectionKey ? pageState.page : 1;
-  const setPage = useCallback((next: number) => {
-    setPageState((current) => ({ ...current, page: next }));
-  }, []);
+  // The page number belongs to one selection: another category or brand starts at the page its address names, which
+  // is 1 unless the shopper came Back or opened a link (spec 065 D5). Adjusted while rendering, so no request is ever
+  // made for the old page of the new selection.
+  const addressPage = readPageParam(searchParams.get("page"));
+  const selectionKey = `${collection ?? ""}|${selectedCategories.join(",")}|${brandParam.slugs.join(",")}`;
+  const [pageState, setPageState] = useState({ key: selectionKey, page: addressPage });
+  if (pageState.key !== selectionKey) setPageState({ key: selectionKey, page: addressPage });
+  const page = pageState.key === selectionKey ? pageState.page : addressPage;
 
   /** Addresses this page wrote itself, so they are not mistaken for a visit to a new one */
   const ownWrites = useRef(new Set<string>());
@@ -113,13 +118,54 @@ export function useProductFilters(categories: Category[]) {
         const found = categories.find((c) => c.id === id);
         return found ? [found.name] : [];
       });
-      const query = productsQuery(window.location.search, { categories: names, brands }, drop);
+      const query = productsQuery(window.location.search, { categories: names, brands }, [
+        ...drop,
+        "page",
+      ]);
       const written = new URLSearchParams(query).toString();
       if (written === new URLSearchParams(window.location.search).toString()) return;
       ownWrites.current.add(written);
       window.history.replaceState(null, "", `${window.location.pathname}${query}`);
     },
     [categories],
+  );
+
+  /** Back to page 1 after a filter that is not in the address changes; the old page number leaves the address */
+  const firstPage = useCallback(() => {
+    setPageState((current) => (current.page === 1 ? current : { ...current, page: 1 }));
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("page")) return;
+    params.delete("page");
+    const query = params.toString();
+    ownWrites.current.add(query);
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  }, []);
+
+  /** The address of another page of this list, for the page links */
+  const pageHref = useCallback(
+    (next: number) => `/products${pageQuery(searchParams.toString(), next, localFilters.search)}`,
+    [searchParams, localFilters.search],
+  );
+
+  /**
+   * Opens another page as a new step in the browser's history, so Back returns to this one. `replace` swaps the step
+   * instead (for a page number past the end). The list itself loads in the browser; the page is not asked for again.
+   */
+  const goToPage = useCallback(
+    (next: number, { replace = false }: { replace?: boolean } = {}) => {
+      setPageState((current) => ({ ...current, page: next }));
+      const { pathname, search } = window.location;
+      const address = (target: number) =>
+        `${pathname}${pageQuery(search, target, localFilters.search)}`;
+      if (replace) {
+        window.history.replaceState(null, "", address(next));
+        return;
+      }
+      // The step being left keeps its search text too, or Back would return to a different list
+      window.history.replaceState(null, "", address(page));
+      window.history.pushState(null, "", address(next));
+    },
+    [localFilters.search, page],
   );
 
   /** What the address holds right now (two quick ticks can arrive before a render) */
@@ -131,13 +177,15 @@ export function useProductFilters(categories: Category[]) {
     };
   }, [categories]);
 
-  // A visit to a new address (a header link, the search box in the header, back or forward) takes its search text
+  // A visit to a new address (a header link, the header's search box, a page link, back or forward) takes its search
+  // text and page number
   useEffect(() => {
     if (ownWrites.current.delete(searchParams.toString())) return;
     const search = searchParams.get("search") || "";
     setLocalFilters((prev) => (prev.search === search ? prev : { ...prev, search }));
     setDebouncedSearch(search);
-    setPageState((current) => ({ ...current, page: 1 }));
+    const next = readPageParam(searchParams.get("page"));
+    setPageState((current) => (current.page === next ? current : { ...current, page: next }));
     setUnknownBrands([]);
   }, [searchParams]);
 
@@ -163,30 +211,34 @@ export function useProductFilters(categories: Category[]) {
   }, [brandParam, categories, dropUnknownBrands]);
 
   // Debounce search input (500ms delay)
+  // Only a real change goes back to page 1, so opening `?page=3` stays there
   useEffect(() => {
+    if (filters.search === debouncedSearch) return;
     const timer = setTimeout(() => {
       setDebouncedSearch(filters.search);
-      setPage(1);
+      firstPage();
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [filters.search, setPage]);
+  }, [filters.search, debouncedSearch, firstPage]);
 
   // Debounce price range changes (300ms delay)
   useEffect(() => {
+    const [min, max] = filters.priceRange;
+    if (min === debouncedPriceRange[0] && max === debouncedPriceRange[1]) return;
     const timer = setTimeout(() => {
-      setDebouncedPriceRange(filters.priceRange);
-      setPage(1);
+      setDebouncedPriceRange([min, max]);
+      firstPage();
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [filters.priceRange, setPage]);
+  }, [filters.priceRange, debouncedPriceRange, firstPage]);
 
   // Build API query params (memoized)
   const apiParams = useMemo(() => {
     const params: ProductFilters = {
       page,
-      limit: 9,
+      limit: PRODUCTS_PER_PAGE,
     };
 
     // Only include non-default filters
@@ -239,9 +291,10 @@ export function useProductFilters(categories: Category[]) {
   const updateFilter = useCallback(
     <K extends keyof LocalFilters>(key: K, value: LocalFilters[K]) => {
       setLocalFilters((prev) => ({ ...prev, [key]: value }));
-      if (key !== "search") setPage(1); // Reset page except for search (debounced)
+      // Search and price go back to page 1 when their delay ends
+      if (key !== "search" && key !== "priceRange") firstPage();
     },
-    [setPage],
+    [firstPage],
   );
 
   const toggle = (list: string[], value: string) =>
@@ -271,9 +324,9 @@ export function useProductFilters(categories: Category[]) {
     setLocalFilters(DEFAULT_FILTERS);
     setDebouncedSearch("");
     setDebouncedPriceRange([0, PRICE_MAX]);
-    setPage(1);
+    firstPage();
     setUnknownBrands([]);
-  }, [writeAddress, setPage]);
+  }, [writeAddress, firstPage]);
 
   // Calculate active filter count
   const activeFilterCount = useMemo(() => {
@@ -304,7 +357,8 @@ export function useProductFilters(categories: Category[]) {
     toggleCategory,
     toggleBrand,
     resetFilters,
-    setPage,
+    goToPage,
+    pageHref,
   };
 }
 

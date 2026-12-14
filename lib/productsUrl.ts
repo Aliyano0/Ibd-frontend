@@ -6,6 +6,30 @@
 /** The API filters by at most this many brands in one request (backend spec 052) */
 export const MAX_BRAND_FILTERS = 20;
 
+/** Products on one page of the shop (spec 065 D5): fills two and three columns evenly */
+export const PRODUCTS_PER_PAGE = 24;
+
+/** `page=` as a page number; anything that is not a whole number from 1 up is page 1 */
+export function readPageParam(value: string | null | undefined): number {
+  return value && /^[1-9]\d{0,4}$/.test(value) ? Number(value) : 1;
+}
+
+/**
+ * `current` on another page. The first page has no `page`, so it keeps one address. The search text is written too:
+ * typed text is otherwise only in memory, and Back would lose it.
+ */
+export function pageQuery(current: string, page: number, search: string): string {
+  const others = [...new URLSearchParams(current)].filter(
+    ([key]) => key !== "page" && key !== "search",
+  );
+  const text = search.trim();
+  return toQuery([
+    ...others,
+    ...(text ? [["search", text] as [string, string]] : []),
+    ...(page > 1 ? [["page", String(page)] as [string, string]] : []),
+  ]);
+}
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** `brand=` as the API reads it (lower case, no repeats, sorted), and the parts that cannot be a brand */

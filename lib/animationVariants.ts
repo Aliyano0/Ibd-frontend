@@ -6,7 +6,7 @@ const fadeUp: Variants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, delay: i * 0.05, ease: "easeOut" as const },
+    transition: { duration: 0.35, delay: Math.min(i, 8) * 0.05, ease: "easeOut" as const },
   }),
   exit: { opacity: 0, y: -12, transition: { duration: 0.2 } },
 };

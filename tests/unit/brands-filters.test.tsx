@@ -60,7 +60,7 @@ const shopOptions = [option("dollar", 2), option("piano", 1), option("oxford", 3
 const answer = (options: BrandOption[] | null = shopOptions) => ({
   products: {
     success: true,
-    data: { products: [], pagination: { total: 0, totalPages: 1, page: 1, limit: 9 } },
+    data: { products: [], pagination: { total: 0, totalPages: 1, page: 1, limit: 24 } },
   },
   brands: options ? { success: true, data: { brands: options } } : { success: false },
 });
@@ -86,7 +86,7 @@ describe("shared links", () => {
     open("/products?category=pens&brand=dollar,piano");
     await settle();
     expect(requests()).toEqual([
-      { page: 1, limit: 9, categoryId: "c-pens", brand: "dollar,piano" },
+      { page: 1, limit: 24, categoryId: "c-pens", brand: "dollar,piano" },
     ]);
     expect(getCatalogue.mock.calls[0]![1]).toEqual({
       categoryId: "c-pens",
@@ -151,7 +151,7 @@ describe("the filter panel", () => {
     visit("/products?category=books");
     await settle();
     expect(screen.getByLabelText<HTMLInputElement>("Search products").value).toBe("");
-    expect(lastRequest()).toEqual({ page: 1, limit: 9, categoryId: "c-books" });
+    expect(lastRequest()).toEqual({ page: 1, limit: 24, categoryId: "c-books" });
   });
 
   it("removes a brand with its chip", async () => {
@@ -166,7 +166,7 @@ describe("the filter panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset all" }));
     expect(window.location.search).toBe("?collection=featured");
     await settle();
-    expect(lastRequest()).toEqual({ page: 1, limit: 9, isFeatured: true });
+    expect(lastRequest()).toEqual({ page: 1, limit: 24, isFeatured: true });
   });
 
   it("removes an unknown or hidden brand from the link and says so", async () => {
@@ -263,7 +263,7 @@ describe("address rules", () => {
 
   it("counts brands by every filter except paging and sorting", () => {
     expect(
-      brandOptionFilters({ page: 2, limit: 9, sortBy: "newest", isNewArrival: true, brand: "a" }),
+      brandOptionFilters({ page: 2, limit: 24, sortBy: "newest", isNewArrival: true, brand: "a" }),
     ).toEqual({ isNewArrival: true, brand: "a" });
   });
 

@@ -112,7 +112,8 @@ export default function ProductsPageClient({
     toggleCategory,
     toggleBrand,
     resetFilters,
-    setPage,
+    goToPage,
+    pageHref,
   } = useProductFilters(allCategories);
 
   // Products state
@@ -190,6 +191,12 @@ export default function ProductsPageClient({
         if (cancelled) return; // Prevent state update if unmounted
 
         if (response.success && response.data) {
+          // A page past the end (an old link, or products since removed) opens the last one instead of "none found"
+          const lastPage = response.data.pagination.totalPages;
+          if (lastPage >= 1 && Number(apiParams.page) > lastPage) {
+            goToPage(lastPage, { replace: true });
+            return;
+          }
           setProducts(response.data.products);
           setTotalPages(response.data.pagination.totalPages);
           setTotalCount(response.data.pagination.total);
@@ -239,10 +246,10 @@ export default function ProductsPageClient({
   // Page change handler with scroll
   const handlePageChange = useCallback(
     (newPage: number) => {
-      setPage(newPage);
+      goToPage(newPage);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [setPage],
+    [goToPage],
   );
 
   // Generate dynamic page title based on active filters (memoized)
@@ -513,7 +520,12 @@ export default function ProductsPageClient({
 
             {/* ── Pagination ── */}
             {totalPages > 1 && (
-              <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                pageHref={pageHref}
+                onPageChange={handlePageChange}
+              />
             )}
           </div>
         </div>
@@ -900,10 +912,12 @@ function FilterBlock({ title, children }: { title: string; children: React.React
 function Pagination({
   page,
   totalPages,
+  pageHref,
   onPageChange,
 }: {
   page: number;
   totalPages: number;
+  pageHref: (p: number) => string;
   onPageChange: (p: number) => void;
 }) {
   const visible = useMemo(() => {
@@ -912,14 +926,16 @@ function Pagination({
   }, [page, totalPages]);
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-10">
-      <PaginationBtn
-        onClick={() => onPageChange(page - 1)}
+    <nav aria-label="Pages" className="flex items-center justify-center gap-2 mt-10">
+      <PageLink
+        target={page - 1}
+        href={pageHref(page - 1)}
+        onOpen={onPageChange}
         disabled={page === 1}
         aria-label="Previous"
       >
         <ChevronLeftIcon className="w-4 h-4" />
-      </PaginationBtn>
+      </PageLink>
 
       {visible
         .reduce<(number | "...")[]>((acc, p, i, arr) => {
@@ -933,56 +949,86 @@ function Pagination({
               …
             </span>
           ) : (
-            <PaginationBtn
+            <PageLink
               key={item}
-              onClick={() => onPageChange(item as number)}
+              target={item}
+              href={pageHref(item)}
+              onOpen={onPageChange}
               active={item === page}
+              aria-label={`Page ${item}`}
             >
               {item}
-            </PaginationBtn>
+            </PageLink>
           ),
         )}
 
-      <PaginationBtn
-        onClick={() => onPageChange(page + 1)}
+      <PageLink
+        target={page + 1}
+        href={pageHref(page + 1)}
+        onOpen={onPageChange}
         disabled={page === totalPages}
         aria-label="Next"
       >
         <ChevronRightIcon className="w-4 h-4" />
-      </PaginationBtn>
-    </div>
+      </PageLink>
+    </nav>
   );
 }
 
-function PaginationBtn({
+/**
+ * A real link, so search engines can follow it and it opens in a new tab (spec 065). A plain click changes the list in
+ * place and keeps the filters that are not in the address.
+ */
+function PageLink({
   children,
-  onClick,
+  target,
+  href,
+  onOpen,
   disabled,
   active,
   "aria-label": ariaLabel,
 }: {
   children: React.ReactNode;
-  onClick: () => void;
+  target: number;
+  href: string;
+  onOpen: (p: number) => void;
   disabled?: boolean;
   active?: boolean;
-  "aria-label"?: string;
+  "aria-label": string;
 }) {
+  const shape =
+    "w-9 h-9 rounded-xl font-body text-sm font-bold flex items-center justify-center transition-all border";
+  if (disabled) {
+    return (
+      <span
+        role="link"
+        aria-disabled="true"
+        aria-label={ariaLabel}
+        className={`${shape} text-gray-300 border-gray-200 cursor-not-allowed`}
+      >
+        {children}
+      </span>
+    );
+  }
   return (
-    <motion.button
+    <motion.a
       whileTap={{ scale: 0.92 }}
-      onClick={onClick}
-      disabled={disabled}
+      href={href}
       aria-label={ariaLabel}
-      className={`w-9 h-9 rounded-xl font-body text-sm font-bold flex items-center cursor-pointer justify-center transition-all border ${
+      aria-current={active ? "page" : undefined}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!active) onOpen(target);
+      }}
+      className={`${shape} cursor-pointer ${
         active
           ? "bg-ibd-navy text-white border-ibd-navy shadow-md"
-          : disabled
-            ? "text-gray-300 border-gray-200 cursor-not-allowed"
-            : "text-gray-600 border-gray-200 hover:border-ibd-navy hover:text-ibd-navy bg-white"
+          : "text-gray-600 border-gray-200 hover:border-ibd-navy hover:text-ibd-navy bg-white"
       }`}
     >
       {children}
-    </motion.button>
+    </motion.a>
   );
 }
 
