@@ -1,0 +1,39 @@
+# 065: Progress — better SEO
+
+Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md) · Backend: `ibd-backend/specs/067-Progress.md`
+
+| Phase | Scope | Status | Date | Notes |
+|---|---|---|---|---|
+| Plan | Audit, spec; revised with Search Console data | ✅ written | 2026-12-14 | Links turned out not to be the main cause (spec §1). Waiting for "start" |
+| 0. Baseline | Search Console export | ✅ | 2026-12-14 | 718 clicks, 29,814 impressions. Indexing report still useful (spec §6) |
+| Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ built, not committed | 2026-12-14 | See below |
+| 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ⬜ | | |
+| 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ built, not committed | 2026-12-14 | See below |
+| 2b. Server-rendered lists | Products in the HTML of `/products`, noindex rules, 404 past the end | ⬜ | | Until then the page links appear only after the browser has loaded the list |
+| 3. Related products | Rotation | ⬜ | | |
+| 4. Category pages | `/category/<slug>`, redirects, menus | ⬜ | | Needs backend 067 live |
+| 5. Tests and release | Test-cases file, build, browser pass | ⬜ | | |
+| 6. Content | Spec §7 | ⬜ | | Owner, any time |
+| 7. Brand pages | Optional | ⬜ | | |
+
+## Delivery wording (2026-12-14)
+
+Changed: top banner, home trust bar, product page line, search descriptions (home, shop, product, site default), shop and organisation markup, FAQ, shipping page, terms §6.1, contact "Service Area", and the terms' "last updated" date.
+
+Left as they are: the shop's address and history, the 2–4 day time (stated for Karachi only), and `ProductSchema`, whose delivery price and time are still given for Karachi.
+
+Checks: 1,277 unit tests, type check, lint, production build; browser at 375, 768 and 1440 px on home, shop, product, FAQ, shipping and terms with a stand-in API (no sideways scroll, no old wording).
+
+**Open:** checkout charges the same delivery price in every province, with the same free-delivery amount, until specs 060 / 063 (prices by region) are built.
+
+## 24 products a page (2026-12-14)
+
+- `PRODUCTS_PER_PAGE = 24` (`lib/productsUrl.ts`); was 9.
+- The page number is in the address. Page links are real links: they open in a new tab and Back returns to the page left. Page 1 has no number.
+- Changing a filter, the sort order or the search text returns to page 1. A number past the end opens the last page.
+- Page 2 and on have their own canonical address and "– Page 2" in the title.
+- The cards' one-after-another fade is capped at the ninth card, so 24 cards do not take longer to appear.
+- Sort order, price range and "in stock" are still not in the address, as before: a reload or shared link keeps the page but not those.
+
+Checks: 1,288 unit tests (11 new), type check, lint, production build; browser at 375, 768 and 1440 px with 70 sample products, and at 375 and 1440 px on the local Docker database (43 products). Cases: [065 test cases](./065-seo-catalogue-discovery-TEST-CASES.md).
+One browser step (page 3, then Back, 1440 px) showed no products after 1.5 s in the first run. It did not happen again in 36 repeats.
