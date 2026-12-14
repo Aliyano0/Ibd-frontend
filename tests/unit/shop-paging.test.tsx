@@ -152,9 +152,6 @@ describe("page numbers in addresses", () => {
     const second = await meta({ page: "2" });
     expect(second.alternates?.canonical).toBe("/products?page=2");
     expect(second.title).toMatch(/ – Page 2$/);
-    expect((await meta({ category: "pens", page: "2" })).alternates?.canonical).toBe(
-      "/products?category=pens&page=2",
-    );
     expect((await meta({ collection: "featured", page: "2" })).alternates?.canonical).toBe(
       "/products?collection=featured&page=2",
     );

@@ -22,62 +22,80 @@ export const COLLECTION_INFO: Record<Collection, { label: string; description: s
   },
 };
 
-/**
- * Canonical category URL. Google is given lower-case URLs (sitemap, canonical, `proxy.ts` redirect),
- * so every internal link is built here and never needs the 301 hop. Always use this, never hand-build
- * `/products?category=` links.
- */
-export function categoryPath(name: string): string {
-  return `/products?category=${encodeURIComponent(name.trim().toLowerCase())}`;
+/** A category's page (spec 065 D1). The slug never changes, so renaming a category keeps its address */
+export const categoryPath = (category: { slug: string }): string => `/category/${category.slug}`;
+
+/** A brand's or publisher's page (spec 065 phase 7) */
+export const brandPath = (slug: string): string => `/brand/${slug}`;
+
+/** The category or brand a page is about, from its address: both are part of the filters there */
+export function readPlace(pathname: string | null): { category?: string; brand?: string } {
+  const match = /^\/(category|brand)\/([^/]+)\/?$/.exec(pathname ?? "");
+  return match ? { [match[1]!]: match[2]! } : {};
 }
 
 export function isCollection(value: string | null | undefined): value is Collection {
   return !!value && Object.prototype.hasOwnProperty.call(COLLECTION_INFO, value);
 }
 
-/**
- * Display name for a `?category=` value. `proxy.ts` lower-cases the parameter for canonical URLs,
- * so "Office Supplies" arrives as "office supplies"; the real name is looked up from the category
- * list, and falls back to Title Case when the category is unknown.
- */
-export function displayCategoryName(
-  raw: string,
-  categories: ReadonlyArray<{
-    name: string;
-    slug: string;
-    children?: ReadonlyArray<{ name: string; slug: string }>;
-  }>,
-): string {
-  const needle = raw.trim().toLowerCase();
-  for (const c of categories) {
-    if (c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle) return c.name;
-    for (const k of c.children ?? []) {
-      if (k.name.toLowerCase() === needle || k.slug.toLowerCase() === needle) return k.name;
-    }
-  }
-  return raw
-    .trim()
-    .split(/\s+/)
-    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
-    .join(" ");
-}
-
-interface NamedCategory {
+interface TreeNode {
   id: string;
   name: string;
   slug: string;
-  children?: NamedCategory[];
+  children?: TreeNode[];
 }
 
 /** The category a `?category=` value names (by name or slug, in any case), at any depth */
-export function findCategory(raw: string, categories: NamedCategory[]): NamedCategory | null {
+export function findCategory<T extends TreeNode>(raw: string, categories: T[]): T | null {
   const needle = raw.trim().toLowerCase();
-  for (const category of categories) {
-    if (category.name.toLowerCase() === needle || category.slug.toLowerCase() === needle) {
-      return category;
-    }
-    const child = findCategory(raw, category.children ?? []);
-    if (child) return child;
-  }
-  return null;
+  return (
+    categoryChain(
+      categories,
+      (entry) => entry.name.toLowerCase() === needle || entry.slug.toLowerCase() === needle,
+    ).at(-1) ?? null
+  );
 }
+
+/** The path to the first category that matches, top level first; empty when none does */
+export function categoryChain<T extends TreeNode>(tree: T[], matches: (entry: T) => boolean): T[] {
+  for (const entry of tree) {
+    if (matches(entry)) return [entry];
+    const below = categoryChain((entry.children ?? []) as T[], matches);
+    if (below.length) return [entry, ...below];
+  }
+  return [];
+}
+
+/**
+ * The most exact of a product's categories, with its parents ("Office Supplies" › "Staplers & Punches"). The API lists
+ * them in no set order, so equals are settled by slug.
+ */
+export function mainCategoryChain<T extends TreeNode>(slugs: string[], tree: T[]): T[] {
+  return [...slugs]
+    .sort()
+    .map((slug) => categoryChain(tree, (entry) => entry.slug === slug))
+    .reduce<T[]>((deepest, chain) => (chain.length > deepest.length ? chain : deepest), []);
+}
+
+interface CountedCategory {
+  isActive?: boolean;
+  _count?: { productCategories?: number };
+  children?: CountedCategory[];
+}
+
+/**
+ * How many products a category's page shows, at least. A parent's page also shows its subcategories' products, and one
+ * product can be in both, so a parent counts as its own products or its largest subcategory, whichever is more.
+ * `undefined` when the API sent no counts.
+ */
+export function categorySize(category: CountedCategory): number | undefined {
+  if (category.isActive === false) return 0;
+  const sizes = [
+    category._count?.productCategories,
+    ...(category.children ?? []).map((child) => categorySize(child)),
+  ].filter((size): size is number => size !== undefined);
+  return sizes.length ? Math.max(...sizes) : undefined;
+}
+
+/** Whether menus offer it. Unknown counts as yes: a missing count must not empty the menu */
+export const hasProducts = (category: CountedCategory): boolean => categorySize(category) !== 0;

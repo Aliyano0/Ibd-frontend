@@ -270,15 +270,19 @@ describe("address rules", () => {
   const canonical = async (params: Record<string, string | string[]>) =>
     (await generateMetadata({ searchParams: Promise.resolve(params) })).alternates?.canonical;
 
-  it("never puts a brand in the canonical address", async () => {
-    expect(await canonical({ brand: "dollar" })).toBe("/products");
-    expect(await canonical({ category: "pens", brand: "dollar" })).toBe("/products?category=pens");
-    expect(await canonical({ collection: "featured", brand: "dollar" })).toBe(
-      "/products?collection=featured",
-    );
-  });
-
-  it("treats several categories as All Products", async () => {
-    expect(await canonical({ category: ["pens", "books"] })).toBe("/products");
+  it("keeps filtered lists out of search, with no address of their own (spec 065 D7)", async () => {
+    for (const params of [
+      { brand: "dollar" },
+      { category: "pens", brand: "dollar" },
+      { collection: "featured", brand: "dollar" },
+      { category: ["pens", "books"] },
+      { search: "ink" },
+      { category: "no such thing" },
+    ]) {
+      const meta = await generateMetadata({ searchParams: Promise.resolve(params) });
+      expect(meta.robots).toEqual({ index: false, follow: true });
+      expect(meta.alternates).toBeUndefined();
+    }
+    expect(await canonical({ collection: "featured" })).toBe("/products?collection=featured");
   });
 });

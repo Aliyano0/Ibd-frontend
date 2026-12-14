@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { CONTENT_SECURITY_POLICY, cspHeaderName } from "@/lib/csp";
 import { canOpenAdminPath, isStaffRole, STAFF_HOME } from "@/lib/adminAccess";
 import { lowerCaseCategoryQuery } from "@/lib/productsUrl";
+import { legacyCategoryTarget } from "@/lib/legacyCategories";
 
 async function proxy(request: NextRequest) {
   const { nextUrl } = request;
@@ -16,8 +17,13 @@ async function proxy(request: NextRequest) {
   const isClientRouterRequest =
     request.method !== "GET" || request.headers.has("RSC") || request.headers.has("Next-Action");
 
-  // 1. Normalize category parameter to lowercase to prevent duplicate URLs
+  // 1. Old category addresses lead to the category's own page for good (spec 065 D8). Here and not in the page: its
+  // loading screen is sent first, and a redirect after that is no longer a 308.
   if (!isClientRouterRequest && nextUrl.pathname === "/products") {
+    const target = legacyCategoryTarget(nextUrl.searchParams);
+    if (target !== null)
+      return NextResponse.redirect(`${nextUrl.origin}${target}`, { status: 308 });
+    // Several categories: lower case, so one list has one address
     // The other parameters (brand, search, collection) are kept (spec 049 §5)
     const query = lowerCaseCategoryQuery(nextUrl.searchParams);
     if (query !== null) {

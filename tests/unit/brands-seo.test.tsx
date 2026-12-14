@@ -6,7 +6,8 @@ import { render, screen } from "@testing-library/react";
 import { useSearchParams } from "next/navigation";
 import ProductSchema from "@/components/structured-data/ProductSchema";
 import { generateMetadata as productMetadata } from "@/app/product/[slug]/page";
-import ProductsPage, { generateMetadata as shopMetadata } from "@/app/products/page";
+import { generateMetadata as shopMetadata } from "@/app/products/page";
+import { generateMetadata as categoryMetadata } from "@/app/category/[slug]/page";
 import ProductsPageClient from "@/app/products/ProductsPageClient";
 import { categoryBrandSentence, mentionsBrand, productTitleName } from "@/lib/brands";
 import type { Product, ProductBrand } from "@/types/api";
@@ -149,8 +150,10 @@ describe("category pages", () => {
     });
   });
 
+  const ask = { params: Promise.resolve({ slug: "pens" }), searchParams: Promise.resolve({}) };
+
   it("names the brands in the search description", async () => {
-    const meta = await shopMetadata({ searchParams: Promise.resolve({ category: "pens" }) });
+    const meta = await categoryMetadata(ask);
     expect(meta.description).toContain(sentence);
     expect(api.getBrandOptions).toHaveBeenCalledWith({ categoryId: "c-pens" });
   });
@@ -160,16 +163,10 @@ describe("category pages", () => {
     expect(all.description).not.toContain("includes these");
     expect(api.getBrandOptions).not.toHaveBeenCalled();
     api.getBrandOptions.mockResolvedValue({ success: false });
-    const failed = await shopMetadata({ searchParams: Promise.resolve({ category: "pens" }) });
+    const failed = await categoryMetadata(ask);
     expect(failed.description).toBe(
-      "Browse our Pens collection. Quality stationery and office supplies in Pakistan.",
+      "Pens: stationery and office supplies. Delivery all over Pakistan.",
     );
-  });
-
-  it("hands the page the sentence written on the server", async () => {
-    const page = await ProductsPage({ searchParams: Promise.resolve({ category: "pens" }) });
-    const client = page.props.children.props.children;
-    expect(client.props.categoryIntro).toEqual({ categoryId: "c-pens", text: sentence });
   });
 
   it("shows it as plain text, only while that category alone is ticked", () => {

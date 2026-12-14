@@ -83,6 +83,18 @@ export function productSeoDescription(product: Product, now: number = Date.now()
   return `${opening} ${/[.!?…؟۔]$/.test(middle) ? middle : `${middle}.`} ${DELIVERY}`;
 }
 
+/** "Calculators Price in Pakistan | Iqbal Book Depot", shortened like a product's title */
+export const priceTitle = (name: string): string => productSeoTitle({ name, brand: null });
+
+/** A list page's description: what it is, one more sentence if there is room, and the delivery */
+export function listDescription(about: string, more: string | null): string {
+  const room = DESCRIPTION_MAX - DELIVERY.length - 1;
+  const first = cutAtWord(plainText(about), room - 1);
+  const text = /[.!?…]$/.test(first) ? first : `${first}.`;
+  const both = more ? `${text} ${more}` : text;
+  return `${both.length <= room ? both : text} ${DELIVERY}`;
+}
+
 /** JSON for a `<script type="application/ld+json">`: `<` is escaped, so text from the admin cannot close the tag */
 export function jsonLd(schema: unknown): string {
   return JSON.stringify(schema).replace(/</g, "\\u003c");

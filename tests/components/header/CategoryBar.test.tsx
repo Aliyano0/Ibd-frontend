@@ -100,17 +100,17 @@ describe("CategoryBar", () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
       const notebooksLink = screen.getByText("Notebooks").closest("a");
-      expect(notebooksLink).toHaveAttribute("href", "/products?category=notebooks");
+      expect(notebooksLink).toHaveAttribute("href", "/category/notebooks");
 
       const registersLink = screen.getByText("Registers").closest("a");
-      expect(registersLink).toHaveAttribute("href", "/products?category=registers");
+      expect(registersLink).toHaveAttribute("href", "/category/registers");
     });
 
     it("should not render child categories initially", () => {
       renderWithProviders(<CategoryBar categories={mockCategories} />);
 
-      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
-      expect(screen.queryByText("Hardcover Notebooks")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Spiral Notebooks" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Hardcover Notebooks" })).not.toBeInTheDocument();
     });
 
     it("should render nothing when no categories", () => {
@@ -133,8 +133,8 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
-        expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Hardcover Notebooks" })).toBeInTheDocument();
       });
     });
 
@@ -145,13 +145,13 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       await user.unhover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Spiral Notebooks" })).not.toBeInTheDocument();
       });
     });
 
@@ -162,22 +162,22 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       // Simulate the pointer moving from the category onto the dropdown:
       // the wrapper fires mouseleave and the dropdown container immediately
       // fires mouseenter, both batched together (as a real browser does).
       const wrapper = screen.getByText("Notebooks").closest("div.relative")!;
-      const dropdown = screen.getByText("Spiral Notebooks").closest("div")!;
+      const dropdown = screen.getByRole("link", { name: "Spiral Notebooks" }).closest("div")!;
 
       await act(async () => {
         fireEvent.mouseOut(wrapper);
         fireEvent.mouseOver(dropdown);
       });
 
-      expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
-      expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Hardcover Notebooks" })).toBeInTheDocument();
     });
 
     it("should switch dropdown when hovering over different category", async () => {
@@ -187,15 +187,15 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       await user.hover(screen.getByText("Diaries"));
 
       await waitFor(() => {
-        expect(screen.getByText("Daily Diaries")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Daily Diaries" })).toBeInTheDocument();
       });
-      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Spiral Notebooks" })).not.toBeInTheDocument();
     });
 
     it("should not show dropdown for categories without children", async () => {
@@ -204,7 +204,7 @@ describe("CategoryBar", () => {
 
       await user.hover(screen.getByText("Registers"));
 
-      expect(screen.queryByText("Spiral Notebooks")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Spiral Notebooks" })).not.toBeInTheDocument();
     });
 
     it("should rotate chevron indicator when hovered", async () => {
@@ -228,11 +228,8 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
-        expect(spiralLink).toHaveAttribute(
-          "href",
-          `/products?category=${encodeURIComponent("spiral notebooks")}`,
-        );
+        const spiralLink = screen.getByRole("link", { name: "Spiral Notebooks" }).closest("a");
+        expect(spiralLink).toHaveAttribute("href", "/category/spiral-notebooks");
       });
     });
   });
@@ -250,8 +247,8 @@ describe("CategoryBar", () => {
 
       await waitFor(() => {
         expect(screen.getByRole("heading", { name: "Notebooks" })).toBeInTheDocument();
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
-        expect(screen.getByText("Hardcover Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Hardcover Notebooks" })).toBeInTheDocument();
         expect(screen.getByText("View All Notebooks")).toBeInTheDocument();
       });
     });
@@ -272,7 +269,7 @@ describe("CategoryBar", () => {
       await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       await user.click(screen.getByRole("button", { name: /close/i }));
@@ -289,7 +286,7 @@ describe("CategoryBar", () => {
       await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       const backdrop = document.body.querySelector('div[class*="bg-black"]');
@@ -308,10 +305,10 @@ describe("CategoryBar", () => {
       await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
-      await user.click(screen.getByText("Spiral Notebooks"));
+      await user.click(screen.getByRole("link", { name: "Spiral Notebooks" }));
 
       await waitFor(() => {
         expect(screen.queryByText("View All Notebooks")).not.toBeInTheDocument();
@@ -337,7 +334,7 @@ describe("CategoryBar", () => {
 
       // The component navigates via <Link>, not router.push
       const notebooksLink = screen.getByText("Notebooks").closest("a");
-      expect(notebooksLink).toHaveAttribute("href", "/products?category=notebooks");
+      expect(notebooksLink).toHaveAttribute("href", "/category/notebooks");
     });
 
     it("should navigate to child category page from dropdown", async () => {
@@ -348,11 +345,8 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
-        expect(spiralLink).toHaveAttribute(
-          "href",
-          `/products?category=${encodeURIComponent("spiral notebooks")}`,
-        );
+        const spiralLink = screen.getByRole("link", { name: "Spiral Notebooks" }).closest("a");
+        expect(spiralLink).toHaveAttribute("href", "/category/spiral-notebooks");
       });
     });
 
@@ -364,11 +358,8 @@ describe("CategoryBar", () => {
       await user.click(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        const spiralLink = screen.getByText("Spiral Notebooks").closest("a");
-        expect(spiralLink).toHaveAttribute(
-          "href",
-          `/products?category=${encodeURIComponent("spiral notebooks")}`,
-        );
+        const spiralLink = screen.getByRole("link", { name: "Spiral Notebooks" }).closest("a");
+        expect(spiralLink).toHaveAttribute("href", "/category/spiral-notebooks");
       });
     });
   });
@@ -429,7 +420,7 @@ describe("CategoryBar", () => {
       await user.hover(screen.getByText("Notebooks"));
 
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
       expect(screen.queryByText(/subcategories/i)).not.toBeInTheDocument();
     });
@@ -453,7 +444,7 @@ describe("CategoryBar", () => {
 
       await user.hover(screen.getByText("Notebooks"));
       await waitFor(() => {
-        expect(screen.getByText("Spiral Notebooks")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Spiral Notebooks" })).toBeInTheDocument();
       });
 
       // Switch to mobile viewport

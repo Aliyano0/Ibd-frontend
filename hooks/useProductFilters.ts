@@ -1,85 +1,42 @@
-import { COLLECTION_INFO, type Collection } from "@/lib/collections";
+import { isCollection, readPlace } from "@/lib/collections";
 import {
-  PRODUCTS_PER_PAGE,
-  pageQuery,
-  productsQuery,
-  readBrandParam,
-  readPageParam,
-} from "@/lib/productsUrl";
+  COLLECTIONS,
+  DEFAULT_FILTERS,
+  PRICE_MAX,
+  catalogueParams,
+  readUrlCategories,
+} from "@/lib/catalogue";
+import { pageQuery, productsQuery, readBrandParam, readPageParam } from "@/lib/productsUrl";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { useSearchParams } from "next/navigation";
-import type { FilterState, SortOption } from "@/types";
-import type { Category, ProductFilters } from "@/types/api";
-
-const PRICE_MAX = 10000;
-
-/**
- * Homepage "View all" collections (spec 043): `/products?collection=featured` etc. Each maps to the
- * backend's own list filters, so the tabs on the homepage lead to the full, filterable list.
- */
-const COLLECTIONS: Record<Collection, { label: string; params: Record<string, string | boolean> }> =
-  {
-    featured: { label: COLLECTION_INFO["featured"].label, params: { isFeatured: true } },
-    "new-arrivals": {
-      label: COLLECTION_INFO["new-arrivals"].label,
-      params: { isNewArrival: true, sortBy: "newest" },
-    },
-    "locally-made": {
-      label: COLLECTION_INFO["locally-made"].label,
-      params: { locallyManufactured: true },
-    },
-  };
+import { usePathname, useSearchParams } from "next/navigation";
+import type { FilterState } from "@/types";
+import type { Category } from "@/types/api";
 
 /** The filters kept in memory. Category and brand selections live in the address (spec 049 §5) */
 type LocalFilters = Omit<FilterState, "categories" | "brands">;
 
-const DEFAULT_FILTERS: LocalFilters = {
-  search: "",
-  priceRange: [0, PRICE_MAX],
-  sortBy: "featured",
-  inStockOnly: false,
-  ratings: [],
-};
-
-/**
- * The categories the address names, matched case-insensitively by name or slug (proxy.ts lower-cases them, so
- * 'PVC Tapes' arrives as 'pvc tapes'). `unknownCategory` is the first name that matches nothing (spec 043 H-15).
- */
-function readUrlCategories(
-  names: string[],
-  categories: Category[],
-): { ids: string[]; unknownCategory: string | null } {
-  const ids: string[] = [];
-  let unknownCategory: string | null = null;
-  // Until the categories are loaded nothing can be told apart
-  if (!categories.length) return { ids, unknownCategory };
-
-  for (const name of names) {
-    const needle = name.trim().toLowerCase();
-    if (!needle) continue;
-    const found = categories.find(
-      (c) => c.name.toLowerCase() === needle || c.slug.toLowerCase() === needle,
-    );
-    if (!found) unknownCategory ??= name.trim();
-    else if (!ids.includes(found.id)) ids.push(found.id);
-  }
-  return { ids, unknownCategory };
-}
+/** One address, however it was written ("?a=b c" and "?a=b%20c") */
+const addressKey = (pathname: string, query: string): string =>
+  `${pathname}?${new URLSearchParams(query).toString()}`;
 
 export function useProductFilters(categories: Category[]) {
   const searchParams = useSearchParams();
   const collectionParam = searchParams.get("collection");
-  const collection: Collection | null =
-    collectionParam && collectionParam in COLLECTIONS ? (collectionParam as Collection) : null;
+  const collection = isCollection(collectionParam) ? collectionParam : null;
+  // On `/category/pens` or `/brand/dollar` the page itself is a filter (spec 065 §4.1)
+  const pathname = usePathname();
+  const place = useMemo(() => readPlace(pathname), [pathname]);
 
   // Read from the address on every render, so the first product request of a shared link is already filtered
   // (spec 047) and ticking one filter cannot undo another.
-  const categoryNames = JSON.stringify(searchParams.getAll("category"));
+  const categoryNames = JSON.stringify(
+    place.category ? [place.category] : searchParams.getAll("category"),
+  );
   const { ids: selectedCategories, unknownCategory } = useMemo(
     () => readUrlCategories(JSON.parse(categoryNames) as string[], categories),
     [categoryNames, categories],
   );
-  const brandValue = searchParams.get("brand");
+  const brandValue = place.brand ?? searchParams.get("brand");
   const brandParam = useMemo(() => readBrandParam(brandValue), [brandValue]);
 
   const [localFilters, setLocalFilters] = useState<LocalFilters>(() => ({
@@ -114,18 +71,26 @@ export function useProductFilters(categories: Category[]) {
    */
   const writeAddress = useCallback(
     (categoryIds: string[], brands: string[], drop: string[] = []) => {
-      const names = categoryIds.flatMap((id) => {
-        const found = categories.find((c) => c.id === id);
-        return found ? [found.name] : [];
-      });
-      const query = productsQuery(window.location.search, { categories: names, brands }, [
-        ...drop,
-        "page",
-      ]);
-      const written = new URLSearchParams(query).toString();
-      if (written === new URLSearchParams(window.location.search).toString()) return;
+      const ticked = categoryIds.flatMap((id) => categories.find((c) => c.id === id) ?? []);
+      const here = readPlace(window.location.pathname);
+      // A category's or brand's page keeps its address while it alone is what is ticked; any other choice is a
+      // filtered list of the whole shop.
+      const onCategory = ticked.length === 1 && ticked[0]!.slug === here.category;
+      const onBrand = !ticked.length && brands.length === 1 && brands[0] === here.brand;
+      const left = (here.category && !onCategory) || (here.brand && !onBrand);
+      const query = productsQuery(
+        window.location.search,
+        {
+          categories: onCategory ? [] : ticked.map((category) => category.name),
+          brands: onBrand ? [] : brands,
+        },
+        [...drop, "page"],
+      );
+      const path = left ? "/products" : window.location.pathname;
+      const written = addressKey(path, query);
+      if (written === addressKey(window.location.pathname, window.location.search)) return;
       ownWrites.current.add(written);
-      window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+      window.history.replaceState(null, "", `${path}${query}`);
     },
     [categories],
   );
@@ -137,14 +102,15 @@ export function useProductFilters(categories: Category[]) {
     if (!params.has("page")) return;
     params.delete("page");
     const query = params.toString();
-    ownWrites.current.add(query);
+    ownWrites.current.add(addressKey(window.location.pathname, query));
     window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   }, []);
 
   /** The address of another page of this list, for the page links */
   const pageHref = useCallback(
-    (next: number) => `/products${pageQuery(searchParams.toString(), next, localFilters.search)}`,
-    [searchParams, localFilters.search],
+    (next: number) =>
+      `${place.category || place.brand ? pathname : "/products"}${pageQuery(searchParams.toString(), next, localFilters.search)}`,
+    [pathname, place, searchParams, localFilters.search],
   );
 
   /**
@@ -171,23 +137,28 @@ export function useProductFilters(categories: Category[]) {
   /** What the address holds right now (two quick ticks can arrive before a render) */
   const currentSelection = useCallback(() => {
     const params = new URLSearchParams(window.location.search);
+    const here = readPlace(window.location.pathname);
     return {
-      ids: readUrlCategories(params.getAll("category"), categories).ids,
-      brands: readBrandParam(params.get("brand")).slugs,
+      ids: readUrlCategories(
+        here.category ? [here.category] : params.getAll("category"),
+        categories,
+      ).ids,
+      brands: readBrandParam(here.brand ?? params.get("brand")).slugs,
     };
   }, [categories]);
 
   // A visit to a new address (a header link, the header's search box, a page link, back or forward) takes its search
   // text and page number
   useEffect(() => {
-    if (ownWrites.current.delete(searchParams.toString())) return;
+    if (ownWrites.current.delete(addressKey(window.location.pathname, searchParams.toString())))
+      return;
     const search = searchParams.get("search") || "";
     setLocalFilters((prev) => (prev.search === search ? prev : { ...prev, search }));
     setDebouncedSearch(search);
     const next = readPageParam(searchParams.get("page"));
     setPageState((current) => (current.page === next ? current : { ...current, page: next }));
     setUnknownBrands([]);
-  }, [searchParams]);
+  }, [pathname, searchParams]);
 
   /** Takes brands the shop does not have out of the address, and says so */
   const dropUnknownBrands = useCallback(
@@ -234,58 +205,16 @@ export function useProductFilters(categories: Category[]) {
     return () => clearTimeout(timer);
   }, [filters.priceRange, debouncedPriceRange, firstPage]);
 
-  // Build API query params (memoized)
-  const apiParams = useMemo(() => {
-    const params: ProductFilters = {
-      page,
-      limit: PRODUCTS_PER_PAGE,
-    };
-
-    // Only include non-default filters
-    if (debouncedSearch) params.search = debouncedSearch;
-
-    if (filters.categories.length === 1) {
-      params.categoryId = filters.categories[0];
-    } else if (filters.categories.length > 1) {
-      // Backend accepts comma-separated IDs with OR semantics; each ID
-      // expands to include its subcategories server-side
-      params.categoryIds = filters.categories.join(",");
-    }
-
-    // Price range: only send if different from default (use debounced value)
-    const isPriceFiltered = debouncedPriceRange[0] > 0 || debouncedPriceRange[1] < PRICE_MAX;
-
-    if (isPriceFiltered) {
-      if (debouncedPriceRange[0] > 0) {
-        params.minPrice = debouncedPriceRange[0];
-      }
-      if (debouncedPriceRange[1] < PRICE_MAX) {
-        params.maxPrice = debouncedPriceRange[1];
-      }
-    }
-
-    if (filters.brands.length) params.brand = filters.brands.join(",");
-
-    if (filters.inStockOnly) params.inStock = true;
-
-    // A collection applies first, so an explicit sort chosen below still wins over its default
-    if (collection) Object.assign(params, COLLECTIONS[collection].params);
-
-    // Map sort option to API format
-    const sortMapping: Record<SortOption, NonNullable<ProductFilters["sortBy"]>> = {
-      featured: "popular",
-      "price-asc": "price_asc",
-      "price-desc": "price_desc",
-      rating: "rating",
-      newest: "newest",
-    };
-
-    if (filters.sortBy !== "featured") {
-      params.sortBy = sortMapping[filters.sortBy];
-    }
-
-    return params;
-  }, [filters, debouncedSearch, debouncedPriceRange, page, collection]);
+  // Build API query params (memoized). Search and price follow their delayed values.
+  const apiParams = useMemo(
+    () =>
+      catalogueParams(
+        { ...filters, search: debouncedSearch, priceRange: debouncedPriceRange },
+        page,
+        collection,
+      ),
+    [filters, debouncedSearch, debouncedPriceRange, page, collection],
+  );
 
   // Update single filter value
   const updateFilter = useCallback(
@@ -351,6 +280,8 @@ export function useProductFilters(categories: Category[]) {
     unknownCategory,
     unknownBrands,
     dropUnknownBrands,
+    /** The brand this page is about, on `/brand/<slug>` */
+    brandPage: place.brand ?? null,
     collectionLabel: collection ? COLLECTIONS[collection].label : null,
     isSearching: filters.search !== debouncedSearch,
     updateFilter,

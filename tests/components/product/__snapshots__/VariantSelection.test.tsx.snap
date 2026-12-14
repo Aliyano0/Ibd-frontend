@@ -39,7 +39,7 @@ exports[`the first look (markup pinned) > product page after choosing Blue and A
           </span>
           <a
             class="hover:text-ibd-navy transition-colors"
-            href="/products?category=registers"
+            href="/category/registers"
           >
             Registers
           </a>
@@ -119,7 +119,7 @@ exports[`the first look (markup pinned) > product page after choosing Blue and A
             >
               <a
                 class="tap-link font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
-                href="/products?category=registers"
+                href="/category/registers"
               >
                 Registers
               </a>
@@ -655,7 +655,7 @@ exports[`the first look (markup pinned) > product page with options 1`] = `
           </span>
           <a
             class="hover:text-ibd-navy transition-colors"
-            href="/products?category=registers"
+            href="/category/registers"
           >
             Registers
           </a>
@@ -735,7 +735,7 @@ exports[`the first look (markup pinned) > product page with options 1`] = `
             >
               <a
                 class="tap-link font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
-                href="/products?category=registers"
+                href="/category/registers"
               >
                 Registers
               </a>

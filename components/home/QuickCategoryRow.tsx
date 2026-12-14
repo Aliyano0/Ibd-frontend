@@ -89,7 +89,7 @@ export default function QuickCategoryRow({ categories }: { categories: Category[
               const Icon = iconFor(c.name);
               return (
                 <li key={c.id} className="shrink-0 snap-start">
-                  <Link href={categoryPath(c.name)} className={tileLink}>
+                  <Link href={categoryPath(c)} className={tileLink}>
                     <span className={tileBox}>
                       {c.imageUrl ? (
                         <Image

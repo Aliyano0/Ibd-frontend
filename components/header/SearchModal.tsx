@@ -250,7 +250,7 @@ export default function SearchModal({ onClose, categories }: SearchModalProps) {
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={categoryPath(cat.name)}
+                  href={categoryPath(cat)}
                   onClick={handleResultClick}
                   className="font-body font-bold text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-ibd-navy hover:text-white transition-all"
                 >

@@ -108,7 +108,7 @@ const nextConfig: NextConfig = {
       // Old HTML files from the legacy site, each to its nearest page today (spec 065 §4.6)
       {
         source: "/eduiqbal.html",
-        destination: "/products?category=textbooks",
+        destination: "/category/textbooks",
         permanent: true,
       },
       {

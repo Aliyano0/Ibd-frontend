@@ -9,12 +9,12 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md) · Back
 | Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ released | 2026-12-14 | See below |
 | 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ✅ released | 2026-12-14 | See below |
 | 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ released | 2026-12-14 | See below |
-| 2b. Server-rendered lists | Products in the HTML of `/products`, noindex rules, 404 past the end | ⬜ | | Until then the page links appear only after the browser has loaded the list |
-| 3. Related products | Rotation | ⬜ | | |
-| 4. Category pages | `/category/<slug>`, redirects, menus | ⬜ | | Needs backend 067 live |
-| 5. Tests and release | Test-cases file, build, browser pass | ⬜ | | |
+| 2b. Server-rendered lists | Products in the HTML, noindex rules | ✅ built | 2026-12-14 | Not released |
+| 3. Related products | Rotation | ✅ built | 2026-12-14 | Not released |
+| 4. Category pages | `/category/<slug>`, redirects, menus | ✅ built | 2026-12-14 | Not released. Backend 067 goes live first |
+| 5. Tests and release | Test-cases file, build, browser pass | 🟡 | 2026-12-14 | Tests done; release waits for the owner |
 | 6. Content | Spec §7 | ⬜ | | Owner, any time |
-| 7. Brand pages | Optional | ⬜ | | |
+| 7. Brand pages | `/brand/<slug>` | ✅ built | 2026-12-14 | Not released |
 
 ## Delivery wording (2026-12-14)
 
@@ -62,3 +62,26 @@ Frontend `main` at 5fb7f05, live on Vercel. Checked live, reading only: the site
 Seen live the same day: a product saved in the admin at 01:42 UTC was in the sitemap with that date, without a deploy (test case S4).
 
 Released with it: the owner's Instagram link change (`iqbalbookdepot.pk`). The e-mails got the same link with the backend release later that day (ab6960d).
+
+## Phases 2b, 3, 4 and 7 (built 2026-12-14, not released)
+
+| Part | Where |
+|---|---|
+| The request for a list, shared by server and browser | `lib/catalogue.ts`, `lib/loadCatalogue.ts`, `lib/listAddress.ts` |
+| Category and brand pages | `app/category/[slug]`, `app/brand/[slug]`; both use `ProductsPageClient` |
+| Old addresses → category pages (308) | `lib/legacyCategories.ts`, `proxy.ts` |
+| Related products | `lib/relatedProducts.ts` |
+| Category tree helpers, menus without empty categories | `lib/collections.ts`, `components/header/CategoryBar.tsx` |
+
+Different from the design:
+
+- **There is a loading screen** (`loading.tsx`), so a click answers at once. The 404 and outage checks therefore sit in each `layout.tsx`, above it. Checked: unknown → 404; API down → 500 for a page that is not cached, 200 for one that is.
+- **A page number past the end opens the last page** and is noindex, as `/products` already did, instead of a 404.
+- **Brand pages are built**: they cost little once the list was shared. Those with fewer than 3 products are noindex.
+- The category tree is now cleared by product saves too, because menus and the sitemap follow its product counts.
+
+Checks: 1,341 unit tests, type check, lint, format, production build. On the local database (43 products), following plain links from the homepage without JavaScript reached all 43; the least linked product has 3 links; the sitemap and the indexable lists are the same set. Browser at 375, 768 and 1440 px.
+
+Seen once: at 1440 px, after Next and Back, a click on a subcategory had not opened it after 1.5 s. It did not happen again in 46 repeats; no cause found.
+
+**Release order:** backend 067 first, then the frontend. After it: send the new sitemap in Search Console, and check one old category address, one category page and one brand page live.

@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { formatRs } from "@/lib/shipping";
 import Image from "next/image";
 import Link from "next/link";
-import { categoryPath } from "@/lib/collections";
+import { brandPath, categoryPath } from "@/lib/collections";
 import { BRAND_TYPE_LABELS } from "@/lib/brands";
 import { motion, AnimatePresence } from "motion/react";
 import type { Product, Review, ProductVariant, ProductReviewsResponse } from "@/types/api";
@@ -374,7 +374,7 @@ export default function ProductDetailClient({
             </span>
             {product.categories && product.categories.length > 0 ? (
               <Link
-                href={categoryPath(product.categories[0].category.name)}
+                href={categoryPath(product.categories[0].category)}
                 className="hover:text-ibd-navy transition-colors"
               >
                 {product.categories[0].category.name}
@@ -497,7 +497,7 @@ export default function ProductDetailClient({
                   product.categories.map((pc, idx) => (
                     <Link
                       key={pc.category.id}
-                      href={categoryPath(pc.category.name)}
+                      href={categoryPath(pc.category)}
                       className="tap-link font-body text-xs uppercase tracking-widest text-ibd-navy font-bold hover:underline"
                     >
                       {pc.category.name}
@@ -525,7 +525,7 @@ export default function ProductDetailClient({
               <p className="break-words font-body text-sm text-gray-600">
                 {BRAND_TYPE_LABELS[product.brand.type]}:{" "}
                 <Link
-                  href={`/products?brand=${product.brand.slug}`}
+                  href={brandPath(product.brand.slug)}
                   className="tap-link font-bold text-ibd-navy hover:underline"
                 >
                   {product.brand.name}
@@ -911,7 +911,7 @@ export default function ProductDetailClient({
               <Link
                 href={
                   product.categories && product.categories.length > 0
-                    ? categoryPath(product.categories[0].category.name)
+                    ? categoryPath(product.categories[0].category)
                     : "/products"
                 }
                 className="font-body text-sm text-ibd-navy hover:underline hidden sm:block"

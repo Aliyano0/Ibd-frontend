@@ -214,7 +214,9 @@ export async function getCategoryTreeView(): Promise<ApiResponse<{ categories: C
   try {
     const response = await apiClient<{ categories: Category[] }>(
       "/categories/tree-view",
-      cachedFetch([CACHE_TAGS.categories], false),
+      // It carries each category's number of products, which menus and the sitemap follow, so a product write clears
+      // it too (spec 065 §4.2)
+      cachedFetch([CACHE_TAGS.categories, CACHE_TAGS.catalog], false),
     );
     return response;
   } catch (error) {

@@ -27,7 +27,8 @@ import { getCatalogue } from "@/app/actions/catalogue";
 import { BrandFilterList } from "@/components/product/BrandFilterList";
 import { BRAND_TYPE_LABELS, brandOptionFilters } from "@/lib/brands";
 import type { Product, Category, BrandOption } from "@/types/api";
-import { useProductFilters, PRICE_MAX } from "@/hooks/useProductFilters";
+import { useProductFilters } from "@/hooks/useProductFilters";
+import { PRICE_MAX, catalogueKey, type InitialCatalogue } from "@/lib/catalogue";
 
 interface CategoryWithChildren extends Category {
   children?: CategoryWithChildren[];
@@ -64,8 +65,22 @@ interface ProductsPageClientProps {
    * not fetch it again; `undefined` means the server could not load it, so the browser tries.
    */
   initialCategories?: CategoryWithChildren[];
-  /** The category's brand sentence, written on the server so it is in the HTML (spec 049 §7) */
-  categoryIntro?: { categoryId: string; text: string } | null;
+  /** The first list, loaded with the page on the server (spec 065 D3). Without it the browser loads it */
+  initialCatalogue?: InitialCatalogue;
+  /** What a category's page says about it, written on the server so it is in the HTML (spec 049 §7, 065 §4.1) */
+  categoryIntro?: CategoryIntro | null;
+  /** The brand a `/brand/<slug>` page is about */
+  brandIntro?: { slug: string; name: string; text: string } | null;
+}
+
+export interface CategoryIntro {
+  categoryId: string;
+  /** The sentence naming its brands */
+  text?: string | null;
+  description?: string | null;
+  parent?: { name: string; href: string } | null;
+  /** Its subcategories that have products */
+  children?: Array<{ name: string; href: string }>;
 }
 
 // Flatten tree structure to flat list
@@ -85,7 +100,9 @@ const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
 
 export default function ProductsPageClient({
   initialCategories,
+  initialCatalogue,
   categoryIntro = null,
+  brandIntro = null,
 }: ProductsPageClientProps = {}) {
   // Categories state
   const [categories, setCategories] = useState<CategoryWithChildren[]>(() =>
@@ -107,6 +124,7 @@ export default function ProductsPageClient({
     unknownBrands,
     dropUnknownBrands,
     collectionLabel,
+    brandPage,
     isSearching,
     updateFilter,
     toggleCategory,
@@ -116,15 +134,24 @@ export default function ProductsPageClient({
     pageHref,
   } = useProductFilters(allCategories);
 
-  // Products state
-  const [products, setProducts] = useState<Product[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const apiParamsKey = catalogueKey(apiParams);
+
+  // Products state. The server's list is shown from the first render, so it is in the HTML.
+  const [served] = useState(() =>
+    initialCatalogue?.key === apiParamsKey ? initialCatalogue : undefined,
+  );
+  const [products, setProducts] = useState<Product[]>(served?.products.data?.products ?? []);
+  const [totalPages, setTotalPages] = useState(served?.products.data?.pagination.totalPages ?? 1);
+  const [totalCount, setTotalCount] = useState(served?.products.data?.pagination.total ?? 0);
+  const [loading, setLoading] = useState(!served);
   // `null`: the choices could not be loaded, so the filter is not shown. The rest of the page works.
-  const [brandOptions, setBrandOptions] = useState<BrandOption[] | null>(null);
+  const [brandOptions, setBrandOptions] = useState<BrandOption[] | null>(
+    served?.brands.data?.brands ?? null,
+  );
   // Names seen so far, for the chips of ticked brands
-  const [brandNames, setBrandNames] = useState<Record<string, string>>({});
+  const [brandNames, setBrandNames] = useState<Record<string, string>>(() =>
+    Object.fromEntries((served?.brands.data?.brands ?? []).map(({ slug, name }) => [slug, name])),
+  );
 
   // UI state
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -174,19 +201,18 @@ export default function ProductsPageClient({
   // Fetch products when the query *content* changes (spec 047). `apiParams` gets a new identity on
   // mount (URL sync) and again when the price debounce settles, with identical content; keying on
   // the object sent the same request three times per visit — three Vercel function calls.
-  const apiParamsKey = JSON.stringify(apiParams);
   useEffect(() => {
     let cancelled = false;
 
     async function fetchProducts() {
-      setLoading(true);
+      // The list that came with the page needs no request (spec 065 D3); it is still checked below like any answer
+      const ready = initialCatalogue?.key === apiParamsKey ? initialCatalogue : null;
+      if (!ready) setLoading(true);
       const startTime = Date.now();
 
       try {
-        const { products: response, brands } = await getCatalogue(
-          apiParams,
-          brandOptionFilters(apiParams),
-        );
+        const { products: response, brands } =
+          ready ?? (await getCatalogue(apiParams, brandOptionFilters(apiParams)));
 
         if (cancelled) return; // Prevent state update if unmounted
 
@@ -224,7 +250,7 @@ export default function ProductsPageClient({
         if (!cancelled) {
           // Ensure minimum 400ms loading time so skeleton is visible
           const elapsed = Date.now() - startTime;
-          const minDelay = Math.max(0, 400 - elapsed);
+          const minDelay = ready ? 0 : Math.max(0, 400 - elapsed);
 
           setTimeout(() => {
             if (!cancelled) {
@@ -241,7 +267,7 @@ export default function ProductsPageClient({
       cancelled = true; // Cleanup to prevent memory leaks
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content, see above
-  }, [apiParamsKey]);
+  }, [apiParamsKey, initialCatalogue]);
 
   // Page change handler with scroll
   const handlePageChange = useCallback(
@@ -251,6 +277,8 @@ export default function ProductsPageClient({
     },
     [goToPage],
   );
+
+  const brandName = brandPage ? (brandNames[brandPage] ?? brandIntro?.name) : undefined;
 
   // Generate dynamic page title based on active filters (memoized)
   const pageTitle = useMemo(() => {
@@ -267,15 +295,23 @@ export default function ProductsPageClient({
       return activeCategory.name;
     }
 
-    return collectionLabel ?? "All Products";
-  }, [allCategories, filters.categories, filters.search, collectionLabel]);
+    return collectionLabel ?? brandName ?? "All Products";
+  }, [allCategories, filters.categories, filters.search, collectionLabel, brandName]);
 
   const breadcrumbText = useMemo(() => {
     const activeCategory = allCategories.find((c) => filters.categories.includes(c.id));
     if (activeCategory) return activeCategory.name;
     if (filters.search) return "Search";
-    return collectionLabel ?? "Products";
-  }, [allCategories, filters.categories, filters.search, collectionLabel]);
+    return collectionLabel ?? brandName ?? "Products";
+  }, [allCategories, filters.categories, filters.search, collectionLabel, brandName]);
+
+  // Only while that one category is what is shown: ticking changes the list without the server
+  const intro =
+    categoryIntro &&
+    filters.categories.length === 1 &&
+    filters.categories[0] === categoryIntro.categoryId
+      ? categoryIntro
+      : null;
 
   return (
     <div className="min-h-screen bg-ibd-cream">
@@ -290,18 +326,43 @@ export default function ProductsPageClient({
               Home
             </Link>
             <span>/</span>
+            {intro?.parent && (
+              <>
+                <Link href={intro.parent.href} className="hover:text-white transition-colors">
+                  {intro.parent.name}
+                </Link>
+                <span>/</span>
+              </>
+            )}
             <span className="text-white">{breadcrumbText}</span>
           </nav>
           <h1 className="font-heading text-white text-3xl md:text-4xl">{pageTitle}</h1>
           <p className="font-body text-white/70 mt-1 text-sm">
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
-          {/* Only while that one category is what is shown: ticking changes the list without the server */}
-          {categoryIntro &&
-            filters.categories.length === 1 &&
-            filters.categories[0] === categoryIntro.categoryId && (
-              <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{categoryIntro.text}</p>
-            )}
+          {intro?.description && (
+            <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{intro.description}</p>
+          )}
+          {intro?.text && (
+            <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{intro.text}</p>
+          )}
+          {brandIntro && brandPage === brandIntro.slug && (
+            <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{brandIntro.text}</p>
+          )}
+          {!!intro?.children?.length && (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Subcategories">
+              {intro.children.map((child) => (
+                <li key={child.href}>
+                  <Link
+                    href={child.href}
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 font-body text-sm text-white transition-colors hover:bg-white hover:text-ibd-navy"
+                  >
+                    {child.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 
@@ -470,7 +531,8 @@ export default function ProductsPageClient({
           {/* ── Product Grid ── */}
           <div className="flex-1 min-w-0">
             <h2 className="sr-only">Products</h2>
-            <AnimatePresence mode="wait">
+            {/* The server's list does not fade in: it would be invisible until the scripts have loaded */}
+            <AnimatePresence mode="wait" initial={false}>
               {loading ? (
                 <SkeletonRegion key="loading" label="Loading products">
                   <ProductGridSkeleton

@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   getCategoryTreeView: vi.fn(),
   getCampaignSlugs: vi.fn(),
   getKits: vi.fn(),
+  getBrandOptions: vi.fn(),
 }));
 vi.mock("@/app/actions/products", () => ({
   getProducts: api.getProducts,
@@ -16,6 +17,7 @@ vi.mock("@/app/actions/products", () => ({
 }));
 vi.mock("@/app/actions/campaigns", () => ({ getCampaignSlugs: api.getCampaignSlugs }));
 vi.mock("@/app/actions/kits", () => ({ getKits: api.getKits }));
+vi.mock("@/app/actions/brands", () => ({ getBrandOptions: api.getBrandOptions }));
 vi.mock("@sentry/nextjs/config", () => ({ withSentryConfig: (config: unknown) => config }));
 
 const ok = (data: unknown) => ({ success: true, data });
@@ -55,6 +57,14 @@ beforeEach(() => {
     }),
   );
   api.getKits.mockResolvedValue(ok({ kits: [] }));
+  api.getBrandOptions.mockResolvedValue(
+    ok({
+      brands: [
+        { slug: "dollar", count: 3 },
+        { slug: "tiny", count: 2 },
+      ],
+    }),
+  );
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -66,9 +76,18 @@ describe("sitemap", () => {
     expect(xml).toContain("<loc>https://iqbalbookdepot.com</loc>");
     expect(xml).toContain("/product/tape</loc>\n<lastmod>2026-12-01T10:00:00.000Z</lastmod>");
     expect(xml).toContain("a.jpg?a=1&amp;b=2");
-    expect(xml).toContain("/products?category=office</loc>\n<lastmod>2026-12-01");
+    expect(xml).toContain("/category/office</loc>\n<lastmod>2026-12-01");
     expect(xml).toContain("/school</loc>");
-    for (const absent of ["hidden", "category=empty", "/old<", "/kits", "priority", "changefreq"])
+    expect(xml).toContain("/brand/dollar</loc>");
+    for (const absent of [
+      "hidden",
+      "category/empty",
+      "/old<",
+      "brand/tiny",
+      "/kits",
+      "priority",
+      "changefreq",
+    ])
       expect(xml).not.toContain(absent);
   });
 
@@ -95,8 +114,8 @@ describe("sitemap", () => {
       category("Gone", 9, [], false),
     ];
     expect(listedCategories(tree as never).map((entry) => entry.name)).toEqual([
-      "Pencils",
       "Writing",
+      "Pencils",
     ]);
   });
 

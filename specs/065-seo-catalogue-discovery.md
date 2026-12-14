@@ -1,6 +1,6 @@
 # 065: Better SEO — make every product findable
 
-**Status:** planned 2026-12-14, revised the same day with Search Console data. Done: delivery wording, 24 products a page with page addresses (D2, D5), and phase 1. Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. The test-cases file is written when it is built.
+**Status:** planned 2026-12-14, revised the same day with Search Console data. Released: delivery wording, 24 products a page (D2, D5) and phase 1. Built, not released: phases 2b, 3, 4 and 7. Open: the content checklist (§7, owner). Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. Test cases: [065 test cases](./065-seo-catalogue-discovery-TEST-CASES.md).
 **Replaces:** item A6 (real category pages) of [046](./046-future-addons.md). **Builds on:** 020, 036 (indexing fixes), 047 (caching), 049 (brands).
 
 ## 1. Why, and what Search Console shows
@@ -92,6 +92,8 @@ Products are server-rendered with one `<h1>`, a correct canonical and unique tit
 ## 4. Design
 
 ### 4.1 Category page: `app/category/[slug]/page.tsx`
+
+> As built, the 404 and outage checks are in `layout.tsx`, above a loading screen. Differences: [065-Progress](./065-Progress.md).
 
 - Order of work: find the category by slug in the cached tree → `notFound()` if unknown or inactive → read `page` → load the list. **All of it before any Suspense boundary, and with no `loading.tsx` in this folder**, or a 404 goes out as 200.
 - If the tree or list cannot be loaded, throw. Do not show "0 items": an outage must not look like an empty category.

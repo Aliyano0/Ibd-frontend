@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { categoryPath } from "@/lib/collections";
+import { categoryPath, mainCategoryChain } from "@/lib/collections";
+import { relatedProducts } from "@/lib/relatedProducts";
 import { productTitleName } from "@/lib/brands";
 import { productSeoDescription, productSeoTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getProducts } from "@/app/actions/products";
+import { getCategoryTreeView, getProductBySlug, getProducts } from "@/app/actions/products";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { getProductVariants } from "@/app/actions/variants";
 import { getVariantImages, type VariantImage } from "@/app/actions/variant-images";
@@ -102,21 +103,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+/**
+ * The products related ones are picked from: the category's, or its parent's when it has too few to fill the row. One
+ * list serves every product of the category from the cache.
+ */
+async function relatedPool(chain: Array<{ id: string }>, product: Product): Promise<Product[]> {
+  const ids = chain.length
+    ? chain.map((entry) => entry.id).reverse()
+    : [product.categories[0]?.category.id];
+  let pool: Product[] = [];
+  for (const categoryId of ids) {
+    pool = (await getProducts({ categoryId, limit: 100 })).data?.products ?? pool;
+    if (pool.length >= 5) break;
+  }
+  return pool;
+}
+
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
 
-  const product = productOrThrow(await getProductBySlug(slug));
+  const [answer, tree] = await Promise.all([getProductBySlug(slug), getCategoryTreeView()]);
+  const loaded = productOrThrow(answer);
+  // Its most exact category goes first: the breadcrumb, "View all" and the markup all use the first one (spec 065 §4.2)
+  const chain = mainCategoryChain(
+    (loaded.categories ?? []).map((entry) => entry.category.slug),
+    tree.data?.categories ?? [],
+  );
+  const main = chain.at(-1);
+  const product: Product = {
+    ...loaded,
+    categories: [...(loaded.categories ?? [])].sort(
+      (a, b) => Number(b.category.slug === main?.slug) - Number(a.category.slug === main?.slug),
+    ),
+  };
 
   // Related products, the free-delivery amount and the variants, fetched together. Variants used to
   // be fetched by the browser after load, which cost one more function call per product view.
-  const [relatedResponse, shipping, variantsResponse] = await Promise.all([
-    getProducts({
-      categoryId:
-        product.categories && product.categories.length > 0
-          ? product.categories[0].category.id
-          : undefined,
-      limit: 5,
-    }),
+  const [pool, shipping, variantsResponse] = await Promise.all([
+    relatedPool(chain, product),
     getShippingMethods(),
     getProductVariants(product.id),
   ]);
@@ -138,17 +162,16 @@ export default async function ProductPage({ params }: Props) {
     shipping.success ? shipping.data?.shippingMethods : null,
   );
 
-  const related =
-    relatedResponse.success && relatedResponse.data
-      ? relatedResponse.data.products.filter((p) => p.id !== product.id).slice(0, 4)
-      : [];
+  const related = relatedProducts(product, pool);
 
   // Build breadcrumbs
-  const categoryName = product.categories?.[0]?.category.name || "Products";
+  const category = product.categories[0]?.category;
   const breadcrumbs = [
     { name: "Home", url: "https://iqbalbookdepot.com" },
     { name: "Products", url: "https://iqbalbookdepot.com/products" },
-    { name: categoryName, url: `https://iqbalbookdepot.com${categoryPath(categoryName)}` },
+    ...(category
+      ? [{ name: category.name, url: `https://iqbalbookdepot.com${categoryPath(category)}` }]
+      : []),
     { name: product.name, url: `https://iqbalbookdepot.com/product/${product.slug}` },
   ];
 
