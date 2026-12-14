@@ -1,6 +1,6 @@
 # 060: Delivery prices by province and region (storefront)
 
-**Status:** phases 3-5 built 2026-12-14 on `feat/delivery-regions`, not released. What changed from this plan: §7.
+**Status:** phases 3-5 built and released 2026-12-14, switched off. What changed from this plan: §7.
 Backend half, with the data, price rule, API, rollout and owner decisions:
 `ibd-backend/specs/063-delivery-prices-by-region.md`. Progress: `060-Progress.md`.
 
