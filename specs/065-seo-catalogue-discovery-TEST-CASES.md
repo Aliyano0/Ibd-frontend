@@ -34,7 +34,7 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md). Covers
 | S1 | Add a product, clear the catalogue cache, open `/sitemap.xml` twice | The product is listed | ✅ local |
 | S2 | Same with the API down | Last good sitemap, status 200 | ✅ local |
 | S3 | Build with no API | Build passes; static pages only | ✅ |
-| S4 | Save a product on the live site, open `/sitemap.xml` twice | New date, no deploy | ⬜ after release |
+| S4 | Save a product on the live site, open `/sitemap.xml` twice | New date, no deploy | ✅ live: saved 01:42 UTC, listed with that date, no deploy |
 | S5 | Categories with fewer than 3 products | Not in the sitemap | ✅ unit |
 | T1 | Title and description of a product, long name, sale, options, no description | Spec §4.5 | ✅ unit |
 | R1 | Open the five old product addresses and the two old `.html` pages | One permanent redirect each | ✅ 4 of 7 by request, all in config |

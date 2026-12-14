@@ -8,6 +8,7 @@ import {
   scrubReviewTokenFromEnvelope,
   scrubReviewTokenFromSpan,
 } from "@/lib/sentryPrivacy";
+import { isLocalServer } from "@/lib/sentryNoise";
 
 Sentry.init({
   dsn: "https://3bf714770fb1481245735622cf8337b2@o4512002683437056.ingest.de.sentry.io/4512002739470416",
@@ -20,8 +21,13 @@ Sentry.init({
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 0.1,
 
-  // Errors from local development and preview builds would only add noise.
-  enabled: process.env.NODE_ENV === "production",
+  // Nothing from development, nor from a production build run on a developer's computer (lib/sentryNoise.ts).
+  enabled:
+    process.env.NODE_ENV === "production" &&
+    !isLocalServer({
+      AUTH_URL: process.env.AUTH_URL,
+      NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    }),
 
   // Turns off collection of data that could identify users. Adjust per category:
   // https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection

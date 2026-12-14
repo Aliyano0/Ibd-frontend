@@ -59,6 +59,6 @@ Checks: 1,305 unit tests, type check, lint, format; production build with and wi
 
 Frontend `main` at 5fb7f05, live on Vercel. Checked live, reading only: the sitemap lists all 70 products (`kids-art-drawing-set` included) and 11 categories, and is served by `/api/sitemap`; the five old product addresses each take one redirect; new titles, canonicals and delivery wording are in place; `/products?page=3` shows 22 of 70.
 
-Still to see live: the sitemap changing after a product save without a deploy (test case S4).
+Seen live the same day: a product saved in the admin at 01:42 UTC was in the sitemap with that date, without a deploy (test case S4).
 
 Released with it: the owner's Instagram link change (`iqbalbookdepot.pk`). Emails keep the old link until backend `feat/seo-067` (ab6960d) is released.
