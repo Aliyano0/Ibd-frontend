@@ -6,9 +6,9 @@ import { invalidateAfterWrite } from "@/lib/cache";
 import { handleApiError } from "@/lib/errors";
 import type {
   ApiResponse,
-  DashboardStats,
+  DashboardOrders,
   DashboardOverview,
-  ReportPeriod,
+  StockStatus,
   SalesReport,
   InventoryReport,
   CustomerReport,
@@ -28,6 +28,8 @@ import type {
   CategoryWriteInput,
 } from "@/types/api";
 import { backendFetch } from "@/lib/backend-fetch";
+import { orderFilterQuery, type OrderFilterValues } from "@/lib/orderFilters";
+import type { ReportDates } from "@/lib/reportPeriods";
 
 // ─── Dashboard Stats ───────────────────────────────────────────────────
 
@@ -53,25 +55,14 @@ export async function getDashboardOverview(
   }
 }
 
-/**
- * Get dashboard statistics
- */
-export async function getDashboardStats(
-  period: ReportPeriod = "monthly",
-  startDate?: string,
-  endDate?: string,
-): Promise<ApiResponse<DashboardStats>> {
+/** The dashboard's orders for a payment, status or method filter (spec 062; admin and moderator) */
+export async function getDashboardOrders(
+  filter: OrderFilterValues,
+): Promise<ApiResponse<DashboardOrders>> {
   try {
-    const queryParams = new URLSearchParams({ period });
-    if (startDate) queryParams.append("startDate", startDate);
-    if (endDate) queryParams.append("endDate", endDate);
-
-    const response = await apiClient<DashboardStats>(
-      `/admin/dashboard/stats?${queryParams.toString()}`,
-      { requireAuth: true },
-    );
-
-    return response;
+    return await apiClient<DashboardOrders>(`/admin/dashboard/orders?${orderFilterQuery(filter)}`, {
+      requireAuth: true,
+    });
   } catch (error) {
     const errorResponse = handleApiError(error);
     return {
@@ -83,26 +74,16 @@ export async function getDashboardStats(
   }
 }
 
-// ─── Reports ───────────────────────────────────────────────────────────
+// ─── Reports (spec 062, admins only) ───────────────────────────────────
 
-/**
- * Generate sales report
- */
+/** Sales of the days given, both included; the filters are the order list's */
 export async function generateSalesReport(
-  period: ReportPeriod = "monthly",
-  startDate?: string,
-  endDate?: string,
+  dates: ReportDates,
+  filter: OrderFilterValues = {},
 ): Promise<ApiResponse<SalesReport>> {
   try {
-    const queryParams = new URLSearchParams({ type: "sales", period });
-    if (startDate) queryParams.append("startDate", startDate);
-    if (endDate) queryParams.append("endDate", endDate);
-
-    const response = await apiClient<SalesReport>(`/admin/reports?${queryParams.toString()}`, {
-      requireAuth: true,
-    });
-
-    return response;
+    const params = new URLSearchParams({ type: "sales", period: "custom", ...dates, ...filter });
+    return await apiClient<SalesReport>(`/admin/reports?${params}`, { requireAuth: true });
   } catch (error) {
     const errorResponse = handleApiError(error);
     return {
@@ -114,16 +95,10 @@ export async function generateSalesReport(
   }
 }
 
-/**
- * Generate inventory report
- */
+/** Stock and its value as it is now */
 export async function generateInventoryReport(): Promise<ApiResponse<InventoryReport>> {
   try {
-    const response = await apiClient<InventoryReport>("/admin/reports?type=inventory", {
-      requireAuth: true,
-    });
-
-    return response;
+    return await apiClient<InventoryReport>("/admin/reports?type=inventory", { requireAuth: true });
   } catch (error) {
     const errorResponse = handleApiError(error);
     return {
@@ -135,24 +110,13 @@ export async function generateInventoryReport(): Promise<ApiResponse<InventoryRe
   }
 }
 
-/**
- * Generate customer report
- */
+/** Accounts and what they spent in the days given, the biggest spender first */
 export async function generateCustomerReport(
-  period: ReportPeriod = "monthly",
-  startDate?: string,
-  endDate?: string,
+  dates: ReportDates,
 ): Promise<ApiResponse<CustomerReport>> {
   try {
-    const queryParams = new URLSearchParams({ type: "customers", period });
-    if (startDate) queryParams.append("startDate", startDate);
-    if (endDate) queryParams.append("endDate", endDate);
-
-    const response = await apiClient<CustomerReport>(`/admin/reports?${queryParams.toString()}`, {
-      requireAuth: true,
-    });
-
-    return response;
+    const params = new URLSearchParams({ type: "customers", period: "custom", ...dates });
+    return await apiClient<CustomerReport>(`/admin/reports?${params}`, { requireAuth: true });
   } catch (error) {
     const errorResponse = handleApiError(error);
     return {
@@ -161,6 +125,44 @@ export async function generateCustomerReport(
       error: errorResponse.error,
       data: undefined,
     };
+  }
+}
+
+export type ReportCsvRequest =
+  | ({ type: "sales" } & ReportDates & OrderFilterValues)
+  | ({ type: "customers"; onlyWithOrders: boolean } & ReportDates)
+  | { type: "inventory"; stockStatus?: StockStatus };
+
+/** A report as a CSV file, made by the backend: every row the filters leave, not the page on screen */
+export async function downloadReportCsv(
+  request: ReportCsvRequest,
+): Promise<ApiResponse<{ filename: string; csv: string }>> {
+  const failed = { success: false, message: "Could not make the file. Please try again." } as const;
+  try {
+    const session = await auth();
+    if (!session?.accessToken || session.error) {
+      return { success: false, message: "Your session has ended. Please sign in again." };
+    }
+    const params = new URLSearchParams({ format: "csv", period: "custom" });
+    for (const [key, value] of Object.entries(request)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+    const response = await backendFetch(`${apiUrl}/admin/reports?${params}`, {
+      headers: { Authorization: `Bearer ${session.accessToken}` },
+      cache: "no-store",
+    });
+    // An error, or a backend without CSV, answers JSON: never save that as a report
+    if (!response.ok || !response.headers.get("content-type")?.startsWith("text/csv")) {
+      return failed;
+    }
+    const filename =
+      /filename="([\w.-]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ??
+      `${request.type}.csv`;
+    return { success: true, message: "", data: { filename, csv: await response.text() } };
+  } catch (error) {
+    console.error("[Reports] CSV download failed:", error);
+    return failed;
   }
 }
 

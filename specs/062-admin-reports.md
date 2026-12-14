@@ -1,6 +1,6 @@
 # 062 — Admin reports screen (storefront)
 
-**Status:** planned 2026-12-07, not started. Backend half: `ibd-backend/specs/064-report-exports.md`. Progress: [062-Progress.md](./062-Progress.md). Test cases are written when it is built.
+**Status:** built 2026-12-14, not released. Backend half: `ibd-backend/specs/064-report-exports.md`. Progress: [062-Progress.md](./062-Progress.md). Tests: [062-admin-reports-TEST-CASES.md](./062-admin-reports-TEST-CASES.md).
 
 ## 1. Why
 
@@ -42,7 +42,16 @@ Each tab: loading skeleton, an empty state ("No orders in this period"), an erro
 5. Inventory tab.
 6. Browser pass at 375, 768 and 1440 px, test-cases file, docs.
 
-## 6. To decide before building
+## 5a. Owner decisions and additions (2026-12-14)
+
+- §6: yes to all three. Revenue follows the dashboard's rule (Confirmed, Processing, Shipped, Delivered), so Pending, Refunded and Payment Rejected orders are left out as well as Cancelled ones.
+- **Filters on the dashboard:** "Latest orders" can be filtered by payment (collected, not collected), status and payment method, and then shows how many orders match and their sum. "See all of these" opens the order list with the same filters.
+- The order list has the payment and method filters too, and asks the server for the chosen status when there are more than 100 orders, so older ones are found.
+- The Sales tab has the same filters, and tiles for collected and not collected.
+- The Customers tab says what guests spent, since they are not in its list.
+- Built a little differently from §4: the shared parts are in `components/admin/reports/ReportParts.tsx`, the period bar is in the page, loading is `hooks/useReport.ts`, the filters are `lib/orderFilters.ts` and `components/admin/OrderFilterSelects.tsx`.
+
+## 6. Questions (answered 2026-12-14)
 
 1. **Does revenue include cancelled orders?** Today the backend adds up every order in the range, cancelled ones too, in the sales and customer reports. The dashboard may count differently. Recommendation: exclude cancelled orders from revenue, average and "spent" and show the cancelled count on its own tile, so the report agrees with the dashboard. Backend spec 064 §3.
 2. Customer CSV with e-mail and phone: keep, or leave them out?

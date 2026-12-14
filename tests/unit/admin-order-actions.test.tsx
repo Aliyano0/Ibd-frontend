@@ -42,7 +42,10 @@ const order = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  admin.getAllOrders.mockResolvedValue({ success: true, data: { orders: [order] } });
+  admin.getAllOrders.mockResolvedValue({
+    success: true,
+    data: { orders: [order], pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
+  });
 });
 
 const openOrder = async () => {
@@ -99,7 +102,10 @@ describe("a refresh of the admin order list that fails", () => {
     expect(screen.getByText("IBD-AB123")).toBeInTheDocument();
 
     // The next good answer clears the warning
-    admin.getAllOrders.mockResolvedValue({ success: true, data: { orders: [order] } });
+    admin.getAllOrders.mockResolvedValue({
+      success: true,
+      data: { orders: [order], pagination: { page: 1, limit: 100, total: 1, totalPages: 1 } },
+    });
     comeBack();
     await waitFor(() =>
       expect(screen.queryByText("Could not refresh the orders")).not.toBeInTheDocument(),
@@ -113,5 +119,24 @@ describe("a refresh of the admin order list that fails", () => {
 
     expect(await screen.findByText("The orders could not be loaded.")).toBeInTheDocument();
     expect(screen.queryByText("No orders found.")).not.toBeInTheDocument();
+  });
+});
+
+describe("Admin order list: more orders than the list holds (spec 062)", () => {
+  it("asks the server for the status chosen and adds what it finds", async () => {
+    const older = { ...order, id: "old-1", displayNumber: "IBD-OLD01", status: "SHIPPED" };
+    admin.getAllOrders.mockImplementation(async (filters: { status?: string }) => ({
+      success: true,
+      data: {
+        orders: filters.status ? [older] : [order],
+        pagination: { page: 1, limit: 100, total: filters.status ? 1 : 250, totalPages: 3 },
+      },
+    }));
+    render(<AdminOrdersPage />);
+    await screen.findByText("IBD-AB123");
+    expect(screen.queryByText("IBD-OLD01")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Shipped/ }));
+    expect(await screen.findByText("IBD-OLD01")).toBeTruthy();
+    expect(screen.getByText("1 shipped order.")).toBeTruthy();
   });
 });

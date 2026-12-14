@@ -15,6 +15,7 @@ describe("canOpenAdminPath", () => {
   const adminPages = [
     "/admin/users",
     "/admin/features",
+    "/admin/reports", // spec 062: customers' e-mail and phone
     "/admin/shipping-methods",
     "/admin/promo-codes",
     "/admin/deals", // spec 054: prices are the owner's call

@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { getDashboardOverview } from "@/app/actions/admin";
 import { formatRs } from "@/lib/shipping";
-import { humanOrderNumber } from "@/lib/orderNumber";
-import { STATUS_BADGE, STATUS_LABELS } from "@/lib/orderStatus";
+import DashboardOrders from "@/components/admin/DashboardOrders";
 import type { DashboardOverview } from "@/types/api";
 
 export const dynamic = "force-dynamic";
@@ -111,7 +110,7 @@ export default function AdminDashboardPage() {
       <TrendChart trend={data.trend} days={days} onDaysChange={setDays} busy={loading} />
 
       <div className="grid gap-5 lg:grid-cols-2 sm:gap-6">
-        <RecentOrders orders={data.recentOrders} />
+        <DashboardOrders latest={data.recentOrders} />
         <div className="space-y-5 sm:space-y-6">
           <LowStock products={data.lowStockProducts} />
           <TopProducts products={data.topProducts} />
@@ -128,13 +127,14 @@ export default function AdminDashboardPage() {
         >
           Quick actions
         </h2>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
           <ActionLink href="/admin/orders" primary>
             View orders
           </ActionLink>
           <ActionLink href="/admin/payment-verification" primary>
             Verify payments
           </ActionLink>
+          {isAdmin && <ActionLink href="/admin/reports">Reports</ActionLink>}
           {isAdmin && <ActionLink href="/admin/products/new">Add a product</ActionLink>}
           <ActionLink href="/admin/products">
             {isAdmin ? "Manage products" : "View products"}
@@ -400,63 +400,6 @@ function Panel({
       </div>
       {children}
     </section>
-  );
-}
-
-function RecentOrders({ orders }: { orders: DashboardOverview["recentOrders"] }) {
-  return (
-    <Panel
-      id="recent-heading"
-      title="Latest orders"
-      action={
-        <Link
-          href="/admin/orders"
-          className="font-body inline-flex min-h-8 items-center text-xs font-bold text-ibd-navy hover:underline"
-        >
-          All orders →
-        </Link>
-      }
-    >
-      {orders.length === 0 ? (
-        <p className="font-body text-sm text-gray-600">No orders yet.</p>
-      ) : (
-        <ul className="divide-y divide-gray-100">
-          {orders.map((o) => (
-            <li key={o.id}>
-              <Link
-                href="/admin/orders"
-                className="flex items-center gap-3 py-3 hover:bg-ibd-cream focus-visible:outline-2 focus-visible:outline-ibd-navy sm:-mx-2 sm:px-2 sm:rounded-lg"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-body truncate text-sm font-bold text-ibd-dark">
-                    {humanOrderNumber(o)}{" "}
-                    <span className="font-normal text-gray-600">· {o.customerName}</span>
-                  </p>
-                  <p className="font-body text-xs text-gray-600">
-                    {o.itemCount} {o.itemCount === 1 ? "item" : "items"} ·{" "}
-                    {new Date(o.createdAt).toLocaleString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "Asia/Karachi",
-                    })}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-body text-sm font-bold text-ibd-navy">{formatRs(o.total)}</p>
-                  <span
-                    className={`font-body inline-block rounded-full border px-2 py-0.5 text-xs font-bold ${STATUS_BADGE[o.status] ?? "bg-gray-50 text-gray-700 border-gray-200"}`}
-                  >
-                    {STATUS_LABELS[o.status] ?? o.status}
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
   );
 }
 

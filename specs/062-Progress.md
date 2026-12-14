@@ -4,10 +4,12 @@ Spec: [062-admin-reports.md](./062-admin-reports.md) · Backend: `ibd-backend/sp
 
 | Phase | Scope | Status | Date | Notes |
 |---|---|---|---|---|
-| 0. Plan | Spec, decisions, open questions (§6) | ✅ written | 2026-12-07 | Waiting for the answers in §6 and for backend phase 1 |
-| 1. Backend | Spec 064 | ⬜ | | |
-| 2. Period helper, actions, types | `lib/reportPeriods.ts`, `downloadReportCsv`, `getDashboardStats` removed | ⬜ | | |
-| 3. Sales tab and page | | ⬜ | | |
-| 4. Customers tab | | ⬜ | | |
-| 5. Inventory tab | | ⬜ | | |
-| 6. Browser pass and docs | Test-cases file | ⬜ | | |
+| 0. Plan | Spec, decisions, open questions (§6) | ✅ | 2026-12-07 | Answered 2026-12-14, see §5a |
+| 1. Backend | Spec 064 | ✅ | 2026-12-14 | |
+| 2. Period helper, actions, types | `lib/reportPeriods.ts`, `downloadReportCsv`, `getDashboardStats` removed | ✅ | 2026-12-14 | |
+| 3. Sales tab and page | | ✅ | 2026-12-14 | |
+| 4. Customers tab | | ✅ | 2026-12-14 | |
+| 5. Inventory tab | | ✅ | 2026-12-14 | |
+| 5a. Order filters | Dashboard, order list, Sales tab | ✅ | 2026-12-14 | Asked for by the owner on 2026-12-14 |
+| 6. Browser pass and docs | Test-cases file | ✅ | 2026-12-14 | |
+| Release | | ⬜ | | After the backend: the filters and CSV need spec 064 |

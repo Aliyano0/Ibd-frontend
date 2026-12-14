@@ -902,6 +902,7 @@ export interface CreateManualOrderData {
 export interface OrderFilters extends PaginationParams {
   status?: OrderStatus;
   paymentMethod?: PaymentMethod;
+  payment?: "collected" | "uncollected";
   startDate?: string;
   endDate?: string;
   userId?: string;
@@ -1178,67 +1179,40 @@ export interface ShippingMethodsResponse {
 
 // ─── Admin Dashboard Types ─────────────────────────────────────────────
 
-export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
-
-export interface DashboardStats {
-  period: ReportPeriod;
-  dateRange: {
-    from: string;
-    to: string;
-  };
-  orders: {
-    total: number;
-    pending: number;
-    confirmed: number;
-    processing: number;
-    shipped: number;
-    delivered: number;
-    cancelled: number;
-  };
-  revenue: {
-    total: number;
-    currency: string;
-  };
-  customers: {
-    total: number;
-    new: number;
-  };
-  lowStockCount: number;
-  recentOrders: Order[];
-  topSellingProducts: TopSellingProduct[];
-}
-
-export interface TopSellingProduct {
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    price: number;
-    stockQuantity: number;
-  };
-  totalQuantitySold: number;
-  totalOrders: number;
-}
-
 export interface LowStockProduct extends Product {
   stockStatus: "LOW_STOCK" | "OUT_OF_STOCK";
 }
 
 export interface SalesReport {
-  period: ReportPeriod;
-  dateRange: {
-    from: string;
-    to: string;
-  };
+  dateRange: { from: string; to: string };
   summary: {
+    /** Every order found, whatever its status */
     totalOrders: number;
+    /** The orders revenue and the average are made of (backend spec 064 §3) */
+    revenueOrders: number;
     totalRevenue: number;
     averageOrderValue: number;
-    ordersByStatus: Record<OrderStatus, number>;
-    ordersByPaymentMethod: Record<PaymentMethod, number>;
+    collected: number;
+    uncollected: number;
+    ordersByStatus: Record<string, number>;
+    ordersByPaymentMethod: Record<string, number>;
   };
-  orders: Order[];
+  orders: Array<{
+    id: string;
+    orderNumber: string;
+    displayNumber?: string;
+    status: OrderStatus;
+    paymentMethod: PaymentMethod;
+    paymentStatus: PaymentStatus;
+    totalAmount: number;
+    /** The account's name, else the one typed at checkout */
+    customerName: string;
+    itemCount: number;
+    createdAt: string;
+  }>;
 }
+
+export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
 
 export interface InventoryReport {
   summary: {
@@ -1256,21 +1230,20 @@ export interface InventoryReport {
     stockQuantity: number;
     lowStockThreshold: number;
     stockValue: number;
-    status: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+    status: StockStatus;
   }>;
 }
 
 export interface CustomerReport {
-  period: ReportPeriod;
-  dateRange: {
-    from: string;
-    to: string;
-  };
+  dateRange: { from: string; to: string };
   summary: {
     totalCustomers: number;
     activeCustomers: number;
     customersWithOrders: number;
     totalRevenue: number;
+    /** Orders without an account in the period: they are not in the list below */
+    guestOrders: number;
+    guestRevenue: number;
   };
   customers: Array<{
     id: string;
@@ -1416,6 +1389,26 @@ export interface AdminFeature {
 
 // ─── Admin dashboard overview (backend spec 048) ───────────────────────
 
+/** The dashboard's order list for a filter (backend spec 064) */
+export interface DashboardOrders {
+  /** How many orders match, and what they add up to; `orders` holds only the newest */
+  count: number;
+  total: number;
+  orders: Array<{
+    id: string;
+    orderNumber: string;
+    displayNumber?: string;
+    status: string;
+    paymentMethod: string;
+    /** Absent from an older backend */
+    paymentStatus?: string;
+    total: number;
+    itemCount: number;
+    customerName: string;
+    createdAt: string;
+  }>;
+}
+
 export interface DashboardOverview {
   /** What needs doing now (all-time, not limited to a period) */
   attention: {
@@ -1429,17 +1422,7 @@ export interface DashboardOverview {
   today: { orders: number; revenue: number; yesterdayOrders: number; yesterdayRevenue: number };
   /** One entry per Karachi day, oldest first */
   trend: Array<{ date: string; orders: number; revenue: number }>;
-  recentOrders: Array<{
-    id: string;
-    orderNumber: string;
-    displayNumber?: string;
-    status: string;
-    paymentMethod: string;
-    total: number;
-    itemCount: number;
-    customerName: string;
-    createdAt: string;
-  }>;
+  recentOrders: DashboardOrders["orders"];
   topProducts: Array<{ productId: string; name: string; quantity: number }>;
   lowStockProducts: Array<{
     id: string;

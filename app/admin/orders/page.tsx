@@ -31,6 +31,8 @@ import { getOrderById } from "@/app/actions/orders";
 import { wrapProgress, type WrapProgress } from "@/lib/giftWrap";
 import { manualChannelLabel, toAmount } from "@/lib/manualOrder";
 import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
+import OrderFilterSelects from "@/components/admin/OrderFilterSelects";
+import { matchesOrderFilter, readOrderFilter, type OrderFilterValues } from "@/lib/orderFilters";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
@@ -145,7 +147,20 @@ function AdminOrdersContent() {
   const searchParams = useSearchParams();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  /** Set by the dashboard's "See all of these" (spec 062) */
+  const [linkFilter] = useState(() => readOrderFilter(searchParams));
+  const [statusFilter, setStatusFilter] = useState<string>(linkFilter.status ?? "all");
+  /** Payment and method, asked of the server too, so a match older than the newest 100 orders is found */
+  const [paymentFilter, setPaymentFilter] = useState<OrderFilterValues>({
+    payment: linkFilter.payment,
+    paymentMethod: linkFilter.paymentMethod,
+  });
+  const { payment, paymentMethod } = paymentFilter;
+  /** How many orders the server has for this filter; the list holds at most 100 of them */
+  const [totalOrders, setTotalOrders] = useState(0);
+  /** The same for the status chosen, once the server has said */
+  const [statusTotal, setStatusTotal] = useState<{ status: string; total: number } | null>(null);
+  const requestId = useRef(0);
   /** Orders with a gift wrap still to do, loaded from the server so none is missed (spec 045 Phase 7b) */
   const [wrapPending, setWrapPending] = useState<Order[]>([]);
   /** Every order placed with gift wrap, wrapped or not — so finished ones can still be found */
@@ -172,17 +187,20 @@ function AdminOrdersContent() {
 
   const fetchOrders = useCallback(
     async (options?: { silent?: boolean }) => {
+      const id = ++requestId.current;
       if (!options?.silent) setLoading(true);
       setError("");
       try {
         // The status buttons and the gift-wrap view filter this list in the browser; the wrap list is asked
         // of the server separately, so a pending wrap is never hidden by the page size.
         const [response, wraps, wrapsAll] = await Promise.all([
-          answered(getAllOrders({ limit: 100 }), LOAD_NO_ANSWER),
+          answered(getAllOrders({ limit: 100, payment, paymentMethod }), LOAD_NO_ANSWER),
           answered(getAllOrders({ giftWrap: "pending", limit: 100 }), LOAD_NO_ANSWER),
           answered(getAllOrders({ giftWrap: "any", limit: 100 }), LOAD_NO_ANSWER),
         ]);
+        if (id !== requestId.current) return; // the filter changed meanwhile: a newer answer is on its way
         if (response.success && response.data) {
+          setTotalOrders(response.data.pagination.total);
           let list = response.data.orders;
           let linked = linkedRef ? findLinkedOrder(list, linkedRef) : undefined;
           // An order named in the address may be older than the newest ones the list holds
@@ -211,10 +229,10 @@ function AdminOrdersContent() {
         console.error("Failed to fetch orders:", error);
         setError(thrownFields(error).message || "An error occurred while loading orders");
       } finally {
-        setLoading(false);
+        if (id === requestId.current) setLoading(false);
       }
     },
-    [linkedRef],
+    [linkedRef, payment, paymentMethod],
   );
 
   useEffect(() => {
@@ -239,6 +257,30 @@ function AdminOrdersContent() {
     };
   }, [fetchOrders]);
 
+  // The list holds the newest 100 orders. With more than that, a status is asked of the server as well and its
+  // orders are added, so an older one is found; after every refresh too, which starts the list again.
+  const moreOnServer = totalOrders > 100;
+  useEffect(() => {
+    if (statusFilter === "all" || !moreOnServer) return;
+    let active = true;
+    const status = statusFilter as OrderStatus;
+    void answered(
+      getAllOrders({ limit: 100, status, payment, paymentMethod }),
+      LOAD_NO_ANSWER,
+    ).then((res) => {
+      if (!active || !res.success || !res.data) return;
+      const { orders: found, pagination } = res.data;
+      setStatusTotal({ status, total: pagination.total });
+      setOrders((current) => {
+        const known = new Set(current.map((o) => o.id));
+        return [...current, ...found.filter((o) => !known.has(o.id))];
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [statusFilter, moreOnServer, payment, paymentMethod, lastUpdated]);
+
   const statuses = [
     "all",
     "PENDING",
@@ -247,12 +289,13 @@ function AdminOrdersContent() {
     "SHIPPED",
     "DELIVERED",
     "CANCELLED",
+    "REFUNDED",
     "PAYMENT_REJECTED",
   ];
 
   // Filter orders by search query (Order number, ID, customer name, or email)
   const wrapDone = useMemo(() => wrapAny.filter((o) => wrapProgress(o) === "done"), [wrapAny]);
-  const baseOrders =
+  const listed =
     wrapView === "pending"
       ? wrapPending
       : wrapView === "any"
@@ -260,6 +303,10 @@ function AdminOrdersContent() {
         : wrapView === "done"
           ? wrapDone
           : orders;
+  const baseOrders = useMemo(
+    () => listed.filter((order) => matchesOrderFilter(order, { payment, paymentMethod })),
+    [listed, payment, paymentMethod],
+  );
   const filteredOrders = useMemo(() => {
     let result =
       statusFilter === "all" ? baseOrders : baseOrders.filter((o) => o.status === statusFilter);
@@ -318,6 +365,7 @@ function AdminOrdersContent() {
       SHIPPED: baseOrders.filter((o) => o.status === "SHIPPED").length,
       DELIVERED: baseOrders.filter((o) => o.status === "DELIVERED").length,
       CANCELLED: baseOrders.filter((o) => o.status === "CANCELLED").length,
+      REFUNDED: baseOrders.filter((o) => o.status === "REFUNDED").length,
       PAYMENT_REJECTED: baseOrders.filter((o) => o.status === "PAYMENT_REJECTED").length,
     };
   }, [baseOrders]);
@@ -497,6 +545,16 @@ function AdminOrdersContent() {
           </button>
         </div>
 
+        <OrderFilterSelects
+          value={paymentFilter}
+          onChange={(next) => {
+            setPaymentFilter(next);
+            setExpandedId(null);
+          }}
+          withStatus={false}
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        />
+
         {/* Status Filters */}
         <div className="flex flex-wrap gap-2">
           {statuses.map((status) => (
@@ -520,6 +578,16 @@ function AdminOrdersContent() {
           ))}
         </div>
       </div>
+
+      {!loading && wrapView === "none" && moreOnServer && (
+        <p role="status" className="font-body text-xs text-gray-600">
+          {statusFilter === "all"
+            ? `Showing the newest 100 of ${totalOrders} orders; the status counts are of the orders shown.`
+            : statusTotal?.status === statusFilter
+              ? `${statusTotal.total} ${STATUS_LABELS[statusFilter]?.toLowerCase()} ${statusTotal.total === 1 ? "order" : "orders"}${statusTotal.total > 100 ? "; showing the newest 100" : ""}.`
+              : "Looking for older orders…"}
+        </p>
+      )}
 
       {/* Error Message */}
       {error && (
