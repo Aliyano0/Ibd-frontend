@@ -334,6 +334,25 @@ export default function ProductDetailClient({
     return { star, count, pct: totalRated ? Math.round((count / totalRated) * 100) : 0 };
   });
 
+  const details = (
+    <div className="max-w-lg">
+      <table className="w-full">
+        <tbody>
+          {product.specifications?.map((spec, i) => (
+            <tr key={spec.key} className={i % 2 === 0 ? "bg-ibd-cream" : "bg-white"}>
+              <td className="font-body font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">
+                {spec.key}
+              </td>
+              <td className="font-body text-sm text-gray-600 px-4 py-3 rounded-r-lg">
+                {spec.value}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-white">
       {/* ── Breadcrumb ── */}
@@ -781,24 +800,7 @@ export default function ProductDetailClient({
               )}
 
               {/* Details tab */}
-              {tab === "details" && (
-                <div className="max-w-lg">
-                  <table className="w-full">
-                    <tbody>
-                      {product.specifications?.map((spec, i) => (
-                        <tr key={spec.key} className={i % 2 === 0 ? "bg-ibd-cream" : "bg-white"}>
-                          <td className="font-body font-bold text-sm text-ibd-dark px-4 py-3 rounded-l-lg w-1/3">
-                            {spec.key}
-                          </td>
-                          <td className="font-body text-sm text-gray-600 px-4 py-3 rounded-r-lg">
-                            {spec.value}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              {tab === "details" && details}
 
               {/* Reviews tab */}
               {tab === "reviews" && (
@@ -892,6 +894,8 @@ export default function ProductDetailClient({
               )}
             </motion.div>
           </AnimatePresence>
+          {/* In the page from the start, so search engines can read the specifications (spec 065 §4.6) */}
+          {tab !== "details" && !!product.specifications?.length && <div hidden>{details}</div>}
         </div>
 
         {/* ── Related products ── */}

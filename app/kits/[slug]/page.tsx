@@ -5,6 +5,7 @@ import KitDetailClient from "@/components/kits/KitDetailClient";
 import KitSchema from "@/components/structured-data/KitSchema";
 import { getKits } from "@/app/actions/kits";
 import { SITE_URL, isCampaignSlug } from "@/lib/campaigns";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import { kitPath } from "@/lib/kitDisplay";
 import type { PublicKit } from "@/types/kits";
 
@@ -54,13 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: `${SITE_URL}${kitPath(kit.slug)}`,
         images: kit.images[0]
           ? [{ url: kit.images[0], alt: kit.name }]
-          : [{ url: `${SITE_URL}/opengraph-image.png`, width: 1200, height: 630 }],
+          : [{ url: OG_IMAGE_URL, width: 1200, height: 630 }],
       },
       twitter: {
         card: "summary_large_image",
         title: kit.name,
         description,
-        images: [kit.images[0] ?? `${SITE_URL}/opengraph-image.png`],
+        images: [kit.images[0] ?? OG_IMAGE_URL],
       },
     };
   } catch {

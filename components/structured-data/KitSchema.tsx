@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/campaigns";
 import { kitPath } from "@/lib/kitDisplay";
+import { jsonLd } from "@/lib/seo";
 import type { PublicKit } from "@/types/kits";
 
 /**
@@ -30,10 +31,5 @@ export default function KitSchema({ kit }: { kit: PublicKit }) {
     },
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />;
 }

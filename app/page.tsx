@@ -23,6 +23,7 @@ import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { getXpayAvailability } from "@/app/actions/payment";
 import { onlineMethodsToShow } from "@/lib/securePayments";
 import { features } from "@/lib/features";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import { getFreeDeliveryThreshold } from "@/lib/shipping";
 
 // The homepage is generated once and refreshed in the background every hour (ISR, spec 047). Its
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     url: "https://iqbalbookdepot.com",
     images: [
       {
-        url: "https://iqbalbookdepot.com/opengraph-image.png",
+        url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
         alt: "Iqbal Book Depot - Premium Stationery Shop",
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Iqbal Book Depot - Premium Stationery in Pakistan",
     description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan.",
-    images: ["https://iqbalbookdepot.com/opengraph-image.png"],
+    images: [OG_IMAGE_URL],
   },
   alternates: {
     canonical: "/",

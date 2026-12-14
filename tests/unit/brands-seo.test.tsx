@@ -8,12 +8,7 @@ import ProductSchema from "@/components/structured-data/ProductSchema";
 import { generateMetadata as productMetadata } from "@/app/product/[slug]/page";
 import ProductsPage, { generateMetadata as shopMetadata } from "@/app/products/page";
 import ProductsPageClient from "@/app/products/ProductsPageClient";
-import {
-  categoryBrandSentence,
-  mentionsBrand,
-  productDescriptionOpening,
-  productTitleName,
-} from "@/lib/brands";
+import { categoryBrandSentence, mentionsBrand, productTitleName } from "@/lib/brands";
 import type { Product, ProductBrand } from "@/types/api";
 
 const api = vi.hoisted(() => ({
@@ -95,22 +90,18 @@ describe("product titles and descriptions", () => {
     expect(productTitleName("Gel Pen", null)).toBe("Gel Pen");
   });
 
-  it("names the brand or publisher early only when the opening text does not", () => {
-    expect(productDescriptionOpening("Smooth", brandOf("Dollar"))).toBe("Brand: Dollar. Smooth");
-    expect(productDescriptionOpening("Maths", brandOf("Oxford", "PUBLISHER"))).toBe(
-      "Publisher: Oxford. Maths",
-    );
-    expect(productDescriptionOpening("A Dollar pen", brandOf("Dollar"))).toBe("A Dollar pen");
-  });
-
   it("uses them in the product page's metadata", async () => {
     api.getProductBySlug.mockResolvedValue({
       success: true,
       data: product({ brand: brandOf("Dollar") }),
     });
     const meta = await productMetadata({ params: Promise.resolve({ slug: "gel-pen" }) });
-    expect(meta.title).toBe("Dollar Gel Pen — Buy Online at Best Price");
-    expect(meta.description).toMatch(/^Brand: Dollar\. Smooth writing for school\./);
+    expect(meta.title).toEqual({
+      absolute: "Dollar Gel Pen Price in Pakistan | Iqbal Book Depot",
+    });
+    expect(meta.description).toBe(
+      "Rs. 50, in stock. Dollar: Smooth writing for school. Delivery all over Pakistan.",
+    );
     expect(meta.openGraph?.title).toBe("Dollar Gel Pen — Iqbal Book Depot");
     expect(meta.alternates?.canonical).toBe("/product/gel-pen");
   });

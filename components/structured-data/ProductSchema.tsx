@@ -1,6 +1,7 @@
 import type { Product, ShippingMethod } from "@/types/api";
 import { getStandardDelivery } from "@/lib/shipping";
 import { saleHasEnded } from "@/lib/saleDisplay";
+import { jsonLd } from "@/lib/seo";
 
 interface ProductSchemaProps {
   product: Product;
@@ -88,7 +89,7 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
     name: product.name,
     description: product.description,
     image: product.images?.map((img) => img.url) || [],
-    sku: product.id,
+    sku: product.sku,
     offers: {
       "@type": "Offer",
       url: `https://iqbalbookdepot.com/product/${product.slug}`,
@@ -134,10 +135,5 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
     Object.assign(schema, { category: product.categories[0].category.name });
   }
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />;
 }

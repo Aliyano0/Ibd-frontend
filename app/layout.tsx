@@ -131,9 +131,7 @@ export const metadata: Metadata = {
     description: "Shop premium stationery, office supplies, and school essentials in Pakistan.",
     images: ["/ibd-logo-main.png"],
   },
-  alternates: {
-    canonical: "/",
-  },
+  // No `alternates.canonical` here: every page would inherit it and name the homepage as its real address (spec 065 I5)
   robots: {
     index: true,
     follow: true,

@@ -26,3 +26,17 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md). Covers
 |---|---|---|---|
 | D1 | Home, shop, product, FAQ, shipping, terms at three widths | "All over Pakistan"; no "coming soon" or "Karachi only" | ✅ |
 | D2 | Product page with no free-delivery amount | "Delivery all over Pakistan" | ✅ |
+
+## Phase 1 (`tests/unit/seo.test.ts`, `tests/unit/sitemap.test.ts` and production build)
+
+| # | Do | Expect | Result 2026-12-14 |
+|---|---|---|---|
+| S1 | Add a product, clear the catalogue cache, open `/sitemap.xml` twice | The product is listed | ✅ local |
+| S2 | Same with the API down | Last good sitemap, status 200 | ✅ local |
+| S3 | Build with no API | Build passes; static pages only | ✅ |
+| S4 | Save a product on the live site, open `/sitemap.xml` twice | New date, no deploy | ⬜ after release |
+| S5 | Categories with fewer than 3 products | Not in the sitemap | ✅ unit |
+| T1 | Title and description of a product, long name, sale, options, no description | Spec §4.5 | ✅ unit |
+| R1 | Open the five old product addresses and the two old `.html` pages | One permanent redirect each | ✅ 4 of 7 by request, all in config |
+| C1 | Real address of every public page | Its own, never the homepage | ✅ unit |
+| H1 | Product page source | Specifications present; shown only in the Details tab | ✅ |

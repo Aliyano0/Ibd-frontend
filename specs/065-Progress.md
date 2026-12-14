@@ -6,9 +6,9 @@ Spec: [065-seo-catalogue-discovery.md](./065-seo-catalogue-discovery.md) · Back
 |---|---|---|---|---|
 | Plan | Audit, spec; revised with Search Console data | ✅ written | 2026-12-14 | Links turned out not to be the main cause (spec §1). Waiting for "start" |
 | 0. Baseline | Search Console export | ✅ | 2026-12-14 | 718 clicks, 29,814 impressions. Indexing report still useful (spec §6) |
-| Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ built, not committed | 2026-12-14 | See below |
-| 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ⬜ | | |
-| 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ built, not committed | 2026-12-14 | See below |
+| Delivery wording | "All over Pakistan" in place of "Karachi only, more cities coming soon" | ✅ committed, not released | 2026-12-14 | See below |
+| 1. Quick fixes | Titles, descriptions, old-address redirects, sitemap, canonicals, social image, schema, specifications | ✅ built, not released | 2026-12-14 | See below |
+| 2a. Pages of 24 | Page size, `?page=2` addresses, real page links, own canonical and title | ✅ committed, not released | 2026-12-14 | See below |
 | 2b. Server-rendered lists | Products in the HTML of `/products`, noindex rules, 404 past the end | ⬜ | | Until then the page links appear only after the browser has loaded the list |
 | 3. Related products | Rotation | ⬜ | | |
 | 4. Category pages | `/category/<slug>`, redirects, menus | ⬜ | | Needs backend 067 live |
@@ -37,3 +37,20 @@ Checks: 1,277 unit tests, type check, lint, production build; browser at 375, 76
 
 Checks: 1,288 unit tests (11 new), type check, lint, production build; browser at 375, 768 and 1440 px with 70 sample products, and at 375 and 1440 px on the local Docker database (43 products). Cases: [065 test cases](./065-seo-catalogue-discovery-TEST-CASES.md).
 One browser step (page 3, then Back, 1440 px) showed no products after 1.5 s in the first run. It did not happen again in 36 repeats.
+
+## Phase 1 (2026-12-14)
+
+| Part | Change |
+|---|---|
+| Sitemap | Served by `app/api/sitemap/route.ts` through a rewrite; cause and reasons in spec §4.4 |
+| Titles and descriptions | `lib/seo.ts`. Checked on the 69 live products: longest title 60, longest description 155 |
+| Old addresses | Five product addresses, `/eduiqbal.html`, `/englishislamicbooks.html` (`next.config.ts`) |
+| Real address | No canonical in the layout; terms and privacy have their own; a test covers every public page |
+| Social picture | `OG_IMAGE_URL` instead of the 404 |
+| Product markup | Real SKU; `<` escaped |
+| Specifications | In the page from the start |
+| Also found | Terms and privacy had the shop's name twice in the title |
+
+Checks: 1,305 unit tests, type check, lint, format; production build with and without an API; local Docker database: a new product reached the sitemap after a cache clear, and with the API down the last sitemap stayed; product tabs in a browser at 375 and 1440 px.
+
+**After release, check on the live site** (the Vercel fault cannot be reproduced locally): `/sitemap.xml` lists `kids-art-drawing-set`; save any product in the admin, open `/sitemap.xml` twice, and its date has changed without a deploy.

@@ -6,7 +6,8 @@ import { ContactInfo, LegalPage, Section, Subsection } from "@/components/legal/
 // export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Iqbal Book Depot",
+  alternates: { canonical: "/privacy-policy" },
+  title: "Privacy Policy",
   description:
     "Learn how Iqbal Book Depot collects, uses, and protects your personal information. Our privacy policy explains your data rights under Pakistani law.",
   keywords:

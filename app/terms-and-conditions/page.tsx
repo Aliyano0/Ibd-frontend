@@ -7,7 +7,8 @@ import { ContactInfo, LegalPage, Section, Subsection } from "@/components/legal/
 // export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | Iqbal Book Depot",
+  alternates: { canonical: "/terms-and-conditions" },
+  title: "Terms and Conditions",
   description:
     "Read the terms and conditions for using Iqbal Book Depot e-commerce platform. Learn about our policies, shipping, returns, and user responsibilities.",
   keywords:

@@ -76,19 +76,45 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  async rewrites() {
+    return {
+      // Before the file system, so no page route can answer for it. Why it is not `app/sitemap.ts`: see the route.
+      beforeFiles: [{ source: "/sitemap.xml", destination: "/api/sitemap" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   async redirects() {
     return [
+      // Product addresses that changed after Google had ranked them (spec 065 S6)
+      ...[
+        ["white-board-size-6by4", "whiteboard"],
+        ["mouse-book", "mouse-rat-trap-book"],
+        ["eco-laser-toner", "ecotone-laser-toner"],
+        ["counter-tasbi", "tasbih-counter"],
+        ["hot-glue-stick-60qty", "hot-glue-sticks-60qty"],
+      ].map(([from, to]) => ({
+        source: `/product/${from}`,
+        destination: `/product/${to}`,
+        permanent: true,
+      })),
       // Staff order emails sent before 2026-12 point at a page that never existed (spec 059)
       {
         source: "/admin/orders/:orderId((?!new$)[^/]+)",
         destination: "/admin/orders?order=:orderId",
         permanent: false,
       },
-      // Old HTML files from legacy site - redirect to homepage
+      // Old HTML files from the legacy site, each to its nearest page today (spec 065 §4.6)
       {
         source: "/eduiqbal.html",
-        destination: "/",
-        permanent: true, // 301 redirect
+        destination: "/products?category=textbooks",
+        permanent: true,
+      },
+      {
+        source: "/englishislamicbooks.html",
+        destination: "/product/oxford-salam-islamiyat",
+        permanent: true,
       },
       {
         source: "/index.html",

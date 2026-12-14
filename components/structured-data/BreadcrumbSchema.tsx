@@ -1,3 +1,5 @@
+import { jsonLd } from "@/lib/seo";
+
 interface BreadcrumbItem {
   name: string;
   url: string;
@@ -19,10 +21,5 @@ export default function BreadcrumbSchema({ items }: BreadcrumbSchemaProps) {
     })),
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />;
 }

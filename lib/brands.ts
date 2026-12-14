@@ -77,12 +77,6 @@ export function productTitleName(name: string, brand?: ProductBrand | null): str
   return `${brand.name} ${name}`;
 }
 
-/** The opening of the search description: names the brand or publisher first when that text does not */
-export function productDescriptionOpening(opening: string, brand?: ProductBrand | null): string {
-  if (!brand || mentionsBrand(opening, brand.name)) return opening;
-  return `${BRAND_TYPE_LABELS[brand.type]}: ${brand.name}. ${opening}`;
-}
-
 /** How many brands a category page names */
 export const CATEGORY_BRANDS_NAMED = 5;
 

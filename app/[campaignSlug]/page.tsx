@@ -15,6 +15,7 @@ import {
   campaignPath,
   isCampaignSlug,
 } from "@/lib/campaigns";
+import { OG_IMAGE_URL } from "@/lib/seo";
 import type { ApiResponse } from "@/types/api";
 import type { PublicCampaign } from "@/types/deals";
 
@@ -77,13 +78,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: `${SITE_URL}${campaignPath(campaign.slug)}`,
         images: campaign.heroImage
           ? [{ url: campaign.heroImage, alt: campaignHeading(campaign) }]
-          : [{ url: `${SITE_URL}/opengraph-image.png`, width: 1200, height: 630 }],
+          : [{ url: OG_IMAGE_URL, width: 1200, height: 630 }],
       },
       twitter: {
         card: "summary_large_image",
         title,
         description,
-        images: [campaign.heroImage ?? `${SITE_URL}/opengraph-image.png`],
+        images: [campaign.heroImage ?? OG_IMAGE_URL],
       },
     };
   } catch {

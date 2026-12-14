@@ -1,6 +1,6 @@
 # 065: Better SEO — make every product findable
 
-**Status:** planned 2026-12-14, revised the same day with Search Console data. Done: delivery wording, and 24 products a page with page addresses (D2, D5). Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. The test-cases file is written when it is built.
+**Status:** planned 2026-12-14, revised the same day with Search Console data. Done: delivery wording, 24 products a page with page addresses (D2, D5), and phase 1. Progress: [065-Progress.md](./065-Progress.md). Backend half: `ibd-backend/specs/067-seo-catalogue-support.md`. The test-cases file is written when it is built.
 **Replaces:** item A6 (real category pages) of [046](./046-future-addons.md). **Builds on:** 020, 036 (indexing fixes), 047 (caching), 049 (brands).
 
 ## 1. Why, and what Search Console shows
@@ -33,7 +33,7 @@ No ranking is promised. Daraz and larger shops compete for most of these searche
 | S2 | If that POST does not run, the page says "0 items found" | Checked in a browser with POST blocked. Whether Googlebot runs it is unknown; the fix removes the question |
 | S3 | Page 2 onwards has no address | `Pagination` renders `<button>`; the page number is React state. `/products?page=2` shows page 1 |
 | S4 | 26 of 69 products have no inbound link; 4 others have 18 to 22. No clear effect on position so far (§1) | `getProducts({ categoryId, limit: 5 })` on the product page always returns the 5 newest. List in §9 |
-| S5 | The live sitemap is stuck at the last deploy | Every static entry is dated 2026-12-11 10:29. `kids-art-drawing-set`, added about 12-13, is in the shop but not in the sitemap. Cause not yet proven (§4.4) |
+| S5 | The live sitemap is stuck at the last deploy (cause found, §4.4) | Every static entry is dated 2026-12-11 10:29. `kids-art-drawing-set`, added about 12-13, is in the shop but not in the sitemap. Past its hour the live file still answers `HIT`, while the homepage goes `STALE` |
 
 | S6 | Five product addresses Google had ranked are now 404s | `white-board-size-6by4`, `mouse-book`, `eco-laser-toner`, `counter-tasbi`, `hot-glue-stick-60qty`. The API accepts a new `slug` on update |
 | S7 | Few clicks for good positions | 248 clicks from 8,785 impressions at positions 4 to 10. Titles have no "price", and the price is cut off the description (I6, I7) |
@@ -113,20 +113,25 @@ Products are server-rendered with one `<h1>`, a correct canonical and unique tit
 
 `lib/relatedProducts.ts`, a pure function. Take the products of the deepest category (if it has fewer than 5, use the parent) in a fixed order (by id), and show the 4 that follow the current product, wrapping round. Each product is then shown by its neighbours, not just the newest. One cached list serves every product of the category. Out-of-stock products are skipped as targets only when enough others exist.
 
-### 4.4 Sitemap
+### 4.4 Sitemap (built 2026-12-14)
 
-- First reproduce S5 on a production build: add a product, see whether `/sitemap.xml` changes, record the cause. Then fix it; expected: an explicit `export const revalidate = 3600`, plus the `catalog` tag.
-- If products cannot be loaded, throw so the last good sitemap keeps being served. Today it would publish one with no products.
-- `lastmod`: products use `updatedAt`; categories use the newest of their products; static pages use a fixed date or none. Remove `priority` and `changefreq`. Apply D6.
+**Cause of S5:** a Next.js fault on Vercel ([next.js#99055](https://github.com/vercel/next.js/issues/99055), open, no released fix found). Any route whose address ends in `/sitemap.xml` is handed to Vercel as a plain file, so its refresh time and cache tags are lost until the next deploy. Locally the same build refreshed correctly. An explicit `revalidate` would not have helped: the route already had one hour.
+
+**Fix:** the list is made by an ordinary route, `app/api/sitemap/route.ts`, and `/sitemap.xml` is a rewrite to it. The public address is unchanged. It refreshes hourly and on every product save. Do not move it back to `app/sitemap.ts` until the fault is fixed in a release.
+
+- If products or categories cannot be loaded, the last good sitemap keeps being served. Only a build without an API publishes the static pages alone, and the first refresh fills it.
+- `lastmod`: products use `updatedAt`; categories the newest of their products; other pages none. No `priority` or `changefreq`.
+- D6 is applied to the sitemap. A category's size comes from the category tree, which may also count inactive products.
 
 ### 4.5 Search result text (`lib/seo.ts`, tested)
 
 | | Now | New |
 |---|---|---|
 | Title | `Barcode Label Roll — Buy Online at Best Price \| Iqbal Book Depot` (64) | `Barcode Label Roll Price in Pakistan \| Iqbal Book Depot` (55) |
-| Description | Text, then stock, price, delivery (243) | `Rs. 650, in stock. <first sentence, cut at a word>. Delivery all over Pakistan.` (155 or less) |
+| Description | Text, then stock, price, delivery (243) | `Rs. 650, in stock. <first real sentence, cut at a word>. Delivery all over Pakistan.` (155 or less) |
 
-- If the title passes 60 characters, drop `Price in Pakistan`, then the shop name. Never cut the product name.
+- If the title passes 60 characters, drop the shop name, then a note in brackets, then `Price in Pakistan`. Never cut the product name. (Changed while building: "price" is what people search, and Google shows the shop name beside the result anyway. On the 69 live products, 68 keep the price words.)
+- A heading line at the start of a description is skipped, as are labels such as "Product Description:".
 - The price follows the sale price, as `ProductSchema` does. Emoji and double spaces are removed from titles only; the shop page is unchanged.
 
 ### 4.6 Other fixes

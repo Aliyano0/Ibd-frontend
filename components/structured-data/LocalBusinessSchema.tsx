@@ -1,3 +1,5 @@
+import { OG_IMAGE_URL } from "@/lib/seo";
+
 export default function LocalBusinessSchema() {
   const schema = {
     "@context": "https://schema.org",
@@ -5,7 +7,7 @@ export default function LocalBusinessSchema() {
     "@id": "https://iqbalbookdepot.com/#business",
     name: "Iqbal Book Depot",
     alternateName: "IBD",
-    image: "https://iqbalbookdepot.com/opengraph-image.png",
+    image: OG_IMAGE_URL,
     url: "https://iqbalbookdepot.com",
     priceRange: "$$",
     telephone: "+92-333-2359864",
