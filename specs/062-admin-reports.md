@@ -1,6 +1,6 @@
 # 062 — Admin reports screen (storefront)
 
-**Status:** built 2026-12-14, not released. Backend half: `ibd-backend/specs/064-report-exports.md`. Progress: [062-Progress.md](./062-Progress.md). Tests: [062-admin-reports-TEST-CASES.md](./062-admin-reports-TEST-CASES.md).
+**Status:** released 2026-12-14. Backend half: `ibd-backend/specs/064-report-exports.md`. Progress: [062-Progress.md](./062-Progress.md). Tests: [062-admin-reports-TEST-CASES.md](./062-admin-reports-TEST-CASES.md).
 
 ## 1. Why
 

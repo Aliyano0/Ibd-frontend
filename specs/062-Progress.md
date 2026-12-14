@@ -12,4 +12,4 @@ Spec: [062-admin-reports.md](./062-admin-reports.md) · Backend: `ibd-backend/sp
 | 5. Inventory tab | | ✅ | 2026-12-14 | |
 | 5a. Order filters | Dashboard, order list, Sales tab | ✅ | 2026-12-14 | Asked for by the owner on 2026-12-14 |
 | 6. Browser pass and docs | Test-cases file | ✅ | 2026-12-14 | |
-| Release | | ⬜ | | After the backend: the filters and CSV need spec 064 |
+| Release | | ✅ | 2026-12-14 | `d280299`, after the backend. Signed-in check on the live site: owner |
