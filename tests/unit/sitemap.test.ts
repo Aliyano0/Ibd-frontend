@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, revalidate } from "@/app/api/sitemap/route";
-import { listedCategories } from "@/lib/sitemap";
+import { categoryEntries } from "@/lib/sitemap";
 
 const api = vi.hoisted(() => ({
   getProducts: vi.fn(),
@@ -41,6 +41,8 @@ beforeEach(() => {
           images: [{ url: "https://res.cloudinary.com/x/a.jpg?a=1&b=2" }],
           categories: [{ category: { slug: "office" } }],
         },
+        { slug: "glue", isActive: true, categories: [{ category: { slug: "office" } }] },
+        { slug: "clip", isActive: true, categories: [{ category: { slug: "office" } }] },
         { slug: "hidden", isActive: false, updatedAt: "2026-12-05T10:00:00.000Z" },
       ],
     }),
@@ -107,15 +109,30 @@ describe("sitemap", () => {
     expect(xml).not.toContain("/product/");
   });
 
-  it("counts a parent by its largest part, and skips hidden categories", () => {
+  it("counts a parent's and its subcategories' products, each once, and skips hidden categories", () => {
     const tree = [
-      category("Writing", 0, [category("Pens", 2), category("Pencils", 4)]),
-      category("Paper", 1, [category("A4", 1), category("Chart", 1)]),
-      category("Gone", 9, [], false),
+      category("Writing", 0, [category("Pens", 2), category("Pencils", 1)]),
+      category("Paper", 2, [category("A4", 2)]),
+      category("Office", 1, [category("Closed", 2, [], false)]),
+      category("Gone", 3, [category("Below", 3)], false),
     ];
-    expect(listedCategories(tree as never).map((entry) => entry.name)).toEqual([
-      "Writing",
-      "Pencils",
+    const product = (day: number, ...slugs: string[]) => ({
+      updatedAt: `2026-12-0${day}T00:00:00.000Z`,
+      categories: slugs.map((slug) => ({ category: { slug } })),
+    });
+    const products = [
+      product(1, "pens"),
+      product(5, "pens"),
+      product(2, "pencils"),
+      product(1, "paper", "a4"),
+      product(1, "paper", "a4"),
+      product(1, "office"),
+      product(1, "closed"),
+      product(1, "closed"),
+      ...[1, 2, 3].map((day) => product(day, "gone", "below")),
+    ];
+    expect(categoryEntries(tree as never, products as never)).toEqual([
+      { path: "/category/writing", lastModified: "2026-12-05T00:00:00.000Z" },
     ]);
   });
 

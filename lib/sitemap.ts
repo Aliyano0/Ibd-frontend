@@ -8,7 +8,7 @@ import { getBrandOptions } from "@/app/actions/brands";
 import { kitPath } from "@/lib/kitDisplay";
 import { SITE_URL, campaignPath } from "@/lib/campaigns";
 import { features } from "@/lib/features";
-import { brandPath, categoryPath, categorySize } from "@/lib/collections";
+import { brandPath, categoryPath } from "@/lib/collections";
 import type { Category, Product } from "@/types/api";
 
 export interface SitemapEntry {
@@ -21,25 +21,38 @@ export interface SitemapEntry {
 /** A category or brand with fewer products is thin for a search engine (D6). Its products are listed all the same */
 export const MIN_LISTED_PRODUCTS = 3;
 
-/** Categories with enough products */
-export function listedCategories(tree: Category[]): Category[] {
-  return tree.flatMap((category) => [
-    ...((categorySize(category) ?? 0) >= MIN_LISTED_PRODUCTS ? [category] : []),
-    ...listedCategories(category.children ?? []),
-  ]);
-}
-
-/** The newest change among some of the products */
-function newestChange(
-  products: Product[],
-  belongs: (product: Product) => boolean,
-): string | undefined {
-  return products
-    .filter(belongs)
+/** The newest change among some products */
+const newestChange = (products: Product[]): string | undefined =>
+  products
     .map((product) => product.updatedAt)
     .filter(Boolean)
     .sort()
     .at(-1);
+
+const activeSlugs = (category: Category): string[] => [
+  category.slug,
+  ...(category.children ?? []).filter((child) => child.isActive).flatMap(activeSlugs),
+];
+
+/**
+ * Categories with enough products. A category's page also shows its subcategories' products, so they count too, each
+ * product once. The tree's own numbers cannot say which products are in both.
+ */
+export function categoryEntries(tree: Category[], products: Product[]): SitemapEntry[] {
+  return tree
+    .filter((category) => category.isActive)
+    .flatMap((category) => {
+      const slugs = new Set(activeSlugs(category));
+      const shown = products.filter((product) =>
+        product.categories?.some((entry) => slugs.has(entry.category.slug)),
+      );
+      return [
+        ...(shown.length >= MIN_LISTED_PRODUCTS
+          ? [{ path: categoryPath(category), lastModified: newestChange(shown) }]
+          : []),
+        ...categoryEntries(category.children ?? [], products),
+      ];
+    });
 }
 
 /**
@@ -74,19 +87,14 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
       lastModified: product.updatedAt,
       image: product.images?.[0]?.url,
     })),
-    ...listedCategories(categoryTree.data.categories).map((category) => ({
-      path: categoryPath(category),
-      lastModified: newestChange(
-        products,
-        (product) =>
-          product.categories?.some((entry) => entry.category.slug === category.slug) ?? false,
-      ),
-    })),
+    ...categoryEntries(categoryTree.data.categories, products),
     ...(brandList.data?.brands ?? [])
       .filter((brand) => brand.count >= MIN_LISTED_PRODUCTS)
       .map((brand) => ({
         path: brandPath(brand.slug),
-        lastModified: newestChange(products, (product) => product.brand?.slug === brand.slug),
+        lastModified: newestChange(
+          products.filter((product) => product.brand?.slug === brand.slug),
+        ),
       })),
     ...campaigns.map((entry) => ({ path: campaignPath(entry.slug) })),
     ...(kits.length ? [{ path: "/kits" }] : []),

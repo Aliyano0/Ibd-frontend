@@ -90,4 +90,6 @@ Seen once: at 1440 px, after Next and Back, a click on a subcategory had not ope
 
 Backend 97dcd5a ("Deploy production" workflow), then frontend 41f51d8 on Vercel. Checked live, reading only: plain links from the homepage reach all 70 products, each with at least 3 links; no page answered anything but 200; old category addresses redirect once; unknown category and brand answer 404; browser at 375 and 1440 px without page errors.
 
-Known gap, small: Adhesives & Tapes and Books & Reading have 3 products but are missing from the sitemap. A parent is counted by its largest part (`categorySize`), because the tree cannot say which products overlap. Both are open to Google and linked from every page. Fix: count from the product list the sitemap already loads.
+## Sitemap: parent categories (2026-12-14)
+
+Adhesives & Tapes and Books & Reading have 3 products but were missing: a parent was counted by its largest part. `categoryEntries` (`lib/sitemap.ts`) now counts the products a category's page shows, from the product list, each once. A parent's date follows its subcategories' products too, and nothing under a hidden category is listed.
