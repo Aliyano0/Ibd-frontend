@@ -33,11 +33,11 @@ export default async function FaqPage() {
   const faqs: Faq[] = [
     {
       q: "Where do you deliver?",
-      a: "We currently deliver within Karachi. Delivery to other cities is coming soon.",
+      a: "We deliver all over Pakistan.",
     },
     {
       q: "How long does delivery take?",
-      a: `Standard delivery usually takes ${STANDARD_DELIVERY_DAYS} business days within Karachi. You will see an estimate when you place your order.`,
+      a: `Standard delivery usually takes ${STANDARD_DELIVERY_DAYS} business days in Karachi. For other cities the time depends on your location.`,
     },
     {
       q: "Is delivery free?",

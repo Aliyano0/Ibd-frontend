@@ -8,3 +8,5 @@ Spec: [060-delivery-prices-by-region.md](./060-delivery-prices-by-region.md)
 | 3. Admin | Rates screen and switch | ⬜ | | |
 | 4. Shoppers | Checkout, cart, saved checkout, addresses, manual orders | ⬜ | | |
 | 5. Wording | Banner, FAQ, shipping page, product pages | ⬜ | | |
+
+2026-12-14: the site already says "all over Pakistan" (065-Progress, "Delivery wording"), ahead of phase 5. Region prices, times and the Karachi-only free-delivery wording are still to do. Until then every province pays the standard charge.

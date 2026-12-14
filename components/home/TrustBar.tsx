@@ -12,7 +12,7 @@ interface TrustItem {
 /**
  * Trust bar (spec 043 D11). All claims were confirmed by the owner. The free-delivery amount is
  * passed in from the active `standard` shipping method — when there is none, the claim is replaced
- * by the plain Karachi delivery line instead of inventing a number.
+ * by the plain delivery line instead of inventing a number.
  */
 export default function TrustBar({
   freeDeliveryThreshold,
@@ -33,7 +33,7 @@ export default function TrustBar({
           title: "Free delivery",
           sub: `On orders over ${formatRs(freeDeliveryThreshold)}`,
         }
-      : { icon: Truck, title: "Delivery in Karachi", sub: "More cities coming soon" },
+      : { icon: Truck, title: "Nationwide delivery", sub: "All over Pakistan" },
     { icon: Award, title: "Since 1975", sub: "Landhi 6, Karachi" },
   ];
 

@@ -35,11 +35,11 @@ const PRODUCTS_PER_TAB = 8;
 export const metadata: Metadata = {
   title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
   description:
-    "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
+    "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering all over Pakistan from Landhi 6, Karachi.",
   openGraph: {
     title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
     description:
-      "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
+      "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered all over Pakistan.",
     url: "https://iqbalbookdepot.com",
     images: [
       {

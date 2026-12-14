@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default function TermsAndConditionsPage() {
-  const lastUpdated = "October 11, 2026";
+  const lastUpdated = "December 14, 2026";
 
   return (
     <LegalPage
@@ -289,12 +289,7 @@ export default function TermsAndConditionsPage() {
       <Section id="shipping" title="6. Shipping and Delivery">
         <Subsection title="6.1 Delivery Areas">
           <p>
-            <strong>Current Service Area:</strong> We currently deliver within Karachi, Pakistan
-            only.
-          </p>
-          <p>
-            <strong>Expansion Plans:</strong> We plan to expand our delivery services to cover all
-            major cities across Pakistan in the near future.
+            <strong>Service Area:</strong> We deliver all over Pakistan.
           </p>
         </Subsection>
 
@@ -654,7 +649,7 @@ export default function TermsAndConditionsPage() {
             value="QTR 43/1 4/D Landhi No.6, Alamghir Market, Karachi, Landhi Rd, Sector 36 C Landhi Town, Karachi, Sindh, Pakistan"
           />
           <ContactInfo label="Phone" value="+92 333 2359864" />
-          <ContactInfo label="Service Area" value="Karachi, Pakistan" />
+          <ContactInfo label="Service Area" value="All over Pakistan" />
         </div>
         <p className="mt-4">We aim to respond to all inquiries within 2-3 business days.</p>
       </Section>

@@ -7,7 +7,7 @@ export default function OrganizationSchema() {
     url: "https://iqbalbookdepot.com",
     logo: "https://iqbalbookdepot.com/icon-512.png",
     description:
-      "Trusted stationery and office supplies shop serving Pakistan since 1975. Over 51 years of quality notebooks, pens, art supplies, and school essentials. Now offering online shopping with delivery across Karachi and nationwide delivery coming soon.",
+      "Trusted stationery and office supplies shop serving Pakistan since 1975. Over 51 years of quality notebooks, pens, art supplies, and school essentials. Now offering online shopping with delivery all over Pakistan.",
     address: {
       "@type": "PostalAddress",
       streetAddress: "QTR 43/1 4/D Landhi 6",

@@ -520,7 +520,7 @@ exports[`the first look (markup pinned) > product page after choosing Blue and A
               <span
                 class="font-body text-[13px] font-semibold text-ibd-dark leading-tight"
               >
-                Delivery in Karachi
+                Delivery all over Pakistan
               </span>
             </li>
             <li
@@ -1136,7 +1136,7 @@ exports[`the first look (markup pinned) > product page with options 1`] = `
               <span
                 class="font-body text-[13px] font-semibold text-ibd-dark leading-tight"
               >
-                Delivery in Karachi
+                Delivery all over Pakistan
               </span>
             </li>
             <li

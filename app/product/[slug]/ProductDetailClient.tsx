@@ -715,7 +715,7 @@ export default function ProductDetailClient({
                 { Icon: RotateCcw, label: "3-day returns" },
                 freeDeliveryThreshold
                   ? { Icon: Truck, label: `Free delivery over ${formatRs(freeDeliveryThreshold)}` }
-                  : { Icon: Truck, label: "Delivery in Karachi" },
+                  : { Icon: Truck, label: "Delivery all over Pakistan" },
                 { Icon: Package, label: "Free packaging" },
               ].map(({ Icon, label }) => (
                 <li key={label} className="flex items-center gap-2.5 p-3 bg-ibd-cream rounded-xl">

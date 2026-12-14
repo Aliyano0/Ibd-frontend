@@ -83,7 +83,7 @@ export const metadata: Metadata = {
     template: "%s | Iqbal Book Depot",
   },
   description:
-    "Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Delivering across Karachi from Landhi 6, with nationwide delivery coming soon.",
+    "Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality service. Delivering all over Pakistan from Landhi 6, Karachi.",
   keywords: [
     "stationery Pakistan",
     "office supplies Pakistan",
@@ -114,7 +114,7 @@ export const metadata: Metadata = {
     siteName: "Iqbal Book Depot",
     title: "Iqbal Book Depot - Premium Stationery & Office Supplies",
     description:
-      "Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products delivered across Karachi — nationwide delivery coming soon.",
+      "Shop premium stationery, office supplies, and school essentials in Pakistan. Quality products delivered all over Pakistan.",
     images: [
       {
         url: "/ibd-logo-main.png",

@@ -5,7 +5,7 @@ export default function WebSiteSchema() {
     name: "Iqbal Book Depot",
     url: "https://iqbalbookdepot.com",
     description:
-      "Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Quality products delivered across Karachi, with nationwide delivery coming soon.",
+      "Shop premium stationery, office supplies, notebooks, pens, art supplies, and school essentials in Pakistan. Quality products delivered all over Pakistan.",
     potentialAction: {
       "@type": "SearchAction",
       target: {

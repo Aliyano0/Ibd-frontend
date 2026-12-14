@@ -33,12 +33,11 @@ export default async function ShippingAndReturnsPage() {
       <InfoCard id="delivery" title="Delivery">
         <ul>
           <li>
-            We currently deliver within <strong>Karachi</strong>. Delivery to other cities is coming
-            soon.
+            We deliver <strong>all over Pakistan</strong>.
           </li>
           <li>
-            Standard delivery usually takes <strong>{STANDARD_DELIVERY_DAYS} business days</strong>.
-            You will see an estimate at checkout.
+            Standard delivery usually takes <strong>{STANDARD_DELIVERY_DAYS} business days</strong>{" "}
+            in Karachi. For other cities the time depends on your location.
           </li>
           {threshold !== null && (
             <li>

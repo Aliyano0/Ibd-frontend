@@ -21,7 +21,7 @@ export default async function AnnouncementBanner() {
     <div className="bg-ibd-navy-deep px-4 py-2.5 text-center text-white">
       <p className="font-body m-0 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[13px] md:text-sm">
         <MapPin className="h-4 w-4 shrink-0 text-ibd-amber" aria-hidden="true" />
-        <span className="font-semibold">Delivering in Karachi</span>
+        <span className="font-semibold">Delivering all over Pakistan</span>
         {threshold !== null && (
           <>
             <span className="hidden text-white/50 sm:inline" aria-hidden="true">
@@ -30,10 +30,6 @@ export default async function AnnouncementBanner() {
             <span className="hidden sm:inline">Free delivery over {formatRs(threshold)}</span>
           </>
         )}
-        <span className="hidden text-white/50 md:inline" aria-hidden="true">
-          ·
-        </span>
-        <span className="hidden text-white/80 md:inline">More cities coming soon</span>
       </p>
     </div>
   );
