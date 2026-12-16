@@ -31,7 +31,7 @@ export default function HeroBrandSlide({ active }: { active: boolean }) {
 
       <div className="relative z-10 max-w-300 mx-auto px-6 py-16 w-full h-full flex items-center justify-between gap-10">
         <div
-          className={`relative bg-[rgba(245,245,240,0.92)] rounded-lg p-10 max-w-105 shrink-0 rotate-[-1.5deg] shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition duration-700 ease-out motion-reduce:transition-none ${
+          className={`relative bg-[rgba(245,245,240,0.92)] rounded-lg p-10 max-w-[min(100%,26.25rem)] shrink-0 rotate-[-1.5deg] shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition duration-700 ease-out motion-reduce:transition-none ${
             active ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
