@@ -89,7 +89,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     eyebrow: "School lists",
     title: "Send us your school list and we'll pack it for you",
     body: "Share the class list on WhatsApp. We confirm items, prices and delivery with you.",
-    image: { src: SCHOOL_SUPPLIES, alt: "Notebooks, coloured pencils, markers and a calculator for school" },
+    image: {
+      src: SCHOOL_SUPPLIES,
+      alt: "Notebooks, coloured pencils, markers and a calculator for school",
+    },
     whatsappLabel: "Send your list on WhatsApp",
     whatsappMessage: WHATSAPP_MESSAGES.schoolList,
     quote: { label: "Request a quote", href: "/bulk-order?type=school-list" },
