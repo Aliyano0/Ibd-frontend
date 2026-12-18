@@ -135,7 +135,7 @@ export default function HeroSection() {
                 (slide.kind === "brand" ? (
                   <HeroBrandSlide active={active} />
                 ) : (
-                  <HeroPromoSlide slide={slide} active={active} />
+                  <HeroPromoSlide slide={slide} active={active} first={i === 0} />
                 ))}
             </div>
           );

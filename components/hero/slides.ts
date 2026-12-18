@@ -47,10 +47,16 @@ const BLC_PACK_CROP =
 const SHOP_FRONT =
   "https://res.cloudinary.com/dcfbribvg/image/upload/f_auto,q_auto/v1791734334/ibd-shop-image_urvydp.jpg";
 
+// School supplies flat-lay (was the background of the old "Handmade Notebooks" brand slide). Mirrored (a_hflip) so the
+// supplies sit on the right and the empty white corner falls under the navy fade, as the brand slide showed it.
+const SCHOOL_SUPPLIES =
+  "https://res.cloudinary.com/dcfbribvg/image/upload/a_hflip/w_1200,q_auto:good,f_auto,c_limit/ibd-frontend/homepage/hero-section-optimized.jpg";
+
 export const HERO_SLIDES: HeroSlide[] = [
-  { id: "brand", kind: "brand", enabled: true },
-  // Candidate to replace the "brand" slide once the owner approves it (spec 045 follow-up). Copy is only claims the
-  // owner confirmed: our own workshop makes the "Quality" registers, generals, notebooks and school copies; open since 1975.
+  // The "Handmade Notebooks" brand slide was removed by the owner (spec 070). Kept switched off so it can come back.
+  { id: "brand", kind: "brand", enabled: false },
+  // Now the first slide (spec 070). Copy is only claims the owner confirmed: our own workshop makes the "Quality"
+  // registers, generals, notebooks and school copies; open since 1975.
   {
     id: "shop-quality",
     kind: "promo",
@@ -83,6 +89,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     eyebrow: "School lists",
     title: "Send us your school list and we'll pack it for you",
     body: "Share the class list on WhatsApp. We confirm items, prices and delivery with you.",
+    image: { src: SCHOOL_SUPPLIES, alt: "Notebooks, coloured pencils, markers and a calculator for school" },
     whatsappLabel: "Send your list on WhatsApp",
     whatsappMessage: WHATSAPP_MESSAGES.schoolList,
     quote: { label: "Request a quote", href: "/bulk-order?type=school-list" },

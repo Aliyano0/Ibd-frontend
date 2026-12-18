@@ -11,7 +11,16 @@ import { QUOTE_FORM_ENABLED, type PromoSlide } from "./slides";
  * Phones: photo on top, copy below on navy. md+: photo fills the right half and fades into the
  * navy copy panel. WhatsApp is the primary action; the quote form is the quieter secondary one.
  */
-export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; active: boolean }) {
+export default function HeroPromoSlide({
+  slide,
+  active,
+  first = false,
+}: {
+  slide: PromoSlide;
+  active: boolean;
+  /** The carousel's first slide: its photo is the page's largest paint, so it loads eagerly. */
+  first?: boolean;
+}) {
   const showQuote = QUOTE_FORM_ENABLED && Boolean(slide.quote);
 
   return (
@@ -23,8 +32,16 @@ export default function HeroPromoSlide({ slide, active }: { slide: PromoSlide; a
             src={slide.image.src}
             alt={slide.image.alt}
             fill
+            loading={first ? "eager" : undefined}
+            fetchPriority={first ? "high" : undefined}
             sizes="(min-width: 768px) 50vw, 100vw"
-            className={`object-cover ${slide.id === "shop-quality" ? "object-[30%_40%]" : "object-center"}`}
+            className={`object-cover ${
+              slide.id === "shop-quality"
+                ? "object-[30%_40%]"
+                : slide.id === "school-lists"
+                  ? "object-[70%_30%]"
+                  : "object-center"
+            }`}
           />
         ) : (
           <SchoolArtwork />
