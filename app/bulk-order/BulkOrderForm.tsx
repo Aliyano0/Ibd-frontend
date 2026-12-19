@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { CheckCircle2 } from "lucide-react";
 import { submitInquiry, type InquiryType } from "@/app/actions/inquiries";
 import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
+import { trackPixel } from "@/lib/metaPixel";
 
 type Fields = "name" | "phone" | "email" | "message" | "quantity" | "deliveryArea";
 type Errors = Partial<Record<Fields, string>>;
@@ -90,6 +91,7 @@ export default function BulkOrderForm({ initialType }: { initialType: InquiryTyp
         website: honeypot,
       });
       if (result.success) {
+        trackPixel("Lead", { content_category: type });
         setDone(result.message);
       } else {
         setErrors((result.fieldErrors ?? {}) as Errors);

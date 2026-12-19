@@ -12,6 +12,7 @@ import { FormError } from "@/components/auth/FormError";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { PasswordStrength } from "@/components/auth/PasswordStrength";
 import { meetsAllPasswordRules } from "@/lib/passwordRules";
+import { trackPixel } from "@/lib/metaPixel";
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -65,6 +66,7 @@ export default function RegisterPage() {
         throw new Error(result.message);
       }
 
+      trackPixel("CompleteRegistration", { status: true });
       setSubmitted(true);
     } catch (err) {
       setApiError(thrownFields(err).message ?? "Registration failed. Please try again.");

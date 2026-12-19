@@ -169,6 +169,16 @@ export const GOOGLE_MAPS_EMBED_ORIGIN = "https://www.google.com/maps/";
  */
 export const SENTRY_INGEST_ORIGIN = "https://o4512002683437056.ingest.de.sentry.io";
 
+/**
+ * Meta Pixel (frontend spec 071 §2). Exact hosts, like every other entry here.
+ *
+ * - `connect.facebook.net` serves `fbevents.js` and the Pixel's config script: `script-src` only.
+ * - `www.facebook.com` receives the events. The Pixel sends them as `fetch`/`sendBeacon` calls (`connect-src`) or
+ *   as an image (`img-src`, already open to any `https:` host). It is never framed.
+ */
+export const META_PIXEL_SCRIPT_ORIGIN = "https://connect.facebook.net";
+export const META_PIXEL_EVENTS_ORIGIN = "https://www.facebook.com";
+
 /** Header names: report-only until a full staging run shows zero violations, then enforce. */
 export const CSP_HEADER_REPORT_ONLY = "Content-Security-Policy-Report-Only";
 export const CSP_HEADER_ENFORCING = "Content-Security-Policy";
@@ -247,20 +257,22 @@ export function buildCspDirectives(
     ...(apiOrigin ? [apiOrigin] : []),
     ...xpayOrigins,
     SENTRY_INGEST_ORIGIN,
+    META_PIXEL_EVENTS_ORIGIN,
   ];
 
   return [
     "default-src 'self'",
     // 'unsafe-inline': Next's inline bootstrap/hydration scripts + the SDK's 3DS auto-submit script.
     // 'unsafe-eval': development only — observation 8. Never in the enforced policy.
-    `script-src 'self' 'unsafe-inline'${options.allowUnsafeEval ? " 'unsafe-eval'" : ""} ${XPAY_SDK_ORIGIN}`,
+    // Meta Pixel script host (spec 071).
+    `script-src 'self' 'unsafe-inline'${options.allowUnsafeEval ? " 'unsafe-eval'" : ""} ${XPAY_SDK_ORIGIN} ${META_PIXEL_SCRIPT_ORIGIN}`,
     // 'unsafe-inline': React style attributes and framer-motion write inline styles.
     "style-src 'self' 'unsafe-inline'",
     // Product/media imagery is Cloudinary-hosted; inline SVG/data URIs are used elsewhere.
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     // Our own API origin (observation 7) + the API host the SDK opens its SSE channel to **from our
-    // page** (observation 2).
+    // page** (observation 2), Sentry (spec 042) and the Meta Pixel's event endpoint (spec 071).
     `connect-src ${connectSrc.join(" ")}`,
     // The element iframe (js.xstak.com), the 3DS challenge (Mastercard MTF/ACS) and the API host
     // that challenge frames back to, plus the Google Maps embed on the homepage (spec 043).

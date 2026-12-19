@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { isAdminPath } from "@/lib/adminAccess";
 
-export function isAdminPath(pathname: string | null): boolean {
-  return !!pathname && (pathname === "/admin" || pathname.startsWith("/admin/"));
-}
+export { isAdminPath };
 
 /**
  * Renders its children everywhere except inside /admin (spec 045 Phase 6).

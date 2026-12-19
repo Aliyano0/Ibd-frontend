@@ -31,6 +31,7 @@ import { useNow } from "@/hooks/useNow";
 import { detailPriceView, quantityDealViews } from "@/lib/saleDisplay";
 
 import { badgeColorClass } from "@/lib/badges";
+import { trackViewContent } from "@/lib/metaPixel";
 interface Props {
   product: Product;
   related: Product[];
@@ -208,6 +209,21 @@ export default function ProductDetailClient({
     reviewsLoaded.current = true;
     void loadReviews(1);
   }, [tab, loadReviews]);
+
+  // Meta Pixel ViewContent, once per product shown (spec 071 §3): the price a shopper sees before choosing an option
+  const viewTracked = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewTracked.current === product.id) return;
+    viewTracked.current = product.id;
+    trackViewContent(
+      {
+        id: product.id,
+        name: product.name,
+        category: product.categories?.[0]?.category.name,
+      },
+      detailPriceView(product, null, Date.now()).amount,
+    );
+  }, [product]);
 
   // Use variant price/stock if a variant is selected, otherwise use product defaults
   const now = useNow();

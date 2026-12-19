@@ -14,6 +14,8 @@ import {
   XPAY_API_ORIGINS,
   XPAY_MODE,
   XPAY_SDK_ORIGIN,
+  META_PIXEL_SCRIPT_ORIGIN,
+  META_PIXEL_EVENTS_ORIGIN,
   apiOriginFrom,
   buildCspDirectives,
   cspHeaderName,
@@ -76,7 +78,7 @@ describe("XPay CSP (spec 041 §7.4)", () => {
     expect(XPAY_SDK_ORIGIN).toBe("https://js.xstak.com");
     // The enforced `script-src` *in full*: no dev-only token may leak into the shipped policy.
     expect(directive(ENFORCED_POLICY, "script-src")).toBe(
-      `script-src 'self' 'unsafe-inline' ${XPAY_SDK_ORIGIN}`,
+      `script-src 'self' 'unsafe-inline' ${XPAY_SDK_ORIGIN} ${META_PIXEL_SCRIPT_ORIGIN}`,
     );
     expect(CONTENT_SECURITY_POLICY).toContain(XPAY_SDK_ORIGIN);
     expect(directive(CONTENT_SECURITY_POLICY, "frame-src")).toContain(XPAY_SDK_ORIGIN);
@@ -160,7 +162,9 @@ describe("XPay CSP (spec 041 §7.4)", () => {
         xpayOrigins: xpayApiOriginsFor("test"),
       }).join("; ");
 
-      expect(policy).toContain(`script-src 'self' 'unsafe-inline' ${XPAY_SDK_ORIGIN}`);
+      expect(policy).toContain(
+        `script-src 'self' 'unsafe-inline' ${XPAY_SDK_ORIGIN} ${META_PIXEL_SCRIPT_ORIGIN}`,
+      );
       const frameSrc = policy.match(/frame-src [^;]*/)?.[0] ?? "";
       expect(frameSrc).toContain(XPAY_SDK_ORIGIN);
       expect(frameSrc).toContain(MASTERCARD_3DS_ORIGIN);
@@ -299,6 +303,21 @@ describe("XPay CSP (spec 041 §7.4)", () => {
     expect(source).toContain("frame-ancestors");
   });
 
+  it("allows the Meta Pixel: script host in script-src, event host in connect-src, nothing framed (spec 071)", () => {
+    expect(META_PIXEL_SCRIPT_ORIGIN).toBe("https://connect.facebook.net");
+    expect(META_PIXEL_EVENTS_ORIGIN).toBe("https://www.facebook.com");
+    for (const policy of [CONTENT_SECURITY_POLICY, ENFORCED_POLICY, DEV_SHAPE.join("; ")]) {
+      expect(directive(policy, "script-src").split(" ")).toContain(META_PIXEL_SCRIPT_ORIGIN);
+      expect(directive(policy, "connect-src").split(" ")).toContain(META_PIXEL_EVENTS_ORIGIN);
+      // Exact hosts only, and never framed: Meta needs no iframe on our pages.
+      expect(policy).not.toContain("facebook.com/");
+      expect(policy).not.toContain("*.facebook");
+      expect(directive(policy, "frame-src")).not.toContain("facebook");
+      // The event host can send, not run code.
+      expect(directive(policy, "script-src")).not.toContain(META_PIXEL_EVENTS_ORIGIN);
+    }
+  });
+
   it("allows Sentry's exact ingest host in connect-src, never a wildcard (spec 042)", () => {
     const connectSrc = directive(CONTENT_SECURITY_POLICY, "connect-src");
 
@@ -354,7 +373,7 @@ describe("XPay CSP (spec 041 §7.4)", () => {
     expect(apiOriginFrom("not a url")).toBeNull();
     // A null origin contributes no token at all — no stray space, no empty entry.
     expect(directive(buildCspDirectives({ apiOrigin: null }).join("; "), "connect-src")).toBe(
-      `connect-src 'self' ${XPAY_API_ORIGINS.join(" ")} ${SENTRY_INGEST_ORIGIN}`,
+      `connect-src 'self' ${XPAY_API_ORIGINS.join(" ")} ${SENTRY_INGEST_ORIGIN} ${META_PIXEL_EVENTS_ORIGIN}`,
     );
   });
 
@@ -365,7 +384,7 @@ describe("XPay CSP (spec 041 §7.4)", () => {
     // app loads the `.production.js` variant that does not. So it is a development affordance,
     // never a shipped one — and this is the case that keeps it that way.
     expect(directive(DEV_SHAPE.join("; "), "script-src")).toBe(
-      `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${XPAY_SDK_ORIGIN}`,
+      `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${XPAY_SDK_ORIGIN} ${META_PIXEL_SCRIPT_ORIGIN}`,
     );
     expect(directive(ENFORCED_POLICY, "script-src")).not.toContain("unsafe-eval");
 

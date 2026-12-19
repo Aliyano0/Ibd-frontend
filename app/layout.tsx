@@ -17,6 +17,8 @@ import { getCategoryTreeView } from "@/app/actions/products";
 import { getStoreSettings } from "@/app/actions/storeSettings";
 import { getKits } from "@/app/actions/kits";
 import { StoreSettingsProvider } from "@/hooks/useStoreSettings";
+import MetaPixel from "@/components/analytics/MetaPixel";
+import { META_PIXEL_ENABLED, META_PIXEL_ID } from "@/lib/metaPixel";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -176,11 +178,26 @@ export default async function RootLayout({
       <body
         className={`${fraunces.variable} ${dmSans.variable} ${jacquesFrancois.variable} ${italianno.variable}`}
       >
+        {/* Meta Pixel fallback for browsers with JavaScript off (spec 071 §1) */}
+        {META_PIXEL_ENABLED && (
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a 1x1 tracking image, not content */}
+            <img
+              height="1"
+              width="1"
+              style={{ display: "none" }}
+              alt=""
+              src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            />
+          </noscript>
+        )}
         <SessionProvider>
           <StoreSettingsProvider
             settings={settings.success && settings.data ? settings.data : null}
           >
             <SessionErrorHandler />
+            {/* Meta Pixel + site-wide events, never on /admin (spec 071) */}
+            <MetaPixel />
             <AuthSync />
             <Toaster position="top-right" richColors />
             {/* Skip link (spec 043 H-10): first focusable element on every page. */}

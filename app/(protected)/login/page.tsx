@@ -13,6 +13,7 @@ import { inputCls } from "@/components/auth/authStyles";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { FormError } from "@/components/auth/FormError";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { pushLeavingPixel } from "@/lib/metaPixel";
 
 /**
  * Messages for the backend's Google sign-in redirects (`/login?error=…`). `oauth_state` (spec 059): the answer did
@@ -84,9 +85,9 @@ function LoginForm() {
       // Show success toast
       toast.success("Login successful! Redirecting...");
 
-      // Redirect to callback URL or home page on success
-      router.push(callbackUrl);
-      router.refresh();
+      // Redirect to callback URL or home page on success. Into /admin while the Meta Pixel runs, the page is
+      // loaded fresh so the Pixel never runs on admin pages (spec 071 D1).
+      if (pushLeavingPixel(router, callbackUrl) === "push") router.refresh();
     } catch (err) {
       setApiError(thrownFields(err).message ?? "Login failed. Please try again.");
     } finally {

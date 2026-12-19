@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { completeGoogleOAuth } from "@/app/actions/google-auth";
 import { signIn } from "next-auth/react";
+import { pushLeavingPixel } from "@/lib/metaPixel";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -54,9 +55,12 @@ function GoogleCallbackContent() {
         // Force NextAuth to update session immediately
         await update();
 
-        // Redirect to the intended destination
-        router.push(safeCallbackPath(result.returnTo ?? returnToParam));
-        router.refresh();
+        // Redirect to the intended destination (a fresh page load into /admin while the Meta Pixel runs, spec 071 D1)
+        if (
+          pushLeavingPixel(router, safeCallbackPath(result.returnTo ?? returnToParam)) === "push"
+        ) {
+          router.refresh();
+        }
       } catch (err) {
         console.error("Google OAuth callback error:", err);
         setError("An error occurred. Please try again.");

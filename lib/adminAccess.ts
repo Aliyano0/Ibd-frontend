@@ -7,6 +7,11 @@
  */
 export type AppRole = "USER" | "ADMIN" | "MODERATOR" | string | null | undefined;
 
+/** `/admin` and everything under it: the staff area (spec 045 Phase 6). */
+export function isAdminPath(pathname: string | null | undefined): boolean {
+  return !!pathname && (pathname === "/admin" || pathname.startsWith("/admin/"));
+}
+
 export const isStaffRole = (role: AppRole): boolean => role === "ADMIN" || role === "MODERATOR";
 
 const MODERATOR_PAGES = [

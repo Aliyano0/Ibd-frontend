@@ -13,6 +13,7 @@ import { pendingAdds, settleAdd } from "@/lib/pendingAdds";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import QuickViewModal from "./product/QuickViewModal";
+import { PIXEL_CURRENCY, pixelValue, trackAddToCart, trackPixel } from "@/lib/metaPixel";
 
 export const AddToCartButton = memo(
   function AddToCartButton({
@@ -204,6 +205,11 @@ export const AddToCartButton = memo(
               toast.success(`${wanted > 1 ? `${wanted}x ` : ""}${product.name} added to cart`, {
                 id: tempId,
               });
+              trackAddToCart(
+                { id: product.id, name: product.name, category: cartItem.category },
+                quantity,
+                effectivePrice,
+              );
             } else {
               toast.dismiss(tempId);
             }
@@ -225,6 +231,11 @@ export const AddToCartButton = memo(
         // Guest users: only update localStorage
         addItem(cartItem, quantity);
         toast.success(`${quantity > 1 ? `${quantity}x ` : ""}${product.name} added to cart`);
+        trackAddToCart(
+          { id: product.id, name: product.name, category: cartItem.category },
+          quantity,
+          effectivePrice,
+        );
         onAddSuccess?.();
       }
 
@@ -415,6 +426,13 @@ export const WishListButton = memo(
         setWishlisted(true);
         addToWishlist(product);
         toast.success("Added to wishlist");
+        trackPixel("AddToWishlist", {
+          content_type: "product",
+          content_ids: [product.id],
+          content_name: product.name,
+          value: pixelValue(product.price),
+          currency: PIXEL_CURRENCY,
+        });
         if (session?.user && product.id) {
           void addWishlistItem(product.id).catch(() => {});
         }

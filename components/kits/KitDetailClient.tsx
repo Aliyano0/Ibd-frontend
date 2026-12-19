@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNow } from "@/hooks/useNow";
 import { useAddKit } from "@/hooks/useAddKit";
 import { formatRs } from "@/lib/shipping";
 import { choicesComplete, chosenParts, optionLabel } from "@/lib/cartKits";
 import { kitBuyState, kitEndsLabel } from "@/lib/kitDisplay";
 import type { KitChoices, PublicKit, PublicKitPart } from "@/types/kits";
+import { trackViewContent } from "@/lib/metaPixel";
 
 /**
  * The kit page body (frontend spec 054 FE 5b): pictures, the set price and the true saving, what is in the kit,
@@ -24,6 +25,11 @@ export default function KitDetailClient({ kit }: { kit: PublicKit }) {
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
+
+  // Meta Pixel ViewContent, once per kit shown (spec 071 §3)
+  useEffect(() => {
+    trackViewContent({ id: kit.id, name: kit.name, category: "Kits" }, kit.price);
+  }, [kit.id, kit.name, kit.price]);
 
   const complete = choicesComplete(kit, choices);
   const max = state.kind === "ready" ? state.max : 1;

@@ -7,6 +7,7 @@ import { addKitToCart } from "@/app/actions/cart";
 import { useCartStore } from "@/store/useCartStore";
 import { MAX_KITS_PER_LINE, cartKitFrom, cartKitKey, fromServerKit } from "@/lib/cartKits";
 import type { KitChoices, PublicKit } from "@/types/kits";
+import { trackAddToCart } from "@/lib/metaPixel";
 
 /**
  * Add kits to the cart (frontend spec 054 FE 5b). A guest's cart lives in the browser; a signed-in shopper's goes to
@@ -57,6 +58,7 @@ export function useAddKit() {
           useCartStore.getState().addKit(line, quantity);
         }
         toast.success(`${quantity > 1 ? `${quantity}x ` : ""}${kit.name} added to cart`);
+        trackAddToCart({ id: kit.id, name: kit.name, category: "Kits" }, quantity, line.price);
         return true;
       } catch (error) {
         console.error("[Kits] Add to cart failed:", error);

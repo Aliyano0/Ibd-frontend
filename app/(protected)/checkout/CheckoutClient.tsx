@@ -6,7 +6,7 @@
 "use client";
 
 import { useLinesNeedingOption } from "@/hooks/useLinesNeedingOption";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AnimatePresence } from "motion/react";
@@ -45,6 +45,7 @@ import { resolveRegion } from "@/lib/deliveryRegions";
 import { useCartPricing } from "@/hooks/useCartPricing";
 import { PricingFailedBanner } from "@/components/cart/PricingNotices";
 import { formatRs, freeShippingProgressFor } from "@/lib/shipping";
+import { basketParams, contentsFromCart, trackPixel, trackPurchase } from "@/lib/metaPixel";
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -251,6 +252,17 @@ export default function CheckoutClient() {
     }
   }, [isHydrated, items, kits, orderNumber, router, resumeToken, resumeStatus]);
 
+  // Meta Pixel InitiateCheckout, once per visit to the page, as soon as the cart is known (spec 071 §3)
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !isHydrated || orderNumber) return;
+    if (items.length === 0 && kits.length === 0) return;
+    checkoutTracked.current = true;
+    const contents = contentsFromCart(items, kits);
+    const value = contents.reduce((sum, c) => sum + (c.item_price ?? 0) * c.quantity, 0);
+    trackPixel("InitiateCheckout", basketParams(contents, value));
+  }, [isHydrated, items, kits, orderNumber]);
+
   /**
    * Resolve XPay availability once per checkout render (spec 041 §5.3, §8.2).
    *
@@ -308,6 +320,10 @@ export default function CheckoutClient() {
   const handlePaymentNext = async () => {
     const isValid = await validateStep("payment");
     if (isValid) {
+      trackPixel("AddPaymentInfo", {
+        ...basketParams(contentsFromCart(items, kits), total),
+        payment_type: formData.payment.method,
+      });
       setStep("review");
       logger.info("Moved to review step");
     }
@@ -369,6 +385,9 @@ export default function CheckoutClient() {
       orderTotal: fresh.totals.total,
     };
 
+    // What was bought, for the Meta Pixel Purchase: the cart is cleared once the order is placed (spec 071 §3)
+    const pixelContents = contentsFromCart(items, kits);
+
     // The code is sent only if the server applied it (a code beaten by spend and save is not used)
     const result = await submitOrder(formData, {
       total: fresh.totals.total,
@@ -387,6 +406,7 @@ export default function CheckoutClient() {
         };
         clearForm();
         setBankTransferPlaced(snapshot);
+        trackPurchase(snapshot.orderNumber, pixelContents, snapshot.total, snapshot.displayNumber);
 
         if (isAuthenticated && snapshot.orderId) {
           const params = new URLSearchParams({
@@ -424,6 +444,12 @@ export default function CheckoutClient() {
 
       setPlacedOrder(orderSnapshot);
       clearForm();
+      trackPurchase(
+        result.orderNumber,
+        pixelContents,
+        orderSnapshot.orderTotal,
+        result.displayNumber,
+      );
       logger.info("Order placed successfully", { orderNumber: result.orderNumber });
     } else {
       // Expired/invalid receipt token — return the customer to the payment step
@@ -540,6 +566,13 @@ export default function CheckoutClient() {
       deliveryEstimate: selectedMethod?.duration ?? null,
       orderTotal: paid?.total ?? total,
     };
+    // The cart is still the paid order's until it is cleared just below
+    trackPurchase(
+      paid?.orderNumber,
+      contentsFromCart(items, kits),
+      snapshot.orderTotal,
+      paid?.displayNumber,
+    );
 
     clearCart();
     clearForm();
