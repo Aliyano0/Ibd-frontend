@@ -8,7 +8,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductsPageClient from "@/app/products/ProductsPageClient";
 import { BRANDS_SHOWN, BrandFilterList } from "@/components/product/BrandFilterList";
-import { generateMetadata } from "@/app/products/page";
+import { listMetadata } from "../listRoutes";
 import { lowerCaseCategoryQuery, productsQuery, readBrandParam } from "@/lib/productsUrl";
 import { brandOptionFilters } from "@/lib/brands";
 import type { BrandOption, Category } from "@/types/api";
@@ -267,22 +267,22 @@ describe("address rules", () => {
     ).toEqual({ isNewArrival: true, brand: "a" });
   });
 
-  const canonical = async (params: Record<string, string | string[]>) =>
-    (await generateMetadata({ searchParams: Promise.resolve(params) })).alternates?.canonical;
-
   it("keeps filtered lists out of search, with no address of their own (spec 065 D7)", async () => {
-    for (const params of [
-      { brand: "dollar" },
-      { category: "pens", brand: "dollar" },
-      { collection: "featured", brand: "dollar" },
-      { category: ["pens", "books"] },
-      { search: "ink" },
-      { category: "no such thing" },
+    for (const query of [
+      "brand=dollar",
+      "category=pens&brand=dollar",
+      "collection=featured&brand=dollar",
+      "category=pens&category=books",
+      "search=ink",
+      "search=ink&page=2",
+      "category=no%20such%20thing",
     ]) {
-      const meta = await generateMetadata({ searchParams: Promise.resolve(params) });
-      expect(meta.robots).toEqual({ index: false, follow: true });
-      expect(meta.alternates).toBeUndefined();
+      const meta = await listMetadata(`/products?${query}`);
+      expect(meta.robots, query).toEqual({ index: false, follow: true });
+      expect(meta.alternates, query).toBeUndefined();
     }
-    expect(await canonical({ collection: "featured" })).toBe("/products?collection=featured");
+    expect((await listMetadata("/products?collection=featured")).alternates?.canonical).toBe(
+      "/products?collection=featured",
+    );
   });
 });

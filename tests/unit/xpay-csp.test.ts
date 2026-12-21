@@ -21,6 +21,7 @@ import {
   cspHeaderName,
   xpayApiOriginsFor,
 } from "@/lib/csp";
+import { securityHeaderRules } from "@/lib/securityHeaders";
 import { STORE } from "@/lib/business";
 
 /**
@@ -233,10 +234,12 @@ describe("XPay CSP (spec 041 §7.4)", () => {
 
   it("never sends frame-ancestors — it answers 'who may frame us', not 'what we frame' (FE-12)", () => {
     expect(CONTENT_SECURITY_POLICY).not.toContain("frame-ancestors");
-    // ...and clickjacking is still covered, by the header the middleware already sends. The two
+    // ...and clickjacking is still covered, by a header sent with every page. The two
     // are different questions: frame-ancestors would govern what may frame us.
-    const proxy = readFileSync(resolve(__dirname, "../../proxy.ts"), "utf8");
-    expect(proxy).toMatch(/['"]X-Frame-Options['"],\s*['"]DENY['"]/);
+    expect(securityHeaderRules()[0]!.headers).toContainEqual({
+      key: "X-Frame-Options",
+      value: "DENY",
+    });
   });
 
   it("never narrows form-action — the 3DS2 challenge POSTs cross-origin from a srcdoc frame", () => {
@@ -281,13 +284,19 @@ describe("XPay CSP (spec 041 §7.4)", () => {
     expect(CSP_HEADER_REPORT_ONLY).toContain("Report-Only");
   });
 
-  it("is actually wired into the middleware (a policy nobody sends protects nobody)", () => {
-    const proxy = readFileSync(resolve(__dirname, "../../proxy.ts"), "utf8");
-    expect(proxy).toMatch(/from ['"]@\/lib\/csp['"]/);
-    expect(proxy).toContain("cspHeaderName(");
-    expect(proxy).toContain("CONTENT_SECURITY_POLICY");
+  it("is actually sent with every page (a policy nobody sends protects nobody)", () => {
+    // `edge-rules.test.ts` checks which addresses get it
+    const sent = (enforce?: boolean) => securityHeaderRules(enforce)[0]!.headers;
+    expect(sent()).toContainEqual({ key: CSP_HEADER_REPORT_ONLY, value: CONTENT_SECURITY_POLICY });
+    expect(sent(true)).toContainEqual({
+      key: CSP_HEADER_ENFORCING,
+      value: CONTENT_SECURITY_POLICY,
+    });
+    const config = readFileSync(resolve(__dirname, "../../next.config.ts"), "utf8");
+    expect(config).toContain("return securityHeaderRules();");
     // The env flag is the only thing that may switch it to enforcing.
-    expect(proxy).toMatch(/process\.env\.CSP_ENFORCE === ['"]true['"]/);
+    const rules = readFileSync(resolve(__dirname, "../../lib/securityHeaders.ts"), "utf8");
+    expect(rules).toMatch(/process\.env\.CSP_ENFORCE === ['"]true['"]/);
     // ...and the value it sends is exactly the directive list, in order.
     expect(CONTENT_SECURITY_POLICY).toBe(CSP_DIRECTIVES.join("; "));
   });

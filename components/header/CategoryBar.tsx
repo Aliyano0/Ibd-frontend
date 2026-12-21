@@ -4,7 +4,7 @@ import { useIsClient } from "@/hooks/useIsClient";
 import { useIsNarrowerThan } from "@/hooks/useIsNarrowerThan";
 import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/HoverPrefetchLink";
 import { categoryPath, hasProducts } from "@/lib/collections";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";

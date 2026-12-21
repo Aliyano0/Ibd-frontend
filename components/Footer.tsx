@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/HoverPrefetchLink";
 import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { STORE } from "@/lib/business";

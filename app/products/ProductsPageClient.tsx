@@ -1,12 +1,18 @@
 "use client";
 import { thrownFields } from "@/lib/errors";
-import { ProductGridSkeleton, Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import {
+  CataloguePageSkeleton,
+  ProductGridSkeleton,
+  Skeleton,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import Link from "next/link";
 import ProductGridCard from "@/components/ProductGridCard";
 
 import { formatRs } from "@/lib/shipping";
 import ProductListCard from "@/components/ProductListCard";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState, useCallback, useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { sidebarVariant } from "@/lib/animationVariants";
 import type { SortOption, FilterSidebarProps } from "@/types";
@@ -27,7 +33,7 @@ import { getCatalogue } from "@/app/actions/catalogue";
 import { BrandFilterList } from "@/components/product/BrandFilterList";
 import { BRAND_TYPE_LABELS, brandOptionFilters } from "@/lib/brands";
 import type { Product, Category, BrandOption } from "@/types/api";
-import { useProductFilters } from "@/hooks/useProductFilters";
+import { useProductFilters, type ShownAddress } from "@/hooks/useProductFilters";
 import { PRICE_MAX, catalogueKey, type InitialCatalogue } from "@/lib/catalogue";
 
 interface CategoryWithChildren extends Category {
@@ -60,6 +66,8 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 ];
 
 interface ProductsPageClientProps {
+  /** The address the server made this page for. Without it nothing shows until the browser has read its own */
+  served?: ShownAddress;
   /**
    * The category tree, loaded with the page on the server (spec 047). When present the browser does
    * not fetch it again; `undefined` means the server could not load it, so the browser tries.
@@ -98,12 +106,41 @@ const flattenCategories = (tree: CategoryWithChildren[]): Category[] => {
   return result;
 };
 
-export default function ProductsPageClient({
+/** Tells the list which address the browser is on, now and after every change */
+function AddressReader({ onChange }: { onChange: (address: ShownAddress) => void }) {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  // Before the browser paints, so a list never shows for an address that is not its own
+  useLayoutEffect(() => onChange({ pathname, query }), [onChange, pathname, query]);
+  return null;
+}
+
+/**
+ * The shop's list, for `/products`, a category and a brand.
+ *
+ * A cached page cannot know its visitor's query string: `useSearchParams` in the list itself would leave the list out of
+ * the HTML. So the list is given its address: the one the page was made for (`served`) in the HTML and at first, then
+ * the browser's own, read by `AddressReader` in a boundary of its own (spec 072 §4.3).
+ */
+export default function ProductsPageClient({ served, ...props }: ProductsPageClientProps) {
+  const [address, setAddress] = useState(served);
+  return (
+    <>
+      <Suspense fallback={null}>
+        <AddressReader onChange={setAddress} />
+      </Suspense>
+      {address ? <ProductsList {...props} address={address} /> : <CataloguePageSkeleton />}
+    </>
+  );
+}
+
+function ProductsList({
+  address,
   initialCategories,
   initialCatalogue,
   categoryIntro = null,
   brandIntro = null,
-}: ProductsPageClientProps = {}) {
+}: Omit<ProductsPageClientProps, "served"> & { address: ShownAddress }) {
   // Categories state
   const [categories, setCategories] = useState<CategoryWithChildren[]>(() =>
     initialCategories ? activeTree(initialCategories) : [],
@@ -132,7 +169,7 @@ export default function ProductsPageClient({
     resetFilters,
     goToPage,
     pageHref,
-  } = useProductFilters(allCategories);
+  } = useProductFilters(allCategories, address);
 
   const apiParamsKey = catalogueKey(apiParams);
 

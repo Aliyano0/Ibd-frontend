@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useMemo, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductsPageClient from "@/app/products/ProductsPageClient";
-import { generateMetadata } from "@/app/products/page";
+import { listMetadata } from "../listRoutes";
 import { pageQuery, readPageParam } from "@/lib/productsUrl";
 import type { Category } from "@/types/api";
 
@@ -146,13 +146,11 @@ describe("page numbers in addresses", () => {
   });
 
   it("gives each page its own canonical address and title", async () => {
-    const meta = (params: Record<string, string>) =>
-      generateMetadata({ searchParams: Promise.resolve(params) });
-    expect((await meta({ page: "1" })).alternates?.canonical).toBe("/products");
-    const second = await meta({ page: "2" });
+    expect((await listMetadata("/products?page=1")).alternates?.canonical).toBe("/products");
+    const second = await listMetadata("/products?page=2");
     expect(second.alternates?.canonical).toBe("/products?page=2");
     expect(second.title).toMatch(/ – Page 2$/);
-    expect((await meta({ collection: "featured", page: "2" })).alternates?.canonical).toBe(
+    expect((await listMetadata("/products?collection=featured&page=2")).alternates?.canonical).toBe(
       "/products?collection=featured&page=2",
     );
   });

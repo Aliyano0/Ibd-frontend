@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { CONTENT_SECURITY_POLICY, cspHeaderName } from "@/lib/csp";
 import { canOpenAdminPath, isStaffRole, STAFF_HOME } from "@/lib/adminAccess";
 import { lowerCaseCategoryQuery } from "@/lib/productsUrl";
 import { legacyCategoryTarget } from "@/lib/legacyCategories";
@@ -17,8 +16,7 @@ async function proxy(request: NextRequest) {
   const isClientRouterRequest =
     request.method !== "GET" || request.headers.has("RSC") || request.headers.has("Next-Action");
 
-  // 1. Old category addresses lead to the category's own page for good (spec 065 D8). Here and not in the page: its
-  // loading screen is sent first, and a redirect after that is no longer a 308.
+  // Old category addresses lead to the category's own page for good (spec 065 D8)
   if (!isClientRouterRequest && nextUrl.pathname === "/products") {
     const target = legacyCategoryTarget(nextUrl.searchParams);
     if (target !== null)
@@ -31,23 +29,15 @@ async function proxy(request: NextRequest) {
     }
   }
 
-  // 2. Remove trailing slashes (except root)
-  if (!isClientRouterRequest && nextUrl.pathname.endsWith("/") && nextUrl.pathname !== "/") {
-    const url = nextUrl.clone();
-    url.pathname = nextUrl.pathname.slice(0, -1);
-    return NextResponse.redirect(url, { status: 301 });
-  }
-
   // ─── Authentication & Authorization ─────────────────────────────
 
   const isAuthRoute = nextUrl.pathname === "/login" || nextUrl.pathname === "/register";
   const isProtectedRoute = nextUrl.pathname.startsWith("/user");
   const isAdminRoute = nextUrl.pathname.startsWith("/admin");
 
-  // Spec 047 Phase 9: read the session only where a decision depends on it. The proxy runs on every
-  // page request — including product pages served from Vercel's cache — and `auth()` decrypts the
-  // session cookie and may run the token-refresh callback, whose result the proxy cannot save anyway
-  // (the client's /api/auth/session call does that). Everywhere else the answer was unused.
+  // Spec 047 Phase 9: read the session only where a decision depends on it. `auth()` decrypts the session cookie and
+  // may run the token-refresh callback, whose result the proxy cannot save anyway (the client's /api/auth/session
+  // call does that).
   const needsSession = isAuthRoute || isProtectedRoute || isAdminRoute;
   const session = needsSession ? await auth() : null;
   const isLoggedIn = !!session?.user;
@@ -86,39 +76,23 @@ async function proxy(request: NextRequest) {
     }
   }
 
-  // ─── Security Headers ───────────────────────────────────────────
-
-  const response = NextResponse.next();
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-XSS-Protection", "1; mode=block");
-  // Spec 053 §3 — a review link is private; never leak its token as a Referer.
-  response.headers.set(
-    "Referrer-Policy",
-    nextUrl.pathname.startsWith("/review/") ? "no-referrer" : "strict-origin-when-cross-origin",
-  );
-
-  // Content-Security-Policy (spec 041 §7.4 / §7.8) — the last item of the XPay hardening.
-  // Report-only by default: the policy cannot block the payment element until a full staging run
-  // (M1 + a 3DS2 M2) has been watched with zero violations. Set CSP_ENFORCE=true to send the
-  // enforcing header. The directives and the two deliberate omissions are documented in lib/csp.ts.
-  response.headers.set(cspHeaderName(process.env.CSP_ENFORCE === "true"), CONTENT_SECURITY_POLICY);
-
-  return response;
+  return NextResponse.next();
 }
 
 export default proxy;
 
+/**
+ * Only where a decision is made (spec 072 §4.1). The host bills every run as function time, before it looks in its cache,
+ * and links loaded in advance count too: when this matched every page, one visit to the homepage ran it 31 times.
+ * Security headers are in `lib/securityHeaders.ts`; Next.js itself removes trailing slashes.
+ */
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public folder
-     * - api routes
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)",
+    "/login",
+    "/register",
+    "/user/:path*",
+    "/admin/:path*",
+    // Old category addresses (spec 065 D8)
+    { source: "/products", has: [{ type: "query", key: "category" }] },
   ],
 };

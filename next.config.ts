@@ -1,5 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { LIST_REWRITES } from "./lib/listRewrites";
+import { securityHeaderRules } from "./lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   // Spec 059: do not advertise the framework in an `X-Powered-By` header.
@@ -64,22 +66,17 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.0.106"],
 
   async headers() {
-    return [
-      {
-        // Spec 053 §3 — private review links: no referrer, no caching.
-        source: "/review/:token",
-        headers: [
-          { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Cache-Control", value: "no-store" },
-        ],
-      },
-    ];
+    return securityHeaderRules();
   },
 
   async rewrites() {
     return {
       // Before the file system, so no page route can answer for it. Why it is not `app/sitemap.ts`: see the route.
-      beforeFiles: [{ source: "/sitemap.xml", destination: "/api/sitemap" }],
+      beforeFiles: [
+        { source: "/sitemap.xml", destination: "/api/sitemap" },
+        // Product lists, served from the cache (spec 072 §4.2)
+        ...LIST_REWRITES,
+      ],
       afterFiles: [],
       fallback: [],
     };
@@ -87,6 +84,8 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // Internal addresses of the product lists (`LIST_REWRITES`): nobody should land on one
+      { source: "/lists/:path*", destination: "/products", permanent: false },
       // Product addresses that changed after Google had ranked them (spec 065 S6)
       ...[
         ["white-board-size-6by4", "whiteboard"],

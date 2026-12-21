@@ -2,7 +2,7 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/HoverPrefetchLink";
 import Image from "next/image";
 import { toast } from "sonner";
 import { SIGN_OUT_FAILED } from "@/lib/session-signout";

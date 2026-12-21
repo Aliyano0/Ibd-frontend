@@ -3,7 +3,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, Suspense, useEffect } from "react";
 import { formatRs } from "@/lib/shipping";
-import Link from "next/link";
+import Link from "@/components/HoverPrefetchLink";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";

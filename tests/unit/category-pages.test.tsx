@@ -7,10 +7,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { useMemo, useSyncExternalStore, type ReactElement } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import CategoryPage, { generateMetadata as categoryMetadata } from "@/app/category/[slug]/page";
-import CategoryLayout from "@/app/category/[slug]/layout";
-import BrandPage, { generateMetadata as brandMetadata } from "@/app/brand/[slug]/page";
-import ProductsPage, { generateMetadata as shopMetadata } from "@/app/products/page";
+import { listMetadata, listPage } from "../listRoutes";
 
 const api = vi.hoisted(() => ({
   getCatalogue: vi.fn(),
@@ -115,66 +112,66 @@ beforeEach(() => {
   }));
 });
 
-type Query = Record<string, string>;
-const props = (slug: string, query: Query = {}) => ({
-  params: Promise.resolve({ slug }),
-  searchParams: Promise.resolve(query),
-});
 const visit = (path: string) => replace(null, "", path);
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 700)));
 const links = (html: string) =>
   [...html.matchAll(/href="(\/product\/[^"]+)"/g)].map((match) => match[1]);
-const openPage = async (path: string, page: Promise<ReactElement>) => {
+const openPage = async (path: string) => {
   visit(path);
-  const element = await page;
+  const element: ReactElement = await listPage(path);
   api.getCatalogue.mockClear();
   return render(element);
 };
 
 describe("lists in the server's HTML", () => {
-  it.each<[string, () => Promise<ReactElement>]>([
-    ["/products", () => ProductsPage({ searchParams: Promise.resolve({}) })],
-    ["/category/pens", () => CategoryPage(props("pens"))],
-    ["/brand/dollar", () => BrandPage(props("dollar"))],
-  ])("%s has 24 products, visible, and a link to page 2", async (path, page) => {
-    visit(path);
-    const html = renderToString(await page());
-    expect(new Set(links(html)).size).toBe(24);
-    expect(html).toContain(`href="${path}?page=2"`);
-    expect(html).toContain("30 items found");
-    expect(html).not.toContain("opacity:0");
-    expect(html).toContain('"@type":"ItemList"');
-  });
+  it.each(["/products", "/category/pens", "/brand/dollar"])(
+    "%s has 24 products, visible, and a link to page 2",
+    async (path) => {
+      // The page is cached for everybody: nothing in it may come from one visitor's address
+      visit("/somewhere-else?page=7");
+      const html = renderToString(await listPage(path));
+      expect(new Set(links(html)).size).toBe(24);
+      expect(html).toContain(`href="${path}?page=2"`);
+      expect(html).toContain("30 items found");
+      expect(html).not.toContain("opacity:0");
+      expect(html).toContain('"@type":"ItemList"');
+    },
+  );
 
   it("page 2 has the rest", async () => {
-    visit("/category/pens?page=2");
-    expect(
-      new Set(links(renderToString(await CategoryPage(props("pens", { page: "2" }))))),
-    ).toHaveProperty("size", 6);
+    expect(new Set(links(renderToString(await listPage("/category/pens?page=2"))))).toHaveProperty(
+      "size",
+      6,
+    );
   });
 
   it("is not asked for again by the browser", async () => {
-    await openPage(
-      "/products?category=pens&brand=dollar",
-      ProductsPage({ searchParams: Promise.resolve({ category: "pens", brand: "dollar" }) }),
-    );
+    await openPage("/products?page=2&utm_source=mail");
     await settle();
     expect(api.getCatalogue).not.toHaveBeenCalled();
-    expect(screen.getAllByText("Item 1-0").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Item 2-0").length).toBeGreaterThan(0);
   });
 
-  it("is loaded by the browser when the server could not", async () => {
-    visit("/products");
+  it("is an error, not a cached empty shop, when it could not be loaded", async () => {
     api.getCatalogue.mockRejectedValueOnce(new Error("down"));
-    render(await ProductsPage({ searchParams: Promise.resolve({}) }));
+    await expect(listPage("/products")).rejects.toThrow(/could not be loaded/);
+  });
+
+  it("leaves a search or filter to the browser, with one request and never the whole shop first", async () => {
+    const html = renderToString(await listPage("/products?category=pens&brand=dollar"));
+    expect(links(html)).toEqual([]);
+    await openPage("/products?category=pens&brand=dollar");
     await settle();
-    expect(screen.getByText("30 items found")).toBeTruthy();
+    expect(api.getCatalogue.mock.calls.map((call) => call[0])).toEqual([
+      { page: 1, limit: 24, categoryId: "c-pens", brand: "dollar" },
+    ]);
+    expect(screen.getAllByText("Item 1-0").length).toBeGreaterThan(0);
   });
 });
 
 describe("a category's page", () => {
   it("says what it is, with its parent and the subcategories that have products", async () => {
-    await openPage("/category/pens", CategoryPage(props("pens")));
+    await openPage("/category/pens");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Pens");
     expect(screen.getByText("All our pens")).toBeTruthy();
     const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
@@ -184,7 +181,7 @@ describe("a category's page", () => {
   });
 
   it("offers no empty subcategory", async () => {
-    await openPage("/category/writing", CategoryPage(props("writing")));
+    await openPage("/category/writing");
     const subs = within(screen.getByRole("list", { name: "Subcategories" }));
     expect(subs.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
       "/category/pens",
@@ -192,12 +189,11 @@ describe("a category's page", () => {
   });
 
   it("is a 404 when unknown, and an error when the API fails", async () => {
-    const layout = (slug: string) =>
-      CategoryLayout({ children: null, params: Promise.resolve({ slug }) });
-    await expect(layout("zzz")).rejects.toThrow("NOT_FOUND");
-    await expect(layout("pens")).resolves.toBeTruthy();
+    await expect(listPage("/category/zzz")).rejects.toThrow("NOT_FOUND");
+    await expect(listPage("/brand/zzz")).rejects.toThrow("NOT_FOUND");
+    await expect(listPage("/category/pens")).resolves.toBeTruthy();
     api.getCategoryTreeView.mockResolvedValue({ success: false, error: { code: "TIMEOUT" } });
-    await expect(layout("pens")).rejects.toThrow(/could not be loaded/);
+    await expect(listPage("/category/pens")).rejects.toThrow(/could not be loaded/);
   });
 
   it("shows an error, not an empty category, when its products cannot be loaded", async () => {
@@ -205,14 +201,11 @@ describe("a category's page", () => {
       products: { success: false },
       brands: { success: false },
     });
-    await expect(CategoryPage(props("pens"))).rejects.toThrow(/could not be loaded/);
-    // In the layout: below it the loading screen has been sent already, and the answer would be a 200
-    const layout = CategoryLayout({ children: null, params: Promise.resolve({ slug: "pens" }) });
-    await expect(layout).rejects.toThrow(/could not be loaded/);
+    await expect(listPage("/category/pens")).rejects.toThrow(/could not be loaded/);
   });
 
   it("keeps its address while its own filters change, and leaves it for another choice", async () => {
-    await openPage("/category/pens?page=2", CategoryPage(props("pens", { page: "2" })));
+    await openPage("/category/pens?page=2");
     await settle();
     const address = () => window.location.pathname + window.location.search;
     const tick = async (name: RegExp) => {
@@ -244,11 +237,11 @@ describe("what search engines are told", () => {
   const hidden = { index: false, follow: true };
 
   it("a category: its own title and address, page by page", async () => {
-    const first = await categoryMetadata(props("pens"));
+    const first = await listMetadata("/category/pens");
     expect(first.title).toEqual({ absolute: "Pens Price in Pakistan | Iqbal Book Depot" });
     expect(first.alternates?.canonical).toBe("/category/pens");
     expect(first.robots).toBeUndefined();
-    const second = await categoryMetadata(props("pens", { page: "2" }));
+    const second = await listMetadata("/category/pens?page=2");
     expect(second.alternates?.canonical).toBe("/category/pens?page=2");
     expect(second.title).toEqual({
       absolute: "Pens Price in Pakistan | Iqbal Book Depot – Page 2",
@@ -256,26 +249,28 @@ describe("what search engines are told", () => {
   });
 
   it("not to list thin, filtered or missing pages", async () => {
-    expect((await categoryMetadata(props("pens", { brand: "dollar" }))).robots).toEqual(hidden);
-    expect((await categoryMetadata(props("pens", { page: "9" }))).robots).toEqual(hidden);
-    expect((await categoryMetadata(props("zzz"))).robots).toEqual(hidden);
-    expect((await shopMetadata({ searchParams: Promise.resolve({ page: "9" }) })).robots).toEqual(
-      hidden,
-    );
-    expect((await brandMetadata(props("tiny"))).robots).toEqual(hidden);
+    for (const address of [
+      "/category/pens?brand=dollar",
+      "/category/pens?search=ink",
+      "/category/pens?page=9",
+      "/category/zzz",
+      "/products?page=9",
+      "/brand/tiny",
+      "/brand/dollar?category=pens",
+    ]) {
+      expect((await listMetadata(address)).robots, address).toEqual(hidden);
+    }
     total = 2;
-    expect((await categoryMetadata(props("paper"))).robots).toEqual(hidden);
+    expect((await listMetadata("/category/paper")).robots).toEqual(hidden);
     total = 3;
-    expect((await categoryMetadata(props("paper"))).robots).toBeUndefined();
+    expect((await listMetadata("/category/paper")).robots).toBeUndefined();
   });
 
-  it("a brand has its own page, and the old one-category address points to the category", async () => {
-    const brand = await brandMetadata(props("dollar"));
+  it("a brand has its own page", async () => {
+    const brand = await listMetadata("/brand/dollar");
     expect(brand.title).toEqual({
       absolute: "Dollar Products Price in Pakistan | Iqbal Book Depot",
     });
     expect(brand.alternates?.canonical).toBe("/brand/dollar");
-    const old = await shopMetadata({ searchParams: Promise.resolve({ category: "pens" }) });
-    expect(old.alternates?.canonical).toBe("/category/pens");
   });
 });

@@ -16,7 +16,8 @@ describe("pages linked from emails", () => {
     "app/(protected)/checkout/page.tsx",
     "app/track-order/page.tsx",
     "app/review/[token]/page.tsx",
-    "app/products/page.tsx",
+    // `/products` (spec 072: `LIST_REWRITES`, checked in edge-rules.test.ts)
+    "app/lists/shop/[collection]/[page]/page.tsx",
     "app/shipping-and-returns/page.tsx",
     "app/about/page.tsx",
     "app/admin/dashboard/page.tsx",

@@ -136,6 +136,8 @@ describe("the real address of every page", () => {
     expect(readFileSync("app/layout.tsx", "utf8")).not.toMatch(/canonical:/);
     const missing = pages("app")
       .filter((file) => !PRIVATE.test(file))
+      // Searches and filters: kept out of search engines, with no address of their own (spec 065 D7, 072 §4.2)
+      .filter((file) => file !== "app/lists/filtered/page.tsx")
       .filter((file) => !/canonical/.test(readFileSync(file, "utf8")));
     expect(missing).toEqual([]);
   });

@@ -141,6 +141,10 @@ describe("sitemap", () => {
     expect(revalidate).toBe(3600);
     const { default: config } = await import("@/next.config");
     const rewrites = (await config.rewrites!()) as { beforeFiles: unknown[] };
-    expect(rewrites.beforeFiles).toEqual([{ source: "/sitemap.xml", destination: "/api/sitemap" }]);
+    // First, so no other rule can answer for it
+    expect(rewrites.beforeFiles[0]).toEqual({
+      source: "/sitemap.xml",
+      destination: "/api/sitemap",
+    });
   });
 });

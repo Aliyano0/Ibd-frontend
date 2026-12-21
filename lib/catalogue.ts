@@ -16,6 +16,13 @@ import type {
 
 export const PRICE_MAX = 10000;
 
+/** What the whole shop is called, on its own page and on every search or filtered list */
+export const ALL_PRODUCTS = {
+  title: "Shop All Products — Premium Stationery & Office Supplies",
+  description:
+    "Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Delivering all over Pakistan.",
+};
+
 /**
  * Homepage "View all" collections (spec 043): `/products?collection=featured` etc. Each maps to the
  * backend's own list filters, so the tabs on the homepage lead to the full, filterable list.

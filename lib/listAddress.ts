@@ -1,65 +1,31 @@
 import type { Metadata } from "next";
-import { readUrlCategories } from "@/lib/catalogue";
-import { categoryChain, isCollection, type Collection } from "@/lib/collections";
-import { readBrandParam, readPageParam } from "@/lib/productsUrl";
-import type { Category } from "@/types/api";
+import { notFound } from "next/navigation";
+import type { Collection } from "@/lib/collections";
+import { readPageParam } from "@/lib/productsUrl";
 
-/** A parameter that appears more than once arrives as a list */
-export type Param = string | string[] | undefined;
-
-const firstOf = (value: Param) => (Array.isArray(value) ? value[0] : value);
-
-/** What an address of the shop asks for, read on the server exactly as the browser reads it */
+/** The list a cached page shows (spec 072 §4.2). Searches and filters are read in the browser only */
 export interface ListAddress {
   page: number;
-  search: string;
-  categories: string[];
-  brands: string[];
   collection: Collection | null;
-  /** The one category ticked, when it is the only filter */
-  category: Category | null;
-  /** A search, brand filter, several categories or an unknown one: not a page for search engines (spec 065 D7) */
-  filtered: boolean;
+  /** Ids: the category the page is about */
+  categories: string[];
+  /** Slugs: the brand the page is about */
+  brands: string[];
 }
 
-const flatten = (tree: Category[]): Category[] =>
-  tree.filter((entry) => entry.isActive).flatMap((entry) => [entry, ...flattenAll(entry)]);
-const flattenAll = (entry: Category): Category[] =>
-  (entry.children ?? []).flatMap((child) => [child, ...flattenAll(child)]);
+export const listAddress = (
+  address: Partial<ListAddress> & Pick<ListAddress, "page">,
+): ListAddress => ({ collection: null, categories: [], brands: [], ...address });
 
-export function readListAddress(
-  params: Record<string, Param>,
-  tree: Category[],
-  /** The category or brand the page itself is about */
-  place: { category?: string; brand?: string } = {},
-): ListAddress {
-  const named = place.category ? [place.category] : [params.category ?? []].flat();
-  const { ids, unknownCategory } = readUrlCategories(named, flatten(tree));
-  const brandFilter = !place.brand && !!firstOf(params.brand);
-  const search = firstOf(params.search) ?? "";
-  const collectionParam = firstOf(params.collection);
-  const collection = isCollection(collectionParam) ? collectionParam : null;
-  const filtered =
-    brandFilter ||
-    !!search ||
-    !!unknownCategory ||
-    // Named but not readable (the category list could not be loaded)
-    (named.some((name) => name?.trim()) && !ids.length) ||
-    ids.length > 1 ||
-    (!!collection && ids.length > 0);
-  return {
-    page: readPageParam(firstOf(params.page)),
-    search,
-    categories: ids,
-    brands: readBrandParam(place.brand ?? firstOf(params.brand) ?? null).slugs,
-    collection,
-    category:
-      ids.length === 1 && !filtered
-        ? (categoryChain(tree, (entry) => entry.id === ids[0]).at(-1) ?? null)
-        : null,
-    filtered,
-  };
+/** The page number in an internal address. `LIST_REWRITES` only sends whole numbers from 1 up */
+export function readPageSegment(value: string): number {
+  const page = readPageParam(value);
+  if (String(page) !== value) notFound();
+  return page;
 }
+
+/** The query string of a page of a category or brand: none on page 1 */
+export const pagedQuery = (page: number): string => (page > 1 ? `page=${page}` : "");
 
 /** Page 2 and on have their own address and title (spec 065 D2); page 1 is the plain address */
 export function onPage(page: number) {

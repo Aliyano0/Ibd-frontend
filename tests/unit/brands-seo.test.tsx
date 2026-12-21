@@ -6,8 +6,7 @@ import { render, screen } from "@testing-library/react";
 import { useSearchParams } from "next/navigation";
 import ProductSchema from "@/components/structured-data/ProductSchema";
 import { generateMetadata as productMetadata } from "@/app/product/[slug]/page";
-import { generateMetadata as shopMetadata } from "@/app/products/page";
-import { generateMetadata as categoryMetadata } from "@/app/category/[slug]/page";
+import { listMetadata } from "../listRoutes";
 import ProductsPageClient from "@/app/products/ProductsPageClient";
 import { categoryBrandSentence, mentionsBrand, productTitleName } from "@/lib/brands";
 import type { Product, ProductBrand } from "@/types/api";
@@ -150,20 +149,18 @@ describe("category pages", () => {
     });
   });
 
-  const ask = { params: Promise.resolve({ slug: "pens" }), searchParams: Promise.resolve({}) };
-
   it("names the brands in the search description", async () => {
-    const meta = await categoryMetadata(ask);
+    const meta = await listMetadata("/category/pens");
     expect(meta.description).toContain(sentence);
     expect(api.getBrandOptions).toHaveBeenCalledWith({ categoryId: "c-pens" });
   });
 
   it("says nothing about brands elsewhere, or when they cannot be loaded", async () => {
-    const all = await shopMetadata({ searchParams: Promise.resolve({}) });
+    const all = await listMetadata("/products");
     expect(all.description).not.toContain("includes these");
     expect(api.getBrandOptions).not.toHaveBeenCalled();
     api.getBrandOptions.mockResolvedValue({ success: false });
-    const failed = await categoryMetadata(ask);
+    const failed = await listMetadata("/category/pens");
     expect(failed.description).toBe(
       "Pens: stationery and office supplies. Delivery all over Pakistan.",
     );

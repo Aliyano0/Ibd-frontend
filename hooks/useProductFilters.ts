@@ -8,7 +8,6 @@ import {
 } from "@/lib/catalogue";
 import { pageQuery, productsQuery, readBrandParam, readPageParam } from "@/lib/productsUrl";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import type { FilterState } from "@/types";
 import type { Category } from "@/types/api";
 
@@ -19,12 +18,18 @@ type LocalFilters = Omit<FilterState, "categories" | "brands">;
 const addressKey = (pathname: string, query: string): string =>
   `${pathname}?${new URLSearchParams(query).toString()}`;
 
-export function useProductFilters(categories: Category[]) {
-  const searchParams = useSearchParams();
+/** The address a list is showing, without its "?" */
+export interface ShownAddress {
+  pathname: string;
+  query: string;
+}
+
+export function useProductFilters(categories: Category[], shown: ShownAddress) {
+  const { pathname, query } = shown;
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
   const collectionParam = searchParams.get("collection");
   const collection = isCollection(collectionParam) ? collectionParam : null;
   // On `/category/pens` or `/brand/dollar` the page itself is a filter (spec 065 §4.1)
-  const pathname = usePathname();
   const place = useMemo(() => readPlace(pathname), [pathname]);
 
   // Read from the address on every render, so the first product request of a shared link is already filtered
@@ -67,7 +72,7 @@ export function useProductFilters(categories: Category[]) {
 
   /**
    * Puts the selection in the address without asking the server for the page again: Next.js follows
-   * `history.replaceState`, so `useSearchParams` above updates.
+   * `history.replaceState`, so `useSearchParams` in `ProductsPageClient` updates, and `shown` with it.
    */
   const writeAddress = useCallback(
     (categoryIds: string[], brands: string[], drop: string[] = []) => {
