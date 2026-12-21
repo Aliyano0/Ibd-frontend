@@ -1,20 +1,26 @@
 # 057 — API host move (Hugging Face Space → DigitalOcean droplet): storefront half
 
-**Status:** documented 2026-12-03. No storefront code changes. Backend half and all measurements:
+**Status:** documented 2026-12-03; updated 2026-12-21 for the Singapore plan (function region). No storefront code changes. Backend half and all measurements:
 `ibd-backend/specs/060-digitalocean-droplet-migration.md`.
 
 ## 1. What changes for the storefront
 
-The storefront stays on Vercel. Only the API's address changes, from the Space to `https://api.<domain>`.
+The storefront stays on Vercel. The API's address changes from the Space to `https://api.<domain>`, and the Vercel
+functions move to Singapore, next to the API and the database (backend spec 060 §12).
 
 | Where | Change | Why |
 |---|---|---|
 | Vercel → Project → Settings → Environment Variables (Production) | `NEXT_PUBLIC_API_URL=https://api.<domain>/api/v1` | Every server action and `lib/backend-fetch.ts` call the API through it |
-| Vercel → Deployments | **Redeploy** after the change | `NEXT_PUBLIC_` values are written into the build. Two places use it in the browser: the Google sign-in buttons (`app/(protected)/login/page.tsx`, `register/page.tsx`) send the browser to the API, and `lib/csp.ts` puts the API's origin in the page's `connect-src`. An old build would keep both pointing at the Space |
+| Vercel → Project → Settings → Functions → Function Regions | **Singapore (`sin1`) only**; deselect Washington (`iad1`) | Every server-rendered page and server action calls the API. From the US each call would cross the world. The repository sets no region (no `vercel.json`), so the dashboard value applies |
+| Vercel → Deployments | **Redeploy** after both changes | `NEXT_PUBLIC_` values are written into the build. Two places use it in the browser: the Google sign-in buttons (`app/(protected)/login/page.tsx`, `register/page.tsx`) send the browser to the API, and `lib/csp.ts` puts the API's origin in the page's `connect-src`. An old build would keep both pointing at the Space |
 | Nothing else | The signing secret, revalidation secret and session cookies are the same on both hosts | |
 
 Order: the droplet must already answer `https://api.<domain>/api/v1/health/db` with 200 and the Google redirect URI
-must be registered (backend spec 060 §6) **before** the Vercel change.
+must be registered **before** the Vercel change. This is step 7 of the cutover (backend spec 060 §6.4): do not change the
+region earlier, or the functions would be far from the API that is still in the US.
+
+**Blocker seen 2026-12-21:** the live site answered 402 `DEPLOYMENT_DISABLED` (Vercel account usage or billing). It has to
+be back before the cutover.
 
 ## 2. Checks after the switch
 
@@ -23,6 +29,7 @@ must be registered (backend spec 060 §6) **before** the Vercel change.
 - A guest order at phone width (375 px) reaches the thank-you page.
 - "Continue with Google" leaves for `https://api.<domain>/api/v1/auth/google/login` and comes back signed in.
 - Admin: the dashboard and the orders list load.
+- The deployment summary in Vercel lists the functions in `sin1`.
 
 ## 3. Repeated-code audit (read-only)
 
