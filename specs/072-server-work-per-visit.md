@@ -36,6 +36,18 @@ Vercel's free plan includes 4 hours of function CPU a month. They were used up a
 Of the 3 that are left, 2 are the sign-in check (`/api/auth/session`, §6) and 1 is Vercel's own script, which is a missing
 page on a local server. A filter, search or page change is one function run each, as before.
 
+### 3.1 Processor time (what the plan counts)
+One recorded visit (home, shop, page 2, a brand, a search, a category, a product; 1440 px), replayed on both builds with
+only the requests that run a function:
+
+| | Before | After |
+|---|---|---|
+| Function runs | 79 | 13 |
+| Processor time | 649 ms | **48.7 ms (13 times less)** |
+
+The proxy's own cost on cached pages was too small to measure locally. Rebuilding one page after a product save costs about
+51 ms. Local numbers: the ratio is the result, not the milliseconds. Vercel's usage page has the final word (VE-2).
+
 ## 4. Design
 
 ### 4.1 The proxy runs only where it decides something
