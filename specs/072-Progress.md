@@ -9,5 +9,6 @@ Spec: [072-server-work-per-visit.md](./072-server-work-per-visit.md)
 | 3. Cached lists | Shop, collections, categories, brands | ✅ built | 2026-12-21 | §4.2, §4.3 |
 | 4. Menus | Preload on hover | ✅ built | 2026-12-21 | §4.4 |
 | 5. Checks | Unit, build, browser, roles, price change, API down | ✅ done | 2026-12-21 | Test cases |
-| 6. Preview on Vercel | One preview deployment before production | ⬜ | | The rewrites and cache were only tested on `next start` |
+| 5b. Sign-in check | Once per page load | ✅ built | 2026-12-22 | §4.5, branch `fix/session-check-once` |
+| 6. Preview on Vercel | One preview deployment before production | ⬜ | | The rewrites and cache were only tested on `next start`. Vercel refused the preview on 2026-12-21: account blocked |
 | 7. Release and watch | Vercel usage for some days | ⬜ owner | | Deploy the API half (backend 070) too |

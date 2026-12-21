@@ -1,6 +1,7 @@
 # 072 — Less server work per visit: narrow proxy, cached product lists, quiet menus
 
-**Status:** built and tested 2026-12-21 on branch `perf/middleware-and-cached-lists`; not pushed, not deployed.
+**Status:** §4.1 to §4.4 merged into `main` 2026-12-21, not live (the Vercel account is blocked). §4.5 built and tested
+2026-12-22 on branch `fix/session-check-once`.
 [Progress](./072-Progress.md) · [Test cases](./072-server-work-per-visit-TEST-CASES.md) · Continues spec
 [047](./047-vercel-usage-and-storefront-caching.md). API half: `ibd-backend/specs/070-neon-idle-again.md`.
 
@@ -33,7 +34,7 @@ Vercel's free plan includes 4 hours of function CPU a month. They were used up a
 | `/products`, 375 px | 13 → **0** | 10 → **3** |
 | A category, 375 px | 13 → **0** | 10 → **3** |
 
-Of the 3 that are left, 2 are the sign-in check (`/api/auth/session`, §6) and 1 is Vercel's own script, which is a missing
+Of the 3 that are left, 2 are the sign-in check (`/api/auth/session`; 1 since §4.5) and 1 is Vercel's own script, which is a missing
 page on a local server. A filter, search or page change is one function run each, as before.
 
 ### 3.1 Processor time (what the plan counts)
@@ -80,6 +81,16 @@ the page was made for (`served`) and then follows the browser's own, read by a s
 ### 4.4 Menus load in advance only under the pointer
 Header, category bar, mobile menu and footer use `HoverPrefetchLink` (spec 047).
 
+### 4.5 One sign-in check per page load
+next-auth asked `/api/auth/session` twice on every full page load. After a check it tells other tabs on a **new**
+`BroadcastChannel`, and a channel hears every other channel of the same name, also in its own tab, so the tab answered
+its own message with a second check. For signed-in shoppers the second session also made `AuthSync` load the cart and the
+wishlist again (2 more server actions).
+
+`components/SessionProvider.tsx` counts the checks this tab makes and skips one message for each. Messages from other tabs
+still count, so a sign-in or sign-out there shows here. It uses next-auth's exported `__NEXTAUTH`; the version is pinned
+(`5.0.0-beta.32`), and `session-provider.test.tsx` runs the real provider, so an upgrade that changes this fails a test.
+
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as
   before on every address compared (test cases SE-1).
@@ -87,7 +98,8 @@ Header, category bar, mobile menu and footer use `HoverPrefetchLink` (spec 047).
   engines. Opened directly, their browser tab says "Shop All Products", also for a filtered category or brand.
 
 ## 6. Left for later
-- `/api/auth/session` runs twice on each full page load, for guests too, and again when a tab gets the focus back.
+- `/api/auth/session` still runs once on each full page load, for guests too, and when a signed-in shopper comes back to
+  the tab. Each page opened in one tab also makes the other open tabs check once.
 - One product edit still clears every list and product page. Clearing only the pages it touches would save rebuilds.
 - Loading searches and filters straight from the API in the browser, without a function: needs the API on the droplet
   (backend spec 060) and public reads allowed without a signature.

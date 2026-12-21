@@ -14,5 +14,8 @@
 | RO-1 | Guest, customer, moderator and admin open exactly the pages they may | ✅ 29 checks |
 | FR-1 | A price saved in the admin shows on the first visit to `/products`, the category and the product | ✅ |
 | DN-1 | API down: cached pages still answer; others are an error and recover by themselves | ✅ |
+| SI-1 | One sign-in check per page load: guest on 3 pages, customer on `/products`; 1440 and 375 px | ✅ browser |
+| SI-2 | A sign-in and a sign-out in one tab show in another open tab by themselves | ✅ browser, 1440 px, and unit |
+| SI-3 | Coming back to the tab: one check when signed in, none for a guest | ✅ unit |
 | VE-1 | On a Vercel preview: `/products?page=2` and `/category/<slug>` answer with `x-vercel-cache: HIT` on the second visit | ⬜ |
 | VE-2 | On Vercel: usage per day clearly lower than before | ⬜ after the release |
