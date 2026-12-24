@@ -10,8 +10,8 @@ import { categoryPath, hasProducts } from "@/lib/collections";
 import { PAGE_HIDDEN, listAddress, onPage, pagedQuery, readPageSegment } from "@/lib/listAddress";
 import { loadCategoryPlace } from "@/lib/listPlaces";
 import { loadCatalogue } from "@/lib/loadCatalogue";
-import { listDescription, priceTitle } from "@/lib/seo";
-import { MIN_LISTED_PRODUCTS } from "@/lib/sitemap";
+import { categoryAbout, listDescription, priceTitle } from "@/lib/seo";
+import { isCategoryListed } from "@/lib/sitemap";
 import type { Category } from "@/types/api";
 
 /**
@@ -48,13 +48,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = paged.path(categoryPath(category));
   const title = paged.title(priceTitle(category.name));
   const description = listDescription(
-    `${category.name}: ${category.description ?? "stationery and office supplies"}`,
+    categoryAbout(category.name, category.description),
     await brandSentence(category),
   );
   const pagination = (await loadCatalogue(address))?.products.data?.pagination;
-  // Thin pages stay out of search until there is enough on them (D6); their products are listed all the same
+  // Thin pages stay out of search until there is enough on them (spec 069 P1); their products are listed all the same
   const hidden =
-    pagination && (pagination.total < MIN_LISTED_PRODUCTS || address.page > pagination.totalPages);
+    pagination &&
+    (!isCategoryListed(pagination.total, category.description) ||
+      address.page > pagination.totalPages);
 
   return {
     title: { absolute: title },

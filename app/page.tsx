@@ -10,6 +10,7 @@ import SecurePayments from "@/components/home/SecurePayments";
 import HeritageSection from "@/components/home/HeritageSection";
 import Testimonials from "@/components/home/Testimonials";
 import VisitStore from "@/components/home/VisitStore";
+import LocalBusinessSchema from "@/components/structured-data/LocalBusinessSchema";
 import {
   getCategoryTreeView,
   getFeaturedProducts,
@@ -33,28 +34,31 @@ export const revalidate = 3600;
 const XPAY_AVAILABILITY_SECONDS = 3600;
 const PRODUCTS_PER_TAB = 8;
 
+// Names the city: people search for "stationery in Karachi", and shops elsewhere share the name (spec 069 P4)
+const TITLE = "Iqbal Book Depot | Stationery & Book Shop in Karachi, Pakistan";
+const DESCRIPTION =
+  "Stationery and book shop in Landhi 6, Karachi, since 1975. Pens, registers, art and office supplies, with delivery all over Pakistan.";
+
 export const metadata: Metadata = {
-  title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-  description:
-    "Shop premium stationery, office supplies, handmade notebooks, pens, art supplies, and school essentials in Pakistan. Trusted since 1975 with 51 years of quality. Delivering all over Pakistan from Landhi 6, Karachi.",
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: "Iqbal Book Depot - Premium Stationery & Office Supplies in Pakistan",
-    description:
-      "Shop premium handmade notebooks, office supplies, and stationery in Pakistan. Quality products delivered all over Pakistan.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: "https://iqbalbookdepot.com",
     images: [
       {
         url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
-        alt: "Iqbal Book Depot - Premium Stationery Shop",
+        alt: "Iqbal Book Depot, stationery and book shop in Karachi",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Iqbal Book Depot - Premium Stationery in Pakistan",
-    description: "Shop premium handmade notebooks, office supplies, and stationery in Pakistan.",
+    title: TITLE,
+    description: DESCRIPTION,
     images: [OG_IMAGE_URL],
   },
   alternates: {
@@ -92,6 +96,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <LocalBusinessSchema />
       <Suspense fallback={null}>
         <AuthErrorHandler />
       </Suspense>

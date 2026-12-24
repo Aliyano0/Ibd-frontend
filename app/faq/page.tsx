@@ -3,7 +3,7 @@ import Link from "next/link";
 import InfoPage from "@/components/info/InfoPage";
 import { getShippingMethods } from "@/app/actions/shippingMethods";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
-import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
+import { DELIVERY_CITY_LIST, STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { WHATSAPP_MESSAGES, whatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
@@ -36,7 +36,7 @@ export default async function FaqPage() {
   const faqs: Faq[] = [
     {
       q: "Where do you deliver?",
-      a: "We deliver all over Pakistan. If you live in a rural area, please message us on WhatsApp before ordering, to check delivery availability and payment options.",
+      a: `We deliver all over Pakistan, including ${DELIVERY_CITY_LIST}. If you live in a rural area, please message us on WhatsApp before ordering, to check delivery availability and payment options.`,
       link: {
         href: whatsAppUrl(WHATSAPP_MESSAGES.ruralDelivery),
         label: "Ask about your area on WhatsApp",
@@ -89,6 +89,7 @@ export default async function FaqPage() {
     {
       q: "Where is your shop and when are you open?",
       a: `${STORE.addressLines.join(", ")}. ${STORE.hours.join("; ")}. We have been serving Landhi since ${STORE.foundedYear}.`,
+      link: { href: "/contact", label: "See the map and directions" },
     },
     {
       q: "How do I contact you?",

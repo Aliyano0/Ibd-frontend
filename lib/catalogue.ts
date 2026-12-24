@@ -20,7 +20,7 @@ export const PRICE_MAX = 10000;
 export const ALL_PRODUCTS = {
   title: "Shop All Products — Premium Stationery & Office Supplies",
   description:
-    "Browse our full collection of handmade notebooks, premium pens, office supplies, art materials, and school essentials. Quality stationery products for students, professionals, and businesses in Pakistan. Delivering all over Pakistan.",
+    "Pens, registers, calculators, art and office supplies with prices. Delivery to Karachi, Lahore, Islamabad, Rawalpindi and all over Pakistan.",
 };
 
 /**

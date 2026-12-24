@@ -31,6 +31,7 @@ import {
 import { getCategoryTreeView } from "@/app/actions/products";
 import { getCatalogue } from "@/app/actions/catalogue";
 import { BrandFilterList } from "@/components/product/BrandFilterList";
+import { CategoryDescription } from "@/components/product/CategoryDescription";
 import { BRAND_TYPE_LABELS, brandOptionFilters } from "@/lib/brands";
 import type { Product, Category, BrandOption } from "@/types/api";
 import { useProductFilters, type ShownAddress } from "@/hooks/useProductFilters";
@@ -378,7 +379,7 @@ function ProductsList({
             {loading ? "Loading..." : `${totalCount} item${totalCount !== 1 ? "s" : ""} found`}
           </p>
           {intro?.description && (
-            <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{intro.description}</p>
+            <CategoryDescription key={intro.categoryId} text={intro.description} />
           )}
           {intro?.text && (
             <p className="font-body text-white/80 mt-3 max-w-2xl text-sm">{intro.text}</p>

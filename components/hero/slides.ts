@@ -1,3 +1,4 @@
+import { SHOP_FRONT } from "@/lib/business";
 import { WHATSAPP_MESSAGES } from "@/lib/whatsapp";
 
 /**
@@ -43,10 +44,6 @@ export { QUOTE_FORM_ENABLED } from "@/lib/features";
 const BLC_PACK_CROP =
   "https://res.cloudinary.com/dcfbribvg/image/upload/c_crop,x_460,y_25,w_740,h_615/f_auto/q_auto/v1784558436/ibd/products/gg6mr40kwhtxlgfrdj3k.jpg";
 
-// The shop front in Landhi 6 (owner's photo, also kept in specs/044-assets/ibd-shop-image.png).
-const SHOP_FRONT =
-  "https://res.cloudinary.com/dcfbribvg/image/upload/f_auto,q_auto/v1791734334/ibd-shop-image_urvydp.jpg";
-
 // School supplies flat-lay (was the background of the old "Handmade Notebooks" brand slide). Mirrored (a_hflip) so the
 // supplies sit on the right and the empty white corner falls under the navy fade, as the brand slide showed it.
 const SCHOOL_SUPPLIES =
@@ -64,7 +61,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     eyebrow: "IBD Quality · Since 1975",
     title: "Made in our workshop. Sold at our counter.",
     body: "Registers, generals, notebooks and school copies of our own Quality range, made in Landhi, Karachi, with everything else your school or office needs.",
-    image: { src: SHOP_FRONT, alt: "The Iqbal Book Depot shop front in Landhi 6, Karachi" },
+    image: { src: SHOP_FRONT.src, alt: SHOP_FRONT.alt },
     cta: { label: "Shop the Quality range", href: "/products?collection=locally-made" },
     whatsappLabel: "Chat on WhatsApp",
     whatsappMessage:

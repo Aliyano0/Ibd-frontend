@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LocalBusinessSchema from "@/components/structured-data/LocalBusinessSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import { STORE } from "@/lib/business";
 import { GOOGLE_REVIEWS } from "@/lib/googleReviews";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
@@ -187,7 +188,7 @@ const CONTACT = [
       </svg>
     ),
     label: "Store Hours",
-    value: "Mon – Sun: 10am – 10pm\nFriday: 12pm – 6pm",
+    value: STORE.hours.join("\n"),
   },
 ];
 

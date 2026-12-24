@@ -10,6 +10,7 @@ import { AuthSync } from "@/components/AuthSync";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SessionErrorHandler } from "@/components/SessionErrorHandler";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
+import { DELIVERY_CITIES } from "@/lib/business";
 import WebSiteSchema from "@/components/structured-data/WebSiteSchema";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
@@ -102,6 +103,7 @@ export const metadata: Metadata = {
     "desk accessories",
     "paper products",
     "business stationery",
+    ...DELIVERY_CITIES.map((city) => `stationery in ${city}`),
   ],
   authors: [{ name: "Iqbal Book Depot" }],
   creator: "Iqbal Book Depot",

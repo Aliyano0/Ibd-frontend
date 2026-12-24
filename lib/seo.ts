@@ -86,6 +86,13 @@ export function productSeoDescription(product: Product, now: number = Date.now()
 /** "Calculators Price in Pakistan | Iqbal Book Depot", shortened like a product's title */
 export const priceTitle = (name: string): string => productSeoTitle({ name, brand: null });
 
+/** "Pens: Ballpoint and gel pens", or the first sentence alone when it opens with the category's name (spec 069) */
+export function categoryAbout(name: string, description?: string | null): string {
+  const sentence = openingSentence(description ?? "") || "stationery and office supplies";
+  const plain = (text: string) => plainText(text).toLowerCase().replace(/&/g, "and");
+  return plain(sentence).startsWith(plain(name)) ? sentence : `${name}: ${sentence}`;
+}
+
 /** A list page's description: what it is, one more sentence if there is room, and the delivery */
 export function listDescription(about: string, more: string | null): string {
   const room = DESCRIPTION_MAX - DELIVERY.length - 1;

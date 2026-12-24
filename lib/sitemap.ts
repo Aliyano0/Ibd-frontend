@@ -21,6 +21,16 @@ export interface SitemapEntry {
 /** A category or brand with fewer products is thin for a search engine (D6). Its products are listed all the same */
 export const MIN_LISTED_PRODUCTS = 3;
 
+/** A smaller category is offered too, once its description in the admin has this many words (spec 069 P1) */
+export const MIN_DESCRIPTION_WORDS = 40;
+
+/** Whether search engines may list a category. The category's page and the sitemap both ask here, so they agree */
+export function isCategoryListed(productCount: number, description?: string | null): boolean {
+  if (productCount >= MIN_LISTED_PRODUCTS) return true;
+  const words = description?.split(/\s+/).filter(Boolean).length ?? 0;
+  return productCount > 0 && words >= MIN_DESCRIPTION_WORDS;
+}
+
 /** The newest change among some products */
 const newestChange = (products: Product[]): string | undefined =>
   products
@@ -35,7 +45,7 @@ const activeSlugs = (category: Category): string[] => [
 ];
 
 /**
- * Categories with enough products. A category's page also shows its subcategories' products, so they count too, each
+ * Categories worth listing (`isCategoryListed`). A category's page also shows its subcategories' products, so they count too, each
  * product once. The tree's own numbers cannot say which products are in both.
  */
 export function categoryEntries(tree: Category[], products: Product[]): SitemapEntry[] {
@@ -47,7 +57,7 @@ export function categoryEntries(tree: Category[], products: Product[]): SitemapE
         product.categories?.some((entry) => slugs.has(entry.category.slug)),
       );
       return [
-        ...(shown.length >= MIN_LISTED_PRODUCTS
+        ...(isCategoryListed(shown.length, category.description)
           ? [{ path: categoryPath(category), lastModified: newestChange(shown) }]
           : []),
         ...categoryEntries(category.children ?? [], products),
@@ -108,6 +118,7 @@ export function staticEntries(): SitemapEntry[] {
     "",
     "/products",
     "/about",
+    "/contact",
     "/shipping-and-returns",
     "/faq",
     // The quote form only exists once the owner enables it (spec 043); a 404 must not be listed

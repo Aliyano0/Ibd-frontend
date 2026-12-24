@@ -6,7 +6,7 @@ import RegionCharges from "@/components/delivery/RegionCharges";
 import RuralDeliveryNote from "@/components/delivery/RuralDeliveryNote";
 import type { ShippingMethod } from "@/types/api";
 import { formatRs, getFreeDeliveryThreshold } from "@/lib/shipping";
-import { STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
+import { DELIVERY_CITY_LIST, STANDARD_DELIVERY_DAYS, STORE } from "@/lib/business";
 import { whatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
@@ -14,7 +14,7 @@ export const revalidate = 3600; // spec 047: hourly (was 5 minutes)
 export const metadata: Metadata = {
   title: "Shipping & Returns",
   description:
-    "Where we deliver, how long it takes, when delivery is free, and how returns and refunds work at Iqbal Book Depot.",
+    "Stationery delivery to Karachi, Lahore, Islamabad, Rawalpindi and all over Pakistan: times, charges, returns and refunds at Iqbal Book Depot.",
   alternates: { canonical: "/shipping-and-returns" },
 };
 
@@ -39,7 +39,7 @@ export default async function ShippingAndReturnsPage() {
       <InfoCard id="delivery" title="Delivery">
         <ul>
           <li>
-            We deliver <strong>all over Pakistan</strong>.
+            We deliver <strong>all over Pakistan</strong>, including {DELIVERY_CITY_LIST}.
           </li>
           {regionMethods ? (
             <li>

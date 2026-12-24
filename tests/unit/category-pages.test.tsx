@@ -266,6 +266,19 @@ describe("what search engines are told", () => {
     expect((await listMetadata("/category/paper")).robots).toBeUndefined();
   });
 
+  it("a small category once it has a real text, whose first sentence is the description (spec 069)", async () => {
+    const text = `Paper for printers and copiers at home and at work. ${"More about it. ".repeat(10)}`;
+    api.getCategoryTreeView.mockResolvedValue(
+      ok({ categories: [{ ...category("paper", "Paper", 1), description: text }] }),
+    );
+    total = 1;
+    const paper = await listMetadata("/category/paper");
+    expect(paper.robots).toBeUndefined();
+    expect(paper.alternates?.canonical).toBe("/category/paper");
+    expect(paper.description).toContain("Paper for printers and copiers at home and at work.");
+    expect(paper.description).not.toContain("More about it");
+  });
+
   it("a brand has its own page", async () => {
     const brand = await listMetadata("/brand/dollar");
     expect(brand.title).toEqual({

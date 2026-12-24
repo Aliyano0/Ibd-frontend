@@ -94,7 +94,7 @@ export default function NotFoundClient() {
           {/* Help Text */}
           <p className="font-body text-xs text-gray-400 mt-8">
             Need help?{" "}
-            <Link href="/about" className="tap-link text-ibd-navy hover:underline">
+            <Link href="/contact" className="tap-link text-ibd-navy hover:underline">
               Contact us
             </Link>
           </p>

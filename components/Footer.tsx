@@ -33,7 +33,7 @@ const COLUMNS: ReadonlyArray<{
       { label: "Shipping & returns", href: "/shipping-and-returns" },
       { label: "FAQ", href: "/faq" },
       { label: "Track your order", href: "/track-order" },
-      { label: "Contact us", href: "/about#contact" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
   {
