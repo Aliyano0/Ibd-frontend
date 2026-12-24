@@ -87,7 +87,7 @@ export default function ProductSchema({ product, shippingMethods }: ProductSchem
     "@context": "https://schema.org",
     ...maker(product.brand),
     name: product.name,
-    description: product.description,
+    ...(product.description ? { description: product.description } : {}),
     image: product.images?.map((img) => img.url) || [],
     sku: product.sku,
     offers: {

@@ -154,3 +154,11 @@ describe("ProductSchema aggregateRating (spec 053 §2)", () => {
     });
   });
 });
+
+it("leaves the description out for a product that has none", () => {
+  const product = { id: "p1", name: "Pen", slug: "pen", description: null, price: "50" };
+  const { container } = render(<ProductSchema product={product as unknown as Product} />);
+  const schema = JSON.parse(container.querySelector("script")!.innerHTML);
+  expect(schema.name).toBe("Pen");
+  expect(schema).not.toHaveProperty("description");
+});

@@ -615,10 +615,12 @@ export default function ProductDetailClient({
             />
 
             {/* Short description */}
-            <p className="font-body text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-4">
-              {product.description.slice(0, 180)}
-              {product.description.length > 180 ? "…" : ""}
-            </p>
+            {product.description && (
+              <p className="font-body text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-4">
+                {product.description.slice(0, 180)}
+                {product.description.length > 180 ? "…" : ""}
+              </p>
+            )}
 
             {/* Variant Selectors */}
             <div className="border-t border-gray-100 pt-4 space-y-4">
@@ -816,7 +818,7 @@ export default function ProductDetailClient({
               {tab === "description" && (
                 <div className="max-w-2xl">
                   <p className="font-body text-gray-600 text-base leading-relaxed">
-                    {product.description}
+                    {product.description || "This product has no description yet."}
                   </p>
                 </div>
               )}

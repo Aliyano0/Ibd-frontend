@@ -196,7 +196,8 @@ export interface Product {
   giftWrapAvailable?: boolean;
   name: string;
   slug: string;
-  description: string;
+  /** `null` for a product saved without one */
+  description: string | null;
   badges: string[];
   inStock: boolean;
   sku: string;

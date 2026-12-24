@@ -85,7 +85,7 @@ export default function AdminProductEditPage() {
 
           setFormData({
             name: productResponse.data.name,
-            description: productResponse.data.description,
+            description: productResponse.data.description ?? "",
             price: String(productResponse.data.price),
             originalPrice: productResponse.data.originalPrice
               ? String(productResponse.data.originalPrice)
