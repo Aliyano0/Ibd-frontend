@@ -14,5 +14,6 @@ Spec: [072-server-work-per-visit.md](./072-server-work-per-visit.md)
 | 5d. Guest password | `lib/savedCheckoutForm.ts` | ✅ built | 2026-12-25 | §4.7, same branch. |
 | 5e. Tokens on the server | `authWithToken`, `lib/googleExchange.ts` | ✅ built | 2026-12-25 | §4.8, branch `fix/access-token-server-only`, not released |
 | 5f. Logout | `lib/endBackendSession.ts`, dashboard list | ✅ built | 2026-12-25 | §4.9, same branch as 5e, with backend spec 071 |
+| 5g. New refresh token on use | `handlers` in `auth.ts` | ✅ built | 2026-12-25 | §4.10, branch `feat/refresh-token-rotation`, with backend spec 071 §3 |
 | 6. Preview on Vercel | One preview deployment before production | ⬜ | | The rewrites and cache were only tested on `next start`. Vercel refused the preview on 2026-12-21: account blocked |
 | 7. Release and watch | Vercel usage for some days | ⬜ owner | | Deploy the API half (backend 070) too |

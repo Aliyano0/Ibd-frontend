@@ -17,7 +17,19 @@ const config = {
 };
 
 /** The session these give is the one the browser may see at `/api/auth/session`: who is signed in, without tokens */
-export const { handlers, auth, signIn, signOut } = NextAuth(config);
+export const { auth, signIn, signOut } = NextAuth(config);
+
+/**
+ * `/api/auth/*`. The one place whose answer always saves the session cookie, so the one place that may replace the
+ * refresh token (spec 072 §4.10). `auth()` and `authWithToken()` cannot save it and never ask for a new one.
+ */
+export const { handlers } = NextAuth({
+  ...config,
+  callbacks: {
+    ...config.callbacks,
+    jwt: (params) => config.callbacks.jwt(params, true),
+  },
+});
 
 const withToken = NextAuth({
   ...config,

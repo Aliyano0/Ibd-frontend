@@ -31,5 +31,9 @@
 | LO-3 | Backend down or answering with an error: signed out of the browser all the same, no token in the log | ✅ unit and browser |
 | LO-4 | Dashboard list: no reviews for a moderator, still there for an admin | ✅ unit and browser |
 | LO-5 | The last admin deleting their account is told why it is refused | ✅ browser |
+| RT-1 | Only the session route asks for a new refresh token; an older backend that sends none is fine | ✅ unit |
+| RT-2 | Access tokens of about 2 seconds, 72 pages in 3 tabs at once, and admin pages for half a minute: never signed out | ✅ browser, 375 and 1440 px, 2026-12-25 |
+| RT-3 | Four lost answers in a row, minutes apart: still signed in | ✅ browser |
+| RT-4 | A stolen older cookie shows nothing; the customer gets the message, keeps the cart and can sign in again | ✅ browser |
 | VE-1 | On a Vercel preview: `/products?page=2` and `/category/<slug>` answer with `x-vercel-cache: HIT` on the second visit | ⬜ |
 | VE-2 | On Vercel: usage per day clearly lower than before | ⬜ after the release |

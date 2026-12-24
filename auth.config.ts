@@ -213,7 +213,8 @@ export default {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, account }) {
+    /** `rotate`: see `refreshAccessToken`. Auth.js itself never passes it; `handlers` in `auth.ts` does. */
+    async jwt({ token, user, account }, rotate: boolean = false) {
       // Initial sign in
       if (account && user) {
         const accessTokenExpires = getTokenExpiry(user.accessToken as string);
@@ -242,7 +243,7 @@ export default {
 
       // Access token has expired or will expire soon, try to refresh it
       trace("access token expired or expiring soon; refreshing");
-      return await refreshAccessToken(token);
+      return await refreshAccessToken(token, rotate);
     },
     async session({ session, token }) {
       if (token) {
@@ -274,9 +275,13 @@ export default {
 } satisfies NextAuthConfig;
 
 /**
- * Refresh the access token using the refresh token
+ * Refresh the access token using the refresh token.
+ *
+ * `rotate` also replaces the refresh token (spec 072 §4.10). Only `/api/auth/session` may ask for that: its answer saves
+ * the session cookie. Pages, server actions and the proxy read the session without saving it, and a new token that is
+ * not saved is lost.
  */
-async function refreshAccessToken<T extends Record<string, unknown>>(token: T) {
+async function refreshAccessToken<T extends Record<string, unknown>>(token: T, rotate: boolean) {
   try {
     trace("refreshing access token");
 
@@ -285,6 +290,7 @@ async function refreshAccessToken<T extends Record<string, unknown>>(token: T) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         refreshToken: token.refreshToken,
+        ...(rotate ? { rotate: true } : {}),
       }),
     });
 
@@ -309,7 +315,7 @@ async function refreshAccessToken<T extends Record<string, unknown>>(token: T) {
       ...token,
       accessToken: newAccessToken,
       accessTokenExpires: newAccessTokenExpires,
-      // Keep the same refresh token unless backend provides a new one
+      // Kept unless the backend gives a new one, which it does only when asked to rotate
       refreshToken: data.data.refreshToken || token.refreshToken,
       error: undefined, // Clear any previous errors
     };

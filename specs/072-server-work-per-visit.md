@@ -130,6 +130,18 @@ login was not ended. Access tokens end at the same moment with backend spec 071.
 The dashboard's "Needs your attention" list (`components/admin/NeedsAttention.tsx`) now shows only work the person can open.
 Moderators had a link to the reviews, a page for admins.
 
+### 4.10 A new refresh token on each use
+
+The backend can replace the refresh token (backend spec 071 §3). A new token must reach the browser's cookie, and only the
+answer of `/api/auth/session` always saves it. Pages, server actions and the proxy read the session without saving. So:
+
+- `handlers` in `auth.ts` is its own Auth.js instance and sends `rotate: true`.
+- `auth()` and `authWithToken()` never ask for a new one. They get an access token, as before.
+
+An answer that gets lost does no harm: the backend accepts the old token until the new one is used. When a replaced token
+comes back later, somebody else holds a copy of the login; the backend ends it and the customer sees "Your session has
+expired" on the login page. The cart stays.
+
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as
   before on every address compared (test cases SE-1).
