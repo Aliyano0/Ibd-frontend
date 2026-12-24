@@ -71,7 +71,16 @@ describe("the shop in structured data", () => {
       (entry: { dayOfWeek: string[] }) => entry.dayOfWeek,
     );
     expect(new Set(days).size).toBe(7);
-    expect(days).toHaveLength(7);
+    // Friday has two sessions, with a break for prayers
+    expect(
+      shop.openingHoursSpecification
+        .filter((entry: { dayOfWeek: string[] }) => entry.dayOfWeek.includes("Friday"))
+        .map((entry: { opens: string; closes: string }) => [entry.opens, entry.closes]),
+    ).toEqual([
+      ["10:00", "13:00"],
+      ["16:00", "20:00"],
+    ]);
+    expect(days).toHaveLength(8);
   });
 });
 

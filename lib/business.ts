@@ -7,10 +7,10 @@ export const STORE = {
   foundedYear: 1975,
   addressLines: ["QTR 43/1 4/D Landhi 6, Karachi", "Sindh 75160, Pakistan"],
   /**
-   * As shown on the site. Friday is a half day; its exact times are still to be confirmed with the shop (2026-12-24).
+   * As shown on the site. On Friday the shop closes from 1pm to 4pm for prayers (confirmed by the owner, 2026-12-24).
    * When they change, also change `openingHours` below and the emails' copy (backend `email-theme.json`, then the fixture).
    */
-  hours: ["Sat – Thu: 10am – 10pm", "Friday: 12pm – 6pm"],
+  hours: ["Sat – Thu: 10am – 10pm", "Friday: 10am – 1pm, 4pm – 8pm"],
   /** The same hours for structured data, one entry per group of days */
   openingHours: [
     {
@@ -18,7 +18,8 @@ export const STORE = {
       opens: "10:00",
       closes: "22:00",
     },
-    { dayOfWeek: ["Friday"], opens: "12:00", closes: "18:00" },
+    { dayOfWeek: ["Friday"], opens: "10:00", closes: "13:00" },
+    { dayOfWeek: ["Friday"], opens: "16:00", closes: "20:00" },
   ],
   /** The same address in parts, for structured data */
   postalAddress: {

@@ -18,7 +18,7 @@
 | CA-4 | Phones: a long text shows three lines and "Read more"; from 640 px all of it | ✅ browser, 320 to 1440 px |
 | CA-5 | Every drafted text has at least 40 words | ✅ unit |
 | CI-1 | The large cities are in the keywords and in readable text on `/contact`, the delivery page and the FAQ; the descriptions of `/products` and the delivery page name four and fit | ✅ unit and browser, 320 to 1440 px |
-| HO-1 | "Sat – Thu: 10am – 10pm" and "Friday: 12pm – 6pm" on every page, in the search data (7 days, each once) and in the e-mails | ✅ unit and real answers. Friday's times are to be confirmed |
+| HO-1 | "Sat – Thu: 10am – 10pm" and "Friday: 10am – 1pm, 4pm – 8pm" on every page, in the search data (Friday twice, other days once) and in the e-mails | ✅ unit and real answers. Friday confirmed by the owner |
 | BE-1 | A campaign cannot be named `contact` | ⬜ type check only; the database tests need Docker |
 | LV-1 | Live: `/contact`, homepage title, sitemap | ⬜ after the release |
 | LV-2 | Google's Rich Results Test on `/` and `/contact` | ⬜ after the release |
