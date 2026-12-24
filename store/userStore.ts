@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { getBrowserStorage } from "@/lib/browserStorage";
 import type { Product } from "@/types";
 import type { User } from "@/types/api";
 import { getCurrentUser } from "@/app/actions/auth";
@@ -196,7 +197,7 @@ export const useUserStore = create<UserStore>()(
     }),
     {
       name: "ibd-user",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getBrowserStorage),
       partialize: (state) => ({
         profile: state.profile,
         inventory: state.inventory,

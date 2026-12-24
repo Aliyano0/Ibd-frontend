@@ -10,5 +10,7 @@ Spec: [072-server-work-per-visit.md](./072-server-work-per-visit.md)
 | 4. Menus | Preload on hover | ✅ built | 2026-12-21 | §4.4 |
 | 5. Checks | Unit, build, browser, roles, price change, API down | ✅ done | 2026-12-21 | Test cases |
 | 5b. Sign-in check | Once per page load | ✅ built | 2026-12-22 | §4.5, branch `fix/session-check-once` |
+| 5c. No usable storage | `lib/browserStorage.ts` | ✅ built | 2026-12-25 | §4.6, branch `fix/browser-storage-unavailable`, not released |
+| 5d. Guest password | `lib/savedCheckoutForm.ts` | ✅ built | 2026-12-25 | §4.7, same branch. Access token in the session: later, on its own branch |
 | 6. Preview on Vercel | One preview deployment before production | ⬜ | | The rewrites and cache were only tested on `next start`. Vercel refused the preview on 2026-12-21: account blocked |
 | 7. Release and watch | Vercel usage for some days | ⬜ owner | | Deploy the API half (backend 070) too |

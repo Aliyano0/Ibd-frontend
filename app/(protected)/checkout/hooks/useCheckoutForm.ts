@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useUserStore } from "@/store/userStore";
+import { CHECKOUT_FORM_KEY, withoutPassword } from "@/lib/savedCheckoutForm";
 import { useFormPersistence } from "./useFormPersistence";
 import { validateShippingForm } from "../utils/validation";
 import { logger } from "../utils/logger";
@@ -108,7 +109,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
   }, [isAuthenticated, accountEmail, profile]);
 
   // Form persistence (only for guest users to avoid privacy issues)
-  const { savedData, save, clear } = useFormPersistence<SavedCheckoutForm>("checkout-form");
+  const { savedData, save, clear } = useFormPersistence<SavedCheckoutForm>(CHECKOUT_FORM_KEY);
 
   // Clear localStorage when user is authenticated
   useEffect(() => {
@@ -149,7 +150,7 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
       const timer = setTimeout(() => {
-        save({ ...formData, provinceAsked: true });
+        save({ ...withoutPassword(formData), provinceAsked: true });
       }, 500);
       return () => clearTimeout(timer);
     }

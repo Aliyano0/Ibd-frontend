@@ -91,6 +91,23 @@ wishlist again (2 more server actions).
 still count, so a sign-in or sign-out there shows here. It uses next-auth's exported `__NEXTAUTH`; the version is pinned
 (`5.0.0-beta.32`), and `session-provider.test.tsx` runs the real provider, so an upgrade that changes this fails a test.
 
+### 4.6 Browsers without usable storage
+
+Sentry, 2026-12-24: "Cannot read properties of null (reading 'setItem')" on the homepage, from the sign-in check (`AuthSync`). In some browsers, mostly those inside other apps, `window.localStorage` is `null`. Before the fix:
+
+| Storage | What the visitor saw |
+|---|---|
+| Missing (`null`) or full | "Application error" instead of the site |
+| Blocked (reading it throws) | The site, but a cart that loads for ever; a placed order would be reported as failed |
+
+`lib/browserStorage.ts` now stands between the two stores and the browser: reading gives nothing and writing does nothing when storage cannot be used. The cart then works until the page is reloaded. On the server it throws, as before, so nothing is shared between visitors. Sign-in does not depend on it: the session is an `httpOnly` cookie.
+
+### 4.7 The guest's password is not saved
+
+A guest's unfinished checkout form is kept in `localStorage`. It included the password typed for "create an account", as plain text, and stayed there when the order was never placed. Now `lib/savedCheckoutForm.ts` leaves the password out of what is saved, and `AuthSync` removes one saved by an older version on the visitor's next page. The rest of the form is kept as before.
+
+**Left for later:** the 15-minute access token is part of the session the browser receives (`session` callback in `auth.config.ts`), although only the server uses it.
+
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as
   before on every address compared (test cases SE-1).

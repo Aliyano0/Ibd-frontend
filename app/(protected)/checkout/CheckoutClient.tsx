@@ -11,6 +11,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { AnimatePresence } from "motion/react";
 import { useCartStore } from "@/store/useCartStore";
+import { removeSaved } from "@/lib/browserStorage";
+import { CHECKOUT_FORM_KEY } from "@/lib/savedCheckoutForm";
 import { purgeLegacyCsrfSignature } from "@/lib/csrf";
 import { getXpayConfig } from "@/app/actions/payment";
 import { features } from "@/lib/features";
@@ -576,9 +578,7 @@ export default function CheckoutClient() {
 
     clearCart();
     clearForm();
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("checkout-form");
-    }
+    removeSaved(CHECKOUT_FORM_KEY);
 
     setPlacedOrder(snapshot);
     setXpayOrder(null);

@@ -4,6 +4,7 @@ import { cartLineKey, mergeCarts, wishlistProduct } from "@/lib/cartLines";
 import { cartKitKey, fromServerKit, mergeCartKits } from "@/lib/cartKits";
 import { pendingAdds, settleAdd } from "@/lib/pendingAdds";
 import { cartTurn } from "@/lib/accountCart";
+import { purgeSavedGuestPassword } from "@/lib/savedCheckoutForm";
 import { toast } from "sonner";
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
@@ -41,6 +42,8 @@ export function AuthSync() {
   // Runs the profile fetch once per signed-in user rather than on every session
   // object change (useSession hands back a new object on focus/refetch).
   const profileSyncedFor = useRef<string | null>(null);
+
+  useEffect(purgeSavedGuestPassword, []);
 
   /**
    * Load the saved profile from the API (Spec 040 §6).

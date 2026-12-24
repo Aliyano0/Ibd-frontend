@@ -17,6 +17,8 @@ import { isLineWrapped } from "@/lib/giftWrap";
 import { kitRequests } from "@/lib/cartKits";
 import { SESSION_ENDED_MESSAGE, signOutSessionEnded } from "@/lib/session-signout";
 import { ORDER_NO_ANSWER } from "@/lib/noAnswer";
+import { removeSaved } from "@/lib/browserStorage";
+import { CHECKOUT_FORM_KEY } from "@/lib/savedCheckoutForm";
 import {
   checkoutFingerprint,
   clearIdempotencyKey,
@@ -246,9 +248,7 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
           // Same reasoning for the persisted form: an embedded payment happens on
           // this page, so a refresh mid-payment must not discard the address the
           // customer already entered (§8.4).
-          if (!isXpay && typeof window !== "undefined") {
-            localStorage.removeItem("checkout-form");
-          }
+          if (!isXpay) removeSaved(CHECKOUT_FORM_KEY);
 
           return {
             success: true,

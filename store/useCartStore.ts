@@ -3,6 +3,7 @@ import type { KitChoices } from "@/types/kits";
 import { MAX_KITS_PER_LINE, cartKitKey } from "@/lib/cartKits";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { getBrowserStorage } from "@/lib/browserStorage";
 
 export interface CartItem {
   id: string;
@@ -265,7 +266,7 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: "ibd-cart",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(getBrowserStorage),
       partialize: (state) => ({
         items: state.items,
         kits: state.kits,
