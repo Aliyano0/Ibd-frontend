@@ -39,6 +39,9 @@ export async function loginUserAction(
             ...(Number.isFinite(seconds) && seconds > 0 ? { retryAfter: seconds } : {}),
           };
         }
+        if (code === "email_not_verified") {
+          return { success: false, error: "Please verify your email before signing in." };
+        }
         return { success: false, error: "Invalid email or password" };
       }
       return { success: false, error: "Something went wrong" };

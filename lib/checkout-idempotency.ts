@@ -21,10 +21,20 @@ export function stableStringify(value: unknown): string {
   return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
 }
 
-/** Fingerprint of the order payload; identical contents produce identical strings. */
+/**
+ * Fingerprint of the order payload; identical contents produce identical strings. It is kept in the browser's storage, so
+ * a guest's new password is left out (spec 072 §4.7).
+ */
 export function checkoutFingerprint(orderData: unknown): string {
-  return stableStringify(orderData);
+  if (orderData === null || typeof orderData !== "object" || !("password" in orderData)) {
+    return stableStringify(orderData);
+  }
+  const { password, ...rest } = orderData;
+  return stableStringify({ ...rest, hasPassword: Boolean(password) });
 }
+
+/** The password the saved key was made with. In memory only: after a reload it is unknown, and a new key is made. */
+let secretOfKey: { key: string; secret: string | undefined } | null = null;
 
 /** Session storage when available, or null in a server render / private mode. */
 function defaultStorage(): Storage | null {
@@ -39,6 +49,8 @@ function defaultStorage(): Storage | null {
 type IdempotencyOptions = {
   storage?: Storage | null;
   createKey?: () => string;
+  /** Part of the attempt that must not be stored: another value is another attempt */
+  secret?: string;
 };
 
 /**
@@ -58,7 +70,15 @@ export function getOrCreateIdempotencyKey(
       const raw = storage.getItem(IDEMPOTENCY_STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw) as { fingerprint?: string; key?: string };
-        if (saved.fingerprint === fingerprint && typeof saved.key === "string" && saved.key) {
+        const sameSecret =
+          !options.secret ||
+          (secretOfKey?.key === saved.key && secretOfKey?.secret === options.secret);
+        if (
+          saved.fingerprint === fingerprint &&
+          typeof saved.key === "string" &&
+          saved.key &&
+          sameSecret
+        ) {
           return saved.key;
         }
       }
@@ -68,6 +88,7 @@ export function getOrCreateIdempotencyKey(
   }
 
   const key = createKey();
+  secretOfKey = { key, secret: options.secret };
   if (storage) {
     try {
       storage.setItem(IDEMPOTENCY_STORAGE_KEY, JSON.stringify({ fingerprint, key }));
@@ -80,6 +101,7 @@ export function getOrCreateIdempotencyKey(
 
 /** A placed order ends the attempt, so the next checkout starts with a new key. */
 export function clearIdempotencyKey(storage: Storage | null = defaultStorage()): void {
+  secretOfKey = null;
   if (!storage) return;
   try {
     storage.removeItem(IDEMPOTENCY_STORAGE_KEY);

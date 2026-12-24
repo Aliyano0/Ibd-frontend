@@ -134,6 +134,13 @@ export default {
               throw rateLimited;
             }
 
+            // The password was right, but the address was never confirmed. The login page then offers the email again.
+            if (/verify your email/i.test(errorData?.message ?? "")) {
+              const unverified = new CredentialsSignin();
+              unverified.code = "email_not_verified";
+              throw unverified;
+            }
+
             console.error("[NextAuth] Login rejected", {
               reason: errorData?.message || `http_${response.status}`,
             });

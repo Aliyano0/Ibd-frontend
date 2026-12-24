@@ -181,7 +181,9 @@ export function useOrderSubmission(csrfToken: string | null, csrfSignature: stri
         // Spec 050 §3: one idempotency key per distinct attempt. It is reused by
         // every retry of the same contents (including a page reload), and any edit
         // to the order produces a new key.
-        const idempotencyKey = getOrCreateIdempotencyKey(checkoutFingerprint(orderData));
+        const idempotencyKey = getOrCreateIdempotencyKey(checkoutFingerprint(orderData), {
+          secret: orderData.password,
+        });
 
         const noAnswer = {
           success: false as const,

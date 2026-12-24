@@ -67,6 +67,19 @@ describe("checkout idempotency key", () => {
     expect(next).not.toBe(first);
   });
 
+  it("never stores a guest's new password, and another password is another attempt (spec 072 §4.7)", () => {
+    const attempt = (password: string) =>
+      getOrCreateIdempotencyKey(checkoutFingerprint(order({ createAccount: true, password })), {
+        storage,
+        createKey,
+        secret: password,
+      });
+    const first = attempt("FreshPass1!");
+    expect(JSON.stringify({ ...storage })).not.toContain("FreshPass1!");
+    expect(attempt("FreshPass1!")).toBe(first);
+    expect(attempt("OtherPass2!")).not.toBe(first);
+  });
+
   it("ignores a corrupted stored entry", () => {
     storage.setItem(IDEMPOTENCY_STORAGE_KEY, "not json");
     const key = getOrCreateIdempotencyKey(checkoutFingerprint(order()), { storage, createKey });

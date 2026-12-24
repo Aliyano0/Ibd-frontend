@@ -142,6 +142,28 @@ An answer that gets lost does no harm: the backend accepts the old token until t
 comes back later, somebody else holds a copy of the login; the backend ends it and the customer sees "Your session has
 expired" on the login page. The cart stays.
 
+### 4.11 A product without a description
+Its page answered `500`. The page, the structured data and the admin form now take `null` (`Product.description` is `string | null`). The admin form always asks for a description, so only products added another way can have none.
+
+### 4.12 Accounts made at checkout
+Backend 071 §5 repairs these accounts; the pages follow:
+- The password is checked in the first step by the rules of the sign-up page, with the reason under the field. Before, eight letters were enough.
+- The confirmation page says to open the emailed link before signing in, and names the address.
+- Signing in with an unconfirmed address says so and offers the email again. The login page always had that part, but the reason was lost on the way (`email_not_verified` in `auth.config.ts`), so it said "Invalid email or password".
+- The password no longer goes into the browser's storage with the order's fingerprint (`lib/checkout-idempotency.ts`), which §4.7 had missed.
+
+### 4.13 The guest's wishlist
+`AuthSync` emptied the wishlist whenever nobody was signed in, so a guest lost it at every page load and it never reached the account at sign-in (since spec 040). Now it is emptied only when somebody was signed in before.
+
+### 4.14 Logging out empties this device's cart
+Owner decision, 2026-12-25. The lines stayed on the device after logging out, where the next visitor of a shared computer saw them. The account keeps its cart and shows it at the next sign-in.
+- `useLogout` first sends the account any line it does not hold yet, then empties the device, then signs out. If signing out fails, the cart is put back.
+- The phone menu now logs out through `useLogout` too.
+- Another open tab reads the emptied cart when it learns of the logout; before, it would have written its old copy back.
+- When a login ends by itself, or after a password change, the cart stays, because the customer is asked to sign in again (spec 050).
+
+The checkout header counts pieces, as the cart page does; it counted lines.
+
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as
   before on every address compared (test cases SE-1).

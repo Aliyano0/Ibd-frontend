@@ -35,5 +35,18 @@
 | RT-2 | Access tokens of about 2 seconds, 72 pages in 3 tabs at once, and admin pages for half a minute: never signed out | ✅ browser, 375 and 1440 px, 2026-12-25 |
 | RT-3 | Four lost answers in a row, minutes apart: still signed in | ✅ browser |
 | RT-4 | A stolen older cookie shows nothing; the customer gets the message, keeps the cart and can sign in again | ✅ browser |
+| CK-1 | Guest on a phone: quantity, wrong code, real code, double click on "Place Order": one order, right total, stock down, cart empty, order tracked | ✅ browser, 2026-12-25 |
+| CK-2 | Price raised or stock gone while reviewing: told, nothing ordered; the next press uses the new price | ✅ browser |
+| CK-3 | Two tabs press "Place Order" at once: one order, the other tab gets a message | ✅ browser |
+| CK-4 | Account at checkout: no password and a weak one stay on the step with the reason; confirmation names the address; sign-in offers the email again; no password in browser storage | ✅ browser and `unverified-sign-in`, `checkout-idempotency` |
+| CK-5 | Option with gift wrap, signed in: cart, review, total, order again, cancel, stock back | ✅ browser, 375 px |
+| CK-6 | Guest cart joins the account; second device sees it; removed there, gone here; the next person on the device does not get it | ✅ browser |
+| CK-7 | A guest's wishlist survives page loads and joins the account; after logout it is gone | ✅ browser and `guest-wishlist` |
+| CK-8 | A product without a description opens in the shop and in the admin area | ✅ browser and `ProductWithoutDescription` |
+| CK-9 | 18 shop addresses at 375 px, 15 admin pages at 1440 and 9 at 375: open, no page errors, nothing too wide; admin makes a promo code and a product | ✅ browser |
+| CK-11 | Logout empties the device (page and phone menu), the account keeps the cart, the next person sees none, the first gets it back once | ✅ browser and `logout-cart`, 2026-12-25 |
+| CK-12 | A second open tab empties too and does not bring the cart back | ✅ browser |
+| CK-13 | A line the account does not hold is sent before logging out; a failed logout keeps the cart | ✅ `logout-cart` |
+| CK-10 | Receipt upload, card payment, real emails and Google sign-in | ⬜ on the live site |
 | VE-1 | On a Vercel preview: `/products?page=2` and `/category/<slug>` answer with `x-vercel-cache: HIT` on the second visit | ⬜ |
 | VE-2 | On Vercel: usage per day clearly lower than before | ⬜ after the release |

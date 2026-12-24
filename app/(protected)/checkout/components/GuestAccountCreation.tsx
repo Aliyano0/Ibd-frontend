@@ -12,6 +12,8 @@ import type { GuestFormData } from "../types";
 interface GuestAccountCreationProps {
   data: GuestFormData;
   onChange: (field: keyof GuestFormData, value: string | boolean) => void;
+  /** Why the step could not be left; the list under the field says it too once something is typed */
+  error?: string;
 }
 
 const sectionCls = "bg-white rounded-2xl border border-gray-100 shadow-sm p-6";
@@ -22,7 +24,7 @@ const inputCls = (error?: boolean) =>
       : "border-gray-200 focus:ring-ibd-navy/20 focus:border-ibd-navy"
   }`;
 
-export function GuestAccountCreation({ data, onChange }: GuestAccountCreationProps) {
+export function GuestAccountCreation({ data, onChange, error }: GuestAccountCreationProps) {
   const [showPassword, setShowPassword] = useState(false);
   const validation = data.password ? validatePassword(data.password) : null;
 
@@ -82,7 +84,8 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                 value={data.password}
                 onChange={(e) => onChange("password", e.target.value)}
                 placeholder="Create a password (min. 8 characters)"
-                className={inputCls(validation && !validation.isValid ? true : undefined)}
+                aria-invalid={Boolean(error) || validation?.isValid === false}
+                className={inputCls(Boolean(error) || validation?.isValid === false)}
               />
               <button
                 type="button"
@@ -126,6 +129,12 @@ export function GuestAccountCreation({ data, onChange }: GuestAccountCreationPro
                 )}
               </button>
             </div>
+
+            {error && !data.password && (
+              <p role="alert" className="font-body text-xs text-red-500">
+                {error}
+              </p>
+            )}
 
             {data.password && validation && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">

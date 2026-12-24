@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useUserStore } from "@/store/userStore";
 import { CHECKOUT_FORM_KEY, withoutPassword } from "@/lib/savedCheckoutForm";
 import { useFormPersistence } from "./useFormPersistence";
-import { validateShippingForm } from "../utils/validation";
+import { validatePassword, validateShippingForm } from "../utils/validation";
 import { logger } from "../utils/logger";
 import type {
   CheckoutFormData,
@@ -306,15 +306,14 @@ export function useCheckoutForm(isAuthenticated: boolean, accountEmail?: string 
             stepErrors.shipping = finalShippingErrors;
           }
 
-          // Validate guest account creation if enabled
-          if (!isAuthenticated && formData.guest.createAccount) {
-            if (!formData.guest.password || formData.guest.password.length < 8) {
-              stepErrors.guest = {
-                password: "Password must be at least 8 characters",
-              };
-            }
-          }
           break;
+      }
+
+      // An account made with the order needs a password the server accepts. It is asked for in the first step, so it
+      // is checked there, and once more before the order is sent.
+      if (step !== "payment" && !isAuthenticated && formData.guest.createAccount) {
+        const [problem] = validatePassword(formData.guest.password).errors;
+        if (problem) stepErrors.guest = { password: problem };
       }
 
       setErrors(stepErrors);

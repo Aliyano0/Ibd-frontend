@@ -78,6 +78,8 @@ export default function CheckoutClient() {
     shippingName: string | null;
     deliveryEstimate: string | null;
     orderTotal: number;
+    /** Set when an account was made with the order: it must be confirmed by email first */
+    accountEmail: string | null;
   } | null>(null);
 
   // Bank-transfer order just placed — redirecting to the pending-verification
@@ -385,6 +387,8 @@ export default function CheckoutClient() {
       shippingName: selectedMethod?.name ?? null,
       deliveryEstimate: selectedMethod?.duration ?? null,
       orderTotal: fresh.totals.total,
+      accountEmail:
+        !isAuthenticated && formData.guest.createAccount ? formData.shipping.email : null,
     };
 
     // What was bought, for the Meta Pixel Purchase: the cart is cleared once the order is placed (spec 071 §3)
@@ -502,6 +506,7 @@ export default function CheckoutClient() {
         shippingName={placedOrder?.shippingName}
         deliveryEstimate={placedOrder?.deliveryEstimate}
         orderTotal={placedOrder?.orderTotal}
+        accountEmail={placedOrder?.accountEmail}
       />
     );
   }
@@ -567,6 +572,8 @@ export default function CheckoutClient() {
       shippingName: selectedMethod?.name ?? null,
       deliveryEstimate: selectedMethod?.duration ?? null,
       orderTotal: paid?.total ?? total,
+      accountEmail:
+        !isAuthenticated && formData.guest.createAccount ? formData.shipping.email : null,
     };
     // The cart is still the paid order's until it is cleared just below
     trackPurchase(
@@ -740,6 +747,7 @@ export default function CheckoutClient() {
                       <GuestAccountCreation
                         data={formData.guest}
                         onChange={(field, value) => updateField("guest", field, value)}
+                        error={errors.guest?.password}
                       />
                     </div>
                   )}

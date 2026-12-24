@@ -29,7 +29,8 @@ const STEPS = [
 export function CheckoutHeader({ step, pricing }: CheckoutHeaderProps) {
   const currentStepIndex = STEPS.findIndex((s) => s.id === step);
   const { items, kits } = useCartStore();
-  const lineCount = items.length + kits.length;
+  // Pieces, as the cart page and the cart icon count them
+  const pieces = useCartStore((state) => state.totalItems());
   const goodsSubtotal = pricing.view.subtotal;
   const [showCartPreview, setShowCartPreview] = useState(false);
 
@@ -75,7 +76,7 @@ export function CheckoutHeader({ step, pricing }: CheckoutHeaderProps) {
               </svg>
               <div className="text-left">
                 <p className="font-body text-xs font-bold text-white">
-                  {lineCount} {lineCount === 1 ? "item" : "items"}
+                  {pieces} {pieces === 1 ? "item" : "items"}
                 </p>
                 <p className="font-body text-xs text-white/70">{formatRs(goodsSubtotal)}</p>
               </div>

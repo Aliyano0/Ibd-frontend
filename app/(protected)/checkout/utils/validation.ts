@@ -38,7 +38,7 @@ export function validateShippingForm(data: BillingFormData): ShippingFormErrors 
 }
 
 /**
- * Validate password strength and requirements
+ * Validate password strength and requirements: the rules of the sign-up page, which the server applies here too
  */
 export function validatePassword(password: string): PasswordValidation {
   const errors: string[] = [];
@@ -59,20 +59,15 @@ export function validatePassword(password: string): PasswordValidation {
     errors.push("Must contain at least one number");
   }
 
+  if (!/[^A-Za-z0-9]/.test(password)) {
+    errors.push("Must contain at least one special character");
+  }
+
   // Calculate strength
   let strength: PasswordValidation["strength"] = "weak";
 
   if (errors.length === 0) {
-    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-    const isLongEnough = password.length >= 12;
-
-    if (isLongEnough && hasSpecialChar) {
-      strength = "strong";
-    } else if (isLongEnough || hasSpecialChar) {
-      strength = "good";
-    } else {
-      strength = "fair";
-    }
+    strength = password.length >= 12 ? "strong" : "good";
   }
 
   return {

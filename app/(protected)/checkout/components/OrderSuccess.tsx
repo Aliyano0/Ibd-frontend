@@ -17,6 +17,8 @@ interface OrderSuccessProps {
   shippingName?: string | null;
   deliveryEstimate?: string | null;
   orderTotal?: number | null;
+  /** The address of an account made with this order */
+  accountEmail?: string | null;
 }
 
 export function OrderSuccess({
@@ -26,6 +28,7 @@ export function OrderSuccess({
   shippingName,
   deliveryEstimate,
   orderTotal,
+  accountEmail,
 }: OrderSuccessProps) {
   return (
     <div className="min-h-screen bg-ibd-cream">
@@ -127,6 +130,12 @@ export function OrderSuccess({
                 <p className="font-body text-sm font-bold text-blue-900 mb-1">What happens next?</p>
                 <ul className="font-body text-sm text-blue-700 space-y-1">
                   <li>• You'll receive a confirmation email with order details</li>
+                  {accountEmail && (
+                    <li className="break-words">
+                      • Your account is ready. To sign in, first open the link we emailed to{" "}
+                      <strong>{accountEmail}</strong>
+                    </li>
+                  )}
                   <li>
                     •{" "}
                     {deliveryEstimate
