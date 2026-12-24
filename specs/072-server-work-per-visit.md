@@ -106,7 +106,29 @@ Sentry, 2026-12-24: "Cannot read properties of null (reading 'setItem')" on the 
 
 A guest's unfinished checkout form is kept in `localStorage`. It included the password typed for "create an account", as plain text, and stayed there when the order was never placed. Now `lib/savedCheckoutForm.ts` leaves the password out of what is saved, and `AuthSync` removes one saved by an older version on the visitor's next page. The rest of the form is kept as before.
 
-**Left for later:** the 15-minute access token is part of the session the browser receives (`session` callback in `auth.config.ts`), although only the server uses it.
+### 4.8 The backend's tokens stay on the server
+
+Both tokens are kept in the encrypted, `httpOnly` cookie `ibd.session-token`. Page scripts could still get them in two ways:
+
+| Way | Before | Now |
+|---|---|---|
+| `/api/auth/session` and `useSession()` | Included the access token (15 minutes), which no page used | Only who is signed in, their role and the end date. Server code calls `authWithToken()` (`auth.ts`): same cookie, same refresh |
+| Google sign-in | The page received both tokens, the refresh token (7 days) too, and posted them back with the person's name and role | The page passes on the one-time code; the `google-oauth` provider trades it on the server (`lib/googleExchange.ts`) |
+
+The second change also closes a gap: the provider believed the role the browser sent. Somebody could give their own session the role ADMIN and see the admin pages' frame. The backend checks its own token on every call, so no data was open.
+
+The cookie has not changed, so people who are signed in stay signed in. This replaces step 2 and 3 of spec 064 §2.
+
+### 4.9 Logging out reaches the backend
+
+Logging out only cleared the browser's cookie; the backend was never told. A copy of the cookie kept working until the
+login ran out, up to 7 days. Now the `signOut` event in `auth.config.ts` calls `POST /auth/logout`
+(`lib/endBackendSession.ts`), so every way of logging out is covered: phone menu, account page and admin area. It waits at
+most 4 seconds and never fails: without an answer the person is still signed out of the browser, and the log says that the
+login was not ended. Access tokens end at the same moment with backend spec 071.
+
+The dashboard's "Needs your attention" list (`components/admin/NeedsAttention.tsx`) now shows only work the person can open.
+Moderators had a link to the reviews, a page for admins.
 
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as

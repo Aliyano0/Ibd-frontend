@@ -22,5 +22,14 @@
 | ST-3 | Working storage: the cart is saved as before | ✅ unit and browser |
 | GP-1 | A guest types a password at checkout: it is not in the browser's storage, but is there for the order; after a reload the address is back and the password is empty | ✅ unit and browser, 375 and 1440 px, 2026-12-25 |
 | GP-2 | A password saved by an older version is gone after the next page; the address stays. Also with a full storage or an unreadable form | ✅ unit; first part in the browser |
+| TK-1 | Customer, admin and Google sign-in, then account, orders, cart and admin pages: no token in anything the browser receives, sends or stores, while the backend gets it on every signed-in call | ✅ browser with a sample backend, 626 answers scanned, 2026-12-25 |
+| TK-2 | An access token that runs out is refreshed; a session ended by the backend leads to the login page with its message | ✅ browser |
+| TK-3 | A Google code works once; a made-up ADMIN sign-in gives no session | ✅ unit and browser |
+| TK-4 | Real Google account, new and existing, on the live site | ⬜ after the release |
+| LO-1 | Logging out from the phone menu, the account page and the admin area ends that login at the backend; another device stays signed in; signing in again works | ✅ browser, 375 and 1440 px, 2026-12-25 |
+| LO-2 | A cookie copied before the logout shows no address, order or phone number, is cleared, and its next page is the login page | ✅ browser; it worked before the logout |
+| LO-3 | Backend down or answering with an error: signed out of the browser all the same, no token in the log | ✅ unit and browser |
+| LO-4 | Dashboard list: no reviews for a moderator, still there for an admin | ✅ unit and browser |
+| LO-5 | The last admin deleting their account is told why it is refused | ✅ browser |
 | VE-1 | On a Vercel preview: `/products?page=2` and `/category/<slug>` answer with `x-vercel-cache: HIT` on the second visit | ⬜ |
 | VE-2 | On Vercel: usage per day clearly lower than before | ⬜ after the release |

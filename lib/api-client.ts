@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { authWithToken } from "@/auth";
 import { getErrorMessage, parseRetryAfterHeader } from "@/lib/errors";
 import { invalidateAfterWrite } from "@/lib/cache";
 import type { ApiResponse, ApiClientError as ApiClientErrorType } from "@/types/api";
@@ -41,7 +41,7 @@ export async function apiClient<T>(
 
   // Add auth token from NextAuth session if required
   if (requireAuth) {
-    const session = await auth();
+    const session = await authWithToken();
 
     // Check if session has error (token refresh failed or the backend revoked it)
     if (session?.error === "RefreshAccessTokenError" || session?.error === "SessionRevoked") {

@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const auth = vi.fn();
-vi.mock("@/auth", () => ({ auth: () => auth() }));
+vi.mock("@/auth", () => ({ authWithToken: () => auth() }));
 const backendFetch = vi.fn();
 vi.mock("@/lib/backend-fetch", () => ({ backendFetch: (...a: unknown[]) => backendFetch(...a) }));
 vi.mock("@/lib/api-client", () => ({ apiClient: vi.fn() }));

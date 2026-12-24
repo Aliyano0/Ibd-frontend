@@ -4,9 +4,10 @@ import { safeCallbackPath } from "@/lib/safeRedirect";
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { completeGoogleOAuth } from "@/app/actions/google-auth";
 import { signIn } from "next-auth/react";
 import { pushLeavingPixel } from "@/lib/metaPixel";
+
+const GOOGLE_SIGN_IN_FAILED = "Authentication failed. Please try signing in again.";
 
 function GoogleCallbackContent() {
   const router = useRouter();
@@ -31,24 +32,16 @@ function GoogleCallbackContent() {
         cleaned.searchParams.delete("code");
         window.history.replaceState(window.history.state, "", cleaned.pathname + cleaned.search);
 
-        const result = await completeGoogleOAuth(code);
-
-        if (!result.success) {
-          setError(result.error || "Authentication failed.");
+        if (!code) {
+          setError(GOOGLE_SIGN_IN_FAILED);
           return;
         }
 
-        // Sign in to NextAuth using a special Google provider
-        // We'll pass the tokens and user data
-        const signInResult = await signIn("google-oauth", {
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          userJson: JSON.stringify(result.user),
-          redirect: false,
-        });
+        // The server trades the code for the session; this page never sees the tokens (spec 072 §4.8)
+        const signInResult = await signIn("google-oauth", { code, redirect: false });
 
         if (signInResult?.error) {
-          setError("Failed to create session. Please try again.");
+          setError(GOOGLE_SIGN_IN_FAILED);
           return;
         }
 
@@ -56,9 +49,7 @@ function GoogleCallbackContent() {
         await update();
 
         // Redirect to the intended destination (a fresh page load into /admin while the Meta Pixel runs, spec 071 D1)
-        if (
-          pushLeavingPixel(router, safeCallbackPath(result.returnTo ?? returnToParam)) === "push"
-        ) {
+        if (pushLeavingPixel(router, safeCallbackPath(returnToParam)) === "push") {
           router.refresh();
         }
       } catch (err) {

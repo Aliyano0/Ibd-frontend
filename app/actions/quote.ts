@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth";
+import { authWithToken } from "@/auth";
 import { apiClient } from "@/lib/api-client";
 import { handleApiError } from "@/lib/errors";
 import type { ApiResponse } from "@/types/api";
@@ -18,7 +18,7 @@ export async function quoteBasket(
   request: QuoteRequest,
 ): Promise<ApiResponse<{ quote: BasketQuote }>> {
   try {
-    const session = await auth();
+    const session = await authWithToken();
     const signedIn = !!session?.accessToken && !session.error;
 
     return await apiClient<{ quote: BasketQuote }>("/orders/quote", {

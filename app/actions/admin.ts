@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth";
+import { authWithToken } from "@/auth";
 import { apiClient } from "@/lib/api-client";
 import { invalidateAfterWrite } from "@/lib/cache";
 import { handleApiError } from "@/lib/errors";
@@ -139,7 +139,7 @@ export async function downloadReportCsv(
 ): Promise<ApiResponse<{ filename: string; csv: string }>> {
   const failed = { success: false, message: "Could not make the file. Please try again." } as const;
   try {
-    const session = await auth();
+    const session = await authWithToken();
     if (!session?.accessToken || session.error) {
       return { success: false, message: "Your session has ended. Please sign in again." };
     }
@@ -479,7 +479,7 @@ export async function uploadProductImages(
   formData: FormData,
 ): Promise<ApiResponse<ProductImage[]>> {
   try {
-    const session = await auth();
+    const session = await authWithToken();
 
     if (!session?.accessToken) {
       console.error("[uploadProductImages] No access token found in session");

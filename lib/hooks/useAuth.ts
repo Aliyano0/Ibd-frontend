@@ -48,12 +48,3 @@ export function useIsStaff() {
   const { user } = useUser();
   return user?.role === "ADMIN" || user?.role === "MODERATOR";
 }
-
-/**
- * Custom hook to get access token
- * Useful for API calls that need the token
- */
-export function useAccessToken() {
-  const { session } = useSession();
-  return session?.accessToken;
-}

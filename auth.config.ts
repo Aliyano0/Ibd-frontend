@@ -3,6 +3,8 @@ import { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { backendFetch } from "@/lib/backend-fetch";
+import { endBackendSession } from "@/lib/endBackendSession";
+import { exchangeGoogleCode } from "@/lib/googleExchange";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
@@ -178,20 +180,16 @@ export default {
       id: "google-oauth",
       name: "Google OAuth",
       credentials: {
-        accessToken: { label: "Access Token", type: "text" },
-        refreshToken: { label: "Refresh Token", type: "text" },
-        userJson: { label: "User JSON", type: "text" },
+        code: { label: "One-time code", type: "text" },
       },
       async authorize(credentials) {
         try {
-          if (!credentials?.accessToken || !credentials?.refreshToken || !credentials?.userJson) {
-            console.error("[NextAuth] Google OAuth credentials incomplete", {
-              reason: "missing_credentials",
-            });
+          const google = await exchangeGoogleCode(credentials?.code);
+          if (!google) {
+            console.error("[NextAuth] Google sign-in refused", { reason: "code_not_exchanged" });
             return null;
           }
-
-          const user = JSON.parse(credentials.userJson as string);
+          const { user, accessToken, refreshToken } = google;
 
           // Return user object with tokens for NextAuth session
           return {
@@ -200,8 +198,8 @@ export default {
             name: user.fullName,
             role: user.role,
             emailVerified: user.emailVerified ? new Date() : null,
-            accessToken: credentials.accessToken as string,
-            refreshToken: credentials.refreshToken as string,
+            accessToken,
+            refreshToken,
             rememberMe: false, // Google OAuth sessions use default 7-day expiry
           };
         } catch (error) {
@@ -253,10 +251,16 @@ export default {
         session.user.name = token.name!;
         session.user.role = token.role as string;
         session.user.emailVerified = token.emailVerified as Date | null;
-        session.accessToken = token.accessToken as string;
+        // Never a token here: this is what the browser receives (spec 072 §4.8). The server uses `authWithToken`
         session.error = token.error as string | undefined;
       }
       return session;
+    },
+  },
+  events: {
+    // Every way of signing out ends here: the menu buttons, the account page and the server's own `signOut`
+    async signOut(message) {
+      if ("token" in message) await endBackendSession(message.token?.refreshToken);
     },
   },
   pages: {

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), backendFetch: vi.fn() }));
-vi.mock("@/auth", () => ({ auth: mocks.auth }));
+vi.mock("@/auth", () => ({ authWithToken: mocks.auth }));
 vi.mock("@/lib/backend-fetch", () => ({ backendFetch: mocks.backendFetch }));
 vi.mock("@/lib/cache", () => ({ invalidateAfterWrite: vi.fn() }));
 

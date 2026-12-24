@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@/auth";
+import { authWithToken } from "@/auth";
 import { apiClient } from "@/lib/api-client";
 import { handleApiError } from "@/lib/errors";
 import { backendFetch } from "@/lib/backend-fetch";
@@ -135,7 +135,7 @@ export async function uploadCampaignHero(
   formData: FormData,
 ): Promise<ApiResponse<{ url: string; width: number; height: number }>> {
   try {
-    const token = (await auth())?.accessToken;
+    const token = (await authWithToken())?.accessToken;
     if (!token) {
       return {
         success: false,
@@ -303,7 +303,7 @@ export async function uploadKitImage(
   formData: FormData,
 ): Promise<ApiResponse<{ url: string; width: number; height: number }>> {
   try {
-    const token = (await auth())?.accessToken;
+    const token = (await authWithToken())?.accessToken;
     if (!token) {
       return {
         success: false,

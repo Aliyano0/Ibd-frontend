@@ -7,7 +7,6 @@ declare module "next-auth" {
       role: string;
       emailVerified: Date | null;
     } & DefaultSession["user"];
-    accessToken: string;
     error?: string;
   }
 

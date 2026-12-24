@@ -17,10 +17,9 @@ vi.mock("next/navigation", () => ({
 const backendFetch = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/backend-fetch", () => ({ backendFetch }));
 
-import { completeGoogleOAuth } from "@/app/actions/google-auth";
+import authConfig from "@/auth.config";
 import GoogleCallbackPage from "@/app/auth/google/callback/page";
 
-// A "use server" module may export only async functions, so the text is repeated here on purpose.
 const GOOGLE_SIGN_IN_FAILED = "Authentication failed. Please try signing in again.";
 
 const goodBody = {
@@ -35,17 +34,29 @@ const goodBody = {
 const answer = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-describe("completeGoogleOAuth (server action)", () => {
-  beforeEach(() => backendFetch.mockReset());
+/** The provider as the server runs it when the browser posts to `/api/auth/callback/google-oauth` */
+const provider = authConfig.providers
+  .map((entry) => (entry as unknown as { options: Provider }).options)
+  .find(({ id }) => id === "google-oauth")!;
+interface Provider {
+  id: string;
+  authorize: (credentials: Record<string, unknown>) => Promise<unknown>;
+}
 
-  it("posts the code to the exchange endpoint and returns the session", async () => {
+describe("the google-oauth sign-in, on the server", () => {
+  beforeEach(() => {
+    backendFetch.mockReset();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("trades the code at the exchange endpoint and signs in who the backend says", async () => {
     backendFetch.mockResolvedValue(answer(200, goodBody));
-    const result = await completeGoogleOAuth("ONE-TIME-CODE");
-    expect(result).toMatchObject({
-      success: true,
+    expect(await provider.authorize({ code: "ONE-TIME-CODE" })).toMatchObject({
+      id: "u1",
+      name: "G User",
+      role: "USER",
       accessToken: "access",
       refreshToken: "refresh",
-      returnTo: "/user/orders",
     });
     const [url, init] = backendFetch.mock.calls[0]!;
     expect(String(url)).toMatch(/\/auth\/oauth\/exchange$/);
@@ -54,31 +65,37 @@ describe("completeGoogleOAuth (server action)", () => {
     expect(init.cache).toBe("no-store");
   });
 
-  it.each([null, ""])("without a code (%j) it does not call the backend", async (code) => {
-    const result = await completeGoogleOAuth(code);
-    expect(result).toEqual({ success: false, error: GOOGLE_SIGN_IN_FAILED });
+  it.each([{}, { code: "" }, { code: 5 }])("without a code (%j) refuses", async (credentials) => {
+    expect(await provider.authorize(credentials)).toBeNull();
     expect(backendFetch).not.toHaveBeenCalled();
   });
 
-  it.each([401, 422, 429, 500])("a %i answer reads as try again", async (status) => {
-    backendFetch.mockResolvedValue(answer(status, { success: false, message: "Invalid" }));
-    expect(await completeGoogleOAuth("c")).toEqual({
-      success: false,
-      error: GOOGLE_SIGN_IN_FAILED,
+  it("does not believe a name, role or token sent by the browser (spec 072 §4.8)", async () => {
+    const forged = {
+      accessToken: "mine",
+      refreshToken: "mine",
+      userJson: JSON.stringify({ id: "u1", email: "x@example.test", role: "ADMIN" }),
+    };
+    expect(await provider.authorize(forged)).toBeNull();
+    backendFetch.mockResolvedValue(answer(200, goodBody));
+    expect(await provider.authorize({ ...forged, code: "ONE-TIME-CODE" })).toMatchObject({
+      role: "USER",
+      accessToken: "access",
     });
   });
 
-  it("an answer without tokens, or a network failure, reads as try again", async () => {
+  it.each([401, 422, 429, 500])("a %i answer refuses", async (status) => {
+    backendFetch.mockResolvedValue(answer(status, { success: false, message: "Invalid" }));
+    expect(await provider.authorize({ code: "c" })).toBeNull();
+  });
+
+  it("an answer without tokens, or a network failure, refuses", async () => {
     backendFetch.mockResolvedValueOnce(answer(200, { success: true, data: { accessToken: "a" } }));
-    expect((await completeGoogleOAuth("c")).success).toBe(false);
+    expect(await provider.authorize({ code: "c" })).toBeNull();
     backendFetch.mockResolvedValueOnce(answer(200, { success: true }));
-    expect((await completeGoogleOAuth("c")).success).toBe(false);
+    expect(await provider.authorize({ code: "c" })).toBeNull();
     backendFetch.mockRejectedValueOnce(new Error("socket hang up"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await completeGoogleOAuth("c")).toEqual({
-      success: false,
-      error: GOOGLE_SIGN_IN_FAILED,
-    });
+    expect(await provider.authorize({ code: "c" })).toBeNull();
   });
 });
 
@@ -100,8 +117,7 @@ describe("Google callback page", () => {
   });
   afterEach(() => replaceState.mockRestore());
 
-  it("trades the code once, signs in, and removes the code from the address", async () => {
-    backendFetch.mockResolvedValue(answer(200, goodBody));
+  it("hands the code to the sign-in once, sees no token, and removes the code from the address", async () => {
     const { rerender } = render(<GoogleCallbackPage />);
     // the session finishing its load changes `update`'s identity: the page must not ask again
     vi.mocked(useSession).mockReturnValue({
@@ -112,47 +128,35 @@ describe("Google callback page", () => {
     rerender(<GoogleCallbackPage />);
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/user/orders"));
-    expect(backendFetch).toHaveBeenCalledTimes(1);
     expect(signIn).toHaveBeenCalledTimes(1);
-    expect(signIn).toHaveBeenCalledWith(
-      "google-oauth",
-      expect.objectContaining({ accessToken: "access", refreshToken: "refresh", redirect: false }),
-    );
+    expect(signIn).toHaveBeenCalledWith("google-oauth", {
+      code: "ONE-TIME-CODE",
+      redirect: false,
+    });
     expect(replaceState).toHaveBeenCalled();
     expect(window.location.search).not.toContain("code=");
     expect(window.location.search).toContain("returnTo=%2Fuser%2Forders");
   });
 
-  it("a refused code shows the error and signs nobody in", async () => {
-    backendFetch.mockResolvedValue(answer(401, { success: false }));
+  it("a refused code shows the error and goes nowhere", async () => {
+    vi.mocked(signIn).mockResolvedValue({ error: "CredentialsSignin" } as never);
     render(<GoogleCallbackPage />);
     expect(await screen.findByText(GOOGLE_SIGN_IN_FAILED)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /back to login/i })).toHaveAttribute("href", "/login");
-    expect(signIn).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("an address without a code shows the error and does not call the backend", async () => {
+  it("an address without a code shows the error and does not try to sign in", async () => {
     search = "returnTo=%2F";
     window.history.pushState({}, "", `/auth/google/callback?${search}`);
     render(<GoogleCallbackPage />);
     expect(await screen.findByText(GOOGLE_SIGN_IN_FAILED)).toBeInTheDocument();
-    expect(backendFetch).not.toHaveBeenCalled();
+    expect(signIn).not.toHaveBeenCalled();
   });
 
   it("a return path to another site is replaced by the home page", async () => {
-    backendFetch.mockResolvedValue(
-      answer(200, { ...goodBody, data: { ...goodBody.data, returnTo: "//evil.example.test" } }),
-    );
+    search = "code=ONE-TIME-CODE&returnTo=%2F%2Fevil.example.test";
     render(<GoogleCallbackPage />);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
-  });
-
-  it("a failed NextAuth sign-in shows the session error", async () => {
-    backendFetch.mockResolvedValue(answer(200, goodBody));
-    vi.mocked(signIn).mockResolvedValue({ error: "CredentialsSignin" } as never);
-    render(<GoogleCallbackPage />);
-    expect(await screen.findByText(/failed to create session/i)).toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
   });
 });

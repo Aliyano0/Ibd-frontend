@@ -6,7 +6,7 @@
  * "All the backend APIs must be handled in Next.js Server Actions."
  */
 
-import { auth } from "@/auth";
+import { auth, authWithToken } from "@/auth";
 import { apiClient } from "@/lib/api-client";
 import { handleApiError, parseRetryAfterHeader, thrownFields } from "@/lib/errors";
 import type {
@@ -74,7 +74,7 @@ export async function uploadPaymentReceipt(
     const headers: Record<string, string> = {};
 
     // Attach session token when available (guests upload without auth)
-    const session = await auth();
+    const session = await authWithToken();
     if (session?.accessToken) {
       headers["Authorization"] = `Bearer ${session.accessToken}`;
     } else if (csrfToken && csrfSignature) {
