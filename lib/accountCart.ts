@@ -14,7 +14,7 @@ import {
 import { cartLineKey } from "@/lib/cartLines";
 import { cartKitKey, fromServerKit } from "@/lib/cartKits";
 import { variantLabel } from "@/lib/variantOptions";
-import type { CartItem, CartKit } from "@/store/useCartStore";
+import { useCartStore, type CartItem, type CartKit } from "@/store/useCartStore";
 
 let busy: Promise<unknown> | null = null;
 
@@ -55,6 +55,27 @@ export function addToBothCarts(
     );
     add(held ? { ...line, cartItemId: held.id } : line, quantity);
     return { added: true };
+  });
+}
+
+/**
+ * Before logging out: sends the account what it does not hold yet (an add that got no answer), because the browser's
+ * cart is emptied next. A line the account refuses could not have been ordered, so it is not kept.
+ */
+export function saveCartBeforeLogout(): Promise<void> {
+  return cartTurn(async () => {
+    const { items, kits } = useCartStore.getState();
+    for (const line of items.filter((item) => !item.cartItemId && !item.id.startsWith("temp-"))) {
+      await addToCart({
+        productId: line.id,
+        variantId: line.variantId,
+        quantity: line.quantity,
+        ...(line.giftWrap ? { giftWrap: true, giftMessage: line.giftMessage || null } : {}),
+      });
+    }
+    for (const kit of kits.filter((k) => !k.cartKitId)) {
+      await addKitToCart({ kitId: kit.kitId, quantity: kit.quantity, choices: kit.choices });
+    }
   });
 }
 

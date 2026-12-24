@@ -261,9 +261,14 @@ export function AuthSync() {
       void syncWishlist();
     } else if (status === "unauthenticated") {
       profileSyncedFor.current = null;
+      // A signed-out browser must not keep the previous user's wishlist. This also runs on every page load of a guest,
+      // whose own list stays on the device and joins the account at sign-in (specs 040 §7, 072 §4.13).
+      if (useUserStore.getState().isLoggedIn) {
+        // Logged out in another tab: take the cart as that tab left it, or this one would write its old copy back
+        void useCartStore.persist.rehydrate();
+        clearWishlist();
+      }
       logout();
-      // A signed-out browser must not keep the previous user's wishlist
-      clearWishlist();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the sync functions are new on every render; listing them would sync each time
   }, [session, status, login, logout, updateFromApiUser, setHydrated]);

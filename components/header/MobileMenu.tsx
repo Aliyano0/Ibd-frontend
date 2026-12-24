@@ -4,9 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "motion/react";
 import Link from "@/components/HoverPrefetchLink";
 import Image from "next/image";
-import { toast } from "sonner";
-import { SIGN_OUT_FAILED } from "@/lib/session-signout";
-import { signOut } from "next-auth/react";
+import { useLogout } from "@/hooks/useLogout";
 import type { Session } from "next-auth";
 import type { NavLink } from "@/types";
 import { useUserStore } from "@/store/userStore";
@@ -33,6 +31,7 @@ export default function MobileMenu({
   // The store's profile is API-backed, so a renamed account is reflected here
   // without waiting for the JWT (and its `name` claim) to be reissued.
   const profile = useUserStore((state) => state.profile);
+  const logout = useLogout();
   const isNavActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href) && href !== "/";
 
@@ -146,7 +145,7 @@ export default function MobileMenu({
                 <button
                   onClick={() => {
                     onClose();
-                    signOut({ callbackUrl: "/" }).catch(() => toast.error(SIGN_OUT_FAILED));
+                    void logout();
                   }}
                   className="w-full font-body text-sm text-ibd-dark border border-gray-200 py-3 rounded-xl hover:border-ibd-navy hover:text-ibd-navy hover:bg-gray-50 transition-all"
                 >
