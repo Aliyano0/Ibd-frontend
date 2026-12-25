@@ -34,6 +34,8 @@ import { STATUS_LABELS, STATUS_BADGE } from "@/lib/orderStatus";
 import OrderFilterSelects from "@/components/admin/OrderFilterSelects";
 import { matchesOrderFilter, readOrderFilter, type OrderFilterValues } from "@/lib/orderFilters";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { customerWhatsAppUrl } from "@/lib/whatsapp";
+import OrderReviewLink from "@/components/admin/OrderReviewLink";
 import { verifyOrderPayment } from "@/app/actions/adminPayment";
 import { REJECT_QUICK_REASONS } from "@/app/admin/payment-verification/rejectReasons";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -1070,14 +1072,6 @@ function AdminOrdersContent() {
 }
 
 // Admin Order Details Tab Component
-/** Digits only, with Pakistan's country code: 0300… / +92 300… / 92300… all become 92300… */
-function whatsAppDigits(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("92")) return digits;
-  if (digits.startsWith("0")) return `92${digits.slice(1)}`;
-  return digits;
-}
-
 /** Copy the address, open it in Maps, message or call the customer — what packing and delivery need. */
 function AddressActions({ order }: { order: Order }) {
   const a = order.shippingAddress;
@@ -1127,7 +1121,10 @@ function AddressActions({ order }: { order: Order }) {
             className={cls}
             target="_blank"
             rel="noopener noreferrer"
-            href={`https://wa.me/${whatsAppDigits(phone)}?text=${encodeURIComponent(`Assalam o Alaikum ${a?.fullName ?? ""}, this is Iqbal Book Depot about your order ${order.displayNumber || order.orderNumber}.`)}`}
+            href={customerWhatsAppUrl(
+              phone,
+              `Assalam o Alaikum ${a?.fullName ?? ""}, this is Iqbal Book Depot about your order ${order.displayNumber || order.orderNumber}.`,
+            )}
           >
             WhatsApp customer
           </a>
@@ -1618,6 +1615,9 @@ function AdminOrderDetailsTab({
           <AddressActions order={order} />
         </div>
       </div>
+
+      {/* Spec 074 §3: once the customer has the order. Keyed, so another order never shows this one's link */}
+      {order.status === "DELIVERED" && <OrderReviewLink key={order.id} order={order} />}
 
       {/* Payment Method — rendered per actual method (COD / Bank Transfer) */}
       {order.paymentMethod === "BANK_TRANSFER" ? (

@@ -39,3 +39,16 @@ export function whatsAppUrl(message?: string): string {
   const base = `https://wa.me/${WHATSAPP_NUMBER}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** Digits only, with Pakistan's country code: 0300… / 300… / +92 300… / 0092 300… all become 92300… */
+export function whatsAppDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  if (digits.startsWith("92")) return digits;
+  if (digits.startsWith("0")) return `92${digits.slice(1)}`;
+  if (/^3\d{9}$/.test(digits)) return `92${digits}`;
+  return digits;
+}
+
+/** A WhatsApp chat with a customer, with the message filled in for staff to check and send. */
+export const customerWhatsAppUrl = (phone: string, message: string): string =>
+  `https://wa.me/${whatsAppDigits(phone)}?text=${encodeURIComponent(message)}`;

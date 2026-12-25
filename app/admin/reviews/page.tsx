@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getAdminReviews, setReviewStatus } from "@/app/actions/admin";
 import { AdminCardListSkeleton } from "@/components/ui/skeleton";
+import ReviewLinksPanel from "@/components/admin/ReviewLinksPanel";
+import { reviewSourceLabel } from "@/lib/reviewLinks";
 import type { Review, ReviewStatus } from "@/types/api";
 
 const TABS: Array<{ key: ReviewStatus; label: string }> = [
@@ -22,6 +24,8 @@ const dateInPakistan = (value: string): string =>
 
 export default function AdminReviewsPage() {
   const [tab, setTab] = useState<ReviewStatus>("PENDING");
+  // The links have their own list and form; the review lists stay as they were left (spec 074 §5)
+  const [showLinks, setShowLinks] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [counts, setCounts] = useState<Record<ReviewStatus, number>>({
     PENDING: 0,
@@ -99,19 +103,20 @@ export default function AdminReviewsPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Review status">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Reviews and links">
         {TABS.map((item) => (
           <button
             key={item.key}
             type="button"
             role="tab"
-            aria-selected={tab === item.key}
+            aria-selected={!showLinks && tab === item.key}
             onClick={() => {
+              setShowLinks(false);
               setTab(item.key);
               setPage(1);
             }}
             className={`min-h-11 rounded-xl px-4 py-2 font-body text-sm font-bold transition-colors ${
-              tab === item.key
+              !showLinks && tab === item.key
                 ? "bg-ibd-navy text-white"
                 : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
             }`}
@@ -119,9 +124,24 @@ export default function AdminReviewsPage() {
             {item.label} ({counts[item.key]})
           </button>
         ))}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={showLinks}
+          onClick={() => setShowLinks(true)}
+          className={`min-h-11 rounded-xl px-4 py-2 font-body text-sm font-bold transition-colors ${
+            showLinks
+              ? "bg-ibd-navy text-white"
+              : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+          }`}
+        >
+          Links
+        </button>
       </div>
 
-      {error && (
+      {showLinks && <ReviewLinksPanel />}
+
+      {!showLinks && error && (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4">
           <p className="font-body text-sm text-red-700">{error}</p>
           <button
@@ -134,7 +154,7 @@ export default function AdminReviewsPage() {
         </div>
       )}
 
-      {loading ? (
+      {showLinks ? null : loading ? (
         <AdminCardListSkeleton />
       ) : reviews.length === 0 ? (
         <p className="rounded-2xl border border-gray-100 bg-white p-8 text-center font-body text-sm text-gray-500">
@@ -171,6 +191,11 @@ export default function AdminReviewsPage() {
               <p className="mt-3 font-body text-xs text-gray-500">
                 {review.displayName} · {dateInPakistan(review.createdAt)}
               </p>
+              {reviewSourceLabel(review) && (
+                <p className="mt-1 break-words font-body text-xs text-gray-500">
+                  {reviewSourceLabel(review)}
+                </p>
+              )}
 
               {tab === "PENDING" && (
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -219,7 +244,7 @@ export default function AdminReviewsPage() {
         </ul>
       )}
 
-      {totalPages > 1 && (
+      {!showLinks && totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
           <button
             type="button"

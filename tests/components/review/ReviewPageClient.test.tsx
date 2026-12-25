@@ -73,4 +73,39 @@ describe("ReviewPageClient", () => {
     );
     expect(document.body.innerHTML.toLowerCase()).not.toContain("approval");
   });
+
+  it("chooses no star for the customer, and asks for one before sending (spec 074 §6)", async () => {
+    render(<ReviewPageClient token="t" />);
+    await screen.findByText("Good Book");
+    for (const star of screen.getAllByRole("radio")) expect(star).not.toBeChecked();
+
+    await userEvent.click(screen.getByRole("button", { name: /submit review/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Please choose a star rating.");
+    expect(document.activeElement).toBe(screen.getAllByRole("radio")[0]);
+    expect(actions.submitInviteReview).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("radio", { name: "2 out of 5 stars" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("explains a comment that is too short instead of sending it", async () => {
+    render(<ReviewPageClient token="t" />);
+    await screen.findByText("Good Book");
+    await userEvent.click(screen.getByRole("radio", { name: "5 out of 5 stars" }));
+    await userEvent.type(screen.getByLabelText(/comment/i), "Good");
+    await userEvent.click(screen.getByRole("button", { name: /submit review/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("at least 10 characters");
+    expect(actions.submitInviteReview).not.toHaveBeenCalled();
+  });
+
+  it("speaks of a purchase for a quick link, and works without a name", async () => {
+    actions.lookupReviewInvite.mockResolvedValue({
+      success: true,
+      data: { ...lookup, kind: "QUICK", firstName: "" },
+    });
+    render(<ReviewPageClient token="t" />);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      /^How was your purchase\?$/,
+    );
+  });
 });

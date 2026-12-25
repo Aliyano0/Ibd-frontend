@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Gift, Minus, Plus, Search, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Gift, Minus, Plus, X } from "lucide-react";
 import { getProductVariants } from "@/app/actions/variants";
-import { searchStaffCatalogue } from "@/app/actions/manualOrders";
+import ProductSearchBox from "@/components/admin/ProductSearchBox";
 import { formatRs } from "@/lib/shipping";
 import { GIFT_MESSAGE_MAX, cleanGiftMessage } from "@/lib/giftWrap";
 import {
@@ -43,62 +43,12 @@ export default function ItemPicker({
   /** The form also holds kits, so "no items yet" is not an empty form */
   hasKits: boolean;
 }) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Product[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
-  const [searchError, setSearchError] = useState("");
-  const requestId = useRef(0);
   // The newest list of lines. Adding a product waits for its options to load; staff may edit another line meanwhile,
   // so the add must build on the list as it is when the load finishes, not as it was when the product was clicked.
   const itemsRef = useRef(items);
   useEffect(() => {
     itemsRef.current = items;
   }, [items]);
-
-  // Search as the staff member types, but never on every keystroke.
-  useEffect(() => {
-    const trimmed = query.trim();
-    const id = ++requestId.current;
-
-    const timer = setTimeout(
-      () => {
-        if (id !== requestId.current) return;
-
-        if (trimmed.length < 2) {
-          setResults([]);
-          setSearching(false);
-          setSearchError("");
-          return;
-        }
-
-        setSearching(true);
-        void (async () => {
-          try {
-            const response = await searchStaffCatalogue(trimmed);
-            if (id !== requestId.current) return;
-            if (response.success && response.data) {
-              setResults(response.data.products);
-              setSearchError("");
-            } else {
-              setResults([]);
-              setSearchError(response.message || "Could not search the catalogue.");
-            }
-          } catch {
-            if (id === requestId.current) {
-              setResults([]);
-              setSearchError("Could not search the catalogue.");
-            }
-          } finally {
-            if (id === requestId.current) setSearching(false);
-          }
-        })();
-      },
-      trimmed.length < 2 ? 0 : 300,
-    );
-
-    return () => clearTimeout(timer);
-  }, [query]);
 
   const updateItem = (key: string, patch: Partial<ManualDraftItem>) => {
     onChange(items.map((item) => (item.key === key ? { ...item, ...patch } : item)));
@@ -109,59 +59,50 @@ export default function ItemPicker({
   };
 
   const addProduct = async (product: Product) => {
-    setAdding(product.id);
-    try {
-      // The list summary only carries active prices; the picker needs every option, including
-      // hidden ones, so a line is always built from the full staff variant read.
-      const variantsResponse = await getProductVariants(product.id, { admin: true });
-      const variants =
-        variantsResponse.success && variantsResponse.data ? variantsResponse.data.variants : [];
-      const chosen =
-        variants.find((variant) => variant.isActive !== false && variant.stockQuantity > 0) ??
-        variants.find((variant) => variant.stockQuantity > 0) ??
-        variants[0];
-      const unitPrice = toAmount(chosen?.price ?? product.price);
-      const key = `${product.id}:${chosen?.id ?? "base"}`;
+    // The list summary only carries active prices; the picker needs every option, including
+    // hidden ones, so a line is always built from the full staff variant read.
+    const variantsResponse = await getProductVariants(product.id, { admin: true });
+    const variants =
+      variantsResponse.success && variantsResponse.data ? variantsResponse.data.variants : [];
+    const chosen =
+      variants.find((variant) => variant.isActive !== false && variant.stockQuantity > 0) ??
+      variants.find((variant) => variant.stockQuantity > 0) ??
+      variants[0];
+    const unitPrice = toAmount(chosen?.price ?? product.price);
+    const key = `${product.id}:${chosen?.id ?? "base"}`;
 
-      const current = itemsRef.current;
-      const existing = current.find((item) => item.key === key);
-      if (existing) {
-        const stock = stockFor(existing);
-        onChange(
-          current.map((item) =>
-            item.key === existing.key
-              ? { ...item, quantity: Math.min(existing.quantity + 1, Math.max(stock, 1)) }
-              : item,
-          ),
-        );
-      } else {
-        onChange([
-          ...current,
-          {
-            key,
-            productId: product.id,
-            productName: product.name,
-            sku: product.sku,
-            productPrice: toAmount(product.price),
-            productStock: product.stockQuantity,
-            isActive: product.isActive !== false,
-            giftWrapAvailable: product.giftWrapAvailable !== false,
-            variants,
-            variantId: chosen?.id ?? null,
-            quantity: 1,
-            priceOverride: false,
-            unitPrice,
-            giftWrap: false,
-            giftMessage: "",
-          },
-        ]);
-      }
-      setQuery("");
-      setResults([]);
-    } catch {
-      setSearchError("Could not load that product's options.");
-    } finally {
-      setAdding(null);
+    const current = itemsRef.current;
+    const existing = current.find((item) => item.key === key);
+    if (existing) {
+      const stock = stockFor(existing);
+      onChange(
+        current.map((item) =>
+          item.key === existing.key
+            ? { ...item, quantity: Math.min(existing.quantity + 1, Math.max(stock, 1)) }
+            : item,
+        ),
+      );
+    } else {
+      onChange([
+        ...current,
+        {
+          key,
+          productId: product.id,
+          productName: product.name,
+          sku: product.sku,
+          productPrice: toAmount(product.price),
+          productStock: product.stockQuantity,
+          isActive: product.isActive !== false,
+          giftWrapAvailable: product.giftWrapAvailable !== false,
+          variants,
+          variantId: chosen?.id ?? null,
+          quantity: 1,
+          priceOverride: false,
+          unitPrice,
+          giftWrap: false,
+          giftMessage: "",
+        },
+      ]);
     }
   };
 
@@ -187,81 +128,17 @@ export default function ItemPicker({
         </span>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <label htmlFor="manual-product-search" className="sr-only">
-          Search products
-        </label>
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-          aria-hidden="true"
-        />
-        <input
-          id="manual-product-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search by name or SKU…"
-          autoComplete="off"
-          className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-10 font-body text-sm outline-none transition focus:border-ibd-navy focus:ring-2 focus:ring-ibd-navy/20"
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            aria-label="Clear product search"
-            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
-
-        {(searching || results.length > 0 || searchError || query.trim().length >= 2) && (
-          <div className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
-            {searching && <p className="px-4 py-3 font-body text-sm text-gray-500">Searching…</p>}
-            {!searching && searchError && (
-              <p className="px-4 py-3 font-body text-sm text-red-600">{searchError}</p>
-            )}
-            {!searching && !searchError && results.length === 0 && query.trim().length >= 2 && (
-              <p className="px-4 py-3 font-body text-sm text-gray-500">No products found.</p>
-            )}
-            {!searching &&
-              results.map((product) => {
-                // The list answer has no option list (only the variant read does), so a base stock of 0
-                // may just mean "stock lives on the sizes". Never block adding; the line checks the
-                // chosen option's stock and the form refuses an impossible quantity.
-                const stockUnknown = product.stockQuantity <= 0;
-                return (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => void addProduct(product)}
-                    disabled={adding === product.id}
-                    className="flex w-full items-center gap-3 border-b border-gray-50 px-4 py-3 text-left transition last:border-b-0 hover:bg-ibd-cream/50 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-body text-sm font-bold text-ibd-dark">
-                        {product.name}
-                      </span>
-                      <span className="font-body text-xs text-gray-500">
-                        {product.sku} · {formatRs(product.price)}
-                        {product.hasVariants ? " · options" : ""}
-                      </span>
-                      {product.isActive === false && (
-                        <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-body text-[10px] font-bold text-amber-800">
-                          HIDDEN
-                        </span>
-                      )}
-                    </span>
-                    <span className="shrink-0 font-body text-xs font-bold text-gray-500">
-                      {stockUnknown ? "Check stock" : `${product.stockQuantity} in stock`}
-                    </span>
-                  </button>
-                );
-              })}
-          </div>
-        )}
-      </div>
+      <ProductSearchBox
+        id="manual-product-search"
+        onPick={addProduct}
+        pickError="Could not load that product's options."
+        // The list answer has no option list (only the variant read does), so a base stock of 0 may just mean "stock
+        // lives on the sizes". Never block adding; the line checks the chosen option's stock and the form refuses an
+        // impossible quantity.
+        note={(product) =>
+          product.stockQuantity <= 0 ? "Check stock" : `${product.stockQuantity} in stock`
+        }
+      />
 
       {errors.items && <p className="font-body text-xs text-red-600">{errors.items}</p>}
 

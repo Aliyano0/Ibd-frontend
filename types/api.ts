@@ -398,6 +398,9 @@ export interface Review {
   /** Display name for guests and accounts — never exposed as a user id on public reads. */
   displayName: string;
   createdAt: string;
+  /** Approval list only (backend spec 072): where the review came from, and who made the link. */
+  source?: "ORDER" | "EMAIL_LINK" | "STAFF_LINK" | "QUICK_LINK";
+  linkCreatedBy?: string | null;
   updatedAt?: string;
   user?: {
     id: string;
@@ -433,10 +436,42 @@ export interface ReviewInviteProduct {
 }
 
 export interface ReviewInviteLookup {
+  /** A quick link has no order (spec 074). Missing from an older backend, which only knows orders. */
+  kind?: "ORDER" | "QUICK";
   firstName: string;
   suggestedDisplayName: string;
   expiresAt: string;
   products: ReviewInviteProduct[];
+}
+
+/** Backend spec 072: review links made by staff. */
+export type ReviewLinkState =
+  "NONE" | "EMAIL_WAITING" | "ACTIVE" | "DONE" | "EXPIRED" | "CANCELLED";
+
+/** The answer that makes a link: the only time the link itself is ever sent. */
+export interface NewReviewLink {
+  url: string;
+  expiresAt: string;
+  customerName: string | null;
+  products: string[];
+}
+
+export interface ReviewLinkStatus {
+  id: string | null;
+  state: ReviewLinkState;
+  channel: "EMAIL" | "STAFF" | null;
+  createdAt: string | null;
+  expiresAt: string | null;
+  createdBy: string | null;
+  reviewed: number;
+  total: number;
+}
+
+export interface ReviewLinkListItem extends ReviewLinkStatus {
+  id: string;
+  customerName: string | null;
+  products: string[];
+  order: { id: string; displayNumber: string } | null;
 }
 
 export interface SubmitInviteReviewData {
