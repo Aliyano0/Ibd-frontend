@@ -11,7 +11,8 @@ import OrganizationSchema from "@/components/structured-data/OrganizationSchema"
 import { SHOP_FRONT, STORE } from "@/lib/business";
 import { ALL_PRODUCTS } from "@/lib/catalogue";
 import { DESCRIPTION_MAX, TITLE_MAX, categoryAbout } from "@/lib/seo";
-import { isCategoryListed, staticEntries } from "@/lib/sitemap";
+import { isCategoryListed } from "@/lib/categoryListing";
+import { staticEntries } from "@/lib/sitemap";
 
 vi.mock("next/navigation", async (original) => ({
   ...(await original<object>()),

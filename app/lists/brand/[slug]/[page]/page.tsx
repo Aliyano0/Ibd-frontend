@@ -10,7 +10,7 @@ import { PAGE_HIDDEN, listAddress, onPage, pagedQuery, readPageSegment } from "@
 import { loadBrandPlace } from "@/lib/listPlaces";
 import { loadCatalogue } from "@/lib/loadCatalogue";
 import { listDescription, priceTitle } from "@/lib/seo";
-import { MIN_LISTED_PRODUCTS } from "@/lib/sitemap";
+import { MIN_LISTED_PRODUCTS } from "@/lib/categoryListing";
 import type { BrandOption } from "@/types/api";
 
 /** A brand's or publisher's own page (spec 065 phase 7), made and cached like a category's */

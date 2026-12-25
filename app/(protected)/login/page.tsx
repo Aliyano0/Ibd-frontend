@@ -303,10 +303,16 @@ function LoginForm() {
         </div>
 
         {/* Remember me */}
-        <label className="flex items-center gap-2.5 cursor-pointer">
-          <div
-            onClick={() => setForm({ ...form, rememberMe: !form.rememberMe })}
-            className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+        <label className="relative flex min-h-11 items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.rememberMe}
+            onChange={(e) => setForm({ ...form, rememberMe: e.target.checked })}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 ${
               form.rememberMe ? "bg-ibd-navy border-ibd-navy" : "border-gray-300"
             }`}
           >
@@ -321,8 +327,8 @@ function LoginForm() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             )}
-          </div>
-          <span className="font-body text-sm text-gray-600">Remember me</span>
+          </span>
+          <span className="font-body text-sm text-gray-600">Remember me for 30 days</span>
         </label>
 
         {/* Submit */}

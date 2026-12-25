@@ -20,7 +20,7 @@ Spec: [069-local-search-and-thin-categories.md](./069-local-search-and-thin-cate
 | Location, address, one `@id` for the shop | `lib/business.ts`, `LocalBusinessSchema`, `OrganizationSchema`; the shop's data is on `/`, `/contact` and `/about` |
 | Homepage title and description | `app/page.tsx` |
 | Contact page | `app/contact/page.tsx`; linked from the footer, the FAQ and the 404 page; in the sitemap |
-| Rule for small categories | `isCategoryListed` in `lib/sitemap.ts`, used by the category page and the sitemap |
+| Rule for small categories | `isCategoryListed` in `lib/categoryListing.ts`, used by the category page and the sitemap |
 | Category text on phones | `components/product/CategoryDescription.tsx`: three lines and "Read more" |
 | Search description of a category | `categoryAbout` in `lib/seo.ts`: the first sentence of the text, without saying the name twice |
 | Backend | `contact` added to `RESERVED_SLUGS` |
@@ -34,3 +34,5 @@ Spec: [069-local-search-and-thin-categories.md](./069-local-search-and-thin-cate
 **P8, hours part (2026-12-24):** "Mon – Sun" contradicted the Friday line. Now "Sat – Thu: 10am – 10pm" and "Friday: 10am – 1pm, 4pm – 8pm", with a break for prayers between (confirmed by the owner the same day). One text for the site (`STORE.hours`), the search data (`STORE.openingHours`) and the e-mails (backend `email-theme.json`, copied to `tests/fixtures/email-theme.json`). The address wording on `/about` is not changed.
 
 **After the release:** paste the texts, tick Notebooks & Registers on the four registers, then request indexing for `/contact`, Notebooks & Registers, Spiral Notebooks, A4 Paper and Pens.
+
+**Category form (2026-12-25, branch `fix/stay-signed-in`, not released):** the texts could not be pasted, because only a new category had a description field; an existing one could only be renamed. The pencil in Admin → Categories now opens name and description (`components/admin/CategoryEditDialog.tsx`) with a word count and the 40-word rule. The tree stays open after a save. The backend already accepted the text.

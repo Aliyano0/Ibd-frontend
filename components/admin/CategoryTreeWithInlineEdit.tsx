@@ -17,6 +17,8 @@ interface CategoryTreeWithInlineEditProps {
   categories: CategoryWithChildren[];
   onUpdate: (categoryId: string, newName: string) => Promise<void>;
   onDelete: (categoryId: string) => void;
+  /** Opens the form with the name and the description. */
+  onEdit?: (category: Category) => void;
   /** Opens the photo editor for a category (homepage quick-category tile). */
   onEditPhoto?: (category: Category) => void;
   loading?: boolean;
@@ -26,6 +28,7 @@ export default function CategoryTreeWithInlineEdit({
   categories,
   onUpdate,
   onDelete,
+  onEdit,
   onEditPhoto,
   loading = false,
 }: CategoryTreeWithInlineEditProps) {
@@ -104,12 +107,12 @@ export default function CategoryTreeWithInlineEdit({
 
             {/* Action buttons (always visible on mobile, hover on desktop) */}
             {!isEditing && (
-              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                 <button
-                  onClick={() => startEditing(cat)}
+                  onClick={() => (onEdit ? onEdit(cat) : startEditing(cat))}
                   className="flex h-9 w-9 items-center justify-center text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
                   aria-label="Edit category"
-                  title="Edit"
+                  title="Edit name and description"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>

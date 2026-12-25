@@ -47,6 +47,11 @@
 | CK-11 | Logout empties the device (page and phone menu), the account keeps the cart, the next person sees none, the first gets it back once | ✅ browser and `logout-cart`, 2026-12-25 |
 | CK-12 | A second open tab empties too and does not bring the cart back | ✅ browser |
 | CK-13 | A line the account does not hold is sent before logging out; a failed logout keeps the cart | ✅ `logout-cart` |
+| SI-1 | Renewal without an answer, with 429, 400 and 503: still signed in, renewed at the next read; a 401 signs out | ✅ `stay-signed-in` |
+| SI-2 | Admin area with a database asleep for 4 seconds, then with the backend stopped and started again: never asked to sign in | ✅ browser, 375 px, 2026-12-25 |
+| SI-3 | Remember me by clicking its words: ticked, cookie of 30 days; "false" is sent as no | ✅ browser, 375 and 1440 px, and `stay-signed-in` |
+| SI-4 | A login past its last day ends without a message | ✅ `stay-signed-in` |
+| SI-5 | A click in the admin area after 5 minutes renews once; the shop's pages do not ask | ✅ `session-provider` |
 | CK-10 | Receipt upload, card payment, real emails and Google sign-in | ⬜ on the live site |
 | VE-1 | On a Vercel preview: `/products?page=2` and `/category/<slug>` answer with `x-vercel-cache: HIT` on the second visit | ⬜ |
 | VE-2 | On Vercel: usage per day clearly lower than before | ⬜ after the release |

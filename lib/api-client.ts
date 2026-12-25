@@ -55,6 +55,15 @@ export async function apiClient<T>(
       throw new ApiClientError(401, "TOKEN_REVOKED", "Session ended, please login again");
     }
 
+    // The login is fine, but no new access token could be fetched just now (spec 072 §4.15)
+    if (session?.error === "RefreshUnavailable") {
+      throw new ApiClientError(
+        503,
+        "SERVICE_UNAVAILABLE",
+        "The shop's server did not answer. You are still signed in: please try again in a moment.",
+      );
+    }
+
     if (session?.accessToken) {
       requestHeaders["Authorization"] = `Bearer ${session.accessToken}`;
     } else {

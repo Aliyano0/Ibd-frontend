@@ -1614,15 +1614,20 @@ exports[`sign in > offers to send the verification mail again when the email is 
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -1817,15 +1822,20 @@ exports[`sign in > opens empty 1`] = `
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -2030,15 +2040,20 @@ exports[`sign in > refuses an empty form and says what is missing 1`] = `
             </p>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -2228,15 +2243,20 @@ exports[`sign in > shows the password when asked, and hides it again > password 
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -2453,15 +2473,20 @@ exports[`sign in > shows what the server said when the sign-in fails 1`] = `
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -2678,15 +2703,20 @@ exports[`sign in > tells a visitor whose Google sign-in was cancelled 1`] = `
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -2910,15 +2940,20 @@ exports[`sign in > tells a visitor whose session ended, and one who changed the 
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button
@@ -3142,15 +3177,20 @@ exports[`sign in > tells a visitor whose session ended, and one who changed the 
             </div>
           </div>
           <label
-            class="flex items-center gap-2.5 cursor-pointer"
+            class="relative flex min-h-11 items-center gap-2.5 cursor-pointer"
           >
-            <div
-              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer border-gray-300"
+            <input
+              class="peer sr-only"
+              type="checkbox"
+            />
+            <span
+              aria-hidden="true"
+              class="w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ibd-navy/40 peer-focus-visible:ring-offset-2 border-gray-300"
             />
             <span
               class="font-body text-sm text-gray-600"
             >
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
           <button

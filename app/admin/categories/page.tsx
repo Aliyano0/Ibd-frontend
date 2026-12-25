@@ -5,6 +5,7 @@ import { thrownFields } from "@/lib/errors";
 import { DetailPageSkeleton } from "@/components/ui/skeleton";
 import { useState, useEffect, useCallback } from "react";
 import CategoryTreeWithInlineEdit from "@/components/admin/CategoryTreeWithInlineEdit";
+import { CategoryEditDialog } from "@/components/admin/CategoryEditDialog";
 import CategoryTreeWithDragDrop from "@/components/admin/CategoryTreeWithDragDrop";
 import {
   getCategoryTreeView,
@@ -34,6 +35,7 @@ export default function AdminCategoriesPage() {
     displayOrder: 0,
     imageUrl: "",
   });
+  const [editCategory, setEditCategory] = useState<Category | null>(null);
   const [photoCategory, setPhotoCategory] = useState<Category | null>(null);
   const [photoUrl, setPhotoUrl] = useState("");
   const [modalLoading, setModalLoading] = useState(false);
@@ -97,6 +99,18 @@ export default function AdminCategoriesPage() {
       toast.error(response.message || "Update failed");
       throw new Error(response.message); // Re-throw to keep edit mode open
     }
+  };
+
+  const handleSaveDetails = async (changes: { name: string; description: string }) => {
+    if (!editCategory) return false;
+    const response = await answered(updateCategory(editCategory.id, changes));
+    if (!response.success) {
+      toast.error(response.message || "Update failed");
+      return false;
+    }
+    toast.success("Category updated");
+    await fetchCategories();
+    return true;
   };
 
   const handleDelete = async (categoryId: string) => {
@@ -216,7 +230,8 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  if (loading) {
+  // After a save the tree stays, with its open parents
+  if (loading && categories.length === 0) {
     return <DetailPageSkeleton label="Loading categories" panels={[120, 320]} />;
   }
 
@@ -231,7 +246,7 @@ export default function AdminCategoriesPage() {
             </h1>
             <p className="font-body text-xs sm:text-sm text-gray-500">
               {viewMode === "edit"
-                ? "Click category names to edit inline. Manage product categories hierarchy."
+                ? "Click a name to rename it, or the pencil to edit the name and description."
                 : "Drag categories (or use arrow keys) to reorder them within their level."}
             </p>
           </div>
@@ -307,11 +322,21 @@ export default function AdminCategoriesPage() {
             categories={categories}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
+            onEdit={setEditCategory}
             onEditPhoto={handleOpenPhoto}
             loading={false}
           />
         )}
       </div>
+
+      {editCategory && (
+        <CategoryEditDialog
+          key={editCategory.id}
+          category={editCategory}
+          onSave={handleSaveDetails}
+          onClose={() => setEditCategory(null)}
+        />
+      )}
 
       {/* Photo Modal */}
       {photoCategory && (

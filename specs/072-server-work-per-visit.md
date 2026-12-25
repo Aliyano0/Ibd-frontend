@@ -164,6 +164,21 @@ Owner decision, 2026-12-25. The lines stayed on the device after logging out, wh
 
 The checkout header counts pieces, as the cart page does; it counted lines.
 
+### 4.15 Staying signed in
+The owner was signed out in the middle of admin work on 2026-12-25. Every failed renewal of the access token counted as the
+end of the login: no answer, a restart, "too many requests", or a database that was waking up. Backend 071 §6 makes such
+failures rare; here they no longer sign anybody out.
+
+- Only a `401` from the backend ends the login (`refreshAccessToken` in `auth.config.ts`). Anything else is tried again at the
+  next read. A renewal starts 5 minutes early, so the old access token usually still works meanwhile. If it has run out, the
+  action says that the server did not answer and that the person is still signed in (`RefreshUnavailable`).
+- In the admin area a click or key press renews the saved session, at most every 4 minutes (`SessionProvider`). Before, somebody
+  who stayed on one page never got a renewed token saved, so every call fetched its own. There is no timer: a forgotten tab
+  would keep the database awake.
+- "Remember me for 30 days" now does what it says. The cookie may last 30 days; a login without the tick ends after 7, quietly
+  (`loginIsOver`). The choice reaches the backend as a real yes or no: Auth.js passes it as text, and "false" counted as yes.
+- The tick box is a real one: its words can be clicked and the keyboard reaches it.
+
 ## 5. What visitors and search engines notice
 - Pages for search engines: status, title, canonical address, robots rule, heading and number of products are the same as
   before on every address compared (test cases SE-1).

@@ -3,6 +3,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.unmock("next-auth/react");
+const path = vi.hoisted(() => ({ now: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => path.now }));
 const { SessionProvider } = await import("@/components/SessionProvider");
 const { useSession } = await import("next-auth/react");
 
@@ -30,6 +32,7 @@ const backToTab = async () => {
 
 beforeEach(() => {
   user = null;
+  path.now = "/";
   checks.mockClear();
   vi.stubGlobal("fetch", checks);
 });
@@ -83,5 +86,34 @@ describe("SessionProvider", () => {
     expect(checks).toHaveBeenCalledTimes(3);
     await otherTab();
     expect(checks).toHaveBeenCalledTimes(4);
+  });
+});
+
+/** Spec 072 §4.15 */
+describe("working in the admin area", () => {
+  const later = (minutes: number) => {
+    const now = Date.now() + minutes * 60_000;
+    vi.spyOn(Date, "now").mockReturnValue(now);
+  };
+  const click = async () => {
+    act(() => void window.dispatchEvent(new Event("pointerdown")));
+    await settle();
+  };
+  afterEach(() => void vi.restoreAllMocks());
+
+  it.each([
+    ["/admin/products", 2],
+    ["/products", 1],
+  ])("on %s a click after 5 minutes: %i checks in all", async (pathname, times) => {
+    user = "Aisha";
+    path.now = pathname;
+    await open();
+    await click();
+    expect(checks).toHaveBeenCalledTimes(1);
+
+    later(5);
+    await click();
+    await click();
+    expect(checks).toHaveBeenCalledTimes(times);
   });
 });

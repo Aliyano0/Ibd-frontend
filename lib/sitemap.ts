@@ -9,6 +9,7 @@ import { kitPath } from "@/lib/kitDisplay";
 import { SITE_URL, campaignPath } from "@/lib/campaigns";
 import { features } from "@/lib/features";
 import { brandPath, categoryPath } from "@/lib/collections";
+import { isCategoryListed, MIN_LISTED_PRODUCTS } from "@/lib/categoryListing";
 import type { Category, Product } from "@/types/api";
 
 export interface SitemapEntry {
@@ -16,19 +17,6 @@ export interface SitemapEntry {
   /** Only a real change date: Google ignores dates it finds unreliable, so "now" is never written */
   lastModified?: string;
   image?: string;
-}
-
-/** A category or brand with fewer products is thin for a search engine (D6). Its products are listed all the same */
-export const MIN_LISTED_PRODUCTS = 3;
-
-/** A smaller category is offered too, once its description in the admin has this many words (spec 069 P1) */
-export const MIN_DESCRIPTION_WORDS = 40;
-
-/** Whether search engines may list a category. The category's page and the sitemap both ask here, so they agree */
-export function isCategoryListed(productCount: number, description?: string | null): boolean {
-  if (productCount >= MIN_LISTED_PRODUCTS) return true;
-  const words = description?.split(/\s+/).filter(Boolean).length ?? 0;
-  return productCount > 0 && words >= MIN_DESCRIPTION_WORDS;
 }
 
 /** The newest change among some products */

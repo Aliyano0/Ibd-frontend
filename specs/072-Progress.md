@@ -18,3 +18,5 @@ Spec: [072-server-work-per-visit.md](./072-server-work-per-visit.md)
 | 5h. Cart and checkout checks | §4.11 to §4.14, item count | ✅ built | 2026-12-25 | Branch `fix/product-without-description`, with backend spec 071 §5; 1,560 tests |
 | 6. Preview on Vercel | One preview deployment before production | ⬜ | | The rewrites and cache were only tested on `next start`. Vercel refused the preview on 2026-12-21: account blocked |
 | 7. Release and watch | Vercel usage for some days | ⬜ owner | | Deploy the API half (backend 070) too |
+| 8. Release of 5b to 5h | With backend 071 | ✅ live | 2026-12-25 | `73ca1b5` on Vercel, checked read-only at 375 and 1440 px. Left: CK-10 |
+| 9. Staying signed in | §4.15, with backend 071 §6 | ✅ built | 2026-12-25 | Branch `fix/stay-signed-in`, not released |

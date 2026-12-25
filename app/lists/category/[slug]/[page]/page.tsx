@@ -11,7 +11,7 @@ import { PAGE_HIDDEN, listAddress, onPage, pagedQuery, readPageSegment } from "@
 import { loadCategoryPlace } from "@/lib/listPlaces";
 import { loadCatalogue } from "@/lib/loadCatalogue";
 import { categoryAbout, listDescription, priceTitle } from "@/lib/seo";
-import { isCategoryListed } from "@/lib/sitemap";
+import { isCategoryListed } from "@/lib/categoryListing";
 import type { Category } from "@/types/api";
 
 /**

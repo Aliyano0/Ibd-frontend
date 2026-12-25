@@ -49,6 +49,9 @@ function decodeJWT(token: string): { exp?: number } {
   }
 }
 
+/** An access token is renewed this long before it runs out */
+const REFRESH_BUFFER = 5 * 60 * 1000;
+
 /**
  * Get token expiry time in milliseconds
  * Adds a 5-minute buffer for proactive refresh
@@ -57,18 +60,28 @@ function getTokenExpiry(token: string): number {
   const decoded = decodeJWT(token);
   if (decoded.exp) {
     // Convert exp (seconds) to milliseconds and subtract 5-minute buffer
-    const REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes
     return decoded.exp * 1000 - REFRESH_BUFFER;
   }
   // Fallback: assume 1 hour expiry with buffer
   return Date.now() + 55 * 60 * 1000;
 }
 
+/** Whether the login itself is over: 7 days after signing in, or 30 with "Remember me". The refresh token ends with it. */
+function loginIsOver(refreshToken: unknown): boolean {
+  if (typeof refreshToken !== "string") return false;
+  const { exp } = decodeJWT(refreshToken);
+  return exp !== undefined && exp * 1000 <= Date.now();
+}
+
 // Login schema validation
 const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
-  rememberMe: z.coerce.boolean().optional().default(false),
+  // Auth.js sends the form as text, and as a boolean the text "false" would count as yes
+  rememberMe: z
+    .union([z.boolean(), z.string()])
+    .optional()
+    .transform((value) => value === true || value === "true"),
 });
 
 export default {
@@ -168,7 +181,7 @@ export default {
             emailVerified: user.emailVerified ? new Date() : null,
             accessToken,
             refreshToken,
-            rememberMe: rememberMe || false,
+            rememberMe,
           };
         } catch (error) {
           // A deliberate CredentialsSignin (the rate-limit code above) must reach
@@ -238,6 +251,9 @@ export default {
         };
       }
 
+      // Signed out without a message, as when the cookie runs out: nothing went wrong
+      if (loginIsOver(token.refreshToken)) return null;
+
       // Return previous token if the access token has not expired yet
       const now = Date.now();
       const expiresAt = token.accessTokenExpires as number;
@@ -277,12 +293,19 @@ export default {
   },
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60, // 7 days (default)
+    // The cookie of a "Remember me" login. A shorter login ends by `loginIsOver`
+    maxAge: 30 * 24 * 60 * 60,
   },
 } satisfies NextAuthConfig;
 
+/** The backend answered that this login is over. Any other failure says nothing about the login. */
+class LoginEnded extends Error {}
+
 /**
  * Refresh the access token using the refresh token.
+ *
+ * Only a 401 ends the login (spec 072 §4.15). No answer, a 429 or a database that is waking up is tried again at the
+ * next read: the refresh starts 5 minutes early, so the old access token usually still works.
  *
  * `rotate` also replaces the refresh token (spec 072 §4.10). Only `/api/auth/session` may ask for that: its answer saves
  * the session cookie. Pages, server actions and the proxy read the session without saving it, and a new token that is
@@ -301,7 +324,7 @@ async function refreshAccessToken<T extends Record<string, unknown>>(token: T, r
       }),
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.success) {
       // Spec 050 §1: the backend ended this session (logout-all, password
@@ -312,7 +335,8 @@ async function refreshAccessToken<T extends Record<string, unknown>>(token: T, r
       }
       // Thrown and logged once by the catch below (F2) — the old code logged here
       // *and* in the catch, doubling every refresh failure in the console.
-      throw new Error(data.message || `Failed to refresh token (http_${response.status})`);
+      const reason = data.message || `Failed to refresh token (http_${response.status})`;
+      throw response.status === 401 ? new LoginEnded(reason) : new Error(reason);
     }
 
     const newAccessToken = data.data.accessToken;
@@ -333,10 +357,9 @@ async function refreshAccessToken<T extends Record<string, unknown>>(token: T, r
       reason: error instanceof Error ? error.message : "unknown_error",
     });
 
-    // Return token with error flag - this will force user to re-login
-    return {
-      ...token,
-      error: "RefreshAccessTokenError",
-    };
+    if (error instanceof LoginEnded) return { ...token, error: "RefreshAccessTokenError" };
+
+    const stillWorks = Date.now() < (token.accessTokenExpires as number) + REFRESH_BUFFER;
+    return { ...token, error: stillWorks ? undefined : "RefreshUnavailable" };
   }
 }
