@@ -3,8 +3,9 @@
 | Phase | Scope | Status | Date | Notes |
 |---|---|---|---|---|
 | 1. Pixel + all events (browser) | §1–§3: loader, 11 events, admin guard, CSP hosts, noscript image | ✅ built + browser pass | 2026-12-20 | Typecheck, lint, prettier, production build pass; unit tests 1443/1443; browser pass 24/24 (B8, B11, B13 not runnable locally, see test cases §2) |
-| 2. Conversions API (server copies) | §4.2 | ⏸ waits for owner | — | Needs the owner's yes and a CAPI access token from Events Manager |
-| 3. Release | `NEXT_PUBLIC_META_PIXEL_ID` on Vercel, push `main`, check in Events Manager → Test events | ⏳ owner | — | Not committed yet |
+| 2. Conversions API (server copies) | §4.2 | ⏸ on hold | 2026-12-20 | The business is not yet registered on the client's Meta account, so no access token can be made. Resume when it is: owner's yes + token. Plan: Purchase, CompleteRegistration, Lead from the existing server actions |
+| 3. Release | `NEXT_PUBLIC_META_PIXEL_ID` on Vercel, push `main`, check in Events Manager → Test events | ✅ live | 2026-12-20 | Commit 436eab6 pushed to `main`, CI green. Owner set the variable and redeployed; live homepage carries the Pixel tag with the ID (read-only check). Test cases §3 (Events Manager) left for the owner |
+| 4. Private addresses (D10) | Pixel kept off pages with a private code in the address | ✅ built + browser pass, ⏳ not committed or released | 2026-12-25 | Tests 1583/1583, typecheck, lint, prettier, production build; browser 14/14 (test cases §4) |
 
 ## Phase 1 — what was built (2026-12-20)
 - `lib/metaPixel.ts`: ID + switch (D5), `trackPixel` with eventID and early-event queue, cart/basket helpers,
@@ -37,3 +38,14 @@
 - Purchase `order_id` is now the customer's order number (IBD-…); the eventID keeps the internal number for phase 2.
 - Final run 24/24. The local `.next` was rebuilt **without** the Pixel ID afterwards, so a local `npm start` sends
   nothing to Meta.
+
+## Private addresses, D10 (2026-12-25)
+Found while discussing the staff review links (074): on the live site the Pixel sent Meta the full address of the review,
+password reset, email confirmation and saved-checkout pages, code included. Shown locally with a made-up code.
+- New `lib/privateAddress.ts` (`hasPrivateAddress`); `isPixelFree` in `lib/metaPixel.ts`, used by `trackPixel` and
+  `mustLoadFully` (now both directions).
+- `MetaPixel.tsx`: the loader reads path and query, stays off after a private address was seen in the same loaded page,
+  and sets the referrer rule there.
+- `reset-password/page.tsx` and `AccountShell.tsx` ("resume checkout") go through `pushLeavingPixel`.
+- Not run in a browser: "resume checkout" from the account page (needs a signed-in customer with a saved checkout); the
+  helper it uses is unit-tested.

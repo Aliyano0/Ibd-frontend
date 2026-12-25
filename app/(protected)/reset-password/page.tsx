@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { resetPassword } from "@/app/actions/auth";
 import { getRateLimitMessage, thrownFields } from "@/lib/errors";
+import { pushLeavingPixel } from "@/lib/metaPixel";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { FormError } from "@/components/auth/FormError";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -91,7 +92,7 @@ function ResetPasswordClient() {
       }
 
       setDone(true);
-      setTimeout(() => router.push("/login"), 3000);
+      setTimeout(() => pushLeavingPixel(router, "/login"), 3000);
     } catch (err) {
       setApiError(thrownFields(err).message || "Reset failed. The link may have expired.");
     } finally {

@@ -258,6 +258,65 @@ describe("leaving the shop for /admin (D1)", () => {
   });
 });
 
+describe("addresses with a private code (D10)", () => {
+  const PRIVATE = [
+    "/review/abc123",
+    "/reset-password?token=abc",
+    "/verify-email?token=abc",
+    "/checkout?resume=abc",
+    `/login?callbackUrl=${encodeURIComponent("/checkout?resume=abc")}`,
+    `/auth/google/callback?returnTo=${encodeURIComponent("/checkout?resume=abc")}`,
+  ];
+  const ORDINARY = [
+    "/",
+    "/reset-password",
+    "/checkout",
+    "/reviews-guide",
+    "/products?search=token",
+    "/login?callbackUrl=%2Fcheckout",
+    "/track-order?orderNumber=IBD-1",
+  ];
+
+  it("recognises them, one level down too", async () => {
+    const { hasPrivateAddress } = await import("@/lib/privateAddress");
+    for (const address of PRIVATE) expect(hasPrivateAddress(address), address).toBe(true);
+    for (const address of ORDINARY) expect(hasPrivateAddress(address), address).toBe(false);
+    expect(hasPrivateAddress(null)).toBe(false);
+  });
+
+  it("sends and queues nothing from them", async () => {
+    const { trackPixel } = await loadPixel();
+    for (const path of PRIVATE) {
+      setPath(path);
+      expect(trackPixel("Contact"), path).toBeNull();
+    }
+    expect(window.__ibdPixelQueue).toBeUndefined();
+  });
+
+  it("needs a full page load to reach them while the Pixel runs", async () => {
+    const { mustLoadFully } = await loadPixel();
+    window.fbq = vi.fn<(...args: unknown[]) => void>();
+    for (const path of PRIVATE) expect(mustLoadFully(path), path).toBe(true);
+    for (const path of ORDINARY) expect(mustLoadFully(path), path).toBe(false);
+  });
+
+  it("needs a full page load to leave them for an ordinary page, so Back cannot show them to the Pixel", async () => {
+    const { mustLoadFully } = await loadPixel();
+    setPath("/review/abc123");
+    expect(mustLoadFully("/")).toBe(true);
+    expect(mustLoadFully("#main-content")).toBe(false);
+    expect(mustLoadFully("https://wa.me/923000000000")).toBe(false);
+    setPath("/checkout?resume=abc");
+    expect(mustLoadFully(PRIVATE[4])).toBe(false); // on to signing in: still private, no Pixel there either
+  });
+
+  it("changes nothing when the Pixel is off", async () => {
+    const { mustLoadFully } = await loadPixel({ id: "" });
+    setPath("/review/abc123");
+    expect(mustLoadFully("/")).toBe(false);
+  });
+});
+
 describe("pixelUserData (D7)", () => {
   it("passes a trimmed lowercase email and the account id, nothing else", async () => {
     const { pixelUserData } = await loadPixel();

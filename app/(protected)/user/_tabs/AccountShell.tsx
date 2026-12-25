@@ -46,6 +46,7 @@ import {
 import { checkProfileForm, type ProfileFieldErrors } from "@/lib/profileForm";
 import type { ActiveDraftSummary, Address } from "@/types/api";
 import { toast } from "sonner";
+import { pushLeavingPixel } from "@/lib/metaPixel";
 import AddressesTab from "./AddressesTab";
 import { ReceiptReUploadModal } from "../ReceiptReUploadModal";
 import type { Order } from "@/types/api";
@@ -199,7 +200,11 @@ export default function ProfileClient() {
     try {
       const response = await resumeMyDraft();
       if (response.success && response.data) {
-        router.push(`/checkout?resume=${encodeURIComponent(response.data.resumeToken)}`);
+        // The address holds the saved checkout's private code: a fresh page load, without the Meta Pixel (spec 071 D10)
+        pushLeavingPixel(
+          router,
+          `/checkout?resume=${encodeURIComponent(response.data.resumeToken)}`,
+        );
         return;
       }
       toast.error(response.message || "Could not resume your checkout");

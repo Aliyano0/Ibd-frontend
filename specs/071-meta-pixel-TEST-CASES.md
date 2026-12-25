@@ -74,3 +74,24 @@ Test data removed afterwards: 4 test orders, 4 test users; the notebook's stock 
 | R1 | Live site PageView, ViewContent, AddToCart arrive | |
 | R2 | One real COD order shows one Purchase with the right value in PKR | |
 | R3 | Meta Pixel Helper (browser extension) shows no errors or duplicate events | |
+
+## 4. Private addresses (D10) — run 2026-12-25
+Unit: 5 new cases in `tests/unit/meta-pixel.test.ts` (addresses recognised one level down too; nothing sent or queued; full
+load to reach them and to leave them; no change with the Pixel off). Full suite ✅ 1583/1583.
+
+Browser: production build with the Pixel ID and a stand-in backend, no database. Requests to `*.facebook.com` were answered
+inside the test browser, so nothing reached Meta. The code in the addresses was made up.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| P1 | `/about?x=<code>` (an ordinary page) | Meta gets the full address: this is what the rule prevents | ✅ seen |
+| P2–P6 | Open `/review/<code>`, `/reset-password?token=`, `/verify-email?token=`, `/checkout?resume=`, `/login?callbackUrl=/checkout?resume=` | Page works, no `fbq`, no request to Meta | ✅ 5/5 |
+| P7 | Review page → logo | Fresh load, one PageView for `/`, previous page = site name only | ✅ |
+| P8 | Back to the review page | Nothing sent | ✅ |
+| P9 | Set a new password → sent on to `/login` | One PageView for `/login`, no code | ✅ |
+| P10 | Back to the reset page | Nothing sent | ✅ |
+| P11 | Email confirmed → "Login" (375 px) | One PageView, no code | ✅ |
+| P12 | Shop page with the Pixel running → a saved-checkout link | Fresh load, no code sent | ✅ |
+| P13 | `/` → `/about` | In-app as before, two PageViews | ✅ |
+| P14 | Review page at 375 px | Works, no sideways scroll | ✅ |
+| P15 | Account page → resume a saved checkout | Fresh load, no code sent | ⏭ not run: needs a signed-in customer with a saved checkout |

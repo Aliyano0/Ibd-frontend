@@ -2,11 +2,12 @@
  * Meta Pixel (frontend spec 071): the ID, the base code, and the one function every event goes through.
  *
  * Rules every caller relies on:
- *  - Nothing is sent from `/admin` (D1), in a non-production build, or without `NEXT_PUBLIC_META_PIXEL_ID` (D5).
+ *  - Nothing is sent from `/admin` (D1), from a page whose address holds a private code (D10), in a non-production build, or without `NEXT_PUBLIC_META_PIXEL_ID` (D5).
  *  - Tracking never throws and never waits: a blocked or broken Pixel must not touch the shop.
  *  - Every event carries an `eventID` (D6) so a server-side copy (Conversions API, phase 2) can be deduplicated.
  */
 import { isAdminPath } from "@/lib/adminAccess";
+import { hasPrivateAddress } from "@/lib/privateAddress";
 
 /** Digits only, as Meta issues them; anything else (typo, quotes, "off") means no Pixel. */
 export function parsePixelId(raw: string | undefined | null): string | null {
@@ -62,6 +63,11 @@ export function newEventId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/** Pages the Pixel must never run on: the staff area (D1) and addresses that hold a private code (D10). */
+export function isPixelFree(address: { pathname: string; search: string }): boolean {
+  return isAdminPath(address.pathname) || hasPrivateAddress(address.pathname + address.search);
+}
+
 /**
  * Send one standard event. Returns the event id it was sent with, or `null` when nothing was sent.
  * Before the base code has run, the call waits in `window.__ibdPixelQueue` and keeps its order.
@@ -72,7 +78,7 @@ export function trackPixel(
   eventId: string = newEventId(),
 ): string | null {
   if (!META_PIXEL_ENABLED || typeof window === "undefined") return null;
-  if (isAdminPath(window.location.pathname)) return null;
+  if (isPixelFree(window.location)) return null;
   const call: FbqCall = ["track", event, params, { eventID: eventId }];
   try {
     if (typeof window.fbq === "function") {
@@ -235,23 +241,29 @@ export function pixelUserData(
 }
 
 /**
- * Whether going to `path` must be a full page load: the Pixel runs in this page and `path` is in /admin (D1).
+ * Whether going to `path` must be a full page load, so that the Pixel and a page it must not see
+ * ({@link isPixelFree}) never share one loaded page.
  *
  * Meta's script sends a PageView by itself for every in-app page change (its history tracking, D4), and offers no way
- * to skip some addresses. So the only sure way to keep /admin out is to never let the Pixel be running there: leaving
- * the shop for /admin loads the admin page fresh, and the Pixel is never loaded on admin pages.
+ * to skip some addresses. So a full load is needed in two cases:
+ *  - the Pixel runs here and `path` is Pixel-free;
+ *  - this page's address holds a private code and `path` is an ordinary page. The Pixel starts there, and with an
+ *    in-app change the browser's Back button would show it the private address.
  */
 export function mustLoadFully(path: string | null | undefined): boolean {
-  if (!path || typeof window === "undefined" || typeof window.fbq !== "function") return false;
+  if (!path || !META_PIXEL_ENABLED || typeof window === "undefined") return false;
   try {
     const url = new URL(path, window.location.href);
-    return url.origin === window.location.origin && isAdminPath(url.pathname);
+    if (url.origin !== window.location.origin) return false;
+    if (typeof window.fbq === "function") return isPixelFree(url);
+    const here = window.location;
+    return hasPrivateAddress(here.pathname + here.search) && !isPixelFree(url);
   } catch {
     return false;
   }
 }
 
-/** `router.push`, except into /admin while the Pixel runs, which loads the page fresh (see {@link mustLoadFully}). */
+/** `router.push`, or a fresh page load where the Pixel needs one (see {@link mustLoadFully}). */
 export function pushLeavingPixel(
   router: { push: (href: string) => void },
   path: string,

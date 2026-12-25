@@ -40,10 +40,22 @@ WhatsApp/phone/email contact. Pixel ID `1214413414661897` (from the owner's Meta
 - **D8 — Product ids are our product UUIDs** (`content_ids`). A Meta product catalogue added later must use the same
   ids, or catalogue ads will not link events to products. Kits use their kit id.
 - **D9 — Currency `PKR`, values in rupees** as numbers (no formatting).
+- **D10 — The Pixel never runs on a page whose address holds a private code** (2026-12-25). It sends the page address with
+  every event, and whoever has such an address can review an order, set a password, confirm an email or open a saved
+  checkout (name, address, phone). The list is in `lib/privateAddress.ts`: `/review/<token>`, any `?token=` (password
+  reset, email confirmation), any `?resume=` (saved checkout), and a `callbackUrl` or `returnTo` that leads to one.
+  **A new link with a code in its address must be added there.**
+  - Kept the same way as D1: links and redirects between these pages and the shop load the page fresh, with the same
+    reload as a safety net. Leaving needs it too, or Back would show the private address to a running Pixel.
+  - The page tells the browser to pass on only the site's name as the previous page (`referrer: strict-origin`), because
+    the next page's Pixel reports that as well.
+  - The Google sign-in page needs nothing: it removes its code from the address before the Pixel loads.
+  - **What it costs:** an order placed from a saved-checkout link is not reported to Meta as a Purchase. Phase 2 can send
+    it from the server. A visit that leaves such a page through the header search is not tracked until the next fresh load.
 
 ## 1. Loading
 - `components/analytics/MetaPixel.tsx` (client), rendered once in `app/layout.tsx` inside `<SessionProvider>`.
-- It renders nothing on `/admin`, in non-production builds, or without the ID. Otherwise it renders the Meta base
+- It loads nothing on `/admin`, on an address with a private code (D10), in non-production builds, or without the ID. Otherwise it renders the Meta base
   code through `<Script id="meta-pixel" strategy="afterInteractive">`, after the session has loaded (so D7 can use it).
 - The base code is Meta's snippet with two changes: the `init` call takes the matching data (D7), and the events
   fired before it ran are sent right after the first PageView.
@@ -59,7 +71,7 @@ WhatsApp/phone/email contact. Pixel ID `1214413414661897` (from the owner's Meta
 
 ## 3. Events
 `lib/metaPixel.ts` holds `trackPixel(event, params, eventId?)` and the helpers below. It does nothing on the server,
-on `/admin`, or when the Pixel is off, and never throws.
+on `/admin`, on an address with a private code (D10), or when the Pixel is off, and never throws.
 
 | Event | When | Where | Data |
 |---|---|---|---|

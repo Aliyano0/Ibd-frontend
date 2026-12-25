@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { isAdminPath } from "@/lib/adminAccess";
+import { hasPrivateAddress } from "@/lib/privateAddress";
 import {
   META_PIXEL_ENABLED,
   META_PIXEL_ID,
@@ -18,44 +19,63 @@ import {
 /**
  * Meta Pixel loader and site-wide events (frontend spec 071 §1, §3).
  *
- * Mounted once in the root layout. Renders nothing on /admin (D1), in non-production builds or without the ID (D5).
+ * Mounted once in the root layout. Renders nothing in non-production builds or without the ID (D5).
+ */
+export default function MetaPixel() {
+  if (!META_PIXEL_ENABLED || !META_PIXEL_ID) return null;
+  // useSearchParams needs a Suspense boundary, or the whole site would lose static rendering
+  return (
+    <Suspense fallback={null}>
+      <PixelRunner pixelId={META_PIXEL_ID} />
+    </Suspense>
+  );
+}
+
+/**
  * The base code waits for the session so a signed-in shopper can be matched (D7); events fired meanwhile wait in
  * the queue and are sent right after `init`. `next/script` runs the base code once per page load.
  *
  * Page views: the base code sends the first one; Meta's own history tracking sends one for every in-app page change
- * after it (D4). It cannot skip addresses, so the Pixel must never be running on an admin page: links into /admin
- * load the page fresh while it runs, and if a page change reaches /admin some other way, the page reloads there.
+ * after it (D4). It cannot skip addresses, so the Pixel must never be running on an admin page (D1) or on a page whose
+ * address holds a private code (D10): links between those and the shop load the page fresh, and if a page change gets
+ * there some other way, the page reloads.
  */
-export default function MetaPixel() {
+function PixelRunner({ pixelId }: { pixelId: string }) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const { data: session, status } = useSession();
   const onAdmin = isAdminPath(pathname);
+  const onPrivate = hasPrivateAddress(`${pathname}?${search}`);
 
-  // Safety net for D1: an in-app page change into /admin that the link guard and the login redirect did not catch.
-  // Reloading starts a fresh admin page, where the Pixel is never loaded, so it cannot track the rest of the visit.
+  // Left a private address without a fresh page load (a search from the header, for example): Back would return to it
+  // in this same loaded page, so the Pixel stays off here until the next one.
+  const [sawPrivate, setSawPrivate] = useState(onPrivate);
+  if (onPrivate && !sawPrivate) setSawPrivate(true);
+
+  // Safety net: an in-app page change that the link guard and the sign-in redirect did not catch. Reloading starts a
+  // fresh page, where the Pixel is never loaded, so it cannot track the rest of the visit.
   useEffect(() => {
-    if (META_PIXEL_ENABLED && onAdmin && typeof window.fbq === "function") {
+    if ((onAdmin || onPrivate) && typeof window.fbq === "function") {
       window.location.reload();
     }
-  }, [onAdmin]);
+  }, [onAdmin, onPrivate]);
 
-  if (!META_PIXEL_ENABLED || !META_PIXEL_ID || onAdmin) return null;
+  if (onAdmin) return null;
 
   return (
     <>
-      {status !== "loading" && (
+      {status !== "loading" && !onPrivate && !sawPrivate && (
         <Script
           id="meta-pixel"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: pixelBaseCode(META_PIXEL_ID, pixelUserData(session?.user)),
+            __html: pixelBaseCode(pixelId, pixelUserData(session?.user)),
           }}
         />
       )}
-      {/* useSearchParams needs a Suspense boundary, or the whole site would lose static rendering */}
-      <Suspense fallback={null}>
-        <PixelSearchEvents />
-      </Suspense>
+      {/* The next page's Pixel also reports the page before it: give it the site's name only, not the private address */}
+      {onPrivate && <meta name="referrer" content="strict-origin" />}
+      <PixelSearchEvents />
       <PixelClicks />
     </>
   );
@@ -81,8 +101,9 @@ function PixelSearchEvents() {
 /**
  * Two click rules for the whole shop:
  *  - Contact for any WhatsApp, phone or email link;
- *  - a plain click on a link into /admin loads the admin page fresh instead of an in-app page change (D1). Runs on
- *    `window` in the capture phase, so it is ahead of the link's own handler; new-tab clicks are left alone.
+ *  - a plain click on a link between the shop and a page the Pixel must not see (D1, D10) loads the page fresh
+ *    instead of an in-app page change. Runs on `window` in the capture phase, so it is ahead of the link's own
+ *    handler; new-tab clicks are left alone.
  */
 function PixelClicks() {
   useEffect(() => {
