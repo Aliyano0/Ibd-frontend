@@ -1,7 +1,7 @@
 import Link from "@/components/HoverPrefetchLink";
 import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { STORE } from "@/lib/business";
+import { SITE_CREDIT, STORE } from "@/lib/business";
 import { categoryPath } from "@/lib/collections";
 import { whatsAppUrl } from "@/lib/whatsapp";
 import { getXpayAvailability } from "@/app/actions/payment";
@@ -156,9 +156,26 @@ export default async function Footer() {
               </span>
             ))}
           </div>
-          <p className="m-0">
-            © {new Date().getFullYear()} {STORE.name}. All rights reserved.
-          </p>
+          {/* The right padding keeps the credit link clear of the floating WhatsApp button */}
+          <div className="flex flex-col pr-10 md:items-end md:pr-12 lg:flex-row lg:items-center lg:gap-1.5 min-[85rem]:pr-0">
+            <p className="m-0">
+              © {new Date().getFullYear()} {STORE.name}. All rights reserved.
+            </p>
+            <span className="hidden lg:inline" aria-hidden="true">
+              ·
+            </span>
+            <p className="m-0">
+              Designed and developed by{" "}
+              <a
+                href={SITE_CREDIT.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center text-white/80 underline-offset-4 hover:text-white hover:underline"
+              >
+                {SITE_CREDIT.name}
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

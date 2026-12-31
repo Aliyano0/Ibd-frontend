@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { SITE_CREDIT } from "@/lib/business";
 
 const getXpayAvailability = vi.fn();
 vi.mock("@/app/actions/payment", () => ({
@@ -53,6 +54,15 @@ describe("<Footer />", () => {
     expect(screen.getByText("Cash on delivery")).toBeInTheDocument();
     expect(screen.getByText("Bank transfer")).toBeInTheDocument();
     expect(screen.queryByText(/JazzCash|Cards/)).not.toBeInTheDocument();
+  });
+
+  it("credits the developer with a link that opens in a new tab", async () => {
+    getXpayAvailability.mockResolvedValue(null);
+    render(await Footer());
+    const link = screen.getByRole("link", { name: SITE_CREDIT.name });
+    expect(link).toHaveAttribute("href", SITE_CREDIT.href);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   // A shorter life or no tag here would apply to every page of the site (spec 047).
